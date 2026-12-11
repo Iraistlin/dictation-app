@@ -7,3 +7,8 @@ local.properties
 app/src/main/jniLibs/
 /crispasr/
 /build-android/
+
+# Graphify: keep the graph, drop its local cache and state
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/manifest.json
