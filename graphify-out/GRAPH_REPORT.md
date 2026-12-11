@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-11)
 
 ## Corpus Check
-- 14 files · ~5,223 words
+- 14 files · ~5,092 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 2, .keystore 1, .xml 1)
 
 ## Summary
-- 181 nodes · 314 edges · 15 communities (6 shown, 9 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.85)
+- 181 nodes · 319 edges · 14 communities (6 shown, 8 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `156b1db2`
+- Built from commit: `70efdcd3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,38 +26,39 @@
 - Kind
 - Dictation
 - CLAUDE.md
-- copilot-instructions.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `MainActivity` - 27 edges
-2. `DictationFormatter` - 27 edges
+1. `MainActivity` - 28 edges
+2. `DictationFormatter` - 28 edges
 3. `DictationFormatterTest` - 16 edges
 4. `Piece` - 11 edges
-5. `Engine` - 9 edges
-6. `steps` - 8 edges
-7. `Token` - 8 edges
-8. `with` - 7 edges
-9. `History` - 7 edges
-10. `TextWatcher` - 7 edges
+5. `Engine` - 10 edges
+6. `Token` - 8 edges
+7. `History` - 8 edges
+8. `steps` - 8 edges
+9. `TextWatcher` - 7 edges
+10. `Recorder` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `MainActivity` --calls--> `Recorder`  [INFERRED]
-  app/src/main/java/app/dictation/MainActivity.kt → app/src/main/java/app/dictation/Recorder.kt
-- `DictationFormatterTest` --calls--> `DictationFormatter`  [INFERRED]
-  textcore/src/test/kotlin/app/dictation/text/DictationFormatterTest.kt → textcore/src/main/kotlin/app/dictation/text/DictationFormatter.kt
-- `MainActivity` --references--> `Engine`  [EXTRACTED]
-  app/src/main/java/app/dictation/MainActivity.kt → app/src/main/java/app/dictation/Engine.kt
-- `MainActivity` --references--> `History`  [EXTRACTED]
-  app/src/main/java/app/dictation/MainActivity.kt → app/src/main/java/app/dictation/History.kt
+- `Notes for Copilot` --references--> `History`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/History.kt
+- `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
+- `Notes for Copilot` --references--> `DictationFormatter`  [INFERRED]
+  .github/copilot-instructions.md → textcore/src/main/kotlin/app/dictation/text/DictationFormatter.kt
+- `Notes for Copilot` --references--> `Engine`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/Engine.kt
+- `Notes for Copilot` --references--> `Recorder`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/Recorder.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (15 total, 9 thin omitted)
+## Communities (14 total, 8 thin omitted)
 
 ### Community 2 - "Engine"
-Cohesion: 0.13
-Nodes (3): Engine, Result, Recorder
+Cohesion: 0.14
+Nodes (4): Engine, Result, Recorder, Notes for Copilot
 
 ### Community 3 - "DictationFormatter"
 Cohesion: 0.28
@@ -80,24 +81,24 @@ Cohesion: 0.50
 Nodes (3): Dictation, Getting the app, Measured
 
 ## Knowledge Gaps
-- **5 isolated node(s):** `NEWLINE`, `PARAGRAPH`, `MARK`, `OPEN`, `SCRATCH`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 77 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 isolated node(s):** `MARK`, `NEWLINE`, `OPEN`, `PARAGRAPH`, `SCRATCH`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 76 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `DictationFormatter` connect `DictationFormatter` to `MainActivity.kt`, `.format`, `Engine`, `Kind`?**
-  _High betweenness centrality (0.245) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `DictationFormatter` (e.g. with `DictationFormatterTest` and `.commandsOff()`) actually correct?**
-  _`DictationFormatter` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `NEWLINE`, `PARAGRAPH`, `MARK` to the rest of the system?**
+  _High betweenness centrality (0.261) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `MainActivity` (e.g. with `Recorder` and `Notes for Copilot`) actually correct?**
+  _`MainActivity` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `MARK`, `NEWLINE`, `OPEN` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MainActivity.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.07665505226480836 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07171717171717172 - nodes in this community are weakly interconnected._
 - **Why does `MainActivity` connect `MainActivity.kt` to `Engine`, `History`?**
-  _High betweenness centrality (0.159) - this node is a cross-community bridge._
+  _High betweenness centrality (0.145) - this node is a cross-community bridge._
+- **Are the 4 inferred relationships involving `DictationFormatter` (e.g. with `Notes for Copilot` and `DictationFormatterTest`) actually correct?**
+  _`DictationFormatter` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Engine` be split into smaller, more focused modules?**
-  _Cohesion score 0.13157894736842105 - nodes in this community are weakly interconnected._
-- **Why does `DictationFormatterTest` connect `.format` to `DictationFormatter`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _Cohesion score 0.14035087719298245 - nodes in this community are weakly interconnected._
