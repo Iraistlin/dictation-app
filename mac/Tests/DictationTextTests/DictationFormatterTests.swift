@@ -1,89 +1,119 @@
 import XCTest
 @testable import DictationText
 
-/// The same cases as textcore/src/test/.../DictationFormatterTest.kt, so the
-/// phone and the Mac clean up text the same way. Add new cases to both.
+/// Runs every case in testdata/formatter-cases.txt. The phone's Kotlin tests
+/// (textcore) run the same file, so the phone and the Mac clean up text the
+/// same way. Add new cases to that file, not here.
 final class DictationFormatterTests: XCTestCase {
-    typealias W = DictationFormatter.Word
-    let f = DictationFormatter()
+    typealias Config = DictationFormatter.Config
+    typealias Word = DictationFormatter.Word
 
-    func testNewLineAndParagraph() {
-        XCTAssertEqual("Dear Ana,\nThanks for dinner.\n\nSee you soon.",
-            f.format("dear Ana comma new line thanks for dinner period new paragraph see you soon period"))
+    private struct Case {
+        let name: String
+        let text: String?
+        let words: [Word]?
+        let expected: String
+        let config: Config
     }
 
-    func testCommandsWithModelPunctuationAttached() {
-        // Clean mode may punctuate the command words themselves.
-        XCTAssertEqual("Hello.\nWorld.", f.format("Hello. New line. World."))
-        XCTAssertEqual("Hello, world.", f.format("Hello, comma, world, period."))
+    private struct ParseError: Error, CustomStringConvertible {
+        let description: String
     }
 
-    func testSpokenMarkReplacesModelGuess() {
-        XCTAssertEqual("Is it ready?", f.format("Is it ready. question mark"))
+    /// testdata/ sits at the repo root: three folders up from this file's folder.
+    private static let casesURL = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()          // DictationTextTests
+        .deletingLastPathComponent()          // Tests
+        .deletingLastPathComponent()          // mac
+        .deletingLastPathComponent()          // repo root
+        .appendingPathComponent("testdata/formatter-cases.txt")
+
+    private func unescape(_ s: String) -> String {
+        s.replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "\\t", with: "\t")
     }
 
-    func testNewLineDropsModelComma() {
-        XCTAssertEqual("First item\nSecond item", f.format("first item, new line second item"))
+    private func parse(_ contents: String) throws -> [Case] {
+        var cases: [Case] = []
+        var fields: [String: String] = [:]
+        var replacements: [String: String] = [:]
+
+        func flush() throws {
+            if fields.isEmpty { return }
+            guard let name = fields["name"] else { throw ParseError(description: "A case has no name: \(fields)") }
+            guard let out = fields["out"] else { throw ParseError(description: "Case '\(name)' has no out:") }
+            var words: [Word]?
+            if let w = fields["words"] {
+                words = try w.split(separator: "|").map { part in
+                    let bits = part.split(whereSeparator: { $0 == " " || $0 == "\t" })
+                    guard bits.count == 3, let a = Int64(bits[1]), let b = Int64(bits[2]) else {
+                        throw ParseError(description: "Case '\(name)': bad word '\(part)'")
+                    }
+                    return Word(String(bits[0]), a, b)
+                }
+            }
+            let text = fields["in"]
+            if (text == nil) == (words == nil) {
+                throw ParseError(description: "Case '\(name)' needs exactly one of in: or words:")
+            }
+            var voiceCommands = true
+            if let v = fields["voiceCommands"] {
+                guard v == "true" || v == "false" else { throw ParseError(description: "Case '\(name)': voiceCommands must be true or false") }
+                voiceCommands = v == "true"
+            }
+            cases.append(Case(name: name, text: text.map(unescape), words: words, expected: unescape(out),
+                              config: Config(voiceCommands: voiceCommands, replacements: replacements)))
+            fields = [:]
+            replacements = [:]
+        }
+
+        for raw in contents.components(separatedBy: "\n") {
+            var line = raw
+            while let last = line.last, last.isWhitespace { line.removeLast() }
+            if line.isEmpty { try flush(); continue }
+            if line.hasPrefix("#") { continue }
+            guard let colon = line.firstIndex(of: ":"), colon != line.startIndex else {
+                throw ParseError(description: "Bad line: \(line)")
+            }
+            let key = line[..<colon].trimmingCharacters(in: .whitespaces)
+            var value = String(line[line.index(after: colon)...])
+            if value.hasPrefix(" ") { value.removeFirst() }
+            if key == "replace" {
+                guard let eq = value.firstIndex(of: "="), eq != value.startIndex else {
+                    throw ParseError(description: "Bad replace line: \(line)")
+                }
+                replacements[value[..<eq].trimmingCharacters(in: .whitespaces)] =
+                    value[value.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+            } else {
+                guard fields[key] == nil else { throw ParseError(description: "Case has '\(key)' twice: \(line)") }
+                fields[key] = value
+            }
+        }
+        try flush()
+        return cases
     }
 
-    func testScratchThatRemovesCurrentSentence() {
-        XCTAssertEqual("I'll be there at noon.", f.format("I'll be there at noon. I might be late scratch that"))
-        XCTAssertEqual("Buy milk.", f.format("buy milk period buy eggs period scratch that"))
+    private func show(_ s: String) -> String {
+        "\"" + s.replacingOccurrences(of: "\n", with: "\\n").replacingOccurrences(of: "\t", with: "\\t") + "\""
     }
 
-    func testScratchThatItchIsLiteral() {
-        XCTAssertEqual("I need to scratch that itch.", f.format("I need to scratch that itch."))
-    }
+    func testSharedCases() throws {
+        let contents = try String(contentsOf: Self.casesURL, encoding: .utf8)
+        let cases = try parse(contents)
+        XCTAssertGreaterThanOrEqual(cases.count, 23, "Expected at least 23 cases, found \(cases.count)")
+        XCTAssertEqual(Set(cases.map(\.name)).count, cases.count, "Two cases share a name")
 
-    func testScratchThatWithPauseFromTimestamps() {
-        let words = [
-            W("send", 0, 200), W("it", 210, 300), W("Friday", 320, 700),
-            W("scratch", 1200, 1500), W("that", 1500, 1700),
-            W("send", 2300, 2500), W("it", 2510, 2600), W("Monday.", 2620, 3000),
-        ]
-        XCTAssertEqual("Send it Monday.", f.format(words: words))
-    }
-
-    func testAmbiguousWordsStayWords() {
-        XCTAssertEqual("The period of history was short.", f.format("the period of history was short period"))
-        XCTAssertEqual("Draw a new line under it.", f.format("draw a new line under it period"))
-        XCTAssertEqual("The grace period ends Friday.", f.format("the grace period ends Friday period"))
-    }
-
-    func testLiteralEscape() {
-        XCTAssertEqual("Say period out loud.", f.format("say literal period out loud period"))
-    }
-
-    func testFillersAndStutters() {
-        XCTAssertEqual("I think we should go.", f.format("um I I think uh we should, um, go period"))
-        XCTAssertEqual("And then.", f.format("and then um."))
-        XCTAssertEqual("He had had enough.", f.format("he had had enough period"))
-    }
-
-    func testQuotesAndParens() {
-        XCTAssertEqual("He said “hi” (twice).",
-            f.format("he said open quote hi close quote open paren twice close paren period"))
-    }
-
-    func testCustomWordList() {
-        let g = DictationFormatter(config: .init(replacements: [
-            "avicenna": "Avicenna", "summa theologiae": "Summa Theologiae", "s t": "ST"]))
-        XCTAssertEqual("Avicenna and the Summa Theologiae, see ST.",
-            g.format("avicenna and the summa theologiae comma see s t period"))
-    }
-
-    func testCommandsOff() {
-        let g = DictationFormatter(config: .init(voiceCommands: false))
-        XCTAssertEqual("Type new line here", g.format("type new line here"))
-    }
-
-    func testCapitalizesStandaloneI() {
-        XCTAssertEqual("Then I left.", f.format("then i left period"))
-    }
-
-    func testEmptyInput() {
-        XCTAssertEqual("", f.format(""))
-        XCTAssertEqual("", f.format("   "))
-        XCTAssertEqual("", f.format("um uh"))
+        var failures: [String] = []
+        for c in cases {
+            let f = DictationFormatter(config: c.config)
+            let got = c.words.map { f.format(words: $0) } ?? f.format(c.text!)
+            if got != c.expected {
+                failures.append("\(c.name)\n  expected: \(show(c.expected))\n  got:      \(show(got))")
+            }
+        }
+        if !failures.isEmpty {
+            XCTFail("\(failures.count) of \(cases.count) cases failed:\n" + failures.joined(separator: "\n"))
+        } else {
+            print("All \(cases.count) shared cases passed")
+        }
     }
 }

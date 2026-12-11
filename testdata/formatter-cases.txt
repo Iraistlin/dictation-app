@@ -1,0 +1,109 @@
+# Shared test cases for the cleanup and voice-command rules (DictationFormatter).
+#
+# The phone (textcore, Kotlin) and the Mac (mac/Sources/DictationText, Swift) both
+# run every case here, so the two apps clean up text the same way. Add new cases
+# here, not in either test file.
+#
+# A case starts with "name:" and ends at a blank line. Fields:
+#   in:      the raw transcript (one string, split on spaces like the model's text)
+#   words:   instead of "in:", words with times in ms: word start end | word start end ...
+#   out:     the expected text
+#   voiceCommands: false   turns voice commands off for this case
+#   replace: heard = written   one custom-word-list entry (repeat for more)
+# In "in:" and "out:", \n is a line break and \t a tab.
+
+name: new line and paragraph
+in: dear Ana comma new line thanks for dinner period new paragraph see you soon period
+out: Dear Ana,\nThanks for dinner.\n\nSee you soon.
+
+name: new line with the model's own punctuation attached
+in: Hello. New line. World.
+out: Hello.\nWorld.
+
+name: spoken comma and period with the model's own punctuation attached
+in: Hello, comma, world, period.
+out: Hello, world.
+
+name: spoken mark replaces the model's guess
+in: Is it ready. question mark
+out: Is it ready?
+
+name: new line drops the model's comma
+in: first item, new line second item
+out: First item\nSecond item
+
+name: scratch that removes the current sentence
+in: I'll be there at noon. I might be late scratch that
+out: I'll be there at noon.
+
+name: scratch that removes the sentence before when the current one is empty
+in: buy milk period buy eggs period scratch that
+out: Buy milk.
+
+name: scratch that itch is ordinary words
+in: I need to scratch that itch.
+out: I need to scratch that itch.
+
+name: scratch that after a pause, found from word times
+words: send 0 200 | it 210 300 | Friday 320 700 | scratch 1200 1500 | that 1500 1700 | send 2300 2500 | it 2510 2600 | Monday. 2620 3000
+out: Send it Monday.
+
+name: period inside a phrase stays a word
+in: the period of history was short period
+out: The period of history was short.
+
+name: new line inside a phrase stays words
+in: draw a new line under it period
+out: Draw a new line under it.
+
+name: grace period stays a word
+in: the grace period ends Friday period
+out: The grace period ends Friday.
+
+name: literal makes the next command a word
+in: say literal period out loud period
+out: Say period out loud.
+
+name: fillers and stutters are dropped
+in: um I I think uh we should, um, go period
+out: I think we should go.
+
+name: trailing filler is dropped and keeps the model's period
+in: and then um.
+out: And then.
+
+name: had had is kept
+in: he had had enough period
+out: He had had enough.
+
+name: quotes and parentheses
+in: he said open quote hi close quote open paren twice close paren period
+out: He said “hi” (twice).
+
+name: custom word list
+replace: avicenna = Avicenna
+replace: summa theologiae = Summa Theologiae
+replace: s t = ST
+in: avicenna and the summa theologiae comma see s t period
+out: Avicenna and the Summa Theologiae, see ST.
+
+name: voice commands off
+voiceCommands: false
+in: type new line here
+out: Type new line here
+
+name: standalone i is capitalized
+in: then i left period
+out: Then I left.
+
+name: empty input
+in:
+out:
+
+name: only whitespace
+in: \t
+out:
+
+name: only fillers
+in: um uh
+out:

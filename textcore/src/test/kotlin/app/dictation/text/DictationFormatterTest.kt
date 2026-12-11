@@ -1,83 +1,104 @@
 package app.dictation.text
 
+import app.dictation.text.DictationFormatter.Config
 import app.dictation.text.DictationFormatter.Word
+import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.fail
 
+/**
+ * Runs every case in testdata/formatter-cases.txt. The Mac app's Swift tests
+ * run the same file, so the phone and the Mac clean up text the same way.
+ * Add new cases to that file, not here.
+ */
 class DictationFormatterTest {
-    private val f = DictationFormatter()
 
-    @Test fun newLineAndParagraph() {
-        assertEquals("Dear Ana,\nThanks for dinner.\n\nSee you soon.",
-            f.format("dear Ana comma new line thanks for dinner period new paragraph see you soon period"))
+    private class Case(
+        val name: String,
+        val text: String?,
+        val words: List<Word>?,
+        val expected: String,
+        val config: Config,
+    )
+
+    private fun casesFile(): File {
+        System.getProperty("casesFile")?.let { return File(it) }
+        // Fallback when run outside Gradle: walk up to the repo root.
+        var dir: File? = File("").absoluteFile
+        while (dir != null) {
+            val f = File(dir, "testdata/formatter-cases.txt")
+            if (f.exists()) return f
+            dir = dir.parentFile
+        }
+        fail("Can't find testdata/formatter-cases.txt")
     }
 
-    @Test fun commandsWithModelPunctuationAttached() {
-        // Clean mode may punctuate the command words themselves.
-        assertEquals("Hello.\nWorld.", f.format("Hello. New line. World."))
-        assertEquals("Hello, world.", f.format("Hello, comma, world, period."))
+    private fun unescape(s: String) = s.replace("\\n", "\n").replace("\\t", "\t")
+
+    private fun parse(file: File): List<Case> {
+        val cases = ArrayList<Case>()
+        var fields = LinkedHashMap<String, String>()
+        var replacements = LinkedHashMap<String, String>()
+
+        fun flush() {
+            if (fields.isEmpty()) return
+            val name = fields["name"] ?: fail("A case has no name: $fields")
+            val out = fields["out"] ?: fail("Case '$name' has no out:")
+            val words = fields["words"]?.split("|")?.map { part ->
+                val bits = part.trim().split(Regex("\\s+"))
+                require(bits.size == 3) { "Case '$name': bad word '$part'" }
+                Word(bits[0], bits[1].toLong(), bits[2].toLong())
+            }
+            val text = fields["in"]
+            if ((text == null) == (words == null)) fail("Case '$name' needs exactly one of in: or words:")
+            val config = Config(
+                voiceCommands = fields["voiceCommands"]?.toBooleanStrict() ?: true,
+                replacements = replacements,
+            )
+            cases += Case(name, text?.let(::unescape), words, unescape(out), config)
+            fields = LinkedHashMap()
+            replacements = LinkedHashMap()
+        }
+
+        for (raw in file.readLines()) {
+            val line = raw.trimEnd()
+            if (line.isEmpty()) { flush(); continue }
+            if (line.startsWith("#")) continue
+            val colon = line.indexOf(':')
+            require(colon > 0) { "Bad line in ${file.name}: $line" }
+            val key = line.substring(0, colon).trim()
+            val value = line.substring(colon + 1).removePrefix(" ")
+            if (key == "replace") {
+                val eq = value.indexOf('=')
+                require(eq > 0) { "Bad replace line: $line" }
+                replacements[value.substring(0, eq).trim()] = value.substring(eq + 1).trim()
+            } else {
+                require(key !in fields) { "Case has '$key' twice: $line" }
+                fields[key] = value
+            }
+        }
+        flush()
+        return cases
     }
 
-    @Test fun spokenMarkReplacesModelGuess() {
-        assertEquals("Is it ready?", f.format("Is it ready. question mark"))
+    @Test fun sharedCases() {
+        val cases = parse(casesFile())
+        assertTrue(cases.size >= 23, "Expected at least 23 cases, found ${cases.size}")
+        val names = cases.map { it.name }
+        assertTrue(names.size == names.toSet().size, "Two cases share a name")
+
+        val failures = cases.mapNotNull { c ->
+            val f = DictationFormatter(c.config)
+            val got = if (c.words != null) f.format(c.words) else f.format(c.text!!)
+            if (got == c.expected) null
+            else "${c.name}\n  expected: ${c.expected.show()}\n  got:      ${got.show()}"
+        }
+        if (failures.isNotEmpty()) {
+            fail("${failures.size} of ${cases.size} cases failed:\n" + failures.joinToString("\n"))
+        }
+        println("All ${cases.size} shared cases passed")
     }
 
-    @Test fun newLineDropsModelComma() {
-        assertEquals("First item\nSecond item", f.format("first item, new line second item"))
-    }
-
-    @Test fun scratchThatRemovesCurrentSentence() {
-        assertEquals("I'll be there at noon.", f.format("I'll be there at noon. I might be late scratch that"))
-        assertEquals("Buy milk.", f.format("buy milk period buy eggs period scratch that"))
-    }
-
-    @Test fun scratchThatItchIsLiteral() {
-        assertEquals("I need to scratch that itch.", f.format("I need to scratch that itch."))
-    }
-
-    @Test fun scratchThatWithPauseFromTimestamps() {
-        val words = listOf(
-            Word("send", 0, 200), Word("it", 210, 300), Word("Friday", 320, 700),
-            Word("scratch", 1200, 1500), Word("that", 1500, 1700),
-            Word("send", 2300, 2500), Word("it", 2510, 2600), Word("Monday.", 2620, 3000),
-        )
-        assertEquals("Send it Monday.", f.format(words))
-    }
-
-    @Test fun ambiguousWordsStayWords() {
-        assertEquals("The period of history was short.", f.format("the period of history was short period"))
-        assertEquals("Draw a new line under it.", f.format("draw a new line under it period"))
-        assertEquals("The grace period ends Friday.", f.format("the grace period ends Friday period"))
-    }
-
-    @Test fun literalEscape() {
-        assertEquals("Say period out loud.", f.format("say literal period out loud period"))
-    }
-
-    @Test fun fillersAndStutters() {
-        assertEquals("I think we should go.", f.format("um I I think uh we should, um, go period"))
-        assertEquals("And then.", f.format("and then um."))
-        assertEquals("He had had enough.", f.format("he had had enough period"))
-    }
-
-    @Test fun quotesAndParens() {
-        assertEquals("He said “hi” (twice).",
-            f.format("he said open quote hi close quote open paren twice close paren period"))
-    }
-
-    @Test fun customWordList() {
-        val g = DictationFormatter(DictationFormatter.Config(replacements = mapOf(
-            "avicenna" to "Avicenna", "summa theologiae" to "Summa Theologiae", "s t" to "ST")))
-        assertEquals("Avicenna and the Summa Theologiae, see ST.",
-            g.format("avicenna and the summa theologiae comma see s t period"))
-    }
-
-    @Test fun commandsOff() {
-        val g = DictationFormatter(DictationFormatter.Config(voiceCommands = false))
-        assertEquals("Type new line here", g.format("type new line here"))
-    }
-
-    @Test fun capitalizesStandaloneI() {
-        assertEquals("Then I left.", f.format("then i left period"))
-    }
+    private fun String.show() = "\"" + replace("\n", "\\n").replace("\t", "\\t") + "\""
 }
