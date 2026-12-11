@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -72,12 +72,21 @@ jobs:
           "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o engine/libcrispasr.so "$BIN"
 
       - name: Check speech engine
+        shell: bash
         run: |
+          set -euo pipefail
           NDK="$ANDROID_NDK_LATEST_HOME"
           ls -la engine/libcrispasr.so
           file engine/libcrispasr.so || true
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so > dynamic.txt
+          grep NEEDED dynamic.txt > needed.txt || true
           echo "Libraries it needs:"
-          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so | grep NEEDED | tee needed.txt
+          cat needed.txt
+          # The engine always needs libc, so an empty list means the check broke.
+          if ! grep -q '\[libc\.so\]' needed.txt; then
+            echo "::error::Couldn't read the engine's library list"
+            exit 1
+          fi
           # Android only provides these system libraries to apps. Anything else
           # (libomp.so, libc++_shared.so) would stop the engine from starting.
           if grep -v -E '\[(libc|libm|libdl|liblog|libandroid)\.so\]' needed.txt; then
@@ -105,10 +114,23 @@ jobs:
           name: dictation-${{ github.run_number }}
           path: out/*.apk
 
+  publish:
+    # Only this job can write to the repo, and it never runs for pull requests.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dictation-${{ github.run_number }}
+          path: out
+
       - name: Publish build to the repo's Releases (private, like the repo)
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "build-${GITHUB_RUN_NUMBER}" out/*.apk \
             --target "$GITHUB_SHA" \
