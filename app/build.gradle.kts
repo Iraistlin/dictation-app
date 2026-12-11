@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "app.dictation"
-        minSdk = 30
+        minSdk = 31
         targetSdk = 35
         versionCode = runNumber
         versionName = "0.1.$runNumber"

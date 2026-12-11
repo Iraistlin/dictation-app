@@ -63,6 +63,7 @@ class Recorder(private val context: Context) {
     private val am = context.getSystemService(AudioManager::class.java)
     private val pcm = ByteArrayOutputStream()
     private var thread: Thread? = null
+    @Volatile private var active: AudioRecord? = null
 
     @Volatile private var running = false
     @Volatile private var silenced = false
@@ -91,6 +92,9 @@ class Recorder(private val context: Context) {
      */
     fun start(mic: Mics.Mic, sourceKey: String, listener: Listener) {
         if (running) return
+        // A take that is still shutting down must let go of the mic and the
+        // headset link before the next one opens them.
+        thread?.join(3_000)
         running = true
         silenced = false
         peak = 0
@@ -151,6 +155,7 @@ class Recorder(private val context: Context) {
                 .setPrivacySensitive(true)
                 .build()
             rec = r
+            active = r
             if (r.state != AudioRecord.STATE_INITIALIZED) {
                 listener.onFailed("The microphone could not be opened")
                 return
@@ -199,6 +204,7 @@ class Recorder(private val context: Context) {
         } finally {
             running = false
             level = 0f
+            active = null
             rec?.let {
                 runCatching { it.stop() }
                 it.release()
@@ -214,8 +220,12 @@ class Recorder(private val context: Context) {
     /** Stops recording, writes the WAV file and returns what the take captured. */
     fun stop(out: File): Take {
         running = false
+        // Stopping the recorder wakes a read that is still waiting for audio,
+        // so the worker finishes, releases the mic and undoes the headset
+        // routing before we hand back the take.
+        active?.let { runCatching { it.stop() } }
         thread?.join(3_000)
-        thread = null
+        if (thread?.isAlive != true) thread = null
         val data = synchronized(pcm) { pcm.toByteArray() }
         writeWav(out, data)
         return Take(data.size / 2.0 / RATE, peakDb, micName, silenced)
