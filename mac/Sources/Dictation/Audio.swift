@@ -1,3 +1,4 @@
+import AudioToolbox
 import AVFoundation
 import CoreAudio
 import Foundation
@@ -72,7 +73,12 @@ enum Mics {
 }
 
 /// Records the mic as 16 kHz mono float samples, which is what the model takes.
-/// A fresh audio engine per recording, so the mic is only open while dictating.
+///
+/// Uses an Audio Queue rather than AVAudioEngine. The queue converts whatever the
+/// mic delivers (48 kHz built-in mic, 16 or 24 kHz Bluetooth headset in call mode)
+/// to 16 kHz itself, and it is opened on the exact device we pick. AVAudioEngine
+/// crashed when a Bluetooth headset changed the input's sample rate under it.
+/// A fresh queue per recording, so the mic is only open while dictating.
 final class Recorder {
     enum RecorderError: LocalizedError {
         case noMic, startFailed(String)
@@ -86,66 +92,75 @@ final class Recorder {
 
     /// Level from 0 to 1, on the main thread, about 20 times a second.
     var onLevel: ((Float) -> Void)?
+    /// The mic stopped by itself mid-recording (unplugged, headset turned off). Main thread.
+    var onLost: (() -> Void)?
 
-    private var engine: AVAudioEngine?
     private let lock = NSLock()
-    /// Bumped on every start and stop, so a tap callback still running from an
-    /// earlier recording can't add its audio to the next one.
-    private var session = 0
+    /// The running queue. Callbacks from any other queue (an earlier recording) are ignored.
+    private var queue: AudioQueueRef?
+    private var stopping = false
     private var samples: [Float] = []
     private var peak: Float = 0
     private(set) var micName = ""
     private var lastLevelAt = Date.distantPast
 
-    private let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
+    private static let rate: Double = 16_000
+    private static let framesPerBuffer: UInt32 = 1_600   // 0.1 s
 
-    var isRecording: Bool { engine != nil }
+    var isRecording: Bool { lock.lock(); defer { lock.unlock() }; return queue != nil }
+
+    deinit { stopQueue() }
 
     func start(micUID: String) throws {
-        stopEngine()
+        stopQueue()
         guard let mic = Mics.resolve(uid: micUID) else { throw RecorderError.noMic }
         micName = mic.name
+
+        var format = AudioStreamBasicDescription(
+            mSampleRate: Self.rate,
+            mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kLinearPCMFormatFlagIsFloat | kLinearPCMFormatFlagIsPacked,
+            mBytesPerPacket: 4, mFramesPerPacket: 1, mBytesPerFrame: 4,
+            mChannelsPerFrame: 1, mBitsPerChannel: 32, mReserved: 0)
+        let ctx = Unmanaged.passUnretained(self).toOpaque()
+        var newQueue: AudioQueueRef?
+        var status = AudioQueueNewInput(&format, Recorder.inputCallback, ctx, nil, nil, 0, &newQueue)
+        guard status == noErr, let q = newQueue else {
+            throw RecorderError.startFailed(Self.describe(status))
+        }
+
+        var uid: CFString = mic.uid as CFString
+        status = AudioQueueSetProperty(q, kAudioQueueProperty_CurrentDevice, &uid, UInt32(MemoryLayout<CFString>.size))
+        if status != noErr {
+            AudioQueueDispose(q, true)
+            throw RecorderError.startFailed("couldn't open \(mic.name): \(Self.describe(status))")
+        }
+        AudioQueueAddPropertyListener(q, kAudioQueueProperty_IsRunning, Recorder.runningListener, ctx)
+
+        for _ in 0..<4 {
+            var buf: AudioQueueBufferRef?
+            if AudioQueueAllocateBuffer(q, Self.framesPerBuffer * 4, &buf) == noErr, let b = buf {
+                AudioQueueEnqueueBuffer(q, b, 0, nil)
+            }
+        }
+
         lock.lock()
-        session += 1
-        let id = session
-        samples = []; samples.reserveCapacity(16_000 * 60); peak = 0
+        samples = []; samples.reserveCapacity(Int(Self.rate) * 60); peak = 0
+        stopping = false
+        queue = q
         lock.unlock()
 
-        let e = AVAudioEngine()
-        let input = e.inputNode
-        var switched = false
-        if let unit = input.audioUnit {
-            var dev = mic.id
-            switched = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
-                                            &dev, UInt32(MemoryLayout<AudioDeviceID>.size)) == noErr
+        status = AudioQueueStart(q, nil)
+        if status != noErr {
+            lock.lock(); queue = nil; lock.unlock()
+            AudioQueueDispose(q, true)
+            throw RecorderError.startFailed("\(mic.name): \(Self.describe(status))")
         }
-        if !switched {
-            // The engine stays on the system default mic; say so rather than show the wrong name.
-            micName = Mics.defaultInput()?.name ?? "default mic"
-        }
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else {
-            throw RecorderError.startFailed("the mic reports no audio format")
-        }
-        guard let conv = AVAudioConverter(from: format, to: target) else {
-            throw RecorderError.startFailed("can't convert \(Int(format.sampleRate)) Hz audio")
-        }
-        input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
-            self?.handle(buffer, conv, id)
-        }
-        e.prepare()
-        do {
-            try e.start()
-        } catch {
-            input.removeTap(onBus: 0)
-            throw RecorderError.startFailed(error.localizedDescription)
-        }
-        engine = e
     }
 
     /// Stops and returns everything recorded.
     func stop() -> [Float] {
-        stopEngine()
+        stopQueue()
         lock.lock(); defer { lock.unlock() }
         let out = samples
         samples = []
@@ -155,56 +170,102 @@ final class Recorder {
     /// Loudest sample seen, 0 to 1. Near 0 means the mic heard nothing.
     var peakLevel: Float { lock.lock(); defer { lock.unlock() }; return peak }
 
-    private func stopEngine() {
-        if let e = engine {
-            e.inputNode.removeTap(onBus: 0)
-            e.stop()
-            engine = nil
-        }
-        // After the engine stops, so audio already in flight still counts.
-        lock.lock(); session += 1; lock.unlock()
+    private func stopQueue() {
+        lock.lock()
+        let q = queue
+        stopping = true
+        lock.unlock()
+        guard let q else { return }
+        // Synchronous: once these return, no more callbacks for this queue.
+        AudioQueueStop(q, true)
+        AudioQueueDispose(q, true)
+        lock.lock()
+        if queue == q { queue = nil }
+        lock.unlock()
     }
 
-    /// Runs on the audio thread. Each recording has its own converter, captured by its tap.
-    private func handle(_ buffer: AVAudioPCMBuffer, _ conv: AVAudioConverter, _ id: Int) {
-        let ratio = target.sampleRate / buffer.format.sampleRate
-        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
-        guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
-        var fed = false
-        var err: NSError?
-        conv.convert(to: out, error: &err) { _, status in
-            if fed {
-                status.pointee = .noDataNow
-                return nil
-            }
-            fed = true
-            status.pointee = .haveData
-            return buffer
+    private static let inputCallback: AudioQueueInputCallback = { ctx, q, buffer, _, _, _ in
+        guard let ctx else { return }
+        let me = Unmanaged<Recorder>.fromOpaque(ctx).takeUnretainedValue()
+        me.handle(q, buffer)
+    }
+
+    private static let runningListener: AudioQueuePropertyListenerProc = { ctx, q, _ in
+        guard let ctx else { return }
+        let me = Unmanaged<Recorder>.fromOpaque(ctx).takeUnretainedValue()
+        var running: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioQueueGetProperty(q, kAudioQueueProperty_IsRunning, &running, &size) == noErr, running == 0 else { return }
+        me.lock.lock()
+        let unexpected = me.queue == q && !me.stopping
+        me.lock.unlock()
+        if unexpected {
+            DispatchQueue.main.async { [weak me] in me?.onLost?() }
         }
-        guard err == nil, let ch = out.floatChannelData?[0] else { return }
-        let n = Int(out.frameLength)
-        if n == 0 { return }
-        let chunk = Array(UnsafeBufferPointer(start: ch, count: n))
+    }
+
+    private func handle(_ q: AudioQueueRef, _ buffer: AudioQueueBufferRef) {
+        let n = Int(buffer.pointee.mAudioDataByteSize) / 4
         var sum: Float = 0
         var localPeak: Float = 0
-        for v in chunk {
-            sum += v * v
-            localPeak = max(localPeak, abs(v))
+        var chunk: [Float] = []
+        if n > 0 {
+            let p = buffer.pointee.mAudioData.assumingMemoryBound(to: Float.self)
+            chunk = Array(UnsafeBufferPointer(start: p, count: n))
+            for v in chunk {
+                sum += v * v
+                localPeak = max(localPeak, abs(v))
+            }
         }
+
         lock.lock()
-        guard id == session else { lock.unlock(); return }
-        samples.append(contentsOf: chunk)
-        peak = max(peak, localPeak)
+        let current = queue == q && !stopping
+        if current && n > 0 {
+            samples.append(contentsOf: chunk)
+            peak = max(peak, localPeak)
+        }
         lock.unlock()
+        guard current else { return }
+        AudioQueueEnqueueBuffer(q, buffer, 0, nil)
 
         let now = Date()
-        if now.timeIntervalSince(lastLevelAt) > 0.05 {
+        if n > 0, now.timeIntervalSince(lastLevelAt) > 0.05 {
             lastLevelAt = now
             let rms = sqrt(sum / Float(n))
             // Map -55 dB..-10 dB onto 0..1.
             let db = 20 * log10(max(rms, 1e-6))
             let level = min(1, max(0, (db + 55) / 45))
             DispatchQueue.main.async { [weak self] in self?.onLevel?(level) }
+        }
+    }
+
+    /// Core Audio errors are four-letter codes; show them readably.
+    private static func describe(_ status: OSStatus) -> String {
+        let n = UInt32(bitPattern: status)
+        let chars = [24, 16, 8, 0].map { UInt8((n >> $0) & 0xFF) }
+        if chars.allSatisfy({ $0 >= 32 && $0 < 127 }) {
+            return "error '\(String(bytes: chars, encoding: .ascii) ?? "")'"
+        }
+        return "error \(status)"
+    }
+}
+
+/// Tells the app when mics are plugged in, unplugged, or the system default changes.
+enum MicWatcher {
+    static let changed = Notification.Name("DictationMicsChanged")
+    private static var started = false
+
+    static func start() {
+        guard !started else { return }
+        started = true
+        for selector in [kAudioHardwarePropertyDevices, kAudioHardwarePropertyDefaultInputDevice] {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: selector,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &addr, DispatchQueue.main) { _, _ in
+                NotificationCenter.default.post(name: changed, object: nil)
+            }
         }
     }
 }

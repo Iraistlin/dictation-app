@@ -39,6 +39,8 @@ final class Dictator: ObservableObject {
 
     init() {
         recorder.onLevel = { [weak self] l in self?.pill.model.push(l) }
+        // The mic went away mid-dictation (headset turned off): keep what was said.
+        recorder.onLost = { [weak self] in self?.finish() }
         hotkey.onPress = { [weak self] in self?.keyDown() }
         hotkey.onRelease = { [weak self] in self?.keyUp() }
         hotkey.onChord = { [weak self] in self?.chord() }
@@ -158,7 +160,7 @@ final class Dictator: ObservableObject {
         }
         if peak < 0.003 {
             phase = .idle
-            pill.show(.message("The mic heard nothing. Check \(recorder.micName) in Settings.", isError: true), autoHideAfter: 4)
+            pill.show(.message("Heard nothing from \(recorder.micName). Pick another mic under the menu bar icon > Microphone.", isError: true), autoHideAfter: 5)
             return
         }
 

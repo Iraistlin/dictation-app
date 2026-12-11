@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var wasTrusted = Inserter.hasAccessibility
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MicWatcher.start()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         setIcon(recording: false)
         let menu = NSMenu()

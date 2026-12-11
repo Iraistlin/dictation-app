@@ -317,6 +317,8 @@ struct SettingsTab: View {
         }
         .formStyle(.grouped)
         .onDisappear { if testing { toggleTest() } }
+        // A headset was plugged in or turned on: show it without pressing Refresh.
+        .onReceive(NotificationCenter.default.publisher(for: MicWatcher.changed)) { _ in mics = Mics.all() }
     }
 
     private func toggleTest() {

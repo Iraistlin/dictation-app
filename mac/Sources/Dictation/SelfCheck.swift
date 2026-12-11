@@ -1,30 +1,87 @@
 import AVFoundation
+import CoreAudio
 import DictationText
 import Foundation
 
 enum SelfCheck {
     static func run(file: String) -> Int32 {
         do {
-            let pcm = try readMono16k(URL(fileURLWithPath: file))
-            let engine = Engine.shared
-            let r = try engine.queue.sync { () throws -> Engine.Result in
-                let first = try engine.transcribe(pcm, clean: true, hotwords: [])
-                // A second run shows the warm speed, which is what each dictation gets.
-                var warm = try engine.transcribe(pcm, clean: true, hotwords: [])
-                warm.loadMs = first.loadMs
-                print(String(format: "cold: %d ms (model load %d ms)", first.elapsedMs, first.loadMs))
-                return warm
-            }
-            let text = DictationFormatter().format(r.text)
-            print(String(format: "audio: %.2f s, warm: %d ms, %.1fx real time", r.audioSeconds, r.elapsedMs,
-                         r.audioSeconds * 1000 / Double(max(r.elapsedMs, 1))))
-            print("raw: \(r.text)")
-            print("text: \(text)")
-            return text.isEmpty ? 1 : 0
+            return try report(readMono16k(URL(fileURLWithPath: file)))
         } catch {
             FileHandle.standardError.write("check failed: \(error.localizedDescription)\n".data(using: .utf8)!)
             return 2
         }
+    }
+
+    /// `--mic-check <mic name> <seconds> [sample rate]` records from a real input
+    /// device through the app's own recorder, then transcribes it. The build points
+    /// it at a virtual mic set to a Bluetooth headset's call-mode rate.
+    static func runMic(name: String, seconds: Double, rate: Double?) -> Int32 {
+        guard let mic = Mics.all().first(where: { $0.name.localizedCaseInsensitiveContains(name) }) else {
+            print("mics: \(Mics.all().map(\.name))")
+            FileHandle.standardError.write("no mic named \(name)\n".data(using: .utf8)!)
+            return 3
+        }
+        if let rate { setRate(mic.id, rate) }
+        print("mic: \(mic.name) at \(Int(nominalRate(mic.id))) Hz")
+        let rec = Recorder()
+        do {
+            try rec.start(micUID: mic.uid)
+        } catch {
+            FileHandle.standardError.write("recorder failed: \(error.localizedDescription)\n".data(using: .utf8)!)
+            return 4
+        }
+        Thread.sleep(forTimeInterval: seconds)
+        let pcm = rec.stop()
+        print(String(format: "recorded: %.2f s, peak %.3f", Double(pcm.count) / 16_000, rec.peakLevel))
+        try? Wav.write(pcm, to: URL(fileURLWithPath: "mic-check.wav"))
+        guard rec.peakLevel > 0.003 else {
+            FileHandle.standardError.write("the mic heard nothing\n".data(using: .utf8)!)
+            return 5
+        }
+        do { return try report(pcm) } catch {
+            FileHandle.standardError.write("check failed: \(error.localizedDescription)\n".data(using: .utf8)!)
+            return 2
+        }
+    }
+
+    private static func report(_ pcm: [Float]) throws -> Int32 {
+        let engine = Engine.shared
+        let r = try engine.queue.sync { () throws -> Engine.Result in
+            let first = try engine.transcribe(pcm, clean: true, hotwords: [])
+            // A second run shows the warm speed, which is what each dictation gets.
+            var warm = try engine.transcribe(pcm, clean: true, hotwords: [])
+            warm.loadMs = first.loadMs
+            print(String(format: "cold: %d ms (model load %d ms)", first.elapsedMs, first.loadMs))
+            return warm
+        }
+        let text = DictationFormatter().format(r.text)
+        print(String(format: "audio: %.2f s, warm: %d ms, %.1fx real time", r.audioSeconds, r.elapsedMs,
+                     r.audioSeconds * 1000 / Double(max(r.elapsedMs, 1))))
+        print("raw: \(r.text)")
+        print("text: \(text)")
+        return text.isEmpty ? 1 : 0
+    }
+
+    private static func rateAddress() -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate,
+                                   mScope: kAudioObjectPropertyScopeGlobal,
+                                   mElement: kAudioObjectPropertyElementMain)
+    }
+
+    private static func setRate(_ id: AudioDeviceID, _ rate: Double) {
+        var addr = rateAddress()
+        var value = rate
+        AudioObjectSetPropertyData(id, &addr, 0, nil, UInt32(MemoryLayout<Double>.size), &value)
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+
+    private static func nominalRate(_ id: AudioDeviceID) -> Double {
+        var addr = rateAddress()
+        var value: Double = 0
+        var size = UInt32(MemoryLayout<Double>.size)
+        AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &value)
+        return value
     }
 
     static func readMono16k(_ url: URL) throws -> [Float] {
