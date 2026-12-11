@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -61,9 +61,16 @@ jobs:
           git checkout -q FETCH_HEAD
           git submodule update --init --recursive --depth 1
           cd ..
+          # CrispASR links OpenMP by the library's full path, which is the
+          # shared libomp.so that phones don't have. Point it at the NDK's
+          # static libomp.a instead so OpenMP is built into the engine.
+          LIBOMP=$(find "$NDK/toolchains/llvm/prebuilt/linux-x86_64/lib" -path '*aarch64*' -name libomp.a | head -n1)
+          test -n "$LIBOMP"
           cmake -S crispasr -B build-android \
             -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DOpenMP_omp_LIBRARY="$LIBOMP" \
             $ENGINE_FLAGS
+          grep -rho '[^ ]*libomp[^ ]*' build-android --include=link.txt | sort -u || true
           cmake --build build-android --target crispasr-cli -j"$(nproc)"
           BIN=$(find build-android -type f -name crispasr -perm -u+x | head -n1)
           test -n "$BIN"
@@ -71,12 +78,27 @@ jobs:
           "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o engine/libcrispasr.so "$BIN"
 
       - name: Check speech engine
+        shell: bash
         run: |
+          set -euo pipefail
           NDK="$ANDROID_NDK_LATEST_HOME"
           ls -la engine/libcrispasr.so
           file engine/libcrispasr.so || true
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so > dynamic.txt
+          grep NEEDED dynamic.txt > needed.txt || true
           echo "Libraries it needs:"
-          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so | grep NEEDED
+          cat needed.txt
+          # The engine always needs libc, so an empty list means the check broke.
+          if ! grep -q '\[libc\.so\]' needed.txt; then
+            echo "::error::Couldn't read the engine's library list"
+            exit 1
+          fi
+          # Android only provides these system libraries to apps. Anything else
+          # (libomp.so, libc++_shared.so) would stop the engine from starting.
+          if grep -v -E '\[(libc|libm|libdl|liblog|libandroid)\.so\]' needed.txt; then
+            echo "::error::The engine needs a library that phones don't have"
+            exit 1
+          fi
           mkdir -p app/src/main/jniLibs/arm64-v8a
           cp engine/libcrispasr.so app/src/main/jniLibs/arm64-v8a/libcrispasr.so
 
@@ -98,10 +120,23 @@ jobs:
           name: dictation-${{ github.run_number }}
           path: out/*.apk
 
+  publish:
+    # Only this job can write to the repo, and it never runs for pull requests.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dictation-${{ github.run_number }}
+          path: out
+
       - name: Publish build to the repo's Releases (private, like the repo)
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "build-${GITHUB_RUN_NUMBER}" out/*.apk \
             --target "$GITHUB_SHA" \
