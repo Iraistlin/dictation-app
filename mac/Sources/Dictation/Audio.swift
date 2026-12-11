@@ -77,15 +77,20 @@ enum Mics {
 /// Uses an Audio Queue rather than AVAudioEngine. The queue converts whatever the
 /// mic delivers (48 kHz built-in mic, 16 or 24 kHz Bluetooth headset in call mode)
 /// to 16 kHz itself, and it is opened on the exact device we pick. AVAudioEngine
-/// crashed when a Bluetooth headset changed the input's sample rate under it.
+/// failed, and could hang the app, when a Bluetooth headset changed the audio
+/// devices under it.
+///
+/// Every Core Audio call that can block runs on a background queue, never the
+/// main thread, so a stuck mic or headset can't freeze the menu or stop Quit.
 /// A fresh queue per recording, so the mic is only open while dictating.
 final class Recorder {
     enum RecorderError: LocalizedError {
-        case noMic, startFailed(String)
+        case noMic, startFailed(String), timedOut(String)
         var errorDescription: String? {
             switch self {
             case .noMic: return "No microphone found."
             case .startFailed(let why): return "The mic couldn't start (\(why))."
+            case .timedOut(let mic): return "\(mic) isn't responding. Pick another mic, or reconnect it."
             }
         }
     }
@@ -95,70 +100,75 @@ final class Recorder {
     /// The mic stopped by itself mid-recording (unplugged, headset turned off). Main thread.
     var onLost: (() -> Void)?
 
+    /// What the Audio Queue's callbacks hold. Retained by the queue until it is
+    /// disposed, and only weakly pointing back, so a late callback is always safe.
+    private final class Link {
+        weak var recorder: Recorder?
+        init(_ r: Recorder) { recorder = r }
+    }
+
+    private static let audio = DispatchQueue(label: "dictation.audio", qos: .userInitiated)
+    private static let startTimeout: TimeInterval = 3
+
     private let lock = NSLock()
     /// The running queue. Callbacks from any other queue (an earlier recording) are ignored.
     private var queue: AudioQueueRef?
-    private var stopping = false
     private var samples: [Float] = []
     private var peak: Float = 0
     private(set) var micName = ""
     private var lastLevelAt = Date.distantPast
+    /// Bumped by every start and stop; a start that finishes late sees it changed and backs out.
+    private var generation = 0
 
     private static let rate: Double = 16_000
     private static let framesPerBuffer: UInt32 = 1_600   // 0.1 s
 
     var isRecording: Bool { lock.lock(); defer { lock.unlock() }; return queue != nil }
 
-    deinit { stopQueue() }
+    deinit {
+        if let q = queue { Self.dispose(q) }
+    }
 
     func start(micUID: String) throws {
         stopQueue()
         guard let mic = Mics.resolve(uid: micUID) else { throw RecorderError.noMic }
         micName = mic.name
 
-        var format = AudioStreamBasicDescription(
-            mSampleRate: Self.rate,
-            mFormatID: kAudioFormatLinearPCM,
-            mFormatFlags: kLinearPCMFormatFlagIsFloat | kLinearPCMFormatFlagIsPacked,
-            mBytesPerPacket: 4, mFramesPerPacket: 1, mBytesPerFrame: 4,
-            mChannelsPerFrame: 1, mBitsPerChannel: 32, mReserved: 0)
-        let ctx = Unmanaged.passUnretained(self).toOpaque()
-        var newQueue: AudioQueueRef?
-        var status = AudioQueueNewInput(&format, Recorder.inputCallback, ctx, nil, nil, 0, &newQueue)
-        guard status == noErr, let q = newQueue else {
-            throw RecorderError.startFailed(Self.describe(status))
-        }
-
-        var uid: CFString = mic.uid as CFString
-        status = AudioQueueSetProperty(q, kAudioQueueProperty_CurrentDevice, &uid, UInt32(MemoryLayout<CFString>.size))
-        if status != noErr {
-            AudioQueueDispose(q, true)
-            throw RecorderError.startFailed("couldn't open \(mic.name): \(Self.describe(status))")
-        }
-        AudioQueueAddPropertyListener(q, kAudioQueueProperty_IsRunning, Recorder.runningListener, ctx)
-
-        for _ in 0..<4 {
-            var buf: AudioQueueBufferRef?
-            if AudioQueueAllocateBuffer(q, Self.framesPerBuffer * 4, &buf) == noErr, let b = buf {
-                AudioQueueEnqueueBuffer(q, b, 0, nil)
-            }
-        }
-
         lock.lock()
+        generation += 1
+        let gen = generation
         samples = []; samples.reserveCapacity(Int(Self.rate) * 60); peak = 0
-        stopping = false
-        queue = q
         lock.unlock()
 
-        status = AudioQueueStart(q, nil)
-        if status != noErr {
-            lock.lock(); queue = nil; lock.unlock()
-            AudioQueueDispose(q, true)
-            throw RecorderError.startFailed("\(mic.name): \(Self.describe(status))")
+        // Open the mic off the main thread and wait a little while for it. If the
+        // audio system is stuck, give up waiting; the late start cleans itself up.
+        let done = DispatchSemaphore(value: 0)
+        var outcome: Result<AudioQueueRef, RecorderError> = .failure(.timedOut(mic.name))
+        let link = Unmanaged.passRetained(Link(self))
+        Self.audio.async { [weak self] in
+            let r = Self.open(mic, link)
+            var keep = false
+            if case .success(let q) = r, let self {
+                self.lock.lock()
+                if self.generation == gen {
+                    self.queue = q
+                    keep = true
+                }
+                self.lock.unlock()
+            }
+            if !keep, case .success(let q) = r { Self.disposeNow(q) }
+            if case .failure = r { link.release() }
+            outcome = r
+            done.signal()
         }
+        if done.wait(timeout: .now() + Self.startTimeout) == .timedOut {
+            lock.lock(); generation += 1; lock.unlock()
+            throw RecorderError.timedOut(mic.name)
+        }
+        if case .failure(let e) = outcome { throw e }
     }
 
-    /// Stops and returns everything recorded.
+    /// Stops and returns everything recorded. Never waits on the audio system.
     func stop() -> [Float] {
         stopQueue()
         lock.lock(); defer { lock.unlock() }
@@ -173,31 +183,80 @@ final class Recorder {
     private func stopQueue() {
         lock.lock()
         let q = queue
-        stopping = true
+        queue = nil
+        generation += 1
         lock.unlock()
-        guard let q else { return }
+        if let q { Self.dispose(q) }
+    }
+
+    // MARK: Audio Queue plumbing (runs on the background queue)
+
+    private static func open(_ mic: Mic, _ link: Unmanaged<Link>) -> Result<AudioQueueRef, RecorderError> {
+        var format = AudioStreamBasicDescription(
+            mSampleRate: rate,
+            mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kLinearPCMFormatFlagIsFloat | kLinearPCMFormatFlagIsPacked,
+            mBytesPerPacket: 4, mFramesPerPacket: 1, mBytesPerFrame: 4,
+            mChannelsPerFrame: 1, mBitsPerChannel: 32, mReserved: 0)
+        let ctx = link.toOpaque()
+        var newQueue: AudioQueueRef?
+        var status = AudioQueueNewInput(&format, inputCallback, ctx, nil, nil, 0, &newQueue)
+        guard status == noErr, let q = newQueue else {
+            return .failure(.startFailed(describe(status)))
+        }
+        var uid: CFString = mic.uid as CFString
+        status = AudioQueueSetProperty(q, kAudioQueueProperty_CurrentDevice, &uid, UInt32(MemoryLayout<CFString>.size))
+        if status != noErr {
+            AudioQueueDispose(q, true)
+            return .failure(.startFailed("couldn't open \(mic.name): \(describe(status))"))
+        }
+        AudioQueueAddPropertyListener(q, kAudioQueueProperty_IsRunning, runningListener, ctx)
+        for _ in 0..<4 {
+            var buf: AudioQueueBufferRef?
+            if AudioQueueAllocateBuffer(q, framesPerBuffer * 4, &buf) == noErr, let b = buf {
+                AudioQueueEnqueueBuffer(q, b, 0, nil)
+            }
+        }
+        status = AudioQueueStart(q, nil)
+        if status != noErr {
+            AudioQueueDispose(q, true)
+            return .failure(.startFailed("\(mic.name): \(describe(status))"))
+        }
+        linkFor[q] = ctx
+        return .success(q)
+    }
+
+    /// Stops and frees a queue in the background, then lets go of its link.
+    private static func dispose(_ q: AudioQueueRef) {
+        audio.async { disposeNow(q) }
+    }
+
+    private static func disposeNow(_ q: AudioQueueRef) {
         // Synchronous: once these return, no more callbacks for this queue.
         AudioQueueStop(q, true)
         AudioQueueDispose(q, true)
-        lock.lock()
-        if queue == q { queue = nil }
-        lock.unlock()
+        if let ctx = linkFor.removeValue(forKey: q) { Unmanaged<Link>.fromOpaque(ctx).release() }
     }
+
+    /// Which link each live queue was given. Only touched on the audio queue.
+    private static var linkFor: [AudioQueueRef: UnsafeMutableRawPointer] = [:]
 
     private static let inputCallback: AudioQueueInputCallback = { ctx, q, buffer, _, _, _ in
         guard let ctx else { return }
-        let me = Unmanaged<Recorder>.fromOpaque(ctx).takeUnretainedValue()
+        let link = Unmanaged<Link>.fromOpaque(ctx).takeUnretainedValue()
+        guard let me = link.recorder else { return }
         me.handle(q, buffer)
     }
 
     private static let runningListener: AudioQueuePropertyListenerProc = { ctx, q, _ in
         guard let ctx else { return }
-        let me = Unmanaged<Recorder>.fromOpaque(ctx).takeUnretainedValue()
+        let link = Unmanaged<Link>.fromOpaque(ctx).takeUnretainedValue()
+        guard let me = link.recorder else { return }
         var running: UInt32 = 0
         var size = UInt32(MemoryLayout<UInt32>.size)
         guard AudioQueueGetProperty(q, kAudioQueueProperty_IsRunning, &running, &size) == noErr, running == 0 else { return }
         me.lock.lock()
-        let unexpected = me.queue == q && !me.stopping
+        let unexpected = me.queue == q
         me.lock.unlock()
         if unexpected {
             DispatchQueue.main.async { [weak me] in me?.onLost?() }
@@ -219,7 +278,7 @@ final class Recorder {
         }
 
         lock.lock()
-        let current = queue == q && !stopping
+        let current = queue == q
         if current && n > 0 {
             samples.append(contentsOf: chunk)
             peak = max(peak, localPeak)

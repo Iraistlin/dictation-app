@@ -84,7 +84,6 @@ jobs:
       - name: Record through a virtual headset mic and transcribe it
         # Plays the sample into BlackHole (a virtual audio device) set to a Bluetooth
         # headset's call-mode rates, and records it with the app's own recorder.
-        continue-on-error: true
         run: |
           set -x
           brew install --quiet blackhole-2ch switchaudio-osx
@@ -104,7 +103,7 @@ jobs:
             sleep 3
             afplay "$RUNNER_TEMP/crispasr/samples/jfk.wav"
             wait $pid || status=1
-            grep -E "^(mic|recorded|cold|audio|text):|heard nothing|failed|no mic" "mic-$rate.txt"
+            grep -E "^(mic|recorded|cold|audio|text|15 quick)|heard nothing|failed|no mic|responding" "mic-$rate.txt"
             grep -qi "ask not what your country" "mic-$rate.txt" || status=1
           done
           exit $status

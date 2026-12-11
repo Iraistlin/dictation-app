@@ -25,6 +25,15 @@ enum SelfCheck {
         if let rate { setRate(mic.id, rate) }
         print("mic: \(mic.name) at \(Int(nominalRate(mic.id))) Hz")
         let rec = Recorder()
+        // Quick start/stop cycles first, like tapping the key, to shake out
+        // teardown races. None of them may crash or hang.
+        let t0 = Date()
+        for _ in 0..<15 {
+            try? rec.start(micUID: mic.uid)
+            Thread.sleep(forTimeInterval: 0.05)
+            _ = rec.stop()
+        }
+        print(String(format: "15 quick start/stop cycles: %.2f s", Date().timeIntervalSince(t0)))
         do {
             try rec.start(micUID: mic.uid)
         } catch {

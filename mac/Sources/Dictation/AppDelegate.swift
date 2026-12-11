@@ -57,6 +57,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Menu
 
+    /// Quit always works: if anything holds up a normal quit for more than a
+    /// moment (a stuck mic, a model still loading), exit anyway.
+    @objc func quit() {
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { exit(0) }
+        NSApp.terminate(nil)
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let s = AppSettings.shared
@@ -94,7 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "Open Dictation…", action: #selector(openWindow), keyEquivalent: ",").target = self
-        menu.addItem(withTitle: "Quit Dictation", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Dictation", action: #selector(quit), keyEquivalent: "q").target = self
     }
 
     @objc private func toggleDictation() { dictator.toggleFromMenu() }
