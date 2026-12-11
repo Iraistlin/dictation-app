@@ -1,0 +1,133 @@
+name: Build Mac app
+
+on:
+  push:
+    # mac-app is the Mac app's working branch; its builds go up as test builds.
+    branches: [main, mac-app]
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+  pull_request:
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same CrispASR commit as the phone build (CRISPASR_SHA in build.yml). Move them together.
+  CRISPASR_SHA: 54f973f9df62128a8363cc9e386e20f76be90320
+  MODEL_URL: https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test text cleanup (Swift port of textcore)
+        run: swift test --package-path mac
+
+      - name: Get CrispASR source
+        run: |
+          set -eux
+          git init -q "$RUNNER_TEMP/crispasr"
+          cd "$RUNNER_TEMP/crispasr"
+          git remote add origin https://github.com/CrispStrobe/CrispASR
+          git fetch -q --depth 1 origin "$CRISPASR_SHA"
+          git checkout -q FETCH_HEAD
+
+      - name: Cache speech engine
+        id: engine-cache
+        uses: actions/cache@v4
+        with:
+          path: engine-mac
+          key: engine-mac-${{ env.CRISPASR_SHA }}-${{ hashFiles('mac/scripts/build-engine.sh') }}
+
+      - name: Build speech engine (Metal)
+        if: steps.engine-cache.outputs.cache-hit != 'true'
+        run: |
+          set -eux
+          cd "$RUNNER_TEMP/crispasr"
+          git submodule update --init --recursive --depth 1
+          cd "$GITHUB_WORKSPACE"
+          bash mac/scripts/build-engine.sh "$RUNNER_TEMP/crispasr" engine-mac
+
+      - name: Build the app
+        run: |
+          set -eux
+          swift build --package-path mac -c release --arch arm64 --product Dictation
+          echo "BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation" >> "$GITHUB_ENV"
+
+      - name: Cache speech model
+        uses: actions/cache@v4
+        with:
+          path: model
+          key: model-cohere-transcribe-2-nano-q8_0
+
+      - name: Check the engine, model and cleanup work together
+        run: |
+          set -eux
+          mkdir -p model
+          if [ ! -s model/nano-q8_0.gguf ]; then
+            curl -fL --retry 3 -o model/nano-q8_0.gguf "$MODEL_URL"
+          fi
+          ls -la model
+          DICTATION_ENGINE_DIR="$GITHUB_WORKSPACE/engine-mac" \
+          DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
+            "$BIN" --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | tee check.txt
+          grep -qi "ask not what your country can do for you" check.txt
+
+      - name: Put the app together and sign it
+        run: bash mac/scripts/bundle.sh "$BIN" engine-mac "$GITHUB_RUN_NUMBER" out
+
+      - name: Check the finished app runs its engine
+        run: |
+          set -eux
+          DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
+            out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dictation-mac-${{ github.run_number }}
+          path: out/Dictation-mac-*.zip
+
+  publish:
+    # Only this job can write to the repo, and it never runs for pull requests.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dictation-mac-${{ github.run_number }}
+          path: out
+
+      - name: Publish to the repo's Releases (private, like the repo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<EOF
+          Dictation for Mac (Apple silicon, macOS 13 or later). Built from ${GITHUB_SHA::7}.
+
+          1. Download Dictation-mac-${GITHUB_RUN_NUMBER}.zip, open it, and drag Dictation into Applications.
+          2. Open it. The first time, macOS blocks it because it isn't from the App Store. Go to System Settings > Privacy & Security, scroll down, and click Open Anyway.
+          3. In the Dictation window: download the speech model, allow the microphone, and turn on Accessibility.
+          4. Hold Right Option and talk.
+          EOF
+          EXTRA=()
+          TITLE="Mac build ${GITHUB_RUN_NUMBER}"
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            EXTRA=(--prerelease)
+            TITLE="Mac test build ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          fi
+          gh release create "mac-build-${GITHUB_RUN_NUMBER}" out/*.zip \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes-file notes.md "${EXTRA[@]}"

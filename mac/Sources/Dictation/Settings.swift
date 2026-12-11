@@ -1,0 +1,115 @@
+import AppKit
+import Combine
+
+/// The key that starts dictation. Each is a single modifier key, which can be
+/// held to talk without typing anything.
+enum HotkeyChoice: String, CaseIterable, Identifiable {
+    case rightOption, rightCommand, fn
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .rightOption: return "Right Option (⌥)"
+        case .rightCommand: return "Right Command (⌘)"
+        case .fn: return "Globe / Fn"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .rightOption: return "Right Option"
+        case .rightCommand: return "Right Command"
+        case .fn: return "Fn"
+        }
+    }
+
+    /// Virtual key code of the key itself, as flagsChanged events report it.
+    var keyCode: UInt16 {
+        switch self {
+        case .rightOption: return 61
+        case .rightCommand: return 54
+        case .fn: return 63
+        }
+    }
+
+    var flag: NSEvent.ModifierFlags {
+        switch self {
+        case .rightOption: return .option
+        case .rightCommand: return .command
+        case .fn: return .function
+        }
+    }
+}
+
+/// Everything the user can change, saved in UserDefaults.
+final class AppSettings: ObservableObject {
+    static let shared = AppSettings()
+    private let d = UserDefaults.standard
+
+    @Published var hotkey: HotkeyChoice { didSet { d.set(hotkey.rawValue, forKey: "hotkey") } }
+    /// Core Audio UID of the chosen microphone; empty means the system default.
+    @Published var micUID: String { didSet { d.set(micUID, forKey: "micUID") } }
+    @Published var voiceCommands: Bool { didSet { d.set(voiceCommands, forKey: "voiceCommands") } }
+    @Published var cleanMode: Bool { didSet { d.set(cleanMode, forKey: "cleanMode") } }
+    @Published var restoreClipboard: Bool { didSet { d.set(restoreClipboard, forKey: "restoreClipboard") } }
+    @Published var smartSpacing: Bool { didSet { d.set(smartSpacing, forKey: "smartSpacing") } }
+    @Published var playSounds: Bool { didSet { d.set(playSounds, forKey: "playSounds") } }
+    /// Names and terms, separated by commas or new lines. "heard = written" fixes a word it keeps mishearing.
+    @Published var words: String { didSet { d.set(words, forKey: "words") } }
+    @Published var setupDone: Bool { didSet { d.set(setupDone, forKey: "setupDone") } }
+
+    private init() {
+        d.register(defaults: [
+            "hotkey": HotkeyChoice.rightOption.rawValue,
+            "micUID": "",
+            "voiceCommands": true,
+            "cleanMode": true,
+            "restoreClipboard": true,
+            "smartSpacing": true,
+            "playSounds": true,
+            "words": "",
+            "setupDone": false,
+        ])
+        hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
+        micUID = d.string(forKey: "micUID") ?? ""
+        voiceCommands = d.bool(forKey: "voiceCommands")
+        cleanMode = d.bool(forKey: "cleanMode")
+        restoreClipboard = d.bool(forKey: "restoreClipboard")
+        smartSpacing = d.bool(forKey: "smartSpacing")
+        playSounds = d.bool(forKey: "playSounds")
+        words = d.string(forKey: "words") ?? ""
+        setupDone = d.bool(forKey: "setupDone")
+    }
+
+    /// The word list as the formatter and the engine need it.
+    var wordList: WordList { WordList.parse(words) }
+}
+
+/// Parsed "Your words": hotwords nudge the model, replacements fix the text after.
+struct WordList {
+    var hotwords: [String] = []
+    var replacements: [String: String] = [:]
+
+    static func parse(_ raw: String) -> WordList {
+        var out = WordList()
+        let entries = raw
+            .split(whereSeparator: { $0 == "," || $0 == "\n" })
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        for e in entries {
+            if let eq = e.firstIndex(of: "=") {
+                let heard = e[..<eq].trimmingCharacters(in: .whitespaces)
+                let written = e[e.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+                guard !heard.isEmpty, !written.isEmpty else { continue }
+                out.replacements[heard.lowercased()] = written
+                out.hotwords.append(written)
+            } else {
+                // "Avicenna" also fixes "avicenna" written in lower case.
+                out.replacements[e.lowercased()] = e
+                out.hotwords.append(e)
+            }
+        }
+        return out
+    }
+}

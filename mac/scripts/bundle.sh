@@ -1,0 +1,54 @@
+#!/bin/bash
+# Puts Dictation.app together and signs it.
+# Usage: bundle.sh <swift binary> <engine dir> <build number> <out dir>
+# Signing uses the self-signed certificate in mac/signing so that every build
+# has the same identity, and macOS keeps the Microphone and Accessibility
+# permissions across updates.
+set -euo pipefail
+BIN=$1
+ENGINE=$2
+BUILD_NO=$3
+OUT=$4
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+APP="$OUT/Dictation.app"
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
+cp "$BIN" "$APP/Contents/MacOS/Dictation"
+cp "$ENGINE"/*.dylib "$APP/Contents/Frameworks/"
+sed "s/__BUILD__/$BUILD_NO/" "$HERE/Support/Info.plist" > "$APP/Contents/Info.plist"
+plutil -lint "$APP/Contents/Info.plist"
+
+# App icon from the 1024 px PNG.
+ICONSET=$(mktemp -d)/AppIcon.iconset
+mkdir -p "$ICONSET"
+for s in 16 32 128 256 512; do
+  sips -z $s $s "$HERE/Support/AppIcon.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s*2)) $((s*2)) "$HERE/Support/AppIcon.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
+# A throwaway keychain holding the signing certificate.
+KC="$RUNNER_TEMP/dictation-signing.keychain-db"
+KCPASS=$(uuidgen)
+security create-keychain -p "$KCPASS" "$KC"
+security set-keychain-settings -lut 3600 "$KC"
+security unlock-keychain -p "$KCPASS" "$KC"
+security import "$HERE/signing/dictation-selfsigned.p12" -k "$KC" -P dictation -T /usr/bin/codesign
+security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
+security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+IDENTITY=$(security find-identity -p codesigning "$KC" | awk '/Dictation Self-Signed/ {print $2; exit}')
+test -n "$IDENTITY"
+echo "Signing with $IDENTITY"
+
+for f in "$APP"/Contents/Frameworks/*.dylib; do
+  codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" "$f"
+done
+codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" --identifier app.dictation.mac "$APP"
+codesign --verify --deep --strict --verbose=2 "$APP"
+codesign -d -r- "$APP"
+
+security delete-keychain "$KC" || true
+
+(cd "$OUT" && ditto -c -k --sequesterRsrc --keepParent Dictation.app "Dictation-mac-$BUILD_NO.zip")
+ls -la "$OUT"

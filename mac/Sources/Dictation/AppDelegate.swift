@@ -1,0 +1,162 @@
+import AppKit
+import AVFoundation
+import Combine
+import ServiceManagement
+import SwiftUI
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    let dictator = Dictator()
+    private var statusItem: NSStatusItem!
+    private var window: NSWindow?
+    private var bag = Set<AnyCancellable>()
+    private var trustTimer: Timer?
+    private var wasTrusted = Inserter.hasAccessibility
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        setIcon(recording: false)
+        let menu = NSMenu()
+        menu.delegate = self
+        statusItem.menu = menu
+
+        dictator.startHotkey()
+        AppSettings.shared.$hotkey.dropFirst().sink { [weak self] _ in
+            DispatchQueue.main.async { self?.dictator.startHotkey() }
+        }.store(in: &bag)
+        dictator.$phase.sink { [weak self] p in
+            if case .recording = p { self?.setIcon(recording: true) } else { self?.setIcon(recording: false) }
+        }.store(in: &bag)
+
+        // Key monitors only start working once Accessibility is on; restart them when it flips.
+        trustTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            guard let self = self else { return }
+            let now = Inserter.hasAccessibility
+            if now && !self.wasTrusted { self.dictator.startHotkey() }
+            self.wasTrusted = now
+        }
+
+        if ModelStore.shared.hasModel { Engine.shared.preload() }
+        if !AppSettings.shared.setupDone || !ModelStore.shared.hasModel || !Inserter.hasAccessibility {
+            showMainWindow()
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMainWindow()
+        return true
+    }
+
+    private func setIcon(recording: Bool) {
+        let name = recording ? "mic.fill" : "mic"
+        let img = NSImage(systemSymbolName: name, accessibilityDescription: "Dictation")
+        img?.isTemplate = true
+        statusItem?.button?.image = img
+        statusItem?.button?.contentTintColor = recording ? .systemRed : nil
+    }
+
+    // MARK: Menu
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        let s = AppSettings.shared
+        let recording: Bool = { if case .recording = dictator.phase { return true }; return false }()
+        let hint = NSMenuItem(title: "Hold \(s.hotkey.shortLabel) to dictate", action: nil, keyEquivalent: "")
+        hint.isEnabled = false
+        menu.addItem(hint)
+        menu.addItem(withTitle: recording ? "Finish dictation" : "Start dictation", action: #selector(toggleDictation), keyEquivalent: "")
+            .target = self
+        menu.addItem(.separator())
+
+        let micMenu = NSMenu()
+        let def = NSMenuItem(title: "System default" + (Mics.defaultInput().map { " (\($0.name))" } ?? ""),
+                             action: #selector(pickMic(_:)), keyEquivalent: "")
+        def.target = self
+        def.representedObject = ""
+        def.state = s.micUID.isEmpty ? .on : .off
+        micMenu.addItem(def)
+        for m in Mics.all() {
+            let item = NSMenuItem(title: m.name, action: #selector(pickMic(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = m.uid
+            item.state = s.micUID == m.uid ? .on : .off
+            micMenu.addItem(item)
+        }
+        let micItem = NSMenuItem(title: "Microphone", action: nil, keyEquivalent: "")
+        micItem.submenu = micMenu
+        menu.addItem(micItem)
+
+        if let last = History.shared.entries.first {
+            let preview = last.text.count > 40 ? String(last.text.prefix(40)) + "…" : last.text
+            let item = NSMenuItem(title: "Copy last: \(preview)", action: #selector(copyLast), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Open Dictation…", action: #selector(openWindow), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "Quit Dictation", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    }
+
+    @objc private func toggleDictation() { dictator.toggleFromMenu() }
+    @objc private func openWindow() { showMainWindow() }
+
+    @objc private func pickMic(_ sender: NSMenuItem) {
+        AppSettings.shared.micUID = (sender.representedObject as? String) ?? ""
+    }
+
+    @objc private func copyLast() {
+        if let t = History.shared.entries.first?.text { Inserter.setClipboard(t, transient: false) }
+    }
+
+    // MARK: Window
+
+    func showMainWindow() {
+        if window == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 560),
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                             backing: .buffered, defer: false)
+            w.title = "Dictation"
+            w.isReleasedWhenClosed = false
+            w.center()
+            w.contentView = NSHostingView(rootView: MainView()
+                .environmentObject(dictator)
+                .environmentObject(AppSettings.shared)
+                .environmentObject(ModelStore.shared)
+                .environmentObject(History.shared))
+            w.setFrameAutosaveName("DictationMain")
+            window = w
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+}
+
+/// Permission checks and the System Settings pages that turn them on.
+enum Permissions {
+    static var micStatus: AVAuthorizationStatus { AVCaptureDevice.authorizationStatus(for: .audio) }
+
+    static func requestMic(_ done: @escaping (Bool) -> Void) {
+        AVCaptureDevice.requestAccess(for: .audio) { ok in DispatchQueue.main.async { done(ok) } }
+    }
+
+    static func openMicSettings() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+    }
+
+    static func openAccessibilitySettings() {
+        Inserter.promptForAccessibility()
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+    }
+
+    private static func open(_ s: String) {
+        if let u = URL(string: s) { NSWorkspace.shared.open(u) }
+    }
+}
+
+/// Opening at login, through macOS's own login items list.
+enum LoginItem {
+    static var isOn: Bool { SMAppService.mainApp.status == .enabled }
+
+    static func set(_ on: Bool) throws {
+        if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+    }
+}

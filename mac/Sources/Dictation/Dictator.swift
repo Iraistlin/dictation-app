@@ -1,0 +1,236 @@
+import AppKit
+import DictationText
+
+/// The dictation flow: key down, record, key up, transcribe, clean up, paste.
+///
+/// - Hold the key to talk, let go to finish.
+/// - Double-tap it to talk hands-free, then tap it again to finish.
+/// - Esc cancels. Pressing another key while holding it (Option+E) cancels too,
+///   so normal Option shortcuts keep working.
+final class Dictator: ObservableObject {
+    enum Phase: Equatable {
+        case idle
+        case recording(handsFree: Bool)
+        case working
+    }
+
+    @Published private(set) var phase: Phase = .idle
+    /// The latest finished text, for the main window.
+    @Published private(set) var lastText = ""
+    @Published private(set) var lastDetails = ""
+
+    let pill = PillPanel()
+    private let recorder = Recorder()
+    private let hotkey = Hotkey()
+    private let settings = AppSettings.shared
+
+    private var pressedAt = Date.distantPast
+    private var lastShortTapAt = Date.distantPast
+    /// Where the text goes: the app that was in front when dictation started.
+    private var targetApp: NSRunningApplication?
+    /// When true the text goes into the main window instead of another app.
+    private var intoWindow: ((String) -> Void)?
+
+    private let tapMax: TimeInterval = 0.3
+    private let doubleTapGap: TimeInterval = 0.45
+    private let minSeconds = 0.3
+
+    static var lastRecordingURL: URL { ModelStore.supportDir.appendingPathComponent("last-recording.wav") }
+
+    init() {
+        recorder.onLevel = { [weak self] l in self?.pill.model.push(l) }
+        hotkey.onPress = { [weak self] in self?.keyDown() }
+        hotkey.onRelease = { [weak self] in self?.keyUp() }
+        hotkey.onChord = { [weak self] in self?.chord() }
+        hotkey.onEscape = { [weak self] in self?.cancel(reason: nil) }
+    }
+
+    func startHotkey() {
+        hotkey.start(settings.hotkey)
+        pill.model.hotkeyName = settings.hotkey.shortLabel
+    }
+
+    func stopHotkey() { hotkey.stop() }
+
+    // MARK: Key handling
+
+    private func keyDown() {
+        let now = Date()
+        switch phase {
+        case .idle:
+            let handsFree = now.timeIntervalSince(lastShortTapAt) < doubleTapGap
+            pressedAt = now
+            begin(handsFree: handsFree)
+        case .recording(handsFree: true):
+            finish()
+        case .recording(handsFree: false), .working:
+            break
+        }
+    }
+
+    private func keyUp() {
+        guard case .recording(handsFree: false) = phase else { return }
+        let held = Date().timeIntervalSince(pressedAt)
+        if held < tapMax {
+            // A quick tap: maybe the first half of a double-tap. Drop the scrap of audio.
+            lastShortTapAt = Date()
+            cancel(reason: nil)
+        } else {
+            finish()
+        }
+    }
+
+    private func chord() {
+        if case .recording(handsFree: false) = phase { cancel(reason: nil) }
+    }
+
+    // MARK: Public controls (menu bar and main window)
+
+    /// Starts or finishes a dictation without the key, typing into the app in front.
+    func toggleFromMenu() {
+        switch phase {
+        case .idle: begin(handsFree: true)
+        case .recording: finish()
+        case .working: break
+        }
+    }
+
+    /// Dictates into the main window: `deliver` gets the finished text.
+    func toggleIntoWindow(_ deliver: @escaping (String) -> Void) {
+        switch phase {
+        case .idle:
+            begin(handsFree: true)
+            intoWindow = deliver
+        case .recording: finish()
+        case .working: break
+        }
+    }
+
+    func cancel(reason: String?) {
+        guard case .recording = phase else { return }
+        _ = recorder.stop()
+        phase = .idle
+        intoWindow = nil
+        pill.model.resetLevels()
+        if let r = reason { pill.show(.message(r, isError: true), autoHideAfter: 3) } else { pill.show(.hidden) }
+    }
+
+    // MARK: Flow
+
+    private func begin(handsFree: Bool) {
+        guard ModelStore.shared.hasModel else {
+            pill.show(.message("Download the speech model first, in the Dictation window", isError: true), autoHideAfter: 4)
+            (NSApp.delegate as? AppDelegate)?.showMainWindow()
+            return
+        }
+        targetApp = NSWorkspace.shared.frontmostApplication
+        intoWindow = nil
+        do {
+            try recorder.start(micUID: settings.micUID)
+        } catch {
+            pill.show(.message(error.localizedDescription, isError: true), autoHideAfter: 4)
+            return
+        }
+        phase = .recording(handsFree: handsFree)
+        pill.model.resetLevels()
+        pill.model.micName = recorder.micName
+        pill.model.hotkeyName = settings.hotkey.shortLabel
+        pill.show(.listening(handsFree: handsFree))
+        if settings.playSounds { NSSound(named: "Pop")?.play() }
+        // Load the model while the user talks, if it was unloaded.
+        Engine.shared.preload()
+    }
+
+    private func finish() {
+        guard case .recording = phase else { return }
+        let samples = recorder.stop()
+        let peak = recorder.peakLevel
+        let deliver = intoWindow
+        intoWindow = nil
+        pill.model.resetLevels()
+        try? Wav.write(samples, to: Self.lastRecordingURL)
+
+        let seconds = Double(samples.count) / 16_000
+        if seconds < minSeconds {
+            phase = .idle
+            pill.show(.hidden)
+            return
+        }
+        if peak < 0.003 {
+            phase = .idle
+            pill.show(.message("The mic heard nothing. Check \(recorder.micName) in Settings.", isError: true), autoHideAfter: 4)
+            return
+        }
+
+        phase = .working
+        pill.show(.working)
+        if settings.playSounds { NSSound(named: "Tink")?.play() }
+
+        let words = settings.wordList
+        let clean = settings.cleanMode
+        let formatter = DictationFormatter(config: .init(
+            voiceCommands: settings.voiceCommands,
+            replacements: words.replacements))
+        let engine = Engine.shared
+        engine.queue.async { [weak self] in
+            let outcome: Swift.Result<Engine.Result, Error> = Swift.Result {
+                try engine.transcribe(samples, clean: clean, hotwords: words.hotwords)
+            }
+            DispatchQueue.main.async {
+                self?.deliver(outcome, formatter: formatter, into: deliver)
+            }
+        }
+    }
+
+    private func deliver(_ outcome: Swift.Result<Engine.Result, Error>,
+                         formatter: DictationFormatter,
+                         into window: ((String) -> Void)?) {
+        phase = .idle
+        switch outcome {
+        case .failure(let error):
+            pill.show(.message(error.localizedDescription, isError: true), autoHideAfter: 5)
+        case .success(let r):
+            let text = formatter.format(r.text)
+            lastDetails = String(format: "%.1f s of audio in %.2f s%@", r.audioSeconds, Double(r.elapsedMs) / 1000,
+                                 r.loadMs > 0 ? String(format: " (plus %.1f s to load the model)", Double(r.loadMs) / 1000) : "")
+            guard !text.isEmpty else {
+                pill.show(.message("Didn't catch any words", isError: true), autoHideAfter: 3)
+                return
+            }
+            lastText = text
+            History.shared.add(HistoryEntry(date: Date(), text: text, raw: r.text,
+                                            appName: window == nil ? targetApp?.localizedName : "Dictation",
+                                            audioSeconds: r.audioSeconds, elapsedMs: r.elapsedMs))
+            if let window = window {
+                window(text)
+                pill.show(.hidden)
+                return
+            }
+            paste(text)
+        }
+    }
+
+    /// Waits for the dictation key to be let go, then pastes into the app that was in front.
+    private func paste(_ text: String, attempt: Int = 0) {
+        if hotkey.isDown && attempt < 50 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.paste(text, attempt: attempt + 1) }
+            return
+        }
+        // If focus moved (for example to the Dictation window), bring the original app back first.
+        if attempt < 100, let app = targetApp, !app.isTerminated,
+           app.processIdentifier != NSWorkspace.shared.frontmostApplication?.processIdentifier {
+            if attempt < 51 { app.activate(options: []) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.paste(text, attempt: max(attempt, 51) + 1) }
+            return
+        }
+        let outcome = Inserter.insert(text, restoreClipboard: settings.restoreClipboard, smartSpacing: settings.smartSpacing)
+        switch outcome {
+        case .pasted:
+            pill.show(.hidden)
+        case .pastedAndCopied:
+            pill.show(.message("Pasted, and it's on your clipboard too", isError: false), autoHideAfter: 2)
+        case .copied:
+            pill.show(.message("Copied. Turn on Accessibility for Dictation to paste it for you.", isError: true), autoHideAfter: 4)
+        }
+    }
+}

@@ -12,3 +12,9 @@ app/src/main/jniLibs/
 graphify-out/cache/
 graphify-out/.graphify_*
 graphify-out/manifest.json
+
+# Mac app build output
+mac/.build/
+/engine-mac/
+/model/
+/out/
