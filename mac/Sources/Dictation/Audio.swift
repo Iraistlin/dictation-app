@@ -88,8 +88,10 @@ final class Recorder {
     var onLevel: ((Float) -> Void)?
 
     private var engine: AVAudioEngine?
-    private var converter: AVAudioConverter?
     private let lock = NSLock()
+    /// Bumped on every start and stop, so a tap callback still running from an
+    /// earlier recording can't add its audio to the next one.
+    private var session = 0
     private var samples: [Float] = []
     private var peak: Float = 0
     private(set) var micName = ""
@@ -103,14 +105,23 @@ final class Recorder {
         stopEngine()
         guard let mic = Mics.resolve(uid: micUID) else { throw RecorderError.noMic }
         micName = mic.name
-        lock.lock(); samples = []; samples.reserveCapacity(16_000 * 60); peak = 0; lock.unlock()
+        lock.lock()
+        session += 1
+        let id = session
+        samples = []; samples.reserveCapacity(16_000 * 60); peak = 0
+        lock.unlock()
 
         let e = AVAudioEngine()
         let input = e.inputNode
+        var switched = false
         if let unit = input.audioUnit {
             var dev = mic.id
-            AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
-                                 &dev, UInt32(MemoryLayout<AudioDeviceID>.size))
+            switched = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
+                                            &dev, UInt32(MemoryLayout<AudioDeviceID>.size)) == noErr
+        }
+        if !switched {
+            // The engine stays on the system default mic; say so rather than show the wrong name.
+            micName = Mics.defaultInput()?.name ?? "default mic"
         }
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
@@ -119,9 +130,8 @@ final class Recorder {
         guard let conv = AVAudioConverter(from: format, to: target) else {
             throw RecorderError.startFailed("can't convert \(Int(format.sampleRate)) Hz audio")
         }
-        converter = conv
         input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
-            self?.handle(buffer)
+            self?.handle(buffer, conv, id)
         }
         e.prepare()
         do {
@@ -146,15 +156,17 @@ final class Recorder {
     var peakLevel: Float { lock.lock(); defer { lock.unlock() }; return peak }
 
     private func stopEngine() {
-        guard let e = engine else { return }
-        e.inputNode.removeTap(onBus: 0)
-        e.stop()
-        engine = nil
-        converter = nil
+        if let e = engine {
+            e.inputNode.removeTap(onBus: 0)
+            e.stop()
+            engine = nil
+        }
+        // After the engine stops, so audio already in flight still counts.
+        lock.lock(); session += 1; lock.unlock()
     }
 
-    private func handle(_ buffer: AVAudioPCMBuffer) {
-        guard let conv = converter else { return }
+    /// Runs on the audio thread. Each recording has its own converter, captured by its tap.
+    private func handle(_ buffer: AVAudioPCMBuffer, _ conv: AVAudioConverter, _ id: Int) {
         let ratio = target.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
         guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
@@ -180,6 +192,7 @@ final class Recorder {
             localPeak = max(localPeak, abs(v))
         }
         lock.lock()
+        guard id == session else { lock.unlock(); return }
         samples.append(contentsOf: chunk)
         peak = max(peak, localPeak)
         lock.unlock()

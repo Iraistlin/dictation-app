@@ -40,6 +40,16 @@ enum HotkeyChoice: String, CaseIterable, Identifiable {
         case .fn: return .function
         }
     }
+
+    /// Bit in the raw modifier flags for this exact key, so holding the left-hand
+    /// twin (say Left Option) doesn't keep the right-hand key "down".
+    var deviceMask: UInt {
+        switch self {
+        case .rightOption: return 0x40   // NX_DEVICERALTKEYMASK
+        case .rightCommand: return 0x10  // NX_DEVICERCMDKEYMASK
+        case .fn: return NSEvent.ModifierFlags.function.rawValue
+        }
+    }
 }
 
 /// Everything the user can change, saved in UserDefaults.

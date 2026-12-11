@@ -47,7 +47,7 @@ final class Hotkey {
                 if isDown { onChord?() }
                 return
             }
-            let down = e.modifierFlags.contains(choice.flag)
+            let down = e.modifierFlags.rawValue & choice.deviceMask != 0
             if down && !isDown {
                 isDown = true
                 onPress?()
