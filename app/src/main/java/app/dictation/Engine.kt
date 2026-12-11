@@ -108,6 +108,9 @@ class Engine(private val context: Context) {
         hotwords: List<String> = emptyList(),
         threads: Int = 6,
     ): Result {
+        val txtBase = File(context.cacheDir, "transcript")
+        val txtFile = File(context.cacheDir, "transcript.txt")
+        txtFile.delete()
         val cmd = mutableListOf(
             binary.absolutePath,
             "-m", modelFile.absolutePath,
@@ -116,6 +119,9 @@ class Engine(private val context: Context) {
             "-t", threads.toString(),
             "--transcript-mode", if (clean) "clean" else "verbatim",
             "--no-timestamps",
+            // Also write the transcript to a file, so reading it doesn't
+            // depend on how the engine formats its screen output.
+            "-otxt", "-of", txtBase.absolutePath,
         )
         if (hotwords.isNotEmpty()) {
             cmd += listOf("--hotwords", hotwords.joinToString(","))
@@ -151,11 +157,14 @@ class Engine(private val context: Context) {
         if (proc.exitValue() != 0) {
             throw IllegalStateException("Engine exited with ${proc.exitValue()}:\n" + err.takeLast(1500))
         }
-        val text = out.lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("crispasr:") }
+        val fromFile = if (txtFile.exists()) txtFile.readText() else ""
+        val source = fromFile.ifBlank { out }
+        val text = source.lines()
+            .map { it.trim().replace(Regex("^\\[[^\\]]*\\]\\s*"), "") }
+            .filter { it.isNotEmpty() && !it.startsWith("crispasr") }
             .joinToString(" ")
-            .replace(Regex("^\\[[^\\]]*\\]\\s*"), "")
-        return Result(text, audioSeconds, elapsed, err.takeLast(3000))
+        val log = "exit 0, text file ${if (txtFile.exists()) "written" else "missing"}\n" +
+            "stdout:\n" + out.takeLast(1500) + "\nstderr:\n" + err.takeLast(3000)
+        return Result(text, audioSeconds, elapsed, log)
     }
 }

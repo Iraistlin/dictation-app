@@ -50,6 +50,11 @@ android {
         jniLibs { useLegacyPackaging = true }
     }
 
+    // Lets the screenshot test draw the real screens on the build machine.
+    testOptions {
+        unitTests { isIncludeAndroidResources = true }
+    }
+
     lint {
         abortOnError = false
         checkReleaseBuilds = false
@@ -62,4 +67,6 @@ kotlin {
 
 dependencies {
     implementation(project(":textcore"))
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
