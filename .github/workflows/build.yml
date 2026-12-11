@@ -29,6 +29,7 @@ env:
     -DGGML_OPENMP=OFF
     -DGGML_NATIVE=OFF
     -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+i8mm+fp16
+    -DCMAKE_EXE_LINKER_FLAGS=-static-openmp
 
 jobs:
   build:
@@ -76,7 +77,13 @@ jobs:
           ls -la engine/libcrispasr.so
           file engine/libcrispasr.so || true
           echo "Libraries it needs:"
-          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so | grep NEEDED
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so | grep NEEDED | tee needed.txt
+          # Android only provides these system libraries to apps. Anything else
+          # (libomp.so, libc++_shared.so) would stop the engine from starting.
+          if grep -v -E '\[(libc|libm|libdl|liblog|libandroid)\.so\]' needed.txt; then
+            echo "::error::The engine needs a library that phones don't have"
+            exit 1
+          fi
           mkdir -p app/src/main/jniLibs/arm64-v8a
           cp engine/libcrispasr.so app/src/main/jniLibs/arm64-v8a/libcrispasr.so
 
