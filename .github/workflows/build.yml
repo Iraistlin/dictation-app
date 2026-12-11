@@ -29,7 +29,6 @@ env:
     -DGGML_OPENMP=OFF
     -DGGML_NATIVE=OFF
     -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+i8mm+fp16
-    -DCMAKE_EXE_LINKER_FLAGS=-static-openmp
 
 jobs:
   build:
@@ -62,9 +61,16 @@ jobs:
           git checkout -q FETCH_HEAD
           git submodule update --init --recursive --depth 1
           cd ..
+          # CrispASR links OpenMP by the library's full path, which is the
+          # shared libomp.so that phones don't have. Point it at the NDK's
+          # static libomp.a instead so OpenMP is built into the engine.
+          LIBOMP=$(find "$NDK/toolchains/llvm/prebuilt/linux-x86_64/lib" -path '*aarch64*' -name libomp.a | head -n1)
+          test -n "$LIBOMP"
           cmake -S crispasr -B build-android \
             -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DOpenMP_omp_LIBRARY="$LIBOMP" \
             $ENGINE_FLAGS
+          grep -rho '[^ ]*libomp[^ ]*' build-android --include=link.txt | sort -u || true
           cmake --build build-android --target crispasr-cli -j"$(nproc)"
           BIN=$(find build-android -type f -name crispasr -perm -u+x | head -n1)
           test -n "$BIN"
