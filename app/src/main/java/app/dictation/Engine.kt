@@ -128,16 +128,23 @@ class Engine(private val context: Context) {
 
         val start = System.nanoTime()
         val proc = pb.start()
+        // Read both outputs on their own threads so the timeout below always
+        // applies, even if the engine hangs with its output still open.
         val errBuf = StringBuilder()
+        val outBuf = StringBuilder()
         val errThread = Thread {
             proc.errorStream.bufferedReader().forEachLine { synchronized(errBuf) { errBuf.appendLine(it) } }
         }.apply { start() }
-        val out = proc.inputStream.bufferedReader().readText()
+        val outThread = Thread {
+            proc.inputStream.bufferedReader().forEachLine { synchronized(outBuf) { outBuf.appendLine(it) } }
+        }.apply { start() }
         val finished = proc.waitFor(10, TimeUnit.MINUTES)
+        if (!finished) proc.destroyForcibly()
+        outThread.join(2_000)
         errThread.join(2_000)
+        val out = synchronized(outBuf) { outBuf.toString() }
         val elapsed = (System.nanoTime() - start) / 1_000_000
         if (!finished) {
-            proc.destroyForcibly()
             throw IllegalStateException("Transcription timed out")
         }
         val err = synchronized(errBuf) { errBuf.toString() }
