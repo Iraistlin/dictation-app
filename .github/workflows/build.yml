@@ -109,6 +109,19 @@ jobs:
       - name: Test text cleanup and build the app
         run: gradle --no-daemon :textcore:test :app:assembleRelease
 
+      - name: Draw the screens
+        # Pictures of the app's screens, so a design can be checked before
+        # it goes on a phone. A failure here doesn't stop the app build.
+        continue-on-error: true
+        run: gradle --no-daemon :app:testDebugUnitTest --tests 'app.dictation.ScreenshotTest'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens-${{ github.run_number }}
+          path: app/build/screenshots/*.png
+          if-no-files-found: warn
+
       - name: Name the app file
         run: |
           mkdir -p out

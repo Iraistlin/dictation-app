@@ -2,68 +2,53 @@ package app.dictation
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Typeface
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Editable
-import android.text.InputType
-import android.text.TextWatcher
-import android.text.format.DateUtils
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.WindowInsets
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
-import android.widget.TextView
+import android.view.WindowInsetsController
 import android.widget.Toast
 import app.dictation.text.DictationFormatter
 import java.io.File
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), DictationScreen.Actions {
 
     private lateinit var engine: Engine
     private lateinit var history: History
-    private val recorder = Recorder()
+    private lateinit var recorder: Recorder
+    private lateinit var screen: DictationScreen
     private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("settings", Context.MODE_PRIVATE) }
-
-    private lateinit var status: TextView
-    private lateinit var downloadBox: LinearLayout
-    private lateinit var downloadButton: Button
-    private lateinit var downloadBar: ProgressBar
-    private lateinit var output: EditText
-    private lateinit var recordButton: Button
-    private lateinit var raw: TextView
-    private lateinit var voiceCommands: CheckBox
-    private lateinit var cleanMode: CheckBox
-    private lateinit var autoCopy: CheckBox
-    private lateinit var showRaw: CheckBox
-    private lateinit var words: EditText
-    private lateinit var search: EditText
-    private lateinit var historyList: LinearLayout
+    private val takeFile by lazy { File(cacheDir, "take.wav") }
 
     private var busy = false
     private var downloading = false
+    private var player: MediaPlayer? = null
+    private var mic: Mics.Mic? = null
 
     private val tick = object : Runnable {
         override fun run() {
-            if (recorder.isRecording) {
-                val s = recorder.seconds.toInt()
-                status.text = "Listening… %d:%02d".format(s / 60, s % 60)
-                main.postDelayed(this, 250)
+            if (!recorder.isRecording || screen.record.mode != RecordButton.Mode.LISTENING) return
+            val level = recorder.level
+            screen.meter.push(level)
+            screen.record.level = level
+            val s = recorder.seconds
+            val clock = "%d:%02d".format(s.toInt() / 60, s.toInt() % 60)
+            val name = mic?.label ?: "the mic"
+            when {
+                recorder.isSilencedBySystem ->
+                    screen.setStatus("Another app has the mic, so this one hears nothing", DictationScreen.Tone.WARN)
+                s > 1.5 && recorder.peakDb < -70 ->
+                    screen.setStatus("Not hearing anything from $name · $clock", DictationScreen.Tone.WARN)
+                else -> screen.setStatus("Listening on $name · $clock", DictationScreen.Tone.LIVE)
             }
+            main.postDelayed(this, 60)
         }
     }
 
@@ -71,280 +56,306 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         engine = Engine(this)
         history = History(this)
-        setContentView(buildUi())
+        recorder = Recorder(this)
+        screen = DictationScreen(this)
+        screen.actions = this
+        setContentView(screen.root)
+        if (!screen.p.dark) {
+            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(light, light)
+        }
+        screen.text.setText(prefs.getString("draft", ""))
+        screen.text.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = screen.refreshTextActions()
+        })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshMic()
         refreshModelState()
-        renderHistory()
     }
 
-    // ---------- UI ----------
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun buildUi(): View {
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(24))
-        }
-
-        col.addView(TextView(this).apply {
-            text = "Dictation"
-            textSize = 26f
-            typeface = Typeface.DEFAULT_BOLD
-        })
-
-        status = TextView(this).apply {
-            textSize = 14f
-            setPadding(0, dp(4), 0, dp(8))
-        }
-        col.addView(status)
-
-        downloadBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        downloadButton = Button(this).apply {
-            text = "Download speech model (481 MB)"
-            setOnClickListener { startDownload() }
-        }
-        downloadBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 1000
-            visibility = View.GONE
-        }
-        downloadBox.addView(downloadButton)
-        downloadBox.addView(downloadBar)
-        col.addView(downloadBox)
-
-        output = EditText(this).apply {
-            hint = "Tap Talk and start speaking. Say \"new line\", \"new paragraph\", \"period\" or \"scratch that\"."
-            minLines = 6
-            gravity = Gravity.TOP or Gravity.START
-            textSize = 18f
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-        }
-        col.addView(output, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-
-        recordButton = Button(this).apply {
-            text = "Talk"
-            textSize = 22f
-            minHeight = dp(72)
-            setOnClickListener { toggleRecording() }
-        }
-        col.addView(recordButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            topMargin = dp(8)
-        })
-
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        fun small(label: String, action: () -> Unit) = Button(this).apply {
-            text = label
-            setOnClickListener { action() }
-        }.also { row.addView(it, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)) }
-        small("Copy") { copy(output.text.toString()) }
-        small("Share") { share(output.text.toString()) }
-        small("Clear") { output.setText(""); raw.text = "" }
-        col.addView(row)
-
-        raw = TextView(this).apply {
-            textSize = 13f
-            setTextIsSelectable(true)
-            visibility = View.GONE
-            setPadding(0, dp(6), 0, dp(6))
-        }
-        col.addView(raw)
-
-        col.addView(header("Settings"))
-        voiceCommands = checkbox("Voice commands (new line, period, scratch that…)", "voice", true)
-        cleanMode = checkbox("Clean mode (model removes ums and repeats)", "clean", true)
-        autoCopy = checkbox("Copy each transcript automatically", "autocopy", true)
-        showRaw = checkbox("Show the model's raw output", "raw", false) {
-            raw.visibility = if (it && raw.text.isNotEmpty()) View.VISIBLE else View.GONE
-        }
-        listOf(voiceCommands, cleanMode, autoCopy, showRaw).forEach { col.addView(it) }
-
-        words = EditText(this).apply {
-            hint = "Your words, comma separated (names, terms)"
-            setText(prefs.getString("words", ""))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            addTextChangedListener(after { prefs.edit().putString("words", it).apply() })
-        }
-        col.addView(words)
-
-        col.addView(header("History"))
-        search = EditText(this).apply {
-            hint = "Search history"
-            inputType = InputType.TYPE_CLASS_TEXT
-            addTextChangedListener(after { renderHistory() })
-        }
-        col.addView(search)
-        historyList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(historyList)
-
-        return ScrollView(this).apply {
-            isFillViewport = true
-            addView(col)
-            setOnApplyWindowInsetsListener { v, insets ->
-                val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
-                v.setPadding(b.left, b.top, b.right, b.bottom)
-                insets
-            }
-        }
-    }
-
-    private fun header(t: String) = TextView(this).apply {
-        text = t
-        textSize = 18f
-        typeface = Typeface.DEFAULT_BOLD
-        setPadding(0, dp(20), 0, dp(4))
-    }
-
-    private fun checkbox(label: String, key: String, def: Boolean, onChange: (Boolean) -> Unit = {}) =
-        CheckBox(this).apply {
-            text = label
-            isChecked = prefs.getBoolean(key, def)
-            setOnCheckedChangeListener { _, on ->
-                prefs.edit().putBoolean(key, on).apply()
-                onChange(on)
-            }
-        }
-
-    private fun after(f: (String) -> Unit) = object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-        override fun afterTextChanged(s: Editable?) = f(s?.toString() ?: "")
+    override fun onPause() {
+        prefs.edit().putString("draft", screen.text.text.toString()).apply()
+        super.onPause()
     }
 
     // ---------- model ----------
 
     private fun refreshModelState() {
         val ready = engine.hasModel()
-        downloadBox.visibility = if (ready) View.GONE else View.VISIBLE
-        recordButton.isEnabled = ready && !busy
-        status.text = when {
-            !engine.hasBinary() -> "The speech engine is missing from this build."
-            downloading -> status.text
-            !ready -> "One-time setup: download the speech model. It runs fully offline after that."
-            else -> "Ready. Everything stays on your phone."
+        screen.showSetup(!ready)
+        if (recorder.isRecording) return
+        screen.record.mode = when {
+            busy -> RecordButton.Mode.WORKING
+            ready -> RecordButton.Mode.IDLE
+            else -> RecordButton.Mode.DISABLED
+        }
+        when {
+            !engine.hasBinary() -> screen.setStatus("The speech engine is missing from this build.", DictationScreen.Tone.WARN)
+            !ready && !downloading -> screen.setStatus("")
+            ready && !busy && screen.text.text.isNullOrEmpty() -> screen.setStatus("Everything stays on your phone")
         }
     }
 
-    private fun startDownload() {
+    override fun onDownload() {
         if (downloading) return
         downloading = true
-        downloadButton.isEnabled = false
-        downloadBar.visibility = View.VISIBLE
-        status.text = "Downloading the speech model…"
+        screen.setDownload("Starting the download…", 0f, "Downloading…", false)
         Thread {
             try {
                 engine.downloadModel { done, total ->
                     main.post {
-                        if (total > 0) {
-                            downloadBar.progress = (done * 1000 / total).toInt()
-                            status.text = "Downloading the speech model… %d of %d MB"
-                                .format(done / 1_000_000, total / 1_000_000)
-                        } else {
-                            status.text = "Downloading the speech model… %d MB".format(done / 1_000_000)
-                        }
+                        val mb = "%d of %d MB".format(done / 1_000_000, total / 1_000_000)
+                        if (total > 0) screen.setDownload("Downloading the speech model. $mb", done.toFloat() / total, "Downloading…", false)
+                        else screen.setDownload("Downloading the speech model. ${done / 1_000_000} MB", null, "Downloading…", false)
                     }
                 }
                 main.post {
                     downloading = false
                     refreshModelState()
+                    screen.setStatus("Ready. Tap the mic and start talking.", DictationScreen.Tone.GOOD)
                 }
             } catch (e: Exception) {
                 main.post {
                     downloading = false
-                    downloadButton.isEnabled = true
-                    downloadButton.text = "Resume download"
-                    status.text = "Download stopped: ${e.message}. Tap to resume."
+                    screen.setDownload("The download stopped (${e.message}). Tap to pick up where it left off.", null, "Resume download", true)
                 }
             }
         }.start()
+    }
+
+    // ---------- mic ----------
+
+    private fun refreshMic() {
+        val m = Mics.resolve(this, prefs.getString("mic", Mics.AUTO) ?: Mics.AUTO)
+        mic = m
+        screen.setMic(m.label, m.kind)
+    }
+
+    override fun onPickMic() {
+        if (recorder.isRecording) return
+        val mics = Mics.available(this)
+        val saved = prefs.getString("mic", Mics.AUTO)
+        val labels = listOf("Automatic (a headset when one is connected)") + mics.map { it.label }
+        val ids = listOf(Mics.AUTO) + mics.map { it.id }
+        AlertDialog.Builder(this)
+            .setTitle("Which mic?")
+            .setSingleChoiceItems(labels.toTypedArray(), ids.indexOf(saved).coerceAtLeast(0)) { d, i ->
+                prefs.edit().putString("mic", ids[i]).apply()
+                refreshMic()
+                screen.showProblem(null)
+                d.dismiss()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     // ---------- recording ----------
 
-    private fun toggleRecording() {
-        if (recorder.isRecording) {
-            stopAndTranscribe()
-            return
+    override fun onRecord() {
+        when (screen.record.mode) {
+            RecordButton.Mode.LISTENING -> stopAndTranscribe()
+            RecordButton.Mode.STARTING -> {
+                recorder.stop(takeFile)
+                screen.record.mode = RecordButton.Mode.IDLE
+                screen.setStatus("Cancelled")
+            }
+            RecordButton.Mode.IDLE -> startRecording()
+            RecordButton.Mode.DISABLED ->
+                if (!engine.hasModel()) screen.setStatus("Download the speech model first", DictationScreen.Tone.WARN)
+            RecordButton.Mode.WORKING -> {}
         }
+    }
+
+    private fun startRecording() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
             return
         }
-        try {
-            recorder.start()
-            recordButton.text = "Stop"
-            main.post(tick)
-        } catch (e: Exception) {
-            status.text = e.message
-        }
+        stopPlayback()
+        refreshMic()
+        val m = mic ?: return
+        screen.showProblem(null)
+        screen.record.mode = RecordButton.Mode.STARTING
+        screen.setStatus("Opening ${m.label}…", DictationScreen.Tone.LIVE)
+        recorder.start(m, prefs.getString("source", "voice") ?: "voice", object : Recorder.Listener {
+            override fun onStarted(micName: String) = main.post {
+                if (screen.record.mode != RecordButton.Mode.STARTING) return@post
+                mic = m.copy(label = micName)
+                screen.record.mode = RecordButton.Mode.LISTENING
+                screen.meter.active = true
+                main.post(tick)
+            }.let { }
+
+            override fun onFailed(message: String) = main.post {
+                screen.record.mode = RecordButton.Mode.IDLE
+                screen.meter.active = false
+                screen.setStatus("")
+                screen.showProblem(message)
+            }.let { }
+        })
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, perms, results)
-        if (code == 1 && results.firstOrNull() == PackageManager.PERMISSION_GRANTED) toggleRecording()
-        else status.text = "Dictation needs the microphone to work."
+        if (code == 1 && results.firstOrNull() == PackageManager.PERMISSION_GRANTED) startRecording()
+        else screen.showProblem("Dictation needs the microphone. You can allow it in the app's settings under Permissions.")
     }
 
     private fun stopAndTranscribe() {
-        val wav = File(cacheDir, "take.wav")
-        val seconds = recorder.stop(wav)
-        recordButton.text = "Talk"
-        if (seconds < 0.3) {
-            status.text = "That was too short to hear anything."
-            return
+        val take = recorder.stop(takeFile)
+        screen.meter.active = false
+        screen.record.level = 0f
+        saveDetails(take, null)
+        when {
+            take.seconds < 0.5 -> {
+                screen.record.mode = RecordButton.Mode.IDLE
+                screen.setStatus("That was too short. Tap, talk, then tap again.")
+                return
+            }
+            take.silencedBySystem -> {
+                screen.record.mode = RecordButton.Mode.IDLE
+                screen.setStatus("")
+                screen.showProblem(
+                    "Another app had the mic while you talked, like a call or a voice assistant, " +
+                        "so Android gave this app silence. Close that app and try again."
+                )
+                return
+            }
+            take.allSilent -> {
+                screen.record.mode = RecordButton.Mode.IDLE
+                screen.setStatus("")
+                screen.showProblem(
+                    "${take.micName} sent pure silence. If you're on a headset, try picking it by name, " +
+                        "or switch to the phone mic. Also check that Mic access is on in Quick settings."
+                )
+                return
+            }
         }
+
         busy = true
-        recordButton.isEnabled = false
-        status.text = "Transcribing %.1f s…".format(seconds)
-        val clean = cleanMode.isChecked
-        val wordList = words.text.toString().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        screen.record.mode = RecordButton.Mode.WORKING
+        screen.setStatus("Transcribing %.1f seconds…".format(take.seconds))
+        val clean = prefs.getBoolean("clean", true)
+        val commands = prefs.getBoolean("voice", true)
+        val wordList = (prefs.getString("words", "") ?: "").split(",").map { it.trim() }.filter { it.isNotEmpty() }
         Thread {
             try {
-                val r = engine.transcribe(wav, seconds, clean = clean, hotwords = wordList)
+                val r = engine.transcribe(takeFile, take.seconds, clean = clean, hotwords = wordList)
                 val formatter = DictationFormatter(
                     DictationFormatter.Config(
-                        voiceCommands = voiceCommands.isChecked,
+                        voiceCommands = commands,
                         replacements = wordList.associateBy { it.lowercase() },
                     )
                 )
                 val text = formatter.format(r.text)
-                main.post { deliver(text, r) }
+                saveDetails(take, r)
+                main.post { deliver(text, r, take) }
             } catch (e: Exception) {
+                saveDetails(take, null, e.message)
                 main.post {
                     busy = false
                     refreshModelState()
-                    status.text = "Something went wrong: ${e.message}"
+                    screen.setStatus("")
+                    screen.showProblem("The speech engine hit a problem: ${e.message?.lineSequence()?.firstOrNull()}. Details are in Settings.")
                 }
             }
         }.start()
     }
 
-    private fun deliver(text: String, r: Engine.Result) {
+    private fun deliver(text: String, r: Engine.Result, take: Recorder.Take) {
         busy = false
         refreshModelState()
-        val speed = if (r.elapsedMs > 0) r.audioSeconds * 1000 / r.elapsedMs else 0.0
-        status.text = "%.1f s of speech in %.1f s (%.0fx real time)".format(
-            r.audioSeconds, r.elapsedMs / 1000.0, speed
-        )
-        raw.text = "Model output: " + r.text
-        raw.visibility = if (showRaw.isChecked) View.VISIBLE else View.GONE
         if (text.isBlank()) {
-            status.text = status.text.toString() + ". No words heard."
+            screen.setStatus("")
+            val loudness = if (take.veryQuiet) "very quiet" else "loud enough"
+            screen.showProblem(
+                "No words came back. ${take.micName} was $loudness (loudest moment %.0f dB). ".format(take.peakDb) +
+                    "Play the recording to hear what the mic caught."
+            )
             return
         }
-        val current = output.text.toString()
+        val speed = if (r.elapsedMs > 0) r.audioSeconds * 1000 / r.elapsedMs else 0.0
+        screen.setStatus("%.1f s of speech in %.1f s · %.0fx real time".format(r.audioSeconds, r.elapsedMs / 1000.0, speed))
+        if (take.veryQuiet) screen.showProblem("${take.micName} sounded very quiet, so some words may be missing.")
+        val current = screen.text.text.toString()
         val joined = when {
             current.isEmpty() -> text.trimStart('\n')
             text.startsWith("\n") || current.endsWith("\n") -> current + text
             else -> "$current $text"
         }
-        output.setText(joined)
-        output.setSelection(joined.length)
+        screen.text.setText(joined)
+        screen.text.setSelection(joined.length)
         history.add(text)
-        renderHistory()
-        if (autoCopy.isChecked) copy(joined, quiet = true)
+        if (prefs.getBoolean("autocopy", true)) copy(joined, quiet = true)
     }
 
-    // ---------- copy, share, history ----------
+    /** Keeps what the last take and the engine did, for Settings > Last transcription. */
+    private fun saveDetails(take: Recorder.Take, r: Engine.Result?, error: String? = null) {
+        val sb = StringBuilder()
+        sb.appendLine("Mic: ${take.micName}")
+        sb.appendLine("Length: %.1f s".format(take.seconds))
+        sb.appendLine("Loudest moment: %.0f dB".format(take.peakDb))
+        sb.appendLine("Silenced by another app: ${if (take.silencedBySystem) "yes" else "no"}")
+        sb.appendLine("Source: ${prefs.getString("source", "voice")}")
+        if (r != null) {
+            sb.appendLine("Engine time: ${r.elapsedMs} ms")
+            sb.appendLine("Model text: ${r.text.ifBlank { "(none)" }}")
+            sb.appendLine()
+            sb.appendLine(r.log)
+        }
+        if (error != null) sb.appendLine("Engine error: $error")
+        runCatching { File(filesDir, "last-run.txt").writeText(sb.toString()) }
+    }
+
+    // ---------- playback ----------
+
+    override fun onPlayLast() {
+        if (player != null) {
+            stopPlayback()
+            return
+        }
+        if (!takeFile.exists() || takeFile.length() <= 44) {
+            screen.setStatus("There's no recording yet")
+            return
+        }
+        player = MediaPlayer().apply {
+            setDataSource(takeFile.absolutePath)
+            setOnCompletionListener { stopPlayback() }
+            prepare()
+            start()
+        }
+        screen.setStatus("Playing your last recording. Tap Play again to stop.")
+    }
+
+    private fun stopPlayback() {
+        player?.release()
+        player = null
+    }
+
+    // ---------- text ----------
+
+    override fun onCopy() = copy(screen.text.text.toString())
+
+    override fun onShare() {
+        val text = screen.text.text.toString()
+        if (text.isBlank()) return
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }, "Share"))
+    }
+
+    override fun onClear() {
+        screen.text.setText("")
+        screen.showProblem(null)
+        screen.setStatus("")
+    }
 
     private fun copy(text: String, quiet: Boolean = false) {
         if (text.isBlank()) return
@@ -353,49 +364,13 @@ class MainActivity : Activity() {
         if (!quiet) Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
     }
 
-    private fun share(text: String) {
-        if (text.isBlank()) return
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }, "Share"))
-    }
+    override fun onHistory() = startActivity(Intent(this, HistoryActivity::class.java))
 
-    private fun renderHistory() {
-        historyList.removeAllViews()
-        val q = search.text.toString().trim().lowercase()
-        val items = history.all().filter { q.isEmpty() || it.text.lowercase().contains(q) }
-        if (items.isEmpty()) {
-            historyList.addView(TextView(this).apply {
-                text = if (q.isEmpty()) "Your transcripts will show up here." else "No matches."
-                setPadding(0, dp(8), 0, dp(8))
-            })
-            return
-        }
-        items.take(100).forEach { e ->
-            historyList.addView(TextView(this).apply {
-                val time = DateUtils.getRelativeTimeSpanString(e.time)
-                text = "$time\n${e.text}"
-                textSize = 15f
-                setPadding(0, dp(10), 0, dp(10))
-                setOnClickListener { copy(e.text) }
-                setOnLongClickListener {
-                    history.delete(e)
-                    renderHistory()
-                    Toast.makeText(this@MainActivity, "Deleted", Toast.LENGTH_SHORT).show()
-                    true
-                }
-            })
-        }
-        historyList.addView(TextView(this).apply {
-            text = "Tap an entry to copy it. Long-press to delete it."
-            textSize = 12f
-            setPadding(0, dp(8), 0, 0)
-        })
-    }
+    override fun onSettings() = startActivity(Intent(this, SettingsActivity::class.java))
 
     override fun onDestroy() {
-        if (recorder.isRecording) recorder.stop(File(cacheDir, "take.wav"))
+        if (recorder.isRecording) recorder.stop(takeFile)
+        stopPlayback()
         super.onDestroy()
     }
 }
