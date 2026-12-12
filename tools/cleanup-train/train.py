@@ -22,6 +22,7 @@ ap.add_argument("--max-len", type=int, default=320)
 ap.add_argument("--batch-tokens", type=int, default=0,
                 help="if set, long examples go in smaller batches so a batch holds at most this many tokens")
 ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--resume", default="", help="adapter folder from an earlier run to keep training from")
 ap.add_argument("--minutes", type=float, default=0,
                 help="if set, stop early and save after this long, so a slow machine still leaves an adapter")
 a = ap.parse_args()
@@ -71,6 +72,13 @@ lora = {"rank": a.rank, "scale": a.scale, "dropout": 0.0}
 n_layers = len(model.layers)
 linear_to_lora_layers(model, n_layers, lora)
 print("trainable params:", sum(v.size for _, v in tree_flatten(model.trainable_parameters())))
+if a.resume:
+    # Each free machine only gets through a few hundred steps, so a round can
+    # pick up where the last one stopped.
+    w = mx.load(os.path.join(a.resume, "adapters.safetensors"))
+    model.load_weights(list(w.items()), strict=False)
+    have = dict(tree_flatten(model.trainable_parameters()))
+    print(f"resumed {len(w)} adapter tensors from {a.resume} ({len(set(w) & set(have))} matched)")
 
 
 def batches(data, size, shuffle=True):
