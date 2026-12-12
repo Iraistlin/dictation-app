@@ -5,6 +5,10 @@ Usage: merge.py HF_REPO ADAPTER_DIR OUT_DIR
 """
 import glob, json, os, shutil, sys
 import mlx.core as mx
+
+# Merging is light work, and the GPU on GitHub's runners can time out while
+# saving, so do it on the CPU.
+mx.set_default_device(mx.cpu)
 from huggingface_hub import snapshot_download
 
 repo, adir, out = sys.argv[1:4]
