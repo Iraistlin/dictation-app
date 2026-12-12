@@ -106,7 +106,7 @@ struct PageHeader<Trailing: View>: View {
             trailing()
         }
         .padding(.horizontal, 28)
-        .padding(.top, 22)
+        .padding(.top, 6)
         .padding(.bottom, 14)
     }
 }
@@ -278,7 +278,7 @@ struct DictateTab: View {
             // How it works, at a glance.
             HStack(spacing: 10) {
                 Tip(keys: [keySymbol], title: "Hold to talk", detail: "Let go to paste")
-                Tip(keys: [keySymbol, keySymbol], title: "Hands-free", detail: "Double-tap, then tap to finish")
+                Tip(keys: [keySymbol, keySymbol], title: "Hands-free", detail: "Double-tap to start")
                 Tip(keys: ["esc"], title: "Cancel", detail: "Nothing is pasted")
             }
             .padding(.horizontal, 28)
