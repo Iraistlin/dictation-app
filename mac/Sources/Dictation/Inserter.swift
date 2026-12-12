@@ -95,6 +95,15 @@ enum Inserter {
         return (v as! AXUIElement)
     }
 
+    /// The text selected in the app in front, when it says (most native text fields do).
+    static func selectedText() -> String? {
+        guard hasAccessibility, let el = focusedElement() else { return nil }
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(el, kAXSelectedTextAttribute as CFString, &value) == .success,
+              let s = value as? String, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return s
+    }
+
     /// The character just before the cursor, when the app exposes it.
     private static func characterBeforeCursor() -> Character? {
         guard let el = focusedElement() else { return nil }

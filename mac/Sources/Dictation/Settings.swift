@@ -71,6 +71,8 @@ final class AppSettings: ObservableObject {
     @Published var setupDone: Bool { didSet { d.set(setupDone, forKey: "setupDone") } }
     /// Run the trained text model after the rules, when it's downloaded.
     @Published var smartCleanup: Bool { didSet { d.set(smartCleanup, forKey: "smartCleanup") } }
+    /// With text selected in another app, "make this friendlier" rewrites the selection.
+    @Published var voiceEdits: Bool { didSet { d.set(voiceEdits, forKey: "voiceEdits") } }
 
     private init() {
         d.register(defaults: [
@@ -84,6 +86,7 @@ final class AppSettings: ObservableObject {
             "words": "",
             "setupDone": false,
             "smartCleanup": true,
+            "voiceEdits": true,
         ])
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
         micUID = d.string(forKey: "micUID") ?? ""
@@ -95,6 +98,7 @@ final class AppSettings: ObservableObject {
         words = d.string(forKey: "words") ?? ""
         setupDone = d.bool(forKey: "setupDone")
         smartCleanup = d.bool(forKey: "smartCleanup")
+        voiceEdits = d.bool(forKey: "voiceEdits")
     }
 
     /// The word list as the formatter and the engine need it.

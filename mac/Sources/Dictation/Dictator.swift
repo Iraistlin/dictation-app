@@ -30,6 +30,9 @@ final class Dictator: ObservableObject {
     private var targetApp: NSRunningApplication?
     /// When true the text goes into the main window instead of another app.
     private var intoWindow: ((String) -> Void)?
+    /// Text that was selected in the front app when dictation started: what a
+    /// voice edit ("make this friendlier") works on.
+    private var selection: String?
 
     private let tapMax: TimeInterval = 0.3
     private let doubleTapGap: TimeInterval = 0.45
@@ -113,6 +116,7 @@ final class Dictator: ObservableObject {
         _ = recorder.stop()
         phase = .idle
         intoWindow = nil
+        selection = nil
         pill.model.resetLevels()
         if let r = reason { pill.show(.message(r, isError: true), autoHideAfter: 3) } else { pill.show(.hidden) }
     }
@@ -127,6 +131,10 @@ final class Dictator: ObservableObject {
         }
         targetApp = NSWorkspace.shared.frontmostApplication
         intoWindow = nil
+        selection = nil
+        if settings.voiceEdits, LLM.shared.hasModel, let sel = Inserter.selectedText(), sel.count <= 6000 {
+            selection = sel
+        }
         do {
             try recorder.start(micUID: settings.micUID)
         } catch {
@@ -141,7 +149,7 @@ final class Dictator: ObservableObject {
         if settings.playSounds { NSSound(named: "Pop")?.play() }
         // Load the model while the user talks, if it was unloaded.
         Engine.shared.preload()
-        if settings.smartCleanup { LLM.shared.warmUp() }
+        if settings.smartCleanup || selection != nil { LLM.shared.warmUp() }
     }
 
     private func finish() {
@@ -176,18 +184,44 @@ final class Dictator: ObservableObject {
             replacements: words.replacements,
             names: words.hotwords))
         let smart = settings.smartCleanup
+        // A voice edit only applies when typing into another app, not the Dictation window.
+        let selected = deliver == nil ? selection : nil
+        selection = nil
         let engine = Engine.shared
         engine.queue.async { [weak self] in
             let outcome: Swift.Result<Engine.Result, Error> = Swift.Result {
                 try engine.transcribe(samples, clean: clean, hotwords: words.hotwords)
             }
             // Rules first (voice commands, your word fixes), then the text model.
-            // Cleanup only, in every app: rewrites stay in the Dictation window.
+            // Cleanup only, in every app: rewrites stay in the Dictation window,
+            // except a spoken edit of selected text ("make this friendlier").
             var cleaned: (text: String, note: String)?
-            if smart, case .success(let r) = outcome {
-                cleaned = LLM.shared.cleanup(formatter.format(r.text))
+            var editError: String?
+            if case .success(let r) = outcome {
+                let typed = formatter.format(r.text)
+                if let sel = selected, VoiceEdit.isRequest(typed) {
+                    let started = Date()
+                    do {
+                        let edited = try LLM.shared.queue.sync {
+                            try LLM.shared.run(.instruct, text: sel, request: typed,
+                                               maxTokens: VoiceEdit.tokenBudget(for: sel))
+                        }
+                        let ms = Int(Date().timeIntervalSince(started) * 1000)
+                        if edited.isEmpty { editError = "The edit came back empty, so your text is unchanged" }
+                        else { cleaned = (edited, "voice edit \"\(typed)\" \(ms) ms") }
+                    } catch {
+                        editError = "Couldn't edit the selection: \(error.localizedDescription)"
+                    }
+                } else if smart {
+                    cleaned = LLM.shared.cleanup(typed)
+                }
             }
             DispatchQueue.main.async {
+                if let e = editError {
+                    self?.phase = .idle
+                    self?.pill.show(.message(e, isError: true), autoHideAfter: 4)
+                    return
+                }
                 self?.deliver(outcome, formatter: formatter, cleaned: cleaned, into: deliver)
             }
         }
