@@ -1,6 +1,7 @@
 // A small C front for llama.cpp, so Swift can load it with dlopen and call
 // four plain functions instead of passing llama.cpp's structs across.
 // Built by mac/scripts/build-llm.sh into libdictllm.dylib.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "llama.h"
@@ -14,6 +15,8 @@ typedef struct {
     int n_ctx;
     llama_token end_of_turn;  // <|im_end|>, in case the model file doesn't mark it as an end token
 } dictllm;
+
+static int verbose(void) { return getenv("DICTLLM_VERBOSE") != NULL; }
 
 static void quiet(enum ggml_log_level level, const char *text, void *user) {
     (void)level; (void)text; (void)user;
@@ -59,8 +62,10 @@ char *dictllm_generate(void *handle, const char *prompt, int max_tokens) {
     llama_token *toks = malloc(sizeof(llama_token) * (size_t)n);
     if (llama_tokenize(h->vocab, prompt, len, toks, n, false, true) != n) { free(toks); return NULL; }
     if (n + max_tokens > h->n_ctx) max_tokens = h->n_ctx - n;
+    if (verbose()) fprintf(stderr, "dictllm: prompt %d tokens\n", n);
     if (llama_decode(h->ctx, llama_batch_get_one(toks, n)) != 0) { free(toks); return NULL; }
     free(toks);
+    if (verbose()) fprintf(stderr, "dictllm: prompt read\n");
 
     struct llama_sampler *smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
     llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
@@ -81,6 +86,7 @@ char *dictllm_generate(void *handle, const char *prompt, int max_tokens) {
         if (llama_decode(h->ctx, llama_batch_get_one(&tok, 1)) != 0) break;
     }
     llama_sampler_free(smpl);
+    if (verbose()) fprintf(stderr, "dictllm: wrote %zu bytes\n", used);
     return out;
 }
 

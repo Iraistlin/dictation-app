@@ -14,6 +14,7 @@ enum LLMCheck {
     ]
 
     static func run() -> Int32 {
+        setlinebuf(stdout)
         let llm = LLM.shared
         print("model: \(llm.modelURL.path)")
         guard llm.hasModel else {
@@ -25,6 +26,7 @@ enum LLMCheck {
             let t0 = Date()
             do {
                 for s in samples {
+                    print("cleaning up: \(s)")
                     let started = Date()
                     let reply = try llm.queue.sync { try llm.run(.cleanup, text: s, maxTokens: 96) }
                     let chosen = CleanupGuard.choose(source: s, reply: reply)

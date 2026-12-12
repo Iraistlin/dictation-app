@@ -116,6 +116,7 @@ jobs:
           key: llm-model-minicpm5-1b-q4_k_m
 
       - name: Check the text model runs (load, clean up, rewrite, unload, reload)
+        timeout-minutes: 15
         run: |
           set -eux
           mkdir -p llm-model
@@ -127,10 +128,9 @@ jobs:
             curl -fL --retry 3 -o llm-model/model.gguf "https://huggingface.co/$LLM_REPO/resolve/main/$F"
           fi
           ls -la llm-model
-          DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
+          DICTLLM_VERBOSE=1 DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
           DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
-            /usr/bin/time -l "$BIN" --llm-check 2> llm-time.txt | tee llm-check.txt
-          cat llm-time.txt
+            /usr/bin/time -l "$BIN" --llm-check 2> >(tee llm-time.txt >&2) | tee llm-check.txt
           grep -q "summary: ." llm-check.txt
           grep -q "round 2" llm-check.txt
 
