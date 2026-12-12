@@ -150,7 +150,9 @@ def main():
                 for (n, t, r, _, _), o in zip(jobs, outs):
                     kind = r[1] if r else t
                     probs, bad = facts.check(n, o, kind), facts.shape(n, o, kind)
-                    if bad in RETRY and not probs and not last:
+                    # A long summary often also drops a fact; the feedback on length
+                    # fixes both, so send it back either way.
+                    if bad in RETRY and not last:
                         retry.append((n, t, r, o, bad))
                         continue
                     total += 1
