@@ -128,7 +128,10 @@ jobs:
             curl -fL --retry 3 -o llm-model/model.gguf "https://huggingface.co/$LLM_REPO/resolve/main/$F"
           fi
           ls -la llm-model
-          DICTLLM_VERBOSE=1 DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
+          # The runner's virtual GPU can't hold the weights, so llama.cpp splits
+          # every step between GPU and CPU and takes over a minute per line.
+          # Real Apple silicon runs it on Metal; here the CPU is the fair test.
+          DICTATION_LLM_CPU=1 DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
           DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
             /usr/bin/time -l "$BIN" --llm-check 2> >(tee llm-time.txt >&2) | tee llm-check.txt
           grep -q "summary: ." llm-check.txt
@@ -170,7 +173,7 @@ jobs:
           DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
             /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt
           cat time.txt
-          DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
+          DICTATION_LLM_CPU=1 DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
             /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
           PEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' time.txt)
           LLMPEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' llm-time.txt)
