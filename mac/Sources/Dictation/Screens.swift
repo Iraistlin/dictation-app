@@ -51,15 +51,18 @@ enum Screens {
             .environmentObject(AppSettings.shared)
             .environmentObject(ModelStore.shared)
             .environmentObject(History.shared)
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
+        let w = ActiveWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
         w.title = "Dictation"
+        w.titleVisibility = .hidden
+        w.titlebarSeparatorStyle = .none
         w.isReleasedWhenClosed = false
         w.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         w.contentView = NSHostingView(rootView: root)
         w.setFrameOrigin(NSPoint(x: 40, y: 40))
-        w.orderFrontRegardless()
+        NSApp.activate(ignoringOtherApps: true)
+        w.makeKeyAndOrderFront(nil)
         settle(0.8)
         defer { w.orderOut(nil) }
         // The frame view holds the title bar too, so the picture looks like the window.
@@ -128,4 +131,13 @@ enum Screens {
             return false
         }
     }
+}
+
+/// Draws as the front window even when the app can't take focus (as on a build machine),
+/// so the pictures show the colors you'd see.
+private final class ActiveWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
 }

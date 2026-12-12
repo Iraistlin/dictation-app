@@ -278,7 +278,7 @@ struct DictateTab: View {
             // How it works, at a glance.
             HStack(spacing: 10) {
                 Tip(keys: [keySymbol], title: "Hold to talk", detail: "Let go to paste")
-                Tip(keys: [keySymbol, keySymbol], title: "Double-tap", detail: "Hands-free, tap to finish")
+                Tip(keys: [keySymbol, keySymbol], title: "Hands-free", detail: "Double-tap, then tap to finish")
                 Tip(keys: ["esc"], title: "Cancel", detail: "Nothing is pasted")
             }
             .padding(.horizontal, 28)
@@ -299,7 +299,7 @@ struct DictateTab: View {
                         .scrollContentBackground(.hidden)
                         .padding(12)
                     if text.isEmpty {
-                        Text("Press Dictate here and talk, or type. This is a scratch pad; your dictations elsewhere go straight into the app you're in.")
+                        Text("Press Dictate here and talk, or type. In other apps, what you say goes straight to your cursor.")
                             .font(.system(size: 15))
                             .foregroundColor(Color(nsColor: .placeholderTextColor))
                             .padding(.horizontal, 17)
@@ -553,11 +553,22 @@ struct WordsTab: View {
             .padding(.horizontal, 28)
             .padding(.bottom, 14)
             Panel {
-                TextEditor(text: $settings.words)
-                    .font(.system(size: 14, design: .monospaced))
-                    .lineSpacing(3)
-                    .scrollContentBackground(.hidden)
-                    .padding(12)
+                ZStack(alignment: .topLeading) {
+                    TextEditor(text: $settings.words)
+                        .font(.system(size: 14, design: .monospaced))
+                        .lineSpacing(3)
+                        .scrollContentBackground(.hidden)
+                        .padding(12)
+                    if settings.words.isEmpty {
+                        Text("Maya Okafor\nKubernetes\nWispr\ns t = ST")
+                            .font(.system(size: 14, design: .monospaced))
+                            .lineSpacing(3)
+                            .foregroundColor(Color(nsColor: .placeholderTextColor))
+                            .padding(.horizontal, 17)
+                            .padding(.vertical, 12)
+                            .allowsHitTesting(false)
+                    }
+                }
             }
             .padding(.horizontal, 28)
             .padding(.bottom, 24)

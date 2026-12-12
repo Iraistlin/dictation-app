@@ -120,9 +120,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func showMainWindow() {
         if window == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
-                             styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
             w.title = "Dictation"
+            w.titleVisibility = .hidden
+            w.titlebarSeparatorStyle = .none
             w.isReleasedWhenClosed = false
             w.center()
             w.contentView = NSHostingView(rootView: MainView()
