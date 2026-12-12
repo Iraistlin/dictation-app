@@ -85,6 +85,11 @@ def check(src, out, task):
     new_names = {n for n in oa - sa if not has(n, src)}
     if new_names:
         probs.append("new names " + ",".join(sorted(new_names)))
+    if task == "summary" and len(sa) >= 2:
+        # A summary may drop details, but not most of who and where it is about.
+        lost = {n for n in sa if not has(n, out)}
+        if len(lost) > len(sa) / 2:
+            probs.append("lost names " + ",".join(sorted(lost)))
     if task != "summary":
         if sn - on:
             probs.append("lost numbers " + ",".join(sorted(sn - on)))
@@ -103,7 +108,8 @@ def shape(src, out, task):
         if len(lines) < 2 or not all(l.lstrip().startswith(("- ", "• ", "* ")) for l in lines):
             return "not a list"
     if task == "summary":
-        if len(re.findall(r"[.!?](\s|$)", out.strip())) > 2 or ow > max(25, 0.6 * sw):
+        plain = re.sub(r"\b(a\.m|p\.m|dr|mr|ms|mrs|st|jr|e\.g|i\.e|etc)\.", "x", out.strip(), flags=re.I)
+        if len(re.findall(r"[.!?](\s|$)", plain)) > 2 or ow > max(25, 0.6 * sw):
             return "too long for a summary"
     if task == "short" and ow > 0.8 * sw:
         return "not shorter"
