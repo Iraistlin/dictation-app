@@ -351,8 +351,8 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
             Mode.LISTENING, Mode.STARTING -> {
                 val live = mode == Mode.LISTENING
                 if (live) {
-                    fill.color = Palette.withAlpha(p.record, 0.18f)
-                    val hr = r * (1.14f + 0.36f * sqrt(shown.coerceIn(0f, 1f)))
+                    fill.color = Palette.withAlpha(p.record, 0.16f)
+                    val hr = r * (1.08f + 0.22f * sqrt(shown.coerceIn(0f, 1f)))
                     val hcr = hr * (1f - 0.5f * corner.value)
                     c.drawRoundRect(cx - hr, cy - hr, cx + hr, cy + hr, hcr, hcr, fill)
                 }
