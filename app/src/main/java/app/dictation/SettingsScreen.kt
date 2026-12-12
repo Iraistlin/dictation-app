@@ -40,7 +40,7 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(c.dp(4), c.dp(8), c.dp(16), 0)
         }
-        bar.addView(c.iconButton(p, R.drawable.ic_back, "Back", onBack), LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
+        bar.addView(c.iconButton(p, R.drawable.ic_back, "Back", onClick = onBack), LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
         bar.addView(c.label(title, Type.HEADLINE, p.onSurface).apply { setPadding(c.dp(8), 0, 0, 0) })
         col.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, c.dp(64)))
         col.addView(ScrollView(c).apply { addView(content) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
