@@ -143,6 +143,7 @@ class DictationFormatter(private val config: Config = Config()) {
     private val literalAfter = setOf("of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had")
 
     private val fillers = setOf("um", "umm", "uh", "uhh", "uhm", "er", "erm", "hmm", "mm", "mhm")
+    private val abbreviations = setOf("a.m", "p.m", "mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "e.g", "i.e", "etc", "approx")
 
     /** Doubled words people say on purpose ("had had", "very very"); never collapsed. */
     private val keepDoubled = setOf("that", "had", "very", "really", "so", "no", "bye", "ha", "is", "do", "knock", "well")
@@ -264,9 +265,11 @@ class DictationFormatter(private val config: Config = Config()) {
         val sb = StringBuilder()
         var capNext = config.autoCapitalize
         var glueNext = true // no space before the very first word
+        var lastWord = ""
         for (p in pieces) {
             when (p) {
                 is WordP -> {
+                    lastWord = p.text.lowercase()
                     if (!glueNext) sb.append(' ')
                     var w = p.text
                     if (config.autoCapitalize && w == "i") w = "I"
@@ -277,7 +280,9 @@ class DictationFormatter(private val config: Config = Config()) {
                 }
                 is Mark -> {
                     sb.append(p.mark)
-                    if (config.autoCapitalize && p.mark.any { it in ".?!" }) capNext = true
+                    // "4 p.m. at the cafe": a period after an abbreviation doesn't end the sentence.
+                    val afterAbbreviation = p.mark == "." && lastWord in abbreviations
+                    if (config.autoCapitalize && !afterAbbreviation && p.mark.any { it in ".?!" }) capNext = true
                     glueNext = false
                 }
                 is Open -> {

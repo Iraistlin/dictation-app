@@ -86,4 +86,10 @@ final class DictationFormatterTests: XCTestCase {
         XCTAssertEqual("", f.format("   "))
         XCTAssertEqual("", f.format("um uh"))
     }
+
+    func testNoCapitalAfterAbbreviation() {
+        XCTAssertEqual("Let's meet at 4 p.m. at the cafe on Main St. by the park.",
+            f.format("let's meet at 4 p.m. at the cafe on Main St. by the park."))
+        XCTAssertEqual("Done. Next one.", f.format("done. next one."))
+    }
 }

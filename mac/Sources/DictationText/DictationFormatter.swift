@@ -205,6 +205,7 @@ public struct DictationFormatter {
     /// Words that, said just after a single command word, mean it is an ordinary word ("period of time").
     static let literalAfter: Set<String> = ["of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had"]
 
+    static let abbreviations: Set<String> = ["a.m", "p.m", "mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "e.g", "i.e", "etc", "approx"]
     static let fillers: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "er", "erm", "hmm", "mm", "mhm"]
 
     /// Doubled words people say on purpose ("had had", "very very"); never collapsed.
@@ -334,9 +335,11 @@ public struct DictationFormatter {
         var sb = ""
         var capNext = config.autoCapitalize
         var glueNext = true // no space before the very first word
+        var lastWord = ""
         for p in pieces {
             switch p {
             case .word(let text):
+                lastWord = text.lowercased()
                 if !glueNext { sb.append(" ") }
                 var w = text
                 if config.autoCapitalize && w == "i" { w = "I" }
@@ -346,7 +349,9 @@ public struct DictationFormatter {
                 glueNext = false
             case .mark(let m, _):
                 sb.append(m)
-                if config.autoCapitalize && m.contains(where: { ".?!".contains($0) }) { capNext = true }
+                // "4 p.m. at the cafe": a period after an abbreviation doesn't end the sentence.
+                let afterAbbreviation = m == "." && Self.abbreviations.contains(lastWord)
+                if config.autoCapitalize && !afterAbbreviation && m.contains(where: { ".?!".contains($0) }) { capNext = true }
                 glueNext = false
             case .open(let m):
                 if !glueNext { sb.append(" ") }

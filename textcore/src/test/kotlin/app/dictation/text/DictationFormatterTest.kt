@@ -80,4 +80,10 @@ class DictationFormatterTest {
     @Test fun capitalizesStandaloneI() {
         assertEquals("Then I left.", f.format("then i left period"))
     }
+
+    @Test fun noCapitalAfterAbbreviation() {
+        assertEquals("Let's meet at 4 p.m. at the cafe on Main St. by the park.",
+            f.format("let's meet at 4 p.m. at the cafe on Main St. by the park."))
+        assertEquals("Done. Next one.", f.format("done. next one."))
+    }
 }
