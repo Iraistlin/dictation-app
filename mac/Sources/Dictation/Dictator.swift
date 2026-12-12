@@ -173,7 +173,8 @@ final class Dictator: ObservableObject {
         let clean = settings.cleanMode
         let formatter = DictationFormatter(config: .init(
             voiceCommands: settings.voiceCommands,
-            replacements: words.replacements))
+            replacements: words.replacements,
+            names: words.hotwords))
         let smart = settings.smartCleanup
         let engine = Engine.shared
         engine.queue.async { [weak self] in

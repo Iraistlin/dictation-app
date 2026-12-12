@@ -19,6 +19,8 @@ public struct DictationFormatter {
         public var replacements: [String: String]
         /// With word timings, a pause at least this long after "scratch that" confirms the command.
         public var commandPauseMs: Int64
+        /// Names and terms from the word list; near-miss spellings are fixed (see NameFixer).
+        public var names: [String]
 
         public init(
             voiceCommands: Bool = true,
@@ -26,7 +28,8 @@ public struct DictationFormatter {
             removeStutters: Bool = true,
             autoCapitalize: Bool = true,
             replacements: [String: String] = [:],
-            commandPauseMs: Int64 = 300
+            commandPauseMs: Int64 = 300,
+            names: [String] = []
         ) {
             self.voiceCommands = voiceCommands
             self.removeFillers = removeFillers
@@ -34,6 +37,7 @@ public struct DictationFormatter {
             self.autoCapitalize = autoCapitalize
             self.replacements = replacements
             self.commandPauseMs = commandPauseMs
+            self.names = names
         }
     }
 
@@ -56,6 +60,7 @@ public struct DictationFormatter {
     }
 
     public func format(_ text: String) -> String {
+        let text = config.names.isEmpty ? text : NameFixer.fix(text, terms: config.names)
         let words = text
             .split(whereSeparator: { $0.isWhitespace })
             .map { Word(String($0)) }
