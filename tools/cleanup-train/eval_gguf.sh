@@ -1,12 +1,12 @@
 #!/bin/bash
 # eval_gguf.sh LABEL MODEL.gguf PROMPT(trained|fewshot)
-# Serves one GGUF with llama.cpp on the CPU, scores it on the held-out cases,
+# Serves one GGUF with llama.cpp (Metal), scores it on the held-out cases,
 # and adds file size, load time and peak memory to the result.
 set -u
 LABEL=$1; MODEL=$2; PROMPT=$3
 SAFE=$(echo "$LABEL" | tr -c 'A-Za-z0-9._-' '_')
 START=$(python3 -c 'import time; print(time.time())')
-/usr/bin/time -l llama-server -m "$MODEL" -c 1024 --jinja --port 8080 -ngl 0 -t 3 \
+/usr/bin/time -l llama-server -m "$MODEL" -c 1024 --jinja --port 8080 -ngl 99 \
   > "server-$SAFE.log" 2> "time-$SAFE.txt" &
 for i in $(seq 1 180); do
   curl -sf http://127.0.0.1:8080/health > /dev/null && break
