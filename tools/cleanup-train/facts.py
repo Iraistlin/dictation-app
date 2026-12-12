@@ -1,7 +1,7 @@
 """Fact checks shared by the rewrite data filter and the rewrite scoring:
 numbers and names in the source must survive a rewrite, and a rewrite must
 not bring in numbers or names the source never said."""
-import re
+import difflib, re
 
 COMMON_CAPS = {"i", "i'm", "i'll", "i'd", "i've", "the", "a", "an", "we", "you", "he", "she", "they", "it",
                "this", "that", "please", "thanks", "thank", "hi", "hello", "hey", "dear", "also", "and", "but",
@@ -111,4 +111,11 @@ def shape(src, out, task):
         return "not longer"
     if task in ("formal", "rephrase", "friendly", "casual") and not (0.5 * sw <= ow <= 1.8 * sw):
         return "length way off"
+    if task in ("formal", "rephrase", "friendly", "casual", "short", "long"):
+        # A rewrite that hands the dictation back nearly word for word would
+        # teach the model to copy.
+        a = re.findall(r"[a-z0-9']+", src.lower())
+        b = re.findall(r"[a-z0-9']+", out.lower())
+        if difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() > 0.9:
+            return "unchanged"
     return None

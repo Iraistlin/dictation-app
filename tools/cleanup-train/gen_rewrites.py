@@ -48,7 +48,8 @@ def rewrite_prompt(task, note, request=None):
     head = TASKS[task] if request is None else f'Edit this dictation the way the speaker asks: "{request}".'
     return (head + "\n\nRules: keep every name, number, date, time and amount exactly. Never add a "
             "fact, name or number that is not in the dictation. Write in the speaker's own voice (first "
-            "person). Output only the rewritten text, with no preface.\n\nDictation:\n" + note)
+            "person). Really rewrite it: change the wording to fit the request, never hand the "
+            "dictation back as it was. Output only the rewritten text, with no preface.\n\nDictation:\n" + note)
 
 
 def chat(tok, text):
