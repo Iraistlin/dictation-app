@@ -1,4 +1,5 @@
 import Foundation
+import DictationText
 
 struct HistoryEntry: Codable, Identifiable, Equatable {
     var id = UUID()
@@ -8,6 +9,10 @@ struct HistoryEntry: Codable, Identifiable, Equatable {
     var appName: String?
     var audioSeconds: Double
     var elapsedMs: Int
+
+    var item: HistoryTools.Item {
+        HistoryTools.Item(date: date, text: text, appName: appName, audioSeconds: audioSeconds)
+    }
 }
 
 /// Past dictations, newest first, kept in a small JSON file on this Mac only.
@@ -44,6 +49,16 @@ final class History: ObservableObject {
         entries = []
         save()
     }
+
+    /// Entries whose text or app has every word of `query` (case and accents ignored).
+    func search(_ query: String) -> [HistoryEntry] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return entries }
+        return entries.filter { HistoryTools.matches($0.item, query: q) }
+    }
+
+    /// Totals for the stats view: words, speed, time saved, streak, top apps.
+    var stats: HistoryTools.Stats { HistoryTools.stats(entries.map(\.item)) }
 
     private func save() {
         let list = entries
