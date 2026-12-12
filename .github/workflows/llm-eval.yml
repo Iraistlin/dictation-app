@@ -1,0 +1,151 @@
+name: Test small models for cleanup
+
+# Runs small language models on GitHub's Mac and scores them as a "like"
+# filter against testdata/llm-eval/like-cases.txt, next to the current rules.
+# Nothing is published; results go in the run's summary and an artifact.
+
+on:
+  push:
+    branches: [llm-eval]
+    paths: ["tools/llm-eval/**", "testdata/llm-eval/**", ".github/workflows/llm-eval.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llm-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - { name: minicpm5-1b, repo: openbmb/MiniCPM5-1B-GGUF, quant: Q4_K_M }
+          - { name: gemma3-1b, repo: ggml-org/gemma-3-1b-it-GGUF, quant: Q4_K_M }
+        backend:
+          - { name: metal, flags: "-ngl 99" }
+          - { name: cpu, flags: "-ngl 0 -t 3" }
+    name: ${{ matrix.model.name }} (${{ matrix.backend.name }})
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the latest llama.cpp for Apple silicon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          mkdir -p "$RUNNER_TEMP/llama"
+          cd "$RUNNER_TEMP/llama"
+          gh release download -R ggml-org/llama.cpp --pattern '*bin-macos-arm64*'
+          ls -la
+          for f in *; do
+            case "$f" in
+              *.zip) unzip -q "$f" ;;
+              *.tar.gz) tar xzf "$f" ;;
+            esac
+          done
+          SERVER=$(find "$RUNNER_TEMP/llama" -name llama-server -type f | head -1)
+          test -n "$SERVER"
+          chmod +x "$SERVER"
+          xattr -cr "$RUNNER_TEMP/llama" || true
+          echo "SERVER=$SERVER" >> "$GITHUB_ENV"
+          echo "LLAMA_TAG=$(gh release view -R ggml-org/llama.cpp --json tagName -q .tagName)" >> "$GITHUB_ENV"
+
+      - name: Find the model file
+        run: |
+          set -eux
+          curl -sfL "https://huggingface.co/api/models/${{ matrix.model.repo }}" -o info.json
+          python3 -I - <<'EOF'
+          import json, os
+          info = json.load(open("info.json"))
+          print("gated:", info.get("gated"), "license:", (info.get("cardData") or {}).get("license"))
+          if info.get("gated"):
+              raise SystemExit("This model needs its license accepted on Hugging Face; skipping it.")
+          q = "${{ matrix.model.quant }}".lower()
+          files = [s["rfilename"] for s in info["siblings"]
+                   if s["rfilename"].endswith(".gguf") and q in s["rfilename"].lower()
+                   and "mmproj" not in s["rfilename"].lower()]
+          print("matches:", files)
+          assert files, "No GGUF file for that quant"
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"MODEL_FILE={sorted(files, key=len)[0]}\n")
+          EOF
+
+      - uses: actions/cache@v4
+        with:
+          path: model
+          key: llm-${{ matrix.model.repo }}-${{ env.MODEL_FILE }}
+
+      - name: Download the model
+        run: |
+          set -eux
+          mkdir -p model
+          if [ ! -s "model/$(basename "$MODEL_FILE")" ]; then
+            curl -fL --retry 3 -o "model/$(basename "$MODEL_FILE")" \
+              "https://huggingface.co/${{ matrix.model.repo }}/resolve/main/$MODEL_FILE"
+          fi
+          ls -la model
+          echo "MODEL=$PWD/model/$(basename "$MODEL_FILE")" >> "$GITHUB_ENV"
+
+      - name: Start the model server
+        run: |
+          set -eux
+          START=$(python3 -c 'import time; print(time.time())')
+          /usr/bin/time -l "$SERVER" -m "$MODEL" -c 2048 --jinja --port 8080 \
+            ${{ matrix.backend.flags }} > server.log 2> time.txt &
+          for i in $(seq 1 120); do
+            if curl -sf http://127.0.0.1:8080/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8080/health
+          python3 -c "import time; print(f'LOAD_S={time.time()-$START:.1f}')" >> "$GITHUB_ENV"
+
+      - name: Score it on the sample dictations
+        run: |
+          python3 -I tools/llm-eval/like_eval.py --cases testdata/llm-eval/like-cases.txt \
+            --label "${{ matrix.model.name }} ${{ matrix.backend.name }}" --out result.json
+
+      - name: Stop the server and read its memory use
+        if: always()
+        run: |
+          pkill -INT -f llama-server || true
+          sleep 3
+          grep -E "maximum resident set size|peak memory footprint" time.txt || true
+          grep -iE "model size|n_params|CPU_REPACK|Metal|offloaded|error" server.log | head -20 || true
+          python3 -I - <<'EOF'
+          import json, os, re
+          t = open("time.txt").read() if os.path.exists("time.txt") else ""
+          rss = re.search(r"(\d+)\s+maximum resident set size", t)
+          peak = re.search(r"(\d+)\s+peak memory footprint", t)
+          r = json.load(open("result.json")) if os.path.exists("result.json") else {"summary": {}}
+          s = r["summary"]
+          s["llama_cpp"] = os.environ.get("LLAMA_TAG")
+          s["model_file"] = os.environ.get("MODEL_FILE")
+          s["model_mb"] = round(os.path.getsize(os.environ["MODEL"]) / 1e6) if os.environ.get("MODEL") else None
+          s["load_s"] = os.environ.get("LOAD_S")
+          s["max_rss_mb"] = round(int(rss.group(1)) / 1e6) if rss else None
+          s["peak_footprint_mb"] = round(int(peak.group(1)) / 1e6) if peak else None
+          json.dump(r, open("result.json", "w"), indent=2)
+          lines = [f"### {s.get('label')}", "", "| measure | value |", "|---|---|"]
+          lines += [f"| {k} | {v} |" for k, v in s.items() if k != "label"]
+          bad = [x for x in r.get("rows", []) if not x["ok"]]
+          if bad:
+              lines += ["", "Misses:", ""]
+              lines += [f"- [{x['kind']}] `{x['in']}` gave `{x['out']}`" for x in bad]
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("\n".join(lines) + "\n")
+          print(json.dumps(s, indent=2))
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: llm-eval-${{ matrix.model.name }}-${{ matrix.backend.name }}
+          path: |
+            result.json
+            server.log
+            time.txt

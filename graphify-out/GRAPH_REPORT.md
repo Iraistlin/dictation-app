@@ -1,17 +1,17 @@
-# Graph Report - dictation-app  (2026-12-11)
+# Graph Report - dictation-app  (2026-12-12)
 
 ## Corpus Check
-- 42 files · ~22,534 words
+- 44 files · ~26,496 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: .xml 13, (none) 2, .keystore 1)
 
 ## Summary
-- 460 nodes · 860 edges · 23 communities (12 shown, 11 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 41 edges (avg confidence: 0.86)
+- 576 nodes · 990 edges · 26 communities (16 shown, 10 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 41 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e867c8d4`
+- Built from commit: `2e2dc19d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,8 +29,11 @@
 - CLAUDE.md
 - mac.yml
 - Engine
-- Recorder
-- ModelStore
+- steps
+- steps
+- DictationFormatterTests
+- like_eval.py
+- Package.swift
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainActivity` - 32 edges
@@ -38,17 +41,17 @@
 3. `DictationFormatter` - 28 edges
 4. `HotkeyChoice` - 20 edges
 5. `AppSettings` - 19 edges
-6. `SettingsScreen` - 17 edges
-7. `Recorder` - 16 edges
+6. `DictationFormatterTests` - 17 edges
+7. `SettingsScreen` - 17 edges
 8. `DictationFormatterTest` - 16 edges
-9. `Mics` - 15 edges
-10. `SettingsActivity` - 13 edges
+9. `Recorder` - 16 edges
+10. `Mics` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Notes for Copilot` --references--> `Recorder`  [INFERRED]
-  .github/copilot-instructions.md → app/src/main/java/app/dictation/Recorder.kt
 - `Notes for Copilot` --references--> `DictationFormatter`  [INFERRED]
   .github/copilot-instructions.md → textcore/src/main/kotlin/app/dictation/text/DictationFormatter.kt
+- `Notes for Copilot` --references--> `Recorder`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/Recorder.kt
 - `Notes for Copilot` --references--> `History`  [INFERRED]
   .github/copilot-instructions.md → app/src/main/java/app/dictation/History.kt
 - `Notes for Copilot` --references--> `Engine`  [INFERRED]
@@ -59,10 +62,10 @@
 ## Import Cycles
 - None detected.
 
-## Communities (23 total, 11 thin omitted)
+## Communities (26 total, 10 thin omitted)
 
 ### Community 0 - "Recorder"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (13): AVFoundation, CoreAudio, Foundation, Mic, Mics, Recorder, .isRecording, .peakLevel (+5 more)
 
 ### Community 1 - "HotkeyChoice"
@@ -70,7 +73,7 @@ Cohesion: 0.06
 Nodes (25): AppKit, Combine, Hotkey, AppSettings, .cleanMode, .hotkey, .micUID, .playSounds (+17 more)
 
 ### Community 2 - "Engine"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (12): DictationScreen, Actions, Tone, GOOD, LIVE, NORMAL, WARN, Engine (+4 more)
 
 ### Community 3 - "Dictator"
@@ -86,11 +89,11 @@ Cohesion: 0.09
 Nodes (5): SettingsActivity, Listener, Page, SettingsScreen, TestActions
 
 ### Community 6 - "Recorder.kt"
-Cohesion: 0.10
-Nodes (4): Recorder, Listener, AudioRecordingCallback, Take
+Cohesion: 0.08
+Nodes (11): Mics, Kind, BLUETOOTH, PHONE, USB, WIRED, Mic, Recorder (+3 more)
 
 ### Community 7 - "History"
-Cohesion: 0.08
+Cohesion: 0.06
 Nodes (4): History, Entry, HistoryActivity, TextWatcher
 
 ### Community 8 - "AppSettings"
@@ -105,29 +108,45 @@ Nodes (3): Dictation, Getting the app, Measured
 Cohesion: 0.33
 Nodes (5): Speech engine and model, Text cleanup and voice commands, Things learned on the phone, What doesn't carry over, What the Mac version can reuse
 
-### Community 16 - "Recorder"
+### Community 15 - "Engine"
+Cohesion: 0.11
+Nodes (3): TextWatcher, ScreenshotTest, Config
+
+### Community 16 - "steps"
+Cohesion: 0.06
+Nodes (39): runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, env, CRISPASR_SHA (+31 more)
+
+### Community 17 - "steps"
+Cohesion: 0.05
+Nodes (37): flags, name, concurrency, cancel-in-progress, group, GH_TOKEN, name, runs-on (+29 more)
+
+### Community 23 - "DictationFormatterTests"
+Cohesion: 0.10
+Nodes (3): DictationText, DictationFormatterTests, XCTest
+
+### Community 24 - "like_eval.py"
 Cohesion: 0.24
-Nodes (7): Mics, Kind, BLUETOOTH, PHONE, USB, WIRED, Mic
+Nodes (6): ask(), main(), only_deletions(), parse_cases(), score(), words()
 
 ## Knowledge Gaps
-- **45 isolated node(s):** `NORMAL`, `LIVE`, `WARN`, `GOOD`, `PHONE` (+40 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 165 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **48 isolated node(s):** `PackageDescription`, `XCTest`, `DictationText`, `AVFoundation`, `CoreAudio` (+43 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 234 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainActivity` connect `Engine` to `Recorder`, `ModelStore`, `Recorder.kt`, `History`?**
-  _High betweenness centrality (0.189) - this node is a cross-community bridge._
+- **Why does `MainActivity` connect `Engine` to `Engine`, `Recorder.kt`, `History`?**
+  _High betweenness centrality (0.120) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `DictationScreen` (e.g. with `Palette` and `rounded()`) actually correct?**
   _`DictationScreen` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `NORMAL`, `LIVE`, `WARN` to the rest of the system?**
-  _45 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `PackageDescription`, `XCTest`, `DictationText` to the rest of the system?**
+  _48 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Recorder` be split into smaller, more focused modules?**
-  _Cohesion score 0.08558558558558559 - nodes in this community are weakly interconnected._
-- **Why does `Mic` connect `Recorder` to `HotkeyChoice`?**
-  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+  _Cohesion score 0.08250355618776671 - nodes in this community are weakly interconnected._
 - **Are the 4 inferred relationships involving `DictationFormatter` (e.g. with `Notes for Copilot` and `DictationFormatterTest`) actually correct?**
   _`DictationFormatter` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `HotkeyChoice` be split into smaller, more focused modules?**
-  _Cohesion score 0.058693244739756366 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06039488966318235 - nodes in this community are weakly interconnected._
+- **Should `Engine` be split into smaller, more focused modules?**
+  _Cohesion score 0.06821787414066631 - nodes in this community are weakly interconnected._
