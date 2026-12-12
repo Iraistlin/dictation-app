@@ -22,6 +22,10 @@ on:
         description: "Optional run id whose extra-shard-* artifacts (more summaries and key points) are added"
         required: false
         default: ""
+      extra_run2:
+        description: "Optional second run id whose extra-shard-* artifacts are added"
+        required: false
+        default: ""
       resume_run:
         description: "Run id whose rewrite-train artifact holds an adapter to keep training from"
         required: false
@@ -143,6 +147,13 @@ jobs:
           pattern: extra-shard-*
           merge-multiple: true
           run-id: ${{ inputs.extra_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.extra_run2 != '' }}
+        with:
+          pattern: extra-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.extra_run2 }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
