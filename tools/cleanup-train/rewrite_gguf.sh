@@ -1,0 +1,15 @@
+#!/bin/bash
+# rewrite_gguf.sh LABEL MODEL.gguf
+# Serves one GGUF with llama.cpp (Metal, as on the Mac) and writes every in-app
+# rewrite of the held-out dictations; rewrite_eval.py judge scores them later.
+set -u
+LABEL=$1; MODEL=$2
+SAFE=$(echo "$LABEL" | tr -c 'A-Za-z0-9._-' '_')
+llama-server -m "$MODEL" -c 2048 --jinja --port 8081 -ngl 99 > "server-rw-$SAFE.log" 2>&1 &
+for i in $(seq 1 180); do
+  curl -sf http://127.0.0.1:8081/health > /dev/null && break
+  sleep 1
+done
+python3 -I tools/cleanup-train/rewrite_eval.py run testdata/rewrite-eval/dictations.txt \
+  --server http://127.0.0.1:8081 --label "$LABEL" --out "rewrites-out-$SAFE.json"
+pkill -INT -f "llama-server.*8081"; sleep 2

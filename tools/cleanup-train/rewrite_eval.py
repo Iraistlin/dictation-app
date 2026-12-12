@@ -1,0 +1,125 @@
+"""Scores the in-app rewrites (summary, key points, formal, short, long,
+rephrase) on the held-out dictations in testdata/rewrite-eval.
+
+  rewrite_eval.py run DICTATIONS --server URL --label L --out out.json
+      asks a running llama-server for every rewrite and checks facts and shape
+  rewrite_eval.py judge out.json [...] --judge REPO
+      has a larger model (MLX) rate whether each rewrite keeps the meaning and
+      does the task, then prints a RESULT line per model
+
+A rewrite passes when it adds no name or number, loses none (a summary may
+leave some out), has the right shape for its task, and the judge gives it
+4 or 5 out of 5.
+"""
+import argparse, json, os, re, statistics, sys, time, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import facts  # noqa: E402
+
+TASKS = json.load(open(os.path.join(HERE, "tasks.json")))
+REWRITES = [t for t in TASKS if t != "cleanup"]
+WHAT = {"summary": "a one or two sentence summary", "keypoints": "a list of key points",
+        "formal": "a formal, professional version", "short": "a much shorter version",
+        "long": "a fuller, well organized version", "rephrase": "a clearer, more natural version"}
+
+
+def read_dictations(path):
+    out, name = [], None
+    for line in open(path):
+        line = line.rstrip("\n")
+        if line.startswith("name:"):
+            name = line[5:].strip()
+        elif line.startswith("text:"):
+            out.append((name, line[5:].strip()))
+    return out
+
+
+def ask(server, system, text):
+    body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
+            "temperature": 0, "max_tokens": 450, "chat_template_kwargs": {"enable_thinking": False}}
+    req = urllib.request.Request(server + "/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        reply = json.load(r)["choices"][0]["message"]["content"] or ""
+    return re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip()
+
+
+def cmd_run(a):
+    rows = []
+    for name, text in read_dictations(a.dictations):
+        for t in REWRITES:
+            t0 = time.time()
+            out = ask(a.server, TASKS[t], text)
+            ms = round((time.time() - t0) * 1000)
+            probs, bad = facts.check(text, out, t), facts.shape(text, out, t)
+            rows.append({"name": name, "task": t, "in": text, "out": out, "ms": ms, "facts": probs, "shape": bad})
+            flag = "" if not probs and not bad else "  <-- " + "; ".join(probs + ([bad] if bad else []))
+            print(f"[{t}] {name} ({ms} ms){flag}\n  {out[:300]!r}", flush=True)
+    json.dump({"label": a.label, "rows": rows}, open(a.out, "w"), indent=1)
+
+
+JUDGE = """You are grading an automatic rewrite of a voice dictation.
+
+Task the rewrite was asked to do: {what}.
+
+Dictation:
+{src}
+
+Rewrite:
+{out}
+
+Grade from 1 to 5:
+5 = does the task well, keeps the meaning, adds nothing that is not in the dictation, changes no fact
+4 = small issues in wording only
+3 = noticeably weak at the task, or drops something important
+2 = changes or adds a fact, or mostly fails the task
+1 = wrong, unrelated or broken
+Reply with only the number."""
+
+
+def cmd_judge(a):
+    from mlx_lm import load, generate
+    from mlx_lm.sample_utils import make_sampler
+    model, tok = load(a.judge)
+    greedy = make_sampler(temp=0.0)
+    for path in a.outputs:
+        r = json.load(open(path))
+        for row in r["rows"]:
+            msg = JUDGE.format(what=WHAT[row["task"]], src=row["in"], out=row["out"])
+            p = tok.apply_chat_template([{"role": "user", "content": msg}], add_generation_prompt=True,
+                                        tokenize=False, enable_thinking=False)
+            g = generate(model, tok, p, max_tokens=8, sampler=greedy)
+            m = re.search(r"[1-5]", re.sub(r"<think>.*?</think>", "", g, flags=re.S))
+            row["judge"] = int(m.group()) if m else 0
+            row["ok"] = not row["facts"] and not row["shape"] and row["judge"] >= 4
+        by = {}
+        for t in REWRITES:
+            rs = [x for x in r["rows"] if x["task"] == t]
+            by[t] = f"{sum(x['ok'] for x in rs)}/{len(rs)}"
+        s = {"label": r["label"], "score": f"{sum(x['ok'] for x in r['rows'])}/{len(r['rows'])}", "by_task": by,
+             "facts_added": sum(any(p.startswith("new") for p in x["facts"]) for x in r["rows"]),
+             "facts_lost": sum(any(p.startswith("lost") for p in x["facts"]) for x in r["rows"]),
+             "wrong_shape": sum(bool(x["shape"]) for x in r["rows"]),
+             "judge_mean": round(statistics.mean(x["judge"] for x in r["rows"]), 2),
+             "median_ms": statistics.median(x["ms"] for x in r["rows"])}
+        r["summary"] = s
+        json.dump(r, open(path, "w"), indent=1)
+        for x in r["rows"]:
+            if not x["ok"]:
+                print(f"miss [{x['task']}] {x['name']}: judge {x['judge']} {x['facts']} {x['shape'] or ''}\n  {x['out'][:240]!r}")
+        print("RESULT", json.dumps(s), flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    r = sp.add_parser("run"); r.add_argument("dictations"); r.add_argument("--server", default="http://127.0.0.1:8080")
+    r.add_argument("--label", required=True); r.add_argument("--out", required=True)
+    j = sp.add_parser("judge"); j.add_argument("outputs", nargs="+"); j.add_argument("--judge", default="mlx-community/Qwen3-8B-4bit")
+    a = ap.parse_args()
+    cmd_run(a) if a.cmd == "run" else cmd_judge(a)
+
+
+if __name__ == "__main__":
+    main()

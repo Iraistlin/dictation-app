@@ -19,6 +19,8 @@ ap.add_argument("--lr", type=float, default=2e-4)
 ap.add_argument("--rank", type=int, default=16)
 ap.add_argument("--scale", type=float, default=2.0)
 ap.add_argument("--max-len", type=int, default=320)
+ap.add_argument("--batch-tokens", type=int, default=0,
+                help="if set, long examples go in smaller batches so a batch holds at most this many tokens")
 ap.add_argument("--seed", type=int, default=1)
 a = ap.parse_args()
 random.seed(a.seed); mx.random.seed(a.seed)
@@ -49,13 +51,16 @@ def encode(ex):
 
 def read(name):
     rows = [json.loads(l) for l in open(os.path.join(a.data, name + ".jsonl"))]
-    out = [encode(r) for r in rows]
-    return [x for x in out if len(x[0]) <= a.max_len]
+    out = [encode(r) + (r.get("task", "cleanup"),) for r in rows]
+    kept = [x for x in out if len(x[0]) <= a.max_len]
+    if len(kept) < len(out):
+        print(f"{name}: dropped {len(out) - len(kept)} examples longer than {a.max_len} tokens")
+    return kept
 
 
 train, valid = read("train"), read("valid")
-print(f"train {len(train)} valid {len(valid)}; longest {max(len(t) for t, _ in train)} tokens")
-ex_toks, ex_off = train[0]
+print(f"train {len(train)} valid {len(valid)}; longest {max(len(t) for t, _, _ in train)} tokens")
+ex_toks, ex_off, _ = train[0]
 print("example prompt tail:", repr(tok.decode(ex_toks[max(0, ex_off - 12):ex_off])))
 print("example answer:", repr(tok.decode(ex_toks[ex_off:])))
 
@@ -68,16 +73,23 @@ print("trainable params:", sum(v.size for _, v in tree_flatten(model.trainable_p
 
 def batches(data, size, shuffle=True):
     idx = sorted(range(len(data)), key=lambda i: len(data[i][0]))
-    groups = [idx[i:i + size] for i in range(0, len(idx), size)]
+    groups, g = [], []
+    for i in idx:
+        L = len(data[i][0])
+        if g and (len(g) >= size or (a.batch_tokens and (len(g) + 1) * L > a.batch_tokens)):
+            groups.append(g); g = []
+        g.append(i)
+    if g:
+        groups.append(g)
     while True:
         if shuffle:
             random.shuffle(groups)
         for g in groups:
             seqs = [data[i] for i in g]
-            L = max(len(s) for s, _ in seqs)
-            arr = mx.array([s + [0] * (L - len(s)) for s, _ in seqs])
-            offs = mx.array([o for _, o in seqs])
-            lens = mx.array([len(s) for s, _ in seqs])
+            L = max(len(s[0]) for s in seqs)
+            arr = mx.array([s[0] + [0] * (L - len(s[0])) for s in seqs])
+            offs = mx.array([s[1] for s in seqs])
+            lens = mx.array([len(s[0]) for s in seqs])
             yield arr, offs, lens
         if not shuffle:
             return
@@ -100,15 +112,21 @@ opt = optim.AdamW(learning_rate=sched, weight_decay=0.0)
 step = nn.value_and_grad(model, loss_fn)
 
 
+TASKS = sorted({x[2] for x in valid})
+
+
 def val_loss():
-    tot, cnt = 0.0, 0
-    for arr, offs, lens in batches(valid, a.batch, shuffle=False):
-        l, n = loss_fn(model, arr, offs, lens)
-        tot += l.item() * n.item(); cnt += n.item()
-    return tot / max(cnt, 1)
+    parts = []
+    for t in TASKS:
+        tot, cnt = 0.0, 0
+        for arr, offs, lens in batches([x for x in valid if x[2] == t], a.batch, shuffle=False):
+            l, n = loss_fn(model, arr, offs, lens)
+            tot += l.item() * n.item(); cnt += n.item()
+        parts.append(f"{t} {tot / max(cnt, 1):.4f}")
+    return ", ".join(parts)
 
 
-print(f"start val loss {val_loss():.4f}")
+print(f"start val loss {val_loss()}")
 it = batches(train, a.batch)
 t0 = time.time(); run = []
 for i in range(1, a.iters + 1):
@@ -121,7 +139,7 @@ for i in range(1, a.iters + 1):
         print(f"iter {i} train loss {sum(run)/len(run):.4f} lr {opt.learning_rate.item():.2e} {time.time()-t0:.0f}s")
         run = []
     if i % 200 == 0 or i == a.iters:
-        print(f"iter {i} val loss {val_loss():.4f}")
+        print(f"iter {i} val loss {val_loss()}")
 
 os.makedirs(a.out, exist_ok=True)
 mx.save_safetensors(os.path.join(a.out, "adapters.safetensors"), dict(tree_flatten(model.trainable_parameters())))
