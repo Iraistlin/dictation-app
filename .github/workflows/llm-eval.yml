@@ -41,20 +41,28 @@ jobs:
           set -eux
           mkdir -p "$RUNNER_TEMP/llama"
           cd "$RUNNER_TEMP/llama"
-          gh release download -R ggml-org/llama.cpp --pattern '*bin-macos-arm64*'
-          ls -la
-          for f in *; do
-            case "$f" in
-              *.zip) unzip -q "$f" ;;
-              *.tar.gz) tar xzf "$f" ;;
+          TAG=$(gh release view -R ggml-org/llama.cpp --json tagName -q .tagName)
+          gh release view -R ggml-org/llama.cpp --json assets -q '.assets[].name'
+          ASSET=$(gh release view -R ggml-org/llama.cpp --json assets -q '.assets[].name' \
+            | grep -i macos | grep -i arm64 | grep -viE 'xcframework|kleidi' | head -1 || true)
+          if [ -n "$ASSET" ]; then
+            gh release download -R ggml-org/llama.cpp "$TAG" --pattern "$ASSET"
+            case "$ASSET" in
+              *.zip) unzip -q "$ASSET" ;;
+              *.tar.gz) tar xzf "$ASSET" ;;
             esac
-          done
-          SERVER=$(find "$RUNNER_TEMP/llama" -name llama-server -type f | head -1)
+            echo "LLAMA_TAG=$TAG" >> "$GITHUB_ENV"
+          else
+            # No Mac build in the newest release: use Homebrew's.
+            brew install llama.cpp
+            ln -s "$(command -v llama-server)" "$RUNNER_TEMP/llama/llama-server"
+            echo "LLAMA_TAG=brew $(brew list --versions llama.cpp)" >> "$GITHUB_ENV"
+          fi
+          SERVER=$(find -L "$RUNNER_TEMP/llama" -name llama-server -type f | head -1)
           test -n "$SERVER"
           chmod +x "$SERVER"
           xattr -cr "$RUNNER_TEMP/llama" || true
           echo "SERVER=$SERVER" >> "$GITHUB_ENV"
-          echo "LLAMA_TAG=$(gh release view -R ggml-org/llama.cpp --json tagName -q .tagName)" >> "$GITHUB_ENV"
 
       - name: Find the model file
         run: |
