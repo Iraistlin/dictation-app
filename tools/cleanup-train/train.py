@@ -22,6 +22,8 @@ ap.add_argument("--max-len", type=int, default=320)
 ap.add_argument("--batch-tokens", type=int, default=0,
                 help="if set, long examples go in smaller batches so a batch holds at most this many tokens")
 ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--minutes", type=float, default=0,
+                help="if set, stop early and save after this long, so a slow machine still leaves an adapter")
 a = ap.parse_args()
 random.seed(a.seed); mx.random.seed(a.seed)
 
@@ -95,8 +97,48 @@ def batches(data, size, shuffle=True):
             return
 
 
+# The output layer scores all 130k vocabulary entries for every token, which
+# is most of the memory in a step. Only answer tokens are scored, so the
+# model's body is wrapped to hand only those positions to the output layer.
+# (The class is swapped rather than wrapped so parameter names stay the same.)
+PICK = []
+body = getattr(model, "model", None)
+if body is not None:
+    Base = type(body)
+
+    class Picked(Base):
+        def __call__(self, *args, **kw):
+            h = Base.__call__(self, *args, **kw)
+            if PICK:
+                h = h.reshape(-1, h.shape[-1])[PICK[0]][None]
+            return h
+
+    body.__class__ = Picked
+    print("scoring answer tokens only")
+
+
+def answer_index(arr, offs, lens):
+    """Flat positions (in the shifted batch) whose next token is answer."""
+    import numpy as np
+    B, L = arr.shape[0], arr.shape[1] - 1
+    o, n = np.array(offs), np.array(lens)
+    pos = np.arange(L)[None, :]
+    m = (pos >= (o[:, None] - 1)) & (pos < (n[:, None] - 1))
+    return mx.array(np.nonzero(m.reshape(-1))[0].astype(np.int32))
+
+
 def loss_fn(m, arr, offs, lens):
     x, y = arr[:, :-1], arr[:, 1:]
+    if body is not None:
+        idx = answer_index(arr, offs, lens)
+        PICK[:] = [idx]
+        try:
+            logits = m(x)[0]
+        finally:
+            PICK.clear()
+        ce = nn.losses.cross_entropy(logits, y.reshape(-1)[idx])
+        n = mx.array(idx.shape[0])
+        return ce.sum() / n, n
     logits = m(x)
     pos = mx.arange(y.shape[1])[None, :]
     mask = (pos >= (offs[:, None] - 1)) & (pos < (lens[:, None] - 1))
@@ -130,6 +172,9 @@ print(f"start val loss {val_loss()}")
 it = batches(train, a.batch)
 t0 = time.time(); run = []
 for i in range(1, a.iters + 1):
+    if a.minutes and time.time() - t0 > a.minutes * 60:
+        print(f"stopping at iter {i - 1} of {a.iters}: time budget reached")
+        break
     arr, offs, lens = next(it)
     (l, n), g = step(model, arr, offs, lens)
     opt.update(model, g)
@@ -139,8 +184,9 @@ for i in range(1, a.iters + 1):
         print(f"iter {i} train loss {sum(run)/len(run):.4f} lr {opt.learning_rate.item():.2e} {time.time()-t0:.0f}s")
         run = []
     if i % 200 == 0 or i == a.iters:
-        print(f"iter {i} val loss {val_loss()}")
+        print(f"iter {i} val loss {val_loss()}", flush=True)
 
+print(f"final val loss {val_loss()}")
 os.makedirs(a.out, exist_ok=True)
 mx.save_safetensors(os.path.join(a.out, "adapters.safetensors"), dict(tree_flatten(model.trainable_parameters())))
 json.dump({"fine_tune_type": "lora", "num_layers": n_layers, "lora_parameters": lora},
