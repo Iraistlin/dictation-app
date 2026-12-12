@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import DictationText
 
 /// The key that starts dictation. Each is a single modifier key, which can be
 /// held to talk without typing anything.
@@ -98,6 +99,25 @@ final class AppSettings: ObservableObject {
 
     /// The word list as the formatter and the engine need it.
     var wordList: WordList { WordList.parse(words) }
+
+    /// What to add to "Your words" after the user corrected a transcript in the
+    /// Dictation window (original is what we wrote, edited is their version).
+    /// Show these as suggestions; add only the ones the user picks.
+    func wordSuggestions(original: String, edited: String) -> [WordLearner.Suggestion] {
+        let list = wordList
+        let known = Set(list.hotwords.map { $0.lowercased() })
+        return WordLearner.suggestions(original: original, edited: edited, known: known)
+    }
+
+    /// Adds picked suggestions to "Your words", one per line, skipping repeats.
+    func addWords(_ picked: [WordLearner.Suggestion]) {
+        let have = Set(words.split(whereSeparator: { $0 == "," || $0 == "\n" })
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
+        let new = picked.map(\.entry).filter { !have.contains($0.lowercased()) }
+        guard !new.isEmpty else { return }
+        let base = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        words = base.isEmpty ? new.joined(separator: "\n") : base + "\n" + new.joined(separator: "\n")
+    }
 }
 
 /// Parsed "Your words": hotwords nudge the model, replacements fix the text after.
