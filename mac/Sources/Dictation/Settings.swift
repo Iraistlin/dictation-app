@@ -73,6 +73,8 @@ final class AppSettings: ObservableObject {
     @Published var smartCleanup: Bool { didSet { d.set(smartCleanup, forKey: "smartCleanup") } }
     /// With text selected in another app, "make this friendlier" rewrites the selection.
     @Published var voiceEdits: Bool { didSet { d.set(voiceEdits, forKey: "voiceEdits") } }
+    /// One "cue = text" per line; "\n" in the text is a line break. See Snippets.
+    @Published var snippets: String { didSet { d.set(snippets, forKey: "snippets") } }
 
     private init() {
         d.register(defaults: [
@@ -87,6 +89,7 @@ final class AppSettings: ObservableObject {
             "setupDone": false,
             "smartCleanup": true,
             "voiceEdits": true,
+            "snippets": "",
         ])
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
         micUID = d.string(forKey: "micUID") ?? ""
@@ -99,6 +102,7 @@ final class AppSettings: ObservableObject {
         setupDone = d.bool(forKey: "setupDone")
         smartCleanup = d.bool(forKey: "smartCleanup")
         voiceEdits = d.bool(forKey: "voiceEdits")
+        snippets = d.string(forKey: "snippets") ?? ""
     }
 
     /// The word list as the formatter and the engine need it.

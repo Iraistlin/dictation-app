@@ -184,6 +184,7 @@ final class Dictator: ObservableObject {
             replacements: words.replacements,
             names: words.hotwords))
         let smart = settings.smartCleanup
+        let snippets = Snippets.parse(settings.snippets)
         // A voice edit only applies when typing into another app, not the Dictation window.
         let selected = deliver == nil ? selection : nil
         selection = nil
@@ -199,7 +200,9 @@ final class Dictator: ObservableObject {
             var editError: String?
             if case .success(let r) = outcome {
                 let typed = formatter.format(r.text)
-                if let sel = selected, VoiceEdit.isRequest(typed) {
+                if let expanded = snippets.expand(typed) {
+                    cleaned = (expanded, "snippet")
+                } else if let sel = selected, VoiceEdit.isRequest(typed) {
                     let started = Date()
                     do {
                         let edited = try LLM.shared.queue.sync {
