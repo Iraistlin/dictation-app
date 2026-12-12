@@ -22,13 +22,17 @@ class DictationFormatter(private val config: Config = Config()) {
         val replacements: Map<String, String> = emptyMap(),
         /** With word timings, a pause at least this long after "scratch that" confirms the command. */
         val commandPauseMs: Long = 300,
+        /** Names and terms from the word list; near-miss spellings are fixed (see [NameFixer]). */
+        val names: List<String> = emptyList(),
     )
 
     /** One recognized word, optionally with timings from the model's word-level timestamps. */
     data class Word(val text: String, val startMs: Long? = null, val endMs: Long? = null)
 
-    fun format(text: String): String =
-        format(text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.map { Word(it) })
+    fun format(text: String): String {
+        val fixed = if (config.names.isEmpty()) text else NameFixer.fix(text, config.names)
+        return format(fixed.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.map { Word(it) })
+    }
 
     fun format(words: List<Word>): String {
         val tokens = words.map { Token.parse(it) }
