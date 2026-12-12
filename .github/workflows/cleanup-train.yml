@@ -52,10 +52,10 @@ jobs:
         run: python3 -I tools/cleanup-train/cleanup_eval.py testdata/cleanup-eval/cases.txt --mode rules --label "current rules" --json result-0-rules.json
 
       - name: Make training examples
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py data --train 4000 --valid 200'
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py data --train 5000 --valid 200'
 
       - name: Train
-        run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 700 --batch 8 --lr 2e-4'
+        run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 900 --batch 8 --lr 2e-4'
 
       - name: Fold the adapter into the model and make GGUF files
         run: |

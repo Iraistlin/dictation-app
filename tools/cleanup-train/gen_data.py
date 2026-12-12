@@ -227,7 +227,45 @@ def ins_false_start(ws, rnd):
     return True
 
 
-NOISE = [(ins_false_start, 0.8), (ins_filler, 3), (ins_like, 3), (ins_you_know, 1.5), (ins_i_mean, 1),
+SWAPS = [("left", "right"), ("up", "down"), ("open", "close"), ("before", "after"), ("more", "less"),
+         ("yesterday", "tomorrow"), ("morning", "evening"), ("his", "her"), ("buy", "sell"), ("in", "out"),
+         ("first", "last"), ("big", "small"), ("hot", "cold"), ("early", "late"), ("this", "next"),
+         ("red", "blue"), ("lunch", "dinner"), ("car", "truck"), ("email", "text"), ("call", "text"),
+         ("week", "month"), ("today", "tonight"), ("upstairs", "downstairs"), ("north", "south")]
+SWAP = {a: b for a, b in SWAPS} | {b: a for a, b in SWAPS}
+
+
+def ins_phrase_correction(ws, rnd):
+    """'Turn left on Main, wait, turn right on Main': a wrong phrase, a fix word, the real phrase."""
+    spots = [i for i, w in enumerate(ws) if w.lower().strip(",.?!") in SWAP or wrong(w, random.Random(0))]
+    if not spots:
+        return False
+    i = rnd.choice(spots)
+    start = max(0, i - rnd.randint(0, 3))
+    while start < i and ws[start - 1][-1:] not in ",.?!" and start > 0 and rnd.random() < 0.3:
+        start -= 1
+    end = i + 1 + rnd.randint(0, 2)
+    seg = ws[start:end]
+    if any(w[-1:] in ".?!" for w in seg[:-1]):
+        return False
+    core = ws[i].strip(",.?!")
+    bad = SWAP.get(core.lower()) or wrong(ws[i], rnd)
+    if not bad:
+        return False
+    if core[:1].isupper():
+        bad = bad[:1].upper() + bad[1:]
+    wrong_seg = [w.rstrip(",.?!") for w in seg]
+    wrong_seg[i - start] = bad
+    fix = rnd.choice(["no", "sorry", "wait", "I mean", "actually", "no wait", "oops"])
+    wrong_seg[-1] += ","
+    ins = wrong_seg + (fix + ",").split()
+    if start == 0:
+        ws[0] = low_first(ws[0])
+    ws[start:start] = ins
+    return True
+
+
+NOISE = [(ins_phrase_correction, 1.5), (ins_false_start, 0.8), (ins_filler, 3), (ins_like, 3), (ins_you_know, 1.5), (ins_i_mean, 1),
          (ins_repeat, 2), (ins_correction, 2)]
 
 
@@ -238,7 +276,7 @@ def noisy(u, rnd, k):
         if len(done) >= k:
             break
         fn = rnd.choices([f for f, _ in NOISE], [w for _, w in NOISE])[0]
-        if fn is ins_correction and "correction" in done:
+        if fn in (ins_correction, ins_phrase_correction) and ({"correction", "phrase_correction"} & set(done)):
             continue
         trial = list(ws)
         try:
@@ -393,6 +431,30 @@ def list_example(rnd):
     return said, written
 
 
+KEEP_TEMPLATES = [
+    "By then they had had {n} meetings about it.", "She had had enough of the noise.",
+    "I know that that sounds strange.", "He said that that plan was fine.", "Say bye bye to grandma.",
+    "It was very very cold this morning.", "The movie was so so, honestly.", "No no, keep the blue one.",
+    "I mean it, you did a great job.", "What I mean is that we need more time.",
+    "Do you know what I mean?", "You know the answer better than I do.", "Let me know if you need anything.",
+    "It looks like rain.", "I feel like we should wait.", "Something like that would work.",
+    "I would like the soup, please.", "They like the new office.", "Bring snacks like chips and fruit.",
+    "Wait for me by the door.", "Sorry I missed your call.", "I actually enjoyed the lecture.",
+    "There is no milk left.", "Knock knock, who's there?", "We walked and walked until sunset.",
+    "Do you know if {name} is coming?", "{name} was like, just send it already.", "Well, well, look who's here.",
+]
+
+
+def keep_example(rnd):
+    t = rnd.choice(KEEP_TEMPLATES)
+    t = t.replace("{n}", rnd.choice(["two", "three", "four"])).replace("{name}", rnd.choice(NAMES))
+    src = t
+    if rnd.random() < 0.3:
+        src, _ = damage(t, rnd)
+        src = src or t
+    return src, t
+
+
 def multiline_example(utts, rnd):
     """Text that already has line breaks from voice commands: the breaks must stay."""
     parts = rnd.sample(utts, rnd.randint(2, 3))
@@ -412,6 +474,8 @@ def build(utts, n, rnd):
         out.append(list_example(rnd)); kinds["list"] = kinds.get("list", 0) + 1
     for _ in range(int(n * 0.05)):
         out.append(multiline_example(short, rnd)); kinds["line-breaks"] = kinds.get("line-breaks", 0) + 1
+    for _ in range(int(n * 0.03)):
+        out.append(keep_example(rnd)); kinds["keep-template"] = kinds.get("keep-template", 0) + 1
     for u in utts:
         if len(out) >= n:
             break
