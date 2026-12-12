@@ -1,0 +1,138 @@
+import Foundation
+
+/// Checks a cleanup written by the language model before it is used.
+///
+/// Cleanup may only take words out and fix punctuation, capitals and how
+/// numbers are written. If the model changed or added a word, cut too much, or
+/// lost a line break, the rules' text is used instead. This is a port of
+/// `guarded()` in tools/cleanup-train/cleanup_eval.py, the check the model was
+/// scored with; keep the two the same.
+public enum CleanupGuard {
+
+    public enum Rejection: String, Equatable {
+        case empty = "empty"
+        case changedWords = "changed words"
+        case cutTooMuch = "cut too much"
+        case droppedLineBreak = "dropped a line break"
+    }
+
+    /// Nil when `reply` is a safe cleanup of `source`, otherwise why it isn't.
+    public static func check(source: String, reply: String) -> Rejection? {
+        if reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .empty }
+        let src = words(source), out = words(reply)
+        if !isSubsequence(out, of: src) { return .changedWords }
+        let floor = hasCorrectionCue(source) ? 0.3 : 0.5
+        if Double(out.count) < floor * Double(src.count) { return .cutTooMuch }
+        if count("\n", in: reply) < count("\n", in: source) { return .droppedLineBreak }
+        return nil
+    }
+
+    /// The model's reply if it passes, otherwise the source.
+    public static func choose(source: String, reply: String) -> (text: String, rejection: Rejection?) {
+        if let why = check(source: source, reply: reply) { return (source, why) }
+        return (reply.trimmingCharacters(in: .whitespacesAndNewlines), nil)
+    }
+
+    // MARK: Words for comparing
+
+    static let numberWords: [String: Int] = {
+        var d: [String: Int] = [:]
+        let ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+            .split(separator: " ").map(String.init)
+        for (i, w) in ones.enumerated() { d[w] = i }
+        let tens = "twenty thirty forty fifty sixty seventy eighty ninety".split(separator: " ").map(String.init)
+        for (i, w) in tens.enumerated() { d[w] = 10 * (i + 2) }
+        return d
+    }()
+
+    static let ordinals: [String: Int] = [
+        "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+        "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "twentieth": 20, "thirtieth": 30,
+    ]
+
+    static let scales: [String: Int] = ["hundred": 100, "thousand": 1000, "million": 1_000_000]
+
+    /// Lower case, no punctuation, spoken and written numbers as digits.
+    public static func words(_ text: String) -> [String] {
+        var s = text.replacingOccurrences(of: "\u{2019}", with: "'").lowercased()
+        s = replace(s, #"\$(\d[\d,]*)"#) { m in m[1].replacingOccurrences(of: ",", with: "") + " dollars" }
+        s = replace(s, #"(\d),(\d{3})"#) { m in m[1] + m[2] }
+        s = replace(s, #"(\d)%"#) { m in m[1] + " percent" }
+        s = replace(s, #"(\d)(st|nd|rd|th)\b"#) { m in m[1] }
+        s = replace(s, #"\b([ap])\.?m\.?(?=\W|$)"#) { m in m[1] + "m" }
+        s = replace(s, #"(\d)(am|pm)\b"#) { m in m[1] + " " + m[2] }
+        var ws: [String] = []
+        let re = try! NSRegularExpression(pattern: #"[a-z']+|\d+"#)
+        let ns = s as NSString
+        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+            let w = ns.substring(with: m.range).trimmingCharacters(in: CharacterSet(charactersIn: "'"))
+            if !w.isEmpty { ws.append(w) }
+        }
+        return normalizeNumbers(ws)
+    }
+
+    static func normalizeNumbers(_ ws: [String]) -> [String] {
+        var out: [String] = []
+        var cur = 0, have = false
+        var lastSmall: Int? = nil
+        func flush() {
+            if have { out.append(String(cur)) }
+            cur = 0; have = false; lastSmall = nil
+        }
+        for w in ws {
+            if let v = numberWords[w] {
+                if have, let last = lastSmall, v >= 10 || last < 10 || last % 10 != 0 { flush() }
+                cur += v; have = true; lastSmall = v
+            } else if let scale = scales[w], have {
+                cur *= scale
+                lastSmall = nil
+            } else if let v = ordinals[w] {
+                flush(); out.append(String(v))
+            } else if w == "and" && have {
+                continue
+            } else {
+                flush(); out.append(w)
+            }
+        }
+        flush()
+        return out
+    }
+
+    static func isSubsequence(_ small: [String], of big: [String]) -> Bool {
+        var i = big.startIndex
+        for w in small {
+            guard let j = big[i...].firstIndex(of: w) else { return false }
+            i = big.index(after: j)
+        }
+        return true
+    }
+
+    /// A spoken correction ("left, wait, right") can rightly remove half the words.
+    static func hasCorrectionCue(_ text: String) -> Bool {
+        let re = try! NSRegularExpression(
+            pattern: #"\b(wait|no|sorry|actually|i mean|scratch that|rather|make that|i meant)\b"#,
+            options: [.caseInsensitive])
+        return re.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
+    }
+
+    static func count(_ needle: Character, in s: String) -> Int { s.filter { $0 == needle }.count }
+
+    /// Regex replace where the template is a closure over the capture groups.
+    static func replace(_ s: String, _ pattern: String, _ make: ([String]) -> String) -> String {
+        let re = try! NSRegularExpression(pattern: pattern)
+        let ns = s as NSString
+        var result = ""
+        var last = 0
+        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+            result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
+            let groups = (0..<m.numberOfRanges).map { i -> String in
+                let r = m.range(at: i)
+                return r.location == NSNotFound ? "" : ns.substring(with: r)
+            }
+            result += make(groups)
+            last = m.range.location + m.range.length
+        }
+        result += ns.substring(from: last)
+        return result
+    }
+}

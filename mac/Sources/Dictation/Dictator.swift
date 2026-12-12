@@ -141,6 +141,7 @@ final class Dictator: ObservableObject {
         if settings.playSounds { NSSound(named: "Pop")?.play() }
         // Load the model while the user talks, if it was unloaded.
         Engine.shared.preload()
+        if settings.smartCleanup { LLM.shared.warmUp() }
     }
 
     private func finish() {
@@ -173,28 +174,37 @@ final class Dictator: ObservableObject {
         let formatter = DictationFormatter(config: .init(
             voiceCommands: settings.voiceCommands,
             replacements: words.replacements))
+        let smart = settings.smartCleanup
         let engine = Engine.shared
         engine.queue.async { [weak self] in
             let outcome: Swift.Result<Engine.Result, Error> = Swift.Result {
                 try engine.transcribe(samples, clean: clean, hotwords: words.hotwords)
             }
+            // Rules first (voice commands, your word fixes), then the text model.
+            // Cleanup only, in every app: rewrites stay in the Dictation window.
+            var cleaned: (text: String, note: String)?
+            if smart, case .success(let r) = outcome {
+                cleaned = LLM.shared.cleanup(formatter.format(r.text))
+            }
             DispatchQueue.main.async {
-                self?.deliver(outcome, formatter: formatter, into: deliver)
+                self?.deliver(outcome, formatter: formatter, cleaned: cleaned, into: deliver)
             }
         }
     }
 
     private func deliver(_ outcome: Swift.Result<Engine.Result, Error>,
                          formatter: DictationFormatter,
+                         cleaned: (text: String, note: String)? = nil,
                          into window: ((String) -> Void)?) {
         phase = .idle
         switch outcome {
         case .failure(let error):
             pill.show(.message(error.localizedDescription, isError: true), autoHideAfter: 5)
         case .success(let r):
-            let text = formatter.format(r.text)
+            let text = cleaned?.text ?? formatter.format(r.text)
             lastDetails = String(format: "%.1f s of audio in %.2f s%@", r.audioSeconds, Double(r.elapsedMs) / 1000,
                                  r.loadMs > 0 ? String(format: " (plus %.1f s to load the model)", Double(r.loadMs) / 1000) : "")
+            if let note = cleaned?.note, !note.isEmpty { lastDetails += ", " + note }
             guard !text.isEmpty else {
                 pill.show(.message("Didn't catch any words", isError: true), autoHideAfter: 3)
                 return

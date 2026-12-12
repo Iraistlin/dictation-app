@@ -20,6 +20,11 @@ env:
   # Same CrispASR commit as the phone build (CRISPASR_SHA in build.yml). Move them together.
   CRISPASR_SHA: 54f973f9df62128a8363cc9e386e20f76be90320
   MODEL_URL: https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf
+  # llama.cpp release that runs the cleanup and rewrite model.
+  LLAMA_TAG: b13190
+  # Public, untrained MiniCPM5 for the build's check. The app's own trained
+  # model replaces it once its scores are reviewed.
+  LLM_REPO: openbmb/MiniCPM5-1B-GGUF
 
 jobs:
   build:
@@ -56,6 +61,20 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           bash mac/scripts/build-engine.sh "$RUNNER_TEMP/crispasr" engine-mac
 
+      - name: Cache text model engine
+        id: llm-cache
+        uses: actions/cache@v4
+        with:
+          path: llm-mac
+          key: llm-mac-${{ env.LLAMA_TAG }}-${{ hashFiles('mac/scripts/build-llm.sh', 'mac/llm/**') }}
+
+      - name: Build text model engine (llama.cpp, Metal)
+        if: steps.llm-cache.outputs.cache-hit != 'true'
+        run: |
+          set -eux
+          git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          bash mac/scripts/build-llm.sh "$RUNNER_TEMP/llama.cpp" llm-mac
+
       - name: Build the app
         run: |
           set -eux
@@ -90,6 +109,31 @@ jobs:
             "$BIN" --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | tee check.txt
           grep -qi "ask not what your country can do for you" check.txt
 
+      - name: Cache text model
+        uses: actions/cache@v4
+        with:
+          path: llm-model
+          key: llm-model-minicpm5-1b-q4_k_m
+
+      - name: Check the text model runs (load, clean up, rewrite, unload, reload)
+        run: |
+          set -eux
+          mkdir -p llm-model
+          if [ ! -s llm-model/model.gguf ]; then
+            F=$(curl -sfL "https://huggingface.co/api/models/$LLM_REPO" | python3 -c "
+          import json, sys
+          fs = [s['rfilename'] for s in json.load(sys.stdin)['siblings'] if s['rfilename'].endswith('.gguf') and 'q4_k_m' in s['rfilename'].lower()]
+          print(fs[0])")
+            curl -fL --retry 3 -o llm-model/model.gguf "https://huggingface.co/$LLM_REPO/resolve/main/$F"
+          fi
+          ls -la llm-model
+          DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
+          DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
+            /usr/bin/time -l "$BIN" --llm-check 2> llm-time.txt | tee llm-check.txt
+          cat llm-time.txt
+          grep -q "summary: ." llm-check.txt
+          grep -q "round 2" llm-check.txt
+
       - name: Record through a virtual headset mic and transcribe it
         # Plays the sample into BlackHole (a virtual audio device) set to a Bluetooth
         # headset's call-mode rates, and records it with the app's own recorder.
@@ -118,7 +162,7 @@ jobs:
           exit $status
 
       - name: Put the app together and sign it
-        run: bash mac/scripts/bundle.sh "$BIN" engine-mac "$GITHUB_RUN_NUMBER" out
+        run: bash mac/scripts/bundle.sh "$BIN" engine-mac "$GITHUB_RUN_NUMBER" out llm-mac
 
       - name: Check the finished app runs its engine, and measure it
         run: |
@@ -126,10 +170,14 @@ jobs:
           DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
             /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt
           cat time.txt
+          DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
+            /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
           PEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' time.txt)
+          LLMPEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' llm-time.txt)
+          LLMLIB=$(du -sk out/Dictation.app/Contents/Frameworks/llm | awk '{printf "%.1f MB", $1/1024}')
           APP=$(du -sk out/Dictation.app | awk '{printf "%.1f MB", $1/1024}')
           ZIP=$(ls -l out/Dictation-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
-          printf 'App size: %s (download %s). Peak memory while transcribing an 11 s clip: %s.\n' "$APP" "$ZIP" "$PEAK" | tee out/stats.txt
+          printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 
       - uses: actions/upload-artifact@v4

@@ -13,6 +13,11 @@ if let i = CommandLine.arguments.firstIndex(of: "--mic-check"), i + 2 < CommandL
     exit(SelfCheck.runMic(name: a[i + 1], seconds: Double(a[i + 2]) ?? 5, rate: rate))
 }
 
+// `Dictation --llm-check` runs the cleanup and rewrite model on a few samples.
+if CommandLine.arguments.contains("--llm-check") {
+    exit(LLMCheck.run())
+}
+
 // `Dictation --screens <dir>` draws the window and the pill to PNGs and exits,
 // so every build comes with pictures of how it looks.
 if let i = CommandLine.arguments.firstIndex(of: "--screens"), i + 1 < CommandLine.arguments.count {

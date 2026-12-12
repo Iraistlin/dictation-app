@@ -68,6 +68,8 @@ final class AppSettings: ObservableObject {
     /// Names and terms, separated by commas or new lines. "heard = written" fixes a word it keeps mishearing.
     @Published var words: String { didSet { d.set(words, forKey: "words") } }
     @Published var setupDone: Bool { didSet { d.set(setupDone, forKey: "setupDone") } }
+    /// Run the trained text model after the rules, when it's downloaded.
+    @Published var smartCleanup: Bool { didSet { d.set(smartCleanup, forKey: "smartCleanup") } }
 
     private init() {
         d.register(defaults: [
@@ -80,6 +82,7 @@ final class AppSettings: ObservableObject {
             "playSounds": true,
             "words": "",
             "setupDone": false,
+            "smartCleanup": true,
         ])
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
         micUID = d.string(forKey: "micUID") ?? ""
@@ -90,6 +93,7 @@ final class AppSettings: ObservableObject {
         playSounds = d.bool(forKey: "playSounds")
         words = d.string(forKey: "words") ?? ""
         setupDone = d.bool(forKey: "setupDone")
+        smartCleanup = d.bool(forKey: "smartCleanup")
     }
 
     /// The word list as the formatter and the engine need it.

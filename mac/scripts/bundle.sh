@@ -1,6 +1,6 @@
 #!/bin/bash
 # Puts Dictation.app together and signs it.
-# Usage: bundle.sh <swift binary> <engine dir> <build number> <out dir>
+# Usage: bundle.sh <swift binary> <engine dir> <build number> <out dir> [text model engine dir]
 # Signing uses the self-signed certificate in mac/signing so that every build
 # has the same identity, and macOS keeps the Microphone and Accessibility
 # permissions across updates.
@@ -9,6 +9,7 @@ BIN=$1
 ENGINE=$2
 BUILD_NO=$3
 OUT=$4
+LLM=${5:-}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 APP="$OUT/Dictation.app"
 
@@ -16,6 +17,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Dictation"
 cp "$ENGINE"/*.dylib "$APP/Contents/Frameworks/"
+if [ -n "$LLM" ]; then
+  mkdir -p "$APP/Contents/Frameworks/llm"
+  cp "$LLM"/*.dylib "$APP/Contents/Frameworks/llm/"
+fi
 sed "s/__BUILD__/$BUILD_NO/" "$HERE/Support/Info.plist" > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
 
@@ -41,7 +46,8 @@ IDENTITY=$(security find-identity -p codesigning "$KC" | awk '/Dictation Self-Si
 test -n "$IDENTITY"
 echo "Signing with $IDENTITY"
 
-for f in "$APP"/Contents/Frameworks/*.dylib; do
+for f in "$APP"/Contents/Frameworks/*.dylib "$APP"/Contents/Frameworks/llm/*.dylib; do
+  [ -f "$f" ] || continue
   codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" "$f"
 done
 codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" --identifier app.dictation.mac "$APP"
