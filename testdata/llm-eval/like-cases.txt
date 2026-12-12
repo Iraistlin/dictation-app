@@ -1,0 +1,260 @@
+# Sample dictations for testing a small on-device model as a "like" filter.
+# Inputs are written the way Nano's clean mode returns text, after the
+# cleanup rules have run (so no um/uh and no voice commands are left).
+#
+# kind: drop   "like" is filler here and should go
+#       keep   every "like" carries meaning (enjoy, similar to, such as,
+#              want, "like I said", quoting someone) and must stay
+#       mixed  some of each
+#       none   no "like" at all; the text must come back unchanged
+#       unsure people disagree ("like ten o'clock"); reported, not scored
+# want: an acceptable result (repeat for more than one). Scoring ignores
+# case and punctuation, so only the words have to match.
+
+name: drop after was
+kind: drop
+in: So I was like, really tired after the shift.
+want: So I was really tired after the shift.
+
+name: drop between commas
+kind: drop
+in: We should, like, leave before the traffic gets bad.
+want: We should leave before the traffic gets bad.
+
+name: drop at the start
+kind: drop
+in: Like, I don't even know what he wanted.
+want: I don't even know what he wanted.
+
+name: drop twice
+kind: drop
+in: The meeting was, like, so long, and nobody had, like, any answers.
+want: The meeting was so long, and nobody had any answers.
+
+name: drop as a hedge before a superlative
+kind: drop
+in: She's like the best teacher I've had.
+want: She's the best teacher I've had.
+
+name: drop after just
+kind: drop
+in: I just, like, need you to send me the file by Friday.
+want: I just need you to send me the file by Friday.
+
+name: drop in a request
+kind: drop
+in: Can you, like, pick up some milk on the way home?
+want: Can you pick up some milk on the way home?
+
+name: drop before not
+kind: drop
+in: Honestly, it's like not a big deal.
+want: Honestly, it's not a big deal.
+
+name: drop before really
+kind: drop
+in: The app is like really fast now.
+want: The app is really fast now.
+
+name: drop before maybe
+kind: drop
+in: I was thinking we could, like, maybe try the new place downtown.
+want: I was thinking we could maybe try the new place downtown.
+
+name: drop before an ordinal
+kind: drop
+in: It's, like, the third time this week the printer jammed.
+want: It's the third time this week the printer jammed.
+
+name: drop before even
+kind: drop
+in: He didn't, like, even read the email.
+want: He didn't even read the email.
+
+name: drop before an adjective
+kind: drop
+in: My phone was like dead the whole afternoon.
+want: My phone was dead the whole afternoon.
+
+name: drop after so
+kind: drop
+in: So, like, what time works for you tomorrow?
+want: So what time works for you tomorrow?
+
+name: drop two in a long sentence
+kind: drop
+in: The trip was, like, amazing, like, honestly the best week of the year.
+want: The trip was amazing, honestly the best week of the year.
+
+name: keep the verb
+kind: keep
+in: I like the new layout a lot.
+want: I like the new layout a lot.
+
+name: keep looks like
+kind: keep
+in: It looks like rain this afternoon.
+want: It looks like rain this afternoon.
+
+name: keep such as
+kind: keep
+in: We should get snacks like chips and salsa.
+want: We should get snacks like chips and salsa.
+
+name: keep similar to
+kind: keep
+in: He sings like his father did.
+want: He sings like his father did.
+
+name: keep would like
+kind: keep
+in: I'd like a table for four at seven.
+want: I'd like a table for four at seven.
+
+name: keep like I said
+kind: keep
+in: Like I said, the report is due Monday.
+want: Like I said, the report is due Monday.
+
+name: keep quoting someone
+kind: keep
+in: And then he was like, what are you doing here?
+want: And then he was like, what are you doing here?
+
+name: keep a question
+kind: keep
+in: Do you like it or not?
+want: Do you like it or not?
+
+name: keep felt like
+kind: keep
+in: It felt like we were there for hours.
+want: It felt like we were there for hours.
+
+name: keep nothing like
+kind: keep
+in: Nothing like a cold drink after a long run.
+want: Nothing like a cold drink after a long run.
+
+name: keep doesn't like
+kind: keep
+in: She doesn't like being interrupted during calls.
+want: She doesn't like being interrupted during calls.
+
+name: keep things like
+kind: keep
+in: Things like this take time to get right.
+want: Things like this take time to get right.
+
+name: keep look like
+kind: keep
+in: What does it look like on your screen?
+want: What does it look like on your screen?
+
+name: keep would like to
+kind: keep
+in: I would like to schedule the review for Thursday.
+want: I would like to schedule the review for Thursday.
+
+name: keep alike
+kind: keep
+in: They're alike in almost every way.
+want: They're alike in almost every way.
+
+name: keep like most
+kind: keep
+in: We have similar tastes, like most siblings.
+want: We have similar tastes, like most siblings.
+
+name: keep just like you
+kind: keep
+in: It's just like you to remember that.
+want: It's just like you to remember that.
+
+name: keep if you like
+kind: keep
+in: If you like, I can send the notes tonight.
+want: If you like, I can send the notes tonight.
+
+name: keep a quote with the verb inside
+kind: keep
+in: She was like, I like your shoes.
+want: She was like, I like your shoes.
+
+name: mixed filler then verb
+kind: mixed
+in: I, like, really like the new office.
+want: I really like the new office.
+
+name: mixed filler then similar to
+kind: mixed
+in: It was, like, exactly like the photos online.
+want: It was exactly like the photos online.
+
+name: mixed filler then would like
+kind: mixed
+in: Like, would you like to come with us?
+want: Would you like to come with us?
+
+name: none plain request
+kind: none
+in: Please send the invoice to the client by end of day.
+want: Please send the invoice to the client by end of day.
+
+name: none with a time
+kind: none
+in: The flight lands at 6:40 PM, so I'll call you from the car.
+want: The flight lands at 6:40 PM, so I'll call you from the car.
+
+name: none with a list
+kind: none
+in: We talked about the budget, the timeline, and who owns each part.
+want: We talked about the budget, the timeline, and who owns each part.
+
+name: none reminder
+kind: none
+in: Can you remind me to buy batteries tomorrow?
+want: Can you remind me to buy batteries tomorrow?
+
+name: none two clauses
+kind: none
+in: I don't think that's right, but let's check the numbers again.
+want: I don't think that's right, but let's check the numbers again.
+
+name: none informal grammar stays
+kind: none
+in: Me and him went to the store yesterday.
+want: Me and him went to the store yesterday.
+
+name: none wrong word stays
+kind: none
+in: Their going to be late, they said.
+want: Their going to be late, they said.
+
+name: none two sentences
+kind: none
+in: Thanks for dinner. See you soon.
+want: Thanks for dinner. See you soon.
+
+name: none argument
+kind: none
+in: The second argument depends on the first premise, not the conclusion.
+want: The second argument depends on the first premise, not the conclusion.
+
+name: unsure about a time
+kind: unsure
+in: It was like ten o'clock when he finally called.
+want: It was like ten o'clock when he finally called.
+want: It was ten o'clock when he finally called.
+
+name: unsure about a number
+kind: unsure
+in: We need, like, five more chairs for the event.
+want: We need, like, five more chairs for the event.
+want: We need five more chairs for the event.
+
+name: unsure so done
+kind: unsure
+in: I'm like, so done with this project.
+want: I'm like, so done with this project.
+want: I'm so done with this project.

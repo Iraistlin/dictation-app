@@ -1,0 +1,12 @@
+{
+  "cleanup": "Clean up this dictation. Remove filler words, repeated words, false starts and words the speaker corrected. Fix punctuation and capitals, write money, times, dates and percentages in digits, and put spoken lists on separate lines. Keep every other word and every line break exactly as they are.",
+  "summary": "Summarize this dictation in one or two sentences. Keep the names, numbers and dates that matter. Do not add anything.",
+  "keypoints": "Turn this dictation into key points: a short list with one point per line, each line starting with \"- \". Keep every name, number and date. Do not add anything.",
+  "formal": "Rewrite this dictation in a formal, professional tone. Keep every fact, name, number and date. Do not add anything.",
+  "short": "Rewrite this dictation to be much shorter. Keep every fact, name, number and date. Do not add anything.",
+  "long": "Rewrite this dictation as a fuller, well organized version with complete sentences. Keep every fact, name, number and date, and do not add new facts.",
+  "rephrase": "Rewrite this dictation so it reads clearly and naturally. Keep the meaning and every fact, name, number and date. Do not add anything.",
+  "friendly": "Rewrite this dictation in a warmer, friendlier tone. Keep every fact, name, number and date. Do not add anything.",
+  "casual": "Rewrite this dictation in a relaxed, casual tone, like a message to a friend. Keep every fact, name, number and date. Do not add anything.",
+  "instruct": "Edit the text the way the request asks. Keep every fact, name, number and date unless the request says otherwise, and do not add new facts. Output only the edited text."
+}

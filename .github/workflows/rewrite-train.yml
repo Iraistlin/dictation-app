@@ -1,0 +1,222 @@
+name: Train cleanup and in-app rewrites
+
+# Round 3: one MiniCPM5 1B learns cleanup plus the in-app rewrites (summary,
+# key points, formal, short, long, rephrase, friendlier, casual, and spoken
+# requests like "make this friendlier"). A larger open model (Qwen3 4B,
+# Apache 2.0) writes the rewrite examples; only ones that keep every name and
+# number pass. Cleanup is scored on testdata/cleanup-eval, rewrites on
+# testdata/rewrite-eval with fact checks and the same larger model as judge.
+# Nothing is published; results are run artifacts.
+
+on:
+  push:
+    branches: [rewrite-train]
+    paths: ["tools/cleanup-train/**", "testdata/**", ".github/workflows/rewrite-train.yml"]
+  workflow_dispatch:
+    inputs:
+      teacher_run:
+        description: "Run id whose rewrites-shard-* artifacts to train on (skips writing new examples)"
+        required: false
+        default: ""
+      extra_run:
+        description: "Optional run id whose extra-shard-* artifacts (more summaries and key points) are added"
+        required: false
+        default: ""
+      extra_run2:
+        description: "Optional second run id whose extra-shard-* artifacts are added"
+        required: false
+        default: ""
+      resume_run:
+        description: "Run id whose rewrite-train artifact holds an adapter to keep training from"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: rewrite-train-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Free machines for a public repo have 3 cores and 7 GB, too small for an 8B
+  # model, so a 4B one writes and judges the examples, split over 4 machines.
+  # The 2507 instruct version follows length goals; the first Qwen3 4B wrote
+  # summaries 3 to 7 sentences long and long versions no longer than the text.
+  TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
+
+jobs:
+  teacher:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.teacher_run == '' }}
+    runs-on: macos-15
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: teacher ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MLX
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mlx"
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-qwen3-4b-instruct-2507-4bit
+      - name: Write rewrite examples
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-${{ matrix.shard }}.jsonl" --notes 100 --minutes 80 --batch 8 --seed ${{ matrix.shard }}1 --teacher "$TEACHER"'
+      - uses: actions/upload-artifact@v4
+        # Kept even if the step above runs out of time: the file is written as it goes.
+        if: always()
+        with:
+          name: rewrites-shard-${{ matrix.shard }}
+          path: rewrites-${{ matrix.shard }}.jsonl
+
+  baselines:
+    runs-on: macos-15
+    # Qwen3 4B needs over an hour for the test set on the free 3-core machine.
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - { name: "MiniCPM5 as it is Q4_K_M", repo: openbmb/MiniCPM5-1B-GGUF, quant: Q4_K_M }
+          - { name: "Qwen3 4B Q4_K_M", repo: Qwen/Qwen3-4B-GGUF, quant: Q4_K_M }
+    name: ${{ matrix.model.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install llama.cpp
+        run: brew install llama.cpp
+      - name: Download the model
+        run: |
+          set -eux
+          F=$(curl -sfL "https://huggingface.co/api/models/${{ matrix.model.repo }}" | python3 -c "
+          import json,sys; q='${{ matrix.model.quant }}'.lower()
+          fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if s['rfilename'].endswith('.gguf') and q in s['rfilename'].lower()]
+          print(sorted(fs,key=len)[0])")
+          curl -fL --retry 3 -o model.gguf "https://huggingface.co/${{ matrix.model.repo }}/resolve/main/$F"
+      - name: Write the rewrites
+        run: tools/cleanup-train/rewrite_gguf.sh "${{ matrix.model.name }}" model.gguf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rewrites-baseline-${{ strategy.job-index }}
+          path: rewrites-out-*.json
+
+  train:
+    needs: [teacher, baselines]
+    if: ${{ !cancelled() }}
+    runs-on: macos-15
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MLX and llama.cpp
+        run: |
+          set -eux
+          python3 -m venv "$RUNNER_TEMP/mlx"
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm pyarrow
+          brew install llama.cpp
+          VER=$(llama-server --version 2>&1 | grep -oE 'version: [0-9]+' | grep -oE '[0-9]+' || true)
+          git clone -q --depth 1 --branch "b$VER" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp" \
+            || git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          python3 -m venv "$RUNNER_TEMP/conv"
+          "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/soda
+          key: hf-minicpm5-qwen3-4b-instruct-2507-soda
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.teacher_run == '' }}
+        with:
+          pattern: rewrites-shard-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.teacher_run != '' }}
+        with:
+          pattern: rewrites-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.teacher_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.extra_run != '' }}
+        with:
+          pattern: extra-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.extra_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.extra_run2 != '' }}
+        with:
+          pattern: extra-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.extra_run2 }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rewrites-baseline-*
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_run != '' }}
+        with:
+          name: rewrite-train
+          path: prev
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+
+      - name: Make the training set
+        run: |
+          set -eux
+          "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py cleanup-data --train 5000 --valid 200
+          cat rewrites-*.jsonl > rewrites.jsonl
+          wc -l rewrites-*.jsonl
+          python3 -I tools/cleanup-train/mix.py cleanup-data rewrites.jsonl data --valid-notes 15
+
+      - name: Train
+        env:
+          RESUME: ${{ (github.event_name == 'workflow_dispatch' && inputs.resume_run != '') && '--resume prev/adapter' || '' }}
+        # About 19 s a step on the free 3-core machine, so 480 steps fit the
+        # time budget and the learning rate schedule runs to its end.
+        run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 480 --batch 8 --batch-tokens 1600 --max-len 700 --lr 2e-4 --minutes 170 $RESUME'
+
+      - name: Fold the adapter into the model and make GGUF files
+        run: |
+          set -eux
+          "$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B adapter merged
+          "$RUNNER_TEMP/conv/bin/python" "$RUNNER_TEMP/llama.cpp/convert_hf_to_gguf.py" merged --outtype f16 --outfile all-f16.gguf
+          for q in Q4_K_M Q5_K_M; do llama-quantize all-f16.gguf "all-$q.gguf" $q > /dev/null 2>&1; done
+          ls -la *.gguf
+
+      - name: Score cleanup (did the rewrites hurt it?)
+        run: |
+          for q in Q4_K_M Q5_K_M; do
+            tools/cleanup-train/eval_gguf.sh "MiniCPM5 cleanup+rewrites $q" "all-$q.gguf" trained
+          done
+
+      - name: Write the rewrites
+        run: tools/cleanup-train/rewrite_gguf.sh "MiniCPM5 cleanup+rewrites Q4_K_M" all-Q4_K_M.gguf
+
+      - name: Judge the rewrites
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER"'
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 -I tools/cleanup-train/summarize.py >> "$GITHUB_STEP_SUMMARY" || true
+          python3 -I tools/cleanup-train/summarize_rewrites.py >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rewrite-train
+          retention-days: 30
+          path: |
+            adapter/
+            result-*.json
+            eval-*.txt
+            rewrites-out-*.json
+            rewrites.jsonl

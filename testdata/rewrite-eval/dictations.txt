@@ -1,0 +1,41 @@
+# Held-out dictations for the in-app rewrites (Summary, Key points, Formal,
+# Short, Long, Rephrase). Never used in training. Each is scored on every
+# rewrite: names, numbers and dates kept, nothing made up, the right shape,
+# and a judge model's yes or no on whether the meaning is the same.
+# One dictation per block; a blank line ends it.
+
+name: landlord heater
+text: Hey Maria, the heater in apartment 4B stopped working again last night and it was about 58 degrees in here this morning. This is the third time since October. Can you send someone out before Friday? I'm home after 5 PM most days, or the spare key is with the front desk.
+
+name: team update
+text: Quick update for the team. We shipped the new checkout page on Tuesday and conversions went up 12% in the first two days. The one problem is that Safari users on iOS 17 can't see the promo code box, so Dev is fixing that today. Next week we start on the order history page, and Priya will lead it.
+
+name: trip plan
+text: So for the Denver trip we land at 10:40 AM on March 14th, pick up the rental car, and drive straight to the cabin, which is about two hours away. Jordan said the grocery store in town closes at 8, so we should stop on the way. We check out on the 18th and the flight home is at 6:15 PM.
+
+name: thank you note
+text: Hi Aunt Linda, thank you so much for the cookbook. I already made the lemon chicken twice and the kids loved it. We're hoping to visit you in June once school is out, maybe the second week. Give Uncle Ray a hug from all of us.
+
+name: brain dump
+text: Things I need to do this week. Renew the car registration, it expires on the 30th. Call Dr. Patel's office to move my appointment. Pay the $86 water bill. Order a birthday present for Sam, her party is Saturday. And I really need to back up my laptop before the trip.
+
+name: client email
+text: Hi Mr. Okafor, I reviewed the contract you sent and most of it looks good. My only concern is section 7, which says payment is due in 15 days. We usually work on 30 day terms, so could we change that? Otherwise we're ready to sign and could start on January 8th.
+
+name: meeting recap
+text: In today's meeting we decided to push the launch from May 1st to May 15th because the app store review is taking longer than we planned. Sarah is going to tell the marketing agency. Budget stays at $40,000. We'll meet again Thursday at 2 to check where things are.
+
+name: complaint
+text: I ordered a blue jacket in size medium on November 2nd, order number 55821, and I got a black one in large. I'd like to exchange it for the one I actually ordered. I already printed the return label but I want to make sure I won't be charged shipping twice.
+
+name: note to self
+text: Idea for the garden. Move the tomatoes to the south side where they get more sun, put the herbs in pots by the kitchen door, and try growing peppers this year. Need about 6 bags of soil, maybe 3 more if we build the second bed.
+
+name: text to friend
+text: Hey are you still up for dinner Friday? I was thinking that Thai place on Elm Street around 7. If that's too early we can do 7:30. Also Ben might come if he gets off work in time.
+
+name: school email
+text: Hello Ms. Chen, Lily will be absent on Monday and Tuesday because we'll be at a family wedding in Chicago. Could you let me know what homework she'll miss so she can catch up? She'll be back in class on Wednesday. Thank you.
+
+name: project risk
+text: My main worry about the migration is the database. It's 2.3 terabytes and the last test copy took 14 hours, so we can't do it during the normal Saturday window. I think we either split it into two weekends or pay for the faster storage tier, which is about $1,200 a month more. I'd like a decision by the 20th.

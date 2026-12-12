@@ -1,0 +1,554 @@
+"""Builds training examples for the dictation cleanup model.
+
+Clean sentences come from SODA (allenai/soda, CC BY 4.0), a set of everyday
+dialogues. Each example takes one clean utterance as the answer and adds the
+kinds of noise people say out loud: um and uh, filler "like", "you know",
+"I mean", repeated words and restarts, and corrections such as
+"Tuesday, no, Wednesday". Every change is an insertion, so the answer is
+always the original text and the model only ever learns to delete.
+
+Utterances that already say "like", "you know", "I mean", "no", "sorry",
+"actually" or "wait" as real words are kept as they are, so the model learns
+when to leave those alone ("this is like that" stays).
+
+Usage: gen_data.py OUT_DIR [--train N] [--valid N] [--seed S]
+"""
+import argparse, json, os, random, re, urllib.request
+
+SYSTEM = ("Clean up this dictation. Remove filler words, repeated words, false starts and words "
+          "the speaker corrected. Fix punctuation and capitals, write money, times, dates and "
+          "percentages in digits, and put spoken lists on separate lines. Keep every other word "
+          "and every line break exactly as they are.")
+
+TREE = "https://huggingface.co/api/datasets/allenai/soda/tree/main?recursive=1"
+FILE = "https://huggingface.co/datasets/allenai/soda/resolve/main/{}"
+
+FILLERS = ["um", "uh", "umm", "uh", "um", "er", "hmm", "uhh"]
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+NUMS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "twenty", "thirty", "fifty", "hundred"]
+NAMES = ["Mark", "Mike", "Sarah", "Sara", "John", "Jon", "Emma", "Anna", "Chris", "Kris",
+         "Dan", "Dave", "Lisa", "Laura", "Tom", "Tim", "Priya", "Maya", "Alex", "Max"]
+FIX_WORDS = [", no, ", ", sorry, ", ", I mean ", ", I mean, ", ", actually, ", ", actually ",
+             ", wait, ", ", no wait, ", " no, ", ", or rather "]
+LIKE_BEFORE = {"so", "really", "totally", "super", "just", "literally", "kind", "sort",
+               "all", "every", "half", "the", "a", "an", "way", "too", "very", "maybe",
+               "basically", "always", "never", "completely", "freaking", "such"}
+BE = {"is", "was", "were", "are", "it's", "that's", "he's", "she's", "we're", "they're", "i'm", "you're"}
+REAL = re.compile(r"\b(like|likes|liked|you know|i mean|no|sorry|actually|wait|had had|that that)\b", re.I)
+PREP = {"on", "at", "by", "in", "to", "for", "until", "from"}
+
+
+def fetch_soda(cache_dir):
+    """Download SODA's smallest data file (parquet or json lines) and return its utterances."""
+    with urllib.request.urlopen(TREE, timeout=60) as r:
+        tree = json.load(r)
+    files = [t for t in tree if t.get("type") == "file" and t["path"].endswith((".parquet", ".jsonl", ".json"))
+             and t.get("size", 0) > 1_000_000]
+    print("SODA files:", [(t["path"], t.get("size")) for t in files])
+    if not files:
+        raise SystemExit("No data file found in allenai/soda")
+    pick = min(files, key=lambda t: (not t["path"].endswith(".parquet"), t["size"]))
+    os.makedirs(cache_dir, exist_ok=True)
+    local = os.path.join(cache_dir, os.path.basename(pick["path"]))
+    if not os.path.exists(local) or os.path.getsize(local) != pick["size"]:
+        print("downloading", pick["path"], pick["size"])
+        urllib.request.urlretrieve(FILE.format(pick["path"]), local)
+    out = []
+    if local.endswith(".parquet"):
+        import pyarrow.parquet as pq
+        for d in pq.read_table(local, columns=["dialogue"]).column("dialogue").to_pylist():
+            out.extend(d or [])
+    else:
+        with open(local) as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    out.extend(json.loads(line).get("dialogue") or [])
+    return out
+
+
+def usable(u):
+    w = u.split()
+    if not (4 <= len(w) <= 45):
+        return False
+    if not re.fullmatch(r"[A-Za-z0-9 ,.'?!$%:;\-\"’]+", u):
+        return False
+    return u[0].isupper()
+
+
+def low_first(s):
+    if not s or s == "I" or s.startswith("I ") or s.startswith("I'"):
+        return s
+    return s[0].lower() + s[1:]
+
+
+def ins_filler(ws, rnd):
+    f = rnd.choice(FILLERS)
+    if rnd.random() < 0.35:
+        ws[0] = low_first(ws[0]) if len(ws[0]) > 1 or ws[0] != "I" else ws[0]
+        ws.insert(0, f.capitalize() + ("," if rnd.random() < 0.7 else ""))
+    else:
+        i = rnd.randrange(1, len(ws))
+        if ws[i - 1][-1] in ".?!":
+            return False
+        ws.insert(i, (f + ",") if rnd.random() < 0.5 else f)
+        if rnd.random() < 0.5 and not ws[i - 1].endswith(","):
+            ws[i - 1] += ","
+    return True
+
+
+def ins_like(ws, rnd):
+    spots = [i for i in range(1, len(ws)) if ws[i].lower().strip(",.") in LIKE_BEFORE
+             and ws[i - 1][-1] not in ".?!" and ws[i - 1].lower().strip(",") not in {"like", "feel", "looks", "sounds", "would", "something", "just"}]
+    spots += [i for i in range(1, len(ws)) if ws[i - 1].lower().strip(",") in BE and ws[i - 1][-1] not in ".?!,"]
+    if not spots:
+        if rnd.random() < 0.5 and len(ws) > 2:
+            ws[0] = low_first(ws[0])
+            ws.insert(0, "Like,")
+            return True
+        return False
+    i = rnd.choice(spots)
+    # "is like a dream" and "like the" can be real comparisons, so the filler
+    # version always gets its commas there ("it was, like, the best").
+    risky = ws[i].lower().strip(",.") in {"a", "an", "the"} or ws[i - 1].lower().strip(",") in BE
+    if risky or rnd.random() < 0.5:
+        if not ws[i - 1].endswith(","):
+            ws[i - 1] += ","
+        ws.insert(i, "like,")
+    else:
+        ws.insert(i, "like")
+    return True
+
+
+def ins_you_know(ws, rnd):
+    r = rnd.random()
+    if r < 0.3:
+        ws[0] = low_first(ws[0])
+        ws.insert(0, "You know,")
+    elif r < 0.6 and ws[-1][-1] in ".!":
+        ws[-1] = ws[-1][:-1] + ","
+        ws += ["you", "know" + ("." if rnd.random() < 0.8 else "?")]
+    else:
+        i = rnd.randrange(1, len(ws))
+        if ws[i - 1][-1] in ".?!":
+            return False
+        if not ws[i - 1].endswith(","):
+            ws[i - 1] += ","
+        ws[i:i] = ["you", "know,"]
+    return True
+
+
+def ins_i_mean(ws, rnd):
+    if rnd.random() < 0.7:
+        ws[0] = low_first(ws[0])
+        ws[0:0] = ["I", "mean,"]
+    else:
+        i = rnd.randrange(1, len(ws))
+        if ws[i - 1][-1] in ".?!" or not ws[i - 1].endswith(","):
+            return False
+        ws[i:i] = ["I", "mean,"]
+    return True
+
+
+def ins_repeat(ws, rnd):
+    if rnd.random() < 0.5:
+        i = rnd.randrange(0, len(ws))
+        w = ws[i]
+        if not re.fullmatch(r"[A-Za-z']+", w) or w.lower() in {"that", "had", "bye", "very", "so", "no", "really"}:
+            return False
+        ws.insert(i, w if rnd.random() < 0.6 else w + ",")
+        if i == 0 and len(ws) > 1:
+            ws[1] = w if w == "I" else w.lower()
+        return True
+    # restart: "we should, we should leave"
+    starts = [0] + [i + 1 for i, w in enumerate(ws[:-2]) if w.endswith(",")]
+    i = rnd.choice(starts)
+    n = rnd.randint(1, 3)
+    seg = ws[i:i + n]
+    if len(seg) < n or any(not re.fullmatch(r"[A-Za-z']+", w) for w in seg):
+        return False
+    copy = seg[:-1] + [seg[-1] + ","]
+    ws[i:i] = copy
+    if i == 0:
+        ws[n] = low_first(ws[n])
+    return True
+
+
+def wrong(tok, rnd):
+    core = tok.strip(",.?!")
+    for group in (DAYS, MONTHS, NUMS, NAMES):
+        if core in group or core.lower() in [g.lower() for g in group]:
+            return rnd.choice([g for g in group if g.lower() != core.lower()])
+    if re.fullmatch(r"\d+", core):
+        v = int(core)
+        return str(max(0, v + rnd.choice([-2, -1, 1, 2, 5, 10])))
+    if re.fullmatch(r"\d+(am|pm)", core):
+        v = int(core[:-2])
+        return str((v % 12) + 1) + core[-2:]
+    if re.fullmatch(r"\$\d+", core):
+        return "$" + str(int(core[1:]) + rnd.choice([5, 10, -5, 20]))
+    return None
+
+
+def ins_correction(ws, rnd):
+    spots = [i for i, w in enumerate(ws) if wrong(w, random.Random(0)) is not None and i > 0]
+    if not spots:
+        return False
+    i = rnd.choice(spots)
+    bad = wrong(ws[i], rnd)
+    if bad is None:
+        return False
+    fix = rnd.choice(FIX_WORDS)
+    lead = []
+    if ws[i - 1].lower() in PREP and rnd.random() < 0.6:
+        i -= 1
+        lead = [ws[i]]
+    phrase = " ".join(lead + [bad]) + fix
+    ws[i:i] = phrase.split()
+    return True
+
+
+FALSE_LEADS = ["I was going to", "So what I", "The thing is", "We should", "I think we", "Can you",
+               "My plan was", "What if we", "I wanted to", "It's kind of"]
+
+
+def ins_false_start(ws, rnd):
+    lead = rnd.choice(FALSE_LEADS).split()
+    if [w.lower() for w in lead] == [w.lower().strip(",") for w in ws[:len(lead)]]:
+        return False
+    ws[0] = low_first(ws[0])
+    if rnd.random() < 0.5:
+        ws[0:0] = lead[:-1] + [lead[-1] + ","] + (["actually"] if rnd.random() < 0.3 else [])
+    else:
+        ws[0:0] = lead[:-1] + [lead[-1] + "...", ]
+    return True
+
+
+SWAPS = [("left", "right"), ("up", "down"), ("open", "close"), ("before", "after"), ("more", "less"),
+         ("yesterday", "tomorrow"), ("morning", "evening"), ("his", "her"), ("buy", "sell"), ("in", "out"),
+         ("first", "last"), ("big", "small"), ("hot", "cold"), ("early", "late"), ("this", "next"),
+         ("red", "blue"), ("lunch", "dinner"), ("car", "truck"), ("email", "text"), ("call", "text"),
+         ("week", "month"), ("today", "tonight"), ("upstairs", "downstairs"), ("north", "south")]
+SWAP = {a: b for a, b in SWAPS} | {b: a for a, b in SWAPS}
+
+
+def ins_phrase_correction(ws, rnd):
+    """'Turn left on Main, wait, turn right on Main': a wrong phrase, a fix word, the real phrase."""
+    spots = [i for i, w in enumerate(ws) if w.lower().strip(",.?!") in SWAP or wrong(w, random.Random(0))]
+    if not spots:
+        return False
+    i = rnd.choice(spots)
+    start = max(0, i - rnd.randint(0, 3))
+    while start < i and ws[start - 1][-1:] not in ",.?!" and start > 0 and rnd.random() < 0.3:
+        start -= 1
+    end = i + 1 + rnd.randint(0, 2)
+    seg = ws[start:end]
+    if any(w[-1:] in ".?!" for w in seg[:-1]):
+        return False
+    core = ws[i].strip(",.?!")
+    bad = SWAP.get(core.lower()) or wrong(ws[i], rnd)
+    if not bad:
+        return False
+    if core[:1].isupper():
+        bad = bad[:1].upper() + bad[1:]
+    wrong_seg = [w.rstrip(",.?!") for w in seg]
+    wrong_seg[i - start] = bad
+    fix = rnd.choice(["no", "sorry", "wait", "I mean", "actually", "no wait", "oops"])
+    wrong_seg[-1] += ","
+    ins = wrong_seg + (fix + ",").split()
+    if start == 0:
+        ws[0] = low_first(ws[0])
+    ws[start:start] = ins
+    return True
+
+
+NOISE = [(ins_phrase_correction, 1.5), (ins_false_start, 0.8), (ins_filler, 3), (ins_like, 3), (ins_you_know, 1.5), (ins_i_mean, 1),
+         (ins_repeat, 2), (ins_correction, 2)]
+
+
+def noisy(u, rnd, k):
+    ws = u.split()
+    done = []
+    for _ in range(k * 4):
+        if len(done) >= k:
+            break
+        fn = rnd.choices([f for f, _ in NOISE], [w for _, w in NOISE])[0]
+        if fn in (ins_correction, ins_phrase_correction) and ({"correction", "phrase_correction"} & set(done)):
+            continue
+        trial = list(ws)
+        try:
+            ok = fn(trial, rnd)
+        except (IndexError, ValueError):
+            ok = False
+        if ok:
+            ws = trial
+            done.append(fn.__name__[4:])
+    return " ".join(ws), done
+
+
+def damage(src, rnd):
+    """What a speech model's punctuation and capitals can look like on a bad day."""
+    r = rnd.random()
+    if r < 0.4:   # no punctuation at all
+        out = re.sub(r"[.,!?;:]+(?=\s|$)", "", src)
+        out = out[0].lower() + out[1:] if not out.startswith(("I ", "I'")) else out
+        return re.sub(r"\s+", " ", out).strip(), "no-punct"
+    if r < 0.6:   # periods for question marks
+        if "?" in src:
+            return src.replace("?", "." if rnd.random() < 0.6 else ""), "question"
+        return None, None
+    if r < 0.8:   # lower case everywhere
+        out = re.sub(r"\b[A-Z][a-z]*\b", lambda m: m.group(0).lower(), src)
+        return out, "lower"
+    # glued sentences: drop the period and capital between sentences
+    out = re.sub(r"([a-z])\. ([A-Z])", lambda m: m.group(1) + " " + m.group(2).lower(), src)
+    return (out, "run-on") if out != src else (None, None)
+
+
+QUOTE_LEADS = ["And then she was like,", "So he was like,", "My mom was like,", "And I was like,",
+               "Then they were like,"]
+
+
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORDS = {1: "first", 2: "second", 3: "third", 5: "fifth", 8: "eighth", 9: "ninth", 12: "twelfth"}
+
+
+def say(n):
+    """Speaks a whole number the way people dictate it."""
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        return TENS[n // 10] + ("" if n % 10 == 0 else " " + ONES[n % 10])
+    if n < 1000:
+        return ONES[n // 100] + " hundred" + ("" if n % 100 == 0 else " " + say(n % 100))
+    if n < 1_000_000:
+        return say(n // 1000) + " thousand" + ("" if n % 1000 == 0 else " " + say(n % 1000))
+    return say(n // 1_000_000) + " million" + ("" if n % 1_000_000 == 0 else " " + say(n % 1_000_000))
+
+
+def say_ord(n):
+    if n in ORDS:
+        return ORDS[n]
+    if n < 20:
+        w = ONES[n]
+        return w + "th"
+    if n % 10 == 0:
+        return TENS[n // 10][:-1] + "ieth"
+    return TENS[n // 10] + " " + say_ord(n % 10)
+
+
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+NUM_TEMPLATES = [
+    ("The tickets were {money} each.", "money"), ("I paid {money} for the repair.", "money"),
+    ("Can you send me {money} for the gas?", "money"), ("Rent goes up to {money} next month.", "money"),
+    ("The total came to {money} with tip.", "money"), ("It sold for {bigmoney}.", "bigmoney"),
+    ("They offered {bigmoney} for the house.", "bigmoney"), ("Let's meet at {time}.", "time"),
+    ("The flight leaves at {time} tomorrow.", "time"), ("Can we push the call to {time}?", "time"),
+    ("Dinner is at {time} on {day}.", "time"), ("The deadline is {month} {date}.", "date"),
+    ("Her birthday is on {month} {date}.", "date"), ("We move out on {month} {date}.", "date"),
+    ("Sales went up {pct} last quarter.", "pct"), ("The battery is at {pct}.", "pct"),
+    ("Only {pct} of people replied.", "pct"), ("We need {count} chairs for the party.", "count"),
+    ("There were {count} people in line.", "count"), ("I ran {count} miles this week.", "count"),
+    ("I have {small} kids and {small} dog.", "small"), ("Give me {small} minutes.", "small"),
+    ("Room {room} is on the {floor} floor.", "room"), ("The meeting is in {year}.", "year"),
+]
+DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def number_example(rnd):
+    tpl, kind = rnd.choice(NUM_TEMPLATES)
+    said, written = tpl, tpl
+    def sub(field, s_val, w_val):
+        nonlocal said, written
+        said = said.replace("{" + field + "}", s_val, 1)
+        written = written.replace("{" + field + "}", w_val, 1)
+    if kind == "money":
+        v = rnd.choice([5, 12, 20, 25, 40, 45, 60, 75, 80, 99, 120, 150, 250, 300, 1200, 2500])
+        cents = rnd.random() < 0.2
+        c = rnd.choice([25, 50, 99, 15]) if cents else 0
+        s_val = say(v) + " dollars" + (f" and {say(c)} cents" if cents else "")
+        w_val = f"${v:,}" + (f".{c:02d}" if cents else "")
+        sub("money", s_val, w_val)
+    elif kind == "bigmoney":
+        v = rnd.choice([150, 275, 320, 450, 525, 610, 890]) * 1000
+        sub("bigmoney", say(v) + " dollars", f"${v:,}")
+    elif kind == "time":
+        h = rnd.randint(1, 12); m = rnd.choice([0, 0, 15, 30, 45, 20, 10])
+        ap = rnd.choice(["am", "pm", "PM", "AM", ""])
+        s_val = say(h) + ("" if m == 0 else (" oh " + say(m) if m < 10 else " " + say(m))) + (" " + ap.lower() if ap else (" o'clock" if m == 0 else ""))
+        w_ap = {"am": " AM", "pm": " PM", "AM": " AM", "PM": " PM", "": ""}[ap]
+        w_val = (f"{h}:{m:02d}" if m else (f"{h}" if ap else f"{h} o'clock")) + w_ap
+        sub("time", s_val, w_val)
+        d = rnd.choice(DAYS_); said = said.replace("{day}", d); written = written.replace("{day}", d)
+    elif kind == "date":
+        mo = rnd.choice(MONTHS); d = rnd.randint(1, 30)
+        sub("month", mo, mo)
+        sub("date", say_ord(d), ordinal(d) if rnd.random() < 0.5 else str(d))
+    elif kind == "pct":
+        v = rnd.choice([3, 8, 12, 15, 20, 35, 40, 64, 80, 95])
+        sub("pct", say(v) + " percent", f"{v}%")
+    elif kind == "count":
+        v = rnd.choice([12, 15, 20, 24, 30, 45, 50, 60, 100, 150])
+        sub("count", say(v), str(v))
+    elif kind == "small":
+        for _ in range(2):
+            v = rnd.randint(1, 9); sub("small", say(v), say(v))
+    elif kind == "room":
+        v = rnd.choice([204, 310, 415, 512, 118]); sub("room", say(v // 100) + " " + say(v % 100) if v % 100 >= 10 else say(v), str(v))
+        f = rnd.randint(1, 9); sub("floor", say_ord(f), say_ord(f))
+    elif kind == "year":
+        y = rnd.choice([2027, 2028, 2030]); sub("year", "twenty " + say(y % 100), str(y))
+    if rnd.random() < 0.4:
+        said = said.rstrip(".?")
+    return said, written
+
+
+LIST_LEADS = ["Things to pack", "Here's the plan", "Shopping list", "For the trip we need", "My goals this week are",
+              "Steps for setup", "Agenda for Monday", "Before we leave", "To do today", "The options are"]
+LIST_ITEMS = ["passport", "charger", "sunscreen", "book the hall", "send invites", "order the cake", "eggs",
+              "milk", "bread", "call the bank", "renew my license", "clean the garage", "review the budget",
+              "update the website", "email Priya", "water the plants", "pick up the dry cleaning",
+              "finish the report", "back up my laptop", "buy a birthday gift", "pay the electric bill",
+              "schedule a dentist visit", "walk the dog", "fix the leaky faucet"]
+
+
+def list_example(rnd):
+    lead = rnd.choice(LIST_LEADS)
+    items = rnd.sample(LIST_ITEMS, rnd.randint(2, 5))
+    style = rnd.choice(["num", "ord", "num"])
+    marks = [say(i + 1) if style == "num" else say_ord(i + 1) for i in range(len(items))]
+    said = lead + " " + " ".join(f"{m} {it}" for m, it in zip(marks, items))
+    if rnd.random() < 0.3:
+        said = said.replace(" two ", ", two ", 1)
+    written = lead + ":\n" + "\n".join(f"{i + 1}. {it[0].upper() + it[1:]}" for i, it in enumerate(items))
+    return said, written
+
+
+KEEP_TEMPLATES = [
+    "By then they had had {n} meetings about it.", "She had had enough of the noise.",
+    "I know that that sounds strange.", "He said that that plan was fine.", "Say bye bye to grandma.",
+    "It was very very cold this morning.", "The movie was so so, honestly.", "No no, keep the blue one.",
+    "I mean it, you did a great job.", "What I mean is that we need more time.",
+    "Do you know what I mean?", "You know the answer better than I do.", "Let me know if you need anything.",
+    "It looks like rain.", "I feel like we should wait.", "Something like that would work.",
+    "I would like the soup, please.", "They like the new office.", "Bring snacks like chips and fruit.",
+    "Wait for me by the door.", "Sorry I missed your call.", "I actually enjoyed the lecture.",
+    "There is no milk left.", "Knock knock, who's there?", "We walked and walked until sunset.",
+    "Do you know if {name} is coming?", "{name} was like, just send it already.", "Well, well, look who's here.",
+]
+
+
+def keep_example(rnd):
+    t = rnd.choice(KEEP_TEMPLATES)
+    t = t.replace("{n}", rnd.choice(["two", "three", "four"])).replace("{name}", rnd.choice(NAMES))
+    src = t
+    if rnd.random() < 0.3:
+        src, _ = damage(t, rnd)
+        src = src or t
+    return src, t
+
+
+def multiline_example(utts, rnd):
+    """Text that already has line breaks from voice commands: the breaks must stay."""
+    parts = rnd.sample(utts, rnd.randint(2, 3))
+    joints = [rnd.choice(["\n", "\n\n"]) for _ in parts[1:]]
+    tgt = parts[0] + "".join(j + p for j, p in zip(joints, parts[1:]))
+    noisy_parts = [noisy(p, rnd, 1)[0] if rnd.random() < 0.6 else p for p in parts]
+    src = noisy_parts[0] + "".join(j + p for j, p in zip(joints, noisy_parts[1:]))
+    return src, tgt
+
+
+def build(utts, n, rnd):
+    out, kinds = [], {}
+    short = [u for u in utts if len(u.split()) < 18]
+    for _ in range(int(n * 0.07)):
+        out.append(number_example(rnd)); kinds["numbers"] = kinds.get("numbers", 0) + 1
+    for _ in range(int(n * 0.04)):
+        out.append(list_example(rnd)); kinds["list"] = kinds.get("list", 0) + 1
+    for _ in range(int(n * 0.05)):
+        out.append(multiline_example(short, rnd)); kinds["line-breaks"] = kinds.get("line-breaks", 0) + 1
+    for _ in range(int(n * 0.03)):
+        out.append(keep_example(rnd)); kinds["keep-template"] = kinds.get("keep-template", 0) + 1
+    for u in utts:
+        if len(out) >= n:
+            break
+        u = u.replace("’", "'").strip()
+        has_real = bool(REAL.search(u))
+        r = rnd.random()
+        if r < 0.03 and u.endswith((".", "!")) and len(u.split()) < 14:
+            # a reported quote: "was like," stays
+            src = rnd.choice(QUOTE_LEADS) + " " + low_first(u)
+            out.append((src, src)); kinds["quote-keep"] = kinds.get("quote-keep", 0) + 1
+            continue
+        if r < (0.45 if has_real else 0.2):
+            out.append((u, u)); kinds["keep" + ("-real" if has_real else "")] = kinds.get("keep" + ("-real" if has_real else ""), 0) + 1
+            continue
+        if r < (0.55 if has_real else 0.32):
+            # punctuation and capitals only, words untouched
+            src, kind = damage(u, rnd)
+            if src and src != u:
+                out.append((src, u)); kinds[kind] = kinds.get(kind, 0) + 1
+            continue
+        src, done = noisy(u, rnd, rnd.choices([1, 2, 3], [5, 3, 1])[0])
+        if not done:
+            continue
+        if rnd.random() < 0.25:
+            d, kind = damage(src, rnd)
+            if d:
+                src = d; done.append(kind)
+        for d in done:
+            kinds[d] = kinds.get(d, 0) + 1
+        if has_real:
+            kinds["mixed-real"] = kinds.get("mixed-real", 0) + 1
+        out.append((src, u))
+    return out, kinds
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--train", type=int, default=4000)
+    ap.add_argument("--valid", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=7)
+    a = ap.parse_args()
+    rnd = random.Random(a.seed)
+    utts = fetch_soda(os.path.expanduser("~/.cache/soda"))
+    rnd.shuffle(utts)
+    utts = [u for u in utts[:60000] if usable(u)]
+    # favor utterances that use the tricky words as real words, so the model sees them often
+    real = [u for u in utts if REAL.search(u)]
+    rest = [u for u in utts if not REAL.search(u)]
+    print(f"utterances: {len(utts)} usable, {len(real)} with real like/you know/no/etc")
+    rnd.shuffle(real); rnd.shuffle(rest)
+    pool = real + rest
+    rnd.shuffle(pool)
+    held = set()
+    eval_path = os.path.join(os.path.dirname(__file__), "..", "..", "testdata", "cleanup-eval", "cases.txt")
+    if os.path.exists(eval_path):
+        held = {l[4:].strip().lower() for l in open(eval_path) if l.startswith("in: ")}
+    pool = [u for u in pool if u.lower() not in held]
+    pairs, kinds = build(pool, a.train + a.valid, rnd)
+    rnd.shuffle(pairs)
+    print("examples:", len(pairs), "by kind:", json.dumps(kinds, sort_keys=True))
+    if len(pairs) < a.train // 2:
+        raise SystemExit("Too few examples; stopping before training")
+    os.makedirs(a.out, exist_ok=True)
+    for name, chunk in (("train", pairs[a.valid:]), ("valid", pairs[:a.valid])):
+        with open(os.path.join(a.out, name + ".jsonl"), "w") as f:
+            for src, tgt in chunk:
+                f.write(json.dumps({"messages": [{"role": "system", "content": SYSTEM},
+                                                 {"role": "user", "content": src},
+                                                 {"role": "assistant", "content": tgt}]}) + "\n")
+    for src, tgt in pairs[:12]:
+        print("IN :", src); print("OUT:", tgt); print()
+
+
+if __name__ == "__main__":
+    main()

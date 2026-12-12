@@ -1,0 +1,75 @@
+name: Publish a trained text model
+
+# Folds a training run's adapter into MiniCPM5 1B, makes the Q4_K_M GGUF the
+# Mac app downloads, checks it loads, and puts it on a release the app links to.
+on:
+  workflow_dispatch:
+    inputs:
+      train_run:
+        description: "Run id of 'Train cleanup and in-app rewrites' whose adapter to publish"
+        required: true
+      tag:
+        description: "Release tag, e.g. text-model-r5"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  TRAIN_RUN: ${{ inputs.train_run }}
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  publish:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MLX and llama.cpp
+        run: |
+          set -eux
+          python3 -m venv "$RUNNER_TEMP/mlx"
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm
+          brew install llama.cpp
+          VER=$(llama-server --version 2>&1 | grep -oE 'version: [0-9]+' | grep -oE '[0-9]+' || true)
+          git clone -q --depth 1 --branch "b$VER" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp" \
+            || git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          python3 -m venv "$RUNNER_TEMP/conv"
+          "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/soda
+          key: hf-minicpm5-qwen3-4b-instruct-2507-soda
+      - uses: actions/download-artifact@v4
+        with:
+          name: rewrite-train
+          path: run
+          run-id: ${{ env.TRAIN_RUN }}
+          github-token: ${{ github.token }}
+      - name: Fold the adapter into the model and make the GGUF
+        run: |
+          set -eux
+          "$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B run/adapter merged
+          "$RUNNER_TEMP/conv/bin/python" "$RUNNER_TEMP/llama.cpp/convert_hf_to_gguf.py" merged --outtype f16 --outfile all-f16.gguf
+          llama-quantize all-f16.gguf dictation-text-q4_k_m.gguf Q4_K_M > /dev/null 2>&1
+          ls -la dictation-text-q4_k_m.gguf
+      - name: Score cleanup on the file being published
+        run: |
+          set -eux
+          tools/cleanup-train/eval_gguf.sh "published" dictation-text-q4_k_m.gguf trained | tee published.txt
+          grep -q '^RESULT .*"score"' published.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          SHA=$(shasum -a 256 dictation-text-q4_k_m.gguf | cut -d' ' -f1)
+          SIZE=$(stat -f%z dictation-text-q4_k_m.gguf)
+          printf 'Trained text model for the Mac app (MiniCPM5 1B, Q4_K_M), from training run %s.\n\nsha256 %s\nsize %s bytes\n' \
+            "$TRAIN_RUN" "$SHA" "$SIZE" > notes.md
+          gh release create "$TAG" dictation-text-q4_k_m.gguf --prerelease \
+            --title "Text model $TAG" --notes-file notes.md --target "$GITHUB_SHA"
+          echo "sha256 $SHA size $SIZE" >> "$GITHUB_STEP_SUMMARY"
