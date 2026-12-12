@@ -1,0 +1,37 @@
+name: Train the cleanup model
+
+# Teaches MiniCPM5 1B to clean up dictation (fillers, repeats, corrections),
+# then scores it. Runs on GitHub's Mac with MLX. Nothing is published here.
+
+on:
+  push:
+    branches: [cleanup-train]
+    paths: ["tools/cleanup-train/**", "testdata/cleanup-eval/**", ".github/workflows/cleanup-train.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup-train-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Machine
+        run: sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; sw_vers
+      - name: Install MLX
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q mlx-lm
+          "$RUNNER_TEMP/venv/bin/pip" list 2>/dev/null | grep -iE "^mlx|transformers"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-minicpm5-1b
+      - name: Load the model and time training steps
+        run: "$RUNNER_TEMP/venv/bin/python" tools/cleanup-train/probe.py openbmb/MiniCPM5-1B
