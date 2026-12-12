@@ -62,6 +62,15 @@ jobs:
           swift build --package-path mac -c release --arch arm64 --product Dictation
           echo "BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation" >> "$GITHUB_ENV"
 
+      - name: Take pictures of the window and the pill
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          set -x
+          mkdir -p screens
+          "$BIN" --screens screens
+          ls -la screens
+
       - name: Cache speech model
         uses: actions/cache@v4
         with:
@@ -111,16 +120,25 @@ jobs:
       - name: Put the app together and sign it
         run: bash mac/scripts/bundle.sh "$BIN" engine-mac "$GITHUB_RUN_NUMBER" out
 
-      - name: Check the finished app runs its engine
+      - name: Check the finished app runs its engine, and measure it
         run: |
           set -eux
           DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
-            out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav"
+            /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt
+          cat time.txt
+          PEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' time.txt)
+          APP=$(du -sk out/Dictation.app | awk '{printf "%.1f MB", $1/1024}')
+          ZIP=$(ls -l out/Dictation-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
+          printf 'App size: %s (download %s). Peak memory while transcribing an 11 s clip: %s.\n' "$APP" "$ZIP" "$PEAK" | tee out/stats.txt
+          if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: dictation-mac-${{ github.run_number }}
-          path: out/Dictation-mac-*.zip
+          path: |
+            out/Dictation-mac-*.zip
+            out/screens-mac-*.zip
+            out/stats.txt
 
   publish:
     # Only this job can write to the repo, and it never runs for pull requests.
@@ -147,6 +165,8 @@ jobs:
           2. Open it. The first time, macOS blocks it because it isn't from the App Store. Go to System Settings > Privacy & Security, scroll down, and click Open Anyway.
           3. In the Dictation window: download the speech model, allow the microphone, and turn on Accessibility.
           4. Hold Right Option and talk.
+
+          $(cat out/stats.txt 2>/dev/null)
           EOF
           EXTRA=()
           TITLE="Mac build ${GITHUB_RUN_NUMBER}"

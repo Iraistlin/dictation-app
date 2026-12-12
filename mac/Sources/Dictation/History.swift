@@ -32,6 +32,9 @@ final class History: ObservableObject {
         save()
     }
 
+    /// For pictures of the app: shows these entries without saving them.
+    func loadPreview(_ list: [HistoryEntry]) { entries = list }
+
     func remove(_ id: UUID) {
         entries.removeAll { $0.id == id }
         save()

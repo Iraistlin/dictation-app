@@ -13,6 +13,12 @@ if let i = CommandLine.arguments.firstIndex(of: "--mic-check"), i + 2 < CommandL
     exit(SelfCheck.runMic(name: a[i + 1], seconds: Double(a[i + 2]) ?? 5, rate: rate))
 }
 
+// `Dictation --screens <dir>` draws the window and the pill to PNGs and exits,
+// so every build comes with pictures of how it looks.
+if let i = CommandLine.arguments.firstIndex(of: "--screens"), i + 1 < CommandLine.arguments.count {
+    exit(Screens.run(dir: CommandLine.arguments[i + 1]))
+}
+
 // A menu-bar app: no Dock icon, no main window until it's asked for.
 let app = NSApplication.shared
 let delegate = AppDelegate()

@@ -9,11 +9,19 @@ final class PillModel: ObservableObject {
         case working
         case message(String, isError: Bool)
     }
-    @Published var phase: Phase = .hidden
+    @Published var phase: Phase = .hidden {
+        didSet {
+            if case .listening = phase {
+                if case .listening = oldValue {} else { startedAt = Date() }
+            }
+        }
+    }
     @Published var level: Float = 0
-    @Published var levels: [Float] = Array(repeating: 0, count: 18)
+    @Published var levels: [Float] = Array(repeating: 0, count: 22)
     @Published var micName = ""
     @Published var hotkeyName = "Right Option"
+    /// When listening began, for the timer.
+    @Published var startedAt = Date()
 
     func push(_ level: Float) {
         self.level = level
@@ -27,57 +35,173 @@ final class PillModel: ObservableObject {
     }
 }
 
+/// The small dark capsule near the bottom of the screen.
+///
+/// - Listening: a breathing red dot, the voice as a waveform, and a timer.
+///   Hands-free shows which key finishes.
+/// - Writing: three dots that ripple while the model works.
+/// - Done or a problem: a check or a warning with one short line.
 struct PillView: View {
     @ObservedObject var model: PillModel
 
     var body: some View {
+        content
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .frame(height: 36)
+            .background(
+                ZStack {
+                    VisualEffect(material: .hudWindow)
+                    Color.black.opacity(0.55)
+                }
+                .clipShape(Capsule())
+            )
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+            .shadow(color: .black.opacity(0.3), radius: 10, y: 4)
+            .fixedSize()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.colorScheme, .dark)
+            .animation(.spring(response: 0.32, dampingFraction: 0.82), value: model.phase)
+    }
+
+    @ViewBuilder private var content: some View {
         HStack(spacing: 10) {
             switch model.phase {
             case .hidden:
                 EmptyView()
             case .listening(let handsFree):
-                Circle().fill(Color.red).frame(width: 8, height: 8)
-                Bars(levels: model.levels)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(handsFree ? "Listening, tap \(model.hotkeyName) to finish" : "Listening")
-                        .font(.system(size: 12, weight: .semibold))
+                PulsingDot()
+                Waveform(levels: model.levels)
+                TimelineView(.periodic(from: model.startedAt, by: 1)) { ctx in
+                    Text(Self.clock(ctx.date.timeIntervalSince(model.startedAt)))
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundColor(.white.opacity(0.9))
+                }
+                if handsFree {
+                    Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
+                    HStack(spacing: 5) {
+                        KeyCap(label: Self.keySymbol(model.hotkeyName), dark: true)
+                        Text("to finish").font(.system(size: 11, weight: .medium)).foregroundColor(.white.opacity(0.7))
+                    }
+                } else if !model.micName.isEmpty {
+                    Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
                     Text(model.micName)
-                        .font(.system(size: 10))
-                        .foregroundColor(.white.opacity(0.65))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.white.opacity(0.6))
                         .lineLimit(1)
+                        .frame(maxWidth: 140)
                 }
             case .working:
-                ProgressView().controlSize(.small).environment(\.colorScheme, .dark)
+                ThinkingDots()
                 Text("Writing").font(.system(size: 12, weight: .semibold))
             case .message(let text, let isError):
                 Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                    .foregroundColor(isError ? .yellow : .green)
-                Text(text).font(.system(size: 12, weight: .medium)).lineLimit(2)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(isError ? Color(red: 1, green: 0.78, blue: 0.35) : Color(red: 0.45, green: 0.85, blue: 0.6))
+                Text(text)
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(2)
+                    .frame(maxWidth: 340, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .foregroundColor(.white)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
-        .background(Capsule().fill(Color.black.opacity(0.82)))
-        .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 1))
-        .fixedSize()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+    }
+
+    static func clock(_ s: TimeInterval) -> String {
+        let t = max(0, Int(s))
+        return String(format: "%d:%02d", t / 60, t % 60)
+    }
+
+    static func keySymbol(_ name: String) -> String {
+        switch name {
+        case "Right Option": return "⌥"
+        case "Right Command": return "⌘"
+        default: return name
+        }
     }
 }
 
-private struct Bars: View {
+/// A red dot that gently breathes while the mic is open.
+private struct PulsingDot: View {
+    @State private var on = false
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.red.opacity(0.35)).frame(width: 14, height: 14).scaleEffect(on ? 1 : 0.6)
+            Circle().fill(Color(red: 1, green: 0.27, blue: 0.27)).frame(width: 8, height: 8)
+        }
+        .frame(width: 14, height: 14)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { on = true }
+        }
+    }
+}
+
+/// Bars mirrored around the middle, newest on the right, older ones fading out.
+private struct Waveform: View {
     let levels: [Float]
     var body: some View {
         HStack(alignment: .center, spacing: 2) {
             ForEach(levels.indices, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(Color.white.opacity(0.9))
-                    .frame(width: 2.5, height: 3 + CGFloat(levels[i]) * 17)
+                let v = CGFloat(sqrt(max(0, min(1, levels[i]))))
+                Capsule()
+                    .fill(Color.white.opacity(0.35 + 0.6 * Double(i) / Double(max(1, levels.count - 1))))
+                    .frame(width: 2.5, height: 3 + v * 17)
             }
         }
         .frame(height: 20)
-        .animation(.linear(duration: 0.05), value: levels)
+        .animation(.linear(duration: 0.06), value: levels)
     }
+}
+
+/// Three dots rising one after another.
+private struct ThinkingDots: View {
+    var body: some View {
+        TimelineView(.animation) { ctx in
+            let t = ctx.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 4) {
+                ForEach(0..<3) { i in
+                    let phase = sin((t * 6) - Double(i) * 0.8)
+                    Circle()
+                        .fill(Color.white.opacity(0.55 + 0.45 * max(0, phase)))
+                        .frame(width: 6, height: 6)
+                        .offset(y: -3 * max(0, phase))
+                }
+            }
+            .frame(height: 14)
+        }
+    }
+}
+
+/// A keyboard key, drawn small: used to show which key does what.
+struct KeyCap: View {
+    let label: String
+    var dark = false
+    var body: some View {
+        Text(label)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .padding(.horizontal, 6)
+            .frame(minWidth: 20, minHeight: 18)
+            .background(
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(dark ? Color.white.opacity(0.14) : Color(nsColor: .controlBackgroundColor))
+                    .shadow(color: .black.opacity(dark ? 0 : 0.18), radius: 0, y: 1)
+            )
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.primary.opacity(dark ? 0 : 0.15), lineWidth: 0.5))
+    }
+}
+
+/// AppKit's blurred, translucent background, for SwiftUI.
+struct VisualEffect: NSViewRepresentable {
+    var material: NSVisualEffectView.Material
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let v = NSVisualEffectView()
+        v.material = material
+        v.blendingMode = .behindWindow
+        v.state = .active
+        return v
+    }
+    func updateNSView(_ v: NSVisualEffectView, context: Context) { v.material = material }
 }
 
 /// A small window at the bottom of the screen that never takes focus,
@@ -87,7 +211,7 @@ final class PillPanel: NSPanel {
     private var hideWork: DispatchWorkItem?
 
     init() {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 420, height: 60),
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 460, height: 72),
                    styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: true)
         isFloatingPanel = true
@@ -106,13 +230,22 @@ final class PillPanel: NSPanel {
 
     func show(_ phase: PillModel.Phase, autoHideAfter seconds: Double? = nil) {
         hideWork?.cancel()
-        model.phase = phase
         if phase == .hidden {
-            orderOut(nil)
+            fadeOut()
             return
         }
-        placeOnActiveScreen()
-        orderFrontRegardless()
+        let wasHidden = !isVisible || model.phase == .hidden
+        fading = false
+        model.phase = phase
+        if wasHidden {
+            placeOnActiveScreen()
+            alphaValue = 0
+            orderFrontRegardless()
+        }
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.12
+            animator().alphaValue = 1
+        }
         if let s = seconds {
             let w = DispatchWorkItem { [weak self] in self?.show(.hidden) }
             hideWork = w
@@ -120,11 +253,32 @@ final class PillPanel: NSPanel {
         }
     }
 
+    /// Fades out showing the last state, then hides. A new show() during the fade wins.
+    private var fading = false
+    private func fadeOut() {
+        guard isVisible, model.phase != .hidden else {
+            model.phase = .hidden
+            orderOut(nil)
+            return
+        }
+        fading = true
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.15
+            animator().alphaValue = 0
+        }, completionHandler: { [weak self] in
+            guard let self = self, self.fading else { return }
+            self.fading = false
+            self.model.phase = .hidden
+            self.orderOut(nil)
+            self.alphaValue = 1
+        })
+    }
+
     private func placeOnActiveScreen() {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
         guard let vf = screen?.visibleFrame else { return }
         let size = frame.size
-        setFrameOrigin(NSPoint(x: vf.midX - size.width / 2, y: vf.minY + 40))
+        setFrameOrigin(NSPoint(x: vf.midX - size.width / 2, y: vf.minY + 28))
     }
 }

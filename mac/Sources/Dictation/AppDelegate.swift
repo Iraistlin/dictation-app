@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func showMainWindow() {
         if window == nil {
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 560),
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
                              backing: .buffered, defer: false)
             w.title = "Dictation"
@@ -130,7 +130,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 .environmentObject(AppSettings.shared)
                 .environmentObject(ModelStore.shared)
                 .environmentObject(History.shared))
-            w.setFrameAutosaveName("DictationMain")
+            w.contentMinSize = NSSize(width: 760, height: 520)
+            w.setFrameAutosaveName("DictationWindow")
             window = w
         }
         NSApp.activate(ignoringOtherApps: true)
