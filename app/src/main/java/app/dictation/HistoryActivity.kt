@@ -14,6 +14,11 @@ import android.view.WindowInsetsController
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.RippleDrawable
+import android.text.TextUtils
+import android.view.Gravity
 import android.widget.Toast
 
 /** Past transcripts. Tap one to copy it, long-press to delete it. */
@@ -30,11 +35,13 @@ class HistoryActivity : Activity() {
         page = Page(this, "History") { finish() }
         val p = page.p
         search = EditText(this).apply {
-            hint = "Search"
+            hint = "Search your transcripts"
             setHintTextColor(p.textFaint)
             setTextColor(p.text)
-            background = rounded(p.surface, dp(24).toFloat())
-            setPadding(dp(20), dp(12), dp(20), dp(12))
+            style(Type.BODY, p.onSurface)
+            setHintTextColor(p.textFaint)
+            background = rounded(p.surfaceContainerHigh, dp(28).toFloat())
+            setPadding(dp(20), dp(14), dp(20), dp(14))
             inputType = InputType.TYPE_CLASS_TEXT
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -60,49 +67,72 @@ class HistoryActivity : Activity() {
         val q = search.text.toString().trim().lowercase()
         val items = history.all().filter { q.isEmpty() || it.text.lowercase().contains(q) }
         if (items.isEmpty()) {
-            list.addView(TextView(this).apply {
-                text = if (q.isEmpty()) "Your transcripts will show up here." else "No matches."
-                setTextColor(p.textMuted)
-                setPadding(dp(8), dp(24), 0, 0)
-            })
+            list.addView(label(
+                if (q.isEmpty()) "Your transcripts will show up here. They stay on this phone." else "No matches.",
+                Type.BODY, p.onSurfaceVariant,
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(24), dp(48), dp(24), 0)
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             return
         }
+        var lastDay = ""
         items.take(200).forEach { e ->
+            val day = dayLabel(e.time)
+            if (day != lastDay) {
+                lastDay = day
+                list.addView(label(day, Type.LABEL, p.primary).apply {
+                    setPadding(dp(16), dp(24), 0, dp(8))
+                })
+            }
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = rounded(p.surface, dp(20).toFloat())
-                setPadding(dp(16), dp(14), dp(16), dp(14))
-                addView(TextView(this@HistoryActivity).apply {
-                    text = DateUtils.getRelativeTimeSpanString(e.time)
-                    textSize = 12f
-                    setTextColor(p.textMuted)
-                })
-                addView(TextView(this@HistoryActivity).apply {
-                    text = e.text.trim()
-                    textSize = 16f
-                    setTextColor(p.text)
-                    setLineSpacing(0f, 1.2f)
-                    setPadding(0, dp(4), 0, 0)
-                })
-                isClickable = true
-                setOnClickListener {
-                    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Dictation", e.text))
-                    Toast.makeText(this@HistoryActivity, "Copied", Toast.LENGTH_SHORT).show()
-                }
-                setOnLongClickListener {
-                    history.delete(e)
-                    render()
-                    Toast.makeText(this@HistoryActivity, "Deleted", Toast.LENGTH_SHORT).show()
-                    true
-                }
+                background = RippleDrawable(
+                    ColorStateList.valueOf(p.ripple),
+                    rounded(p.surfaceContainer, dp(20).toFloat()),
+                    rounded(Color.WHITE, dp(20).toFloat()),
+                )
+                setPadding(dp(18), dp(14), dp(6), dp(4))
             }
-            list.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
+            card.addView(label(e.text.trim(), Type.BODY, p.onSurface).apply {
+                maxLines = 8
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(0, 0, dp(12), 0)
+            })
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val words = e.text.split(Regex("\\s+")).count { it.isNotBlank() }
+            row.addView(label(
+                DateUtils.formatDateTime(this, e.time, DateUtils.FORMAT_SHOW_TIME) + " · " +
+                    (if (words == 1) "1 word" else "$words words"),
+                Type.CAPTION, p.textFaint,
+            ), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            row.addView(iconButton(p, R.drawable.ic_copy, "Copy") { copy(e) }, LinearLayout.LayoutParams(dp(44), dp(44)))
+            row.addView(iconButton(p, R.drawable.ic_close, "Delete") {
+                history.delete(e)
+                render()
+            }, LinearLayout.LayoutParams(dp(44), dp(44)))
+            card.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
+            card.isClickable = true
+            card.setOnClickListener { copy(e) }
+            list.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(8) })
         }
-        list.addView(TextView(this).apply {
-            text = "Tap to copy. Long-press to delete."
-            textSize = 12f
-            setTextColor(p.textFaint)
-            setPadding(dp(8), dp(12), 0, 0)
-        })
+        list.addView(label("Tap a transcript to copy it.", Type.CAPTION, p.textFaint).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, 0)
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    private fun copy(e: History.Entry) {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Dictation", e.text))
+        Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun dayLabel(t: Long): String = when {
+        DateUtils.isToday(t) -> "Today"
+        DateUtils.isToday(t + DateUtils.DAY_IN_MILLIS) -> "Yesterday"
+        else -> DateUtils.formatDateTime(this, t, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL)
     }
 }

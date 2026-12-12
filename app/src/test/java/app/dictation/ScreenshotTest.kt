@@ -69,6 +69,7 @@ class ScreenshotTest {
             text.setText(sampleText)
             refreshTextActions()
             setStatus("6.2 s of speech in 0.5 s · 12x real time")
+            flashCopied()
             save(root, "1-ready-with-text-dark")
         }
 
@@ -78,6 +79,7 @@ class ScreenshotTest {
             refreshTextActions()
             record.mode = RecordButton.Mode.LISTENING
             record.level = 0.7f
+            record.settle()
             meter.active = true
             meter.preview(speech)
             setStatus("Listening on Galaxy Buds3 Pro · 0:07", DictationScreen.Tone.LIVE)
@@ -86,7 +88,10 @@ class ScreenshotTest {
 
         main(a).apply {
             setMic("Galaxy Buds3 Pro", Mics.Kind.BLUETOOTH)
+            text.setText("Here's the plan for Saturday.")
+            refreshTextActions()
             record.mode = RecordButton.Mode.WORKING
+            record.settle()
             setStatus("Transcribing 7.4 seconds…")
             save(root, "3-transcribing-dark")
         }
@@ -104,9 +109,46 @@ class ScreenshotTest {
         main(a).apply {
             showSetup(true)
             record.mode = RecordButton.Mode.DISABLED
+            record.settle()
             setDownload("Downloading the speech model. 212 of 481 MB", 0.44f, "Downloading…", false)
             save(root, "5-first-run-download-dark")
         }
+    }
+
+    @Test
+    fun emptyDark() {
+        val a = activity(night = true)
+        main(a).apply {
+            setMic("Phone mic", Mics.Kind.PHONE)
+            save(root, "0-empty-dark")
+        }
+    }
+
+    @Test
+    fun historyScreen() {
+        RuntimeEnvironment.setQualifiers("+night")
+        val ctx = RuntimeEnvironment.getApplication()
+        val now = System.currentTimeMillis()
+        val items = org.json.JSONArray()
+        listOf(
+            now - 5 * 60_000L to "Here's the plan for Saturday. We'll meet at the shop at ten, then drive up together.",
+            now - 2 * 3_600_000L to "Remind me to send the revised draft to the editor before Friday.",
+            now - 26 * 3_600_000L to "The argument from degrees needs a maximum, but not necessarily God. That's the point of the paper.",
+        ).forEach { (t, x) -> items.put(org.json.JSONObject().put("t", t).put("x", x)) }
+        ctx.getSharedPreferences("history", Context.MODE_PRIVATE).edit().putString("items", items.toString()).commit()
+        val a = Robolectric.buildActivity(HistoryActivity::class.java).setup().get()
+        save(a.findViewById(android.R.id.content), "10-history-dark")
+    }
+
+    @Test
+    fun appIcon() {
+        val a = activity(night = false)
+        val d = a.getDrawable(R.mipmap.ic_launcher)!!
+        val size = 432
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, size, size)
+        d.draw(Canvas(bmp))
+        FileOutputStream(File(out, "11-app-icon.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test
@@ -114,8 +156,15 @@ class ScreenshotTest {
         val a = activity(night = false)
         main(a).apply {
             setMic("Phone mic", Mics.Kind.PHONE)
-            setStatus("Everything stays on your phone")
             save(root, "6-empty-light")
+        }
+        main(a).apply {
+            setMic("Phone mic", Mics.Kind.PHONE)
+            text.setText(sampleText)
+            refreshTextActions()
+            setRewrites(listOf("Key points", "Formal", "Short", "Long")) {}
+            setStatus("6.2 s of speech in 0.5 s · 12x real time")
+            save(root, "6b-ready-with-rewrites-light")
         }
         main(a).apply {
             setMic("Phone mic", Mics.Kind.PHONE)
@@ -123,6 +172,7 @@ class ScreenshotTest {
             refreshTextActions()
             record.mode = RecordButton.Mode.LISTENING
             record.level = 0.5f
+            record.settle()
             meter.active = true
             meter.preview(speech)
             setStatus("Listening on Phone mic · 0:04", DictationScreen.Tone.LIVE)

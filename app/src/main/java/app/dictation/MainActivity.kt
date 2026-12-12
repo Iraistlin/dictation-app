@@ -13,7 +13,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowInsetsController
-import android.widget.Toast
 import app.dictation.text.DictationFormatter
 import java.io.File
 
@@ -98,7 +97,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
         when {
             !engine.hasBinary() -> screen.setStatus("The speech engine is missing from this build.", DictationScreen.Tone.WARN)
             !ready && !downloading -> screen.setStatus("")
-            ready && !busy && screen.text.text.isNullOrEmpty() -> screen.setStatus("Everything stays on your phone")
+            ready && !busy && screen.text.text.isNullOrEmpty() -> screen.setStatus("")
         }
     }
 
@@ -292,7 +291,10 @@ class MainActivity : Activity(), DictationScreen.Actions {
         screen.text.setText(joined)
         screen.text.setSelection(joined.length)
         history.add(text)
-        if (prefs.getBoolean("autocopy", true)) copy(joined, quiet = true)
+        if (prefs.getBoolean("autocopy", true)) {
+            copy(joined, quiet = true)
+            screen.flashCopied()
+        }
     }
 
     /** Keeps what the last take and the engine did, for Settings > Last transcription. */
@@ -361,7 +363,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
         if (text.isBlank()) return
         val cm = getSystemService(ClipboardManager::class.java)
         cm.setPrimaryClip(ClipData.newPlainText("Dictation", text))
-        if (!quiet) Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+        if (!quiet) screen.flashCopied()
     }
 
     override fun onHistory() = startActivity(Intent(this, HistoryActivity::class.java))

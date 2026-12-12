@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Five voice bars, inside the icon's safe zone. -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round"
+        android:pathData="M37,48L37,60M45.5,41L45.5,67M54,34L54,74M62.5,41L62.5,67M71,48L71,60"/>
+</vector>

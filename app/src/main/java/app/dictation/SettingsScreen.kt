@@ -41,13 +41,7 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
             setPadding(c.dp(4), c.dp(8), c.dp(16), 0)
         }
         bar.addView(c.iconButton(p, R.drawable.ic_back, "Back", onBack), LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
-        bar.addView(TextView(c).apply {
-            text = title
-            textSize = 22f
-            typeface = MEDIUM
-            setTextColor(p.text)
-            setPadding(c.dp(8), 0, 0, 0)
-        })
+        bar.addView(c.label(title, Type.HEADLINE, p.onSurface).apply { setPadding(c.dp(8), 0, 0, 0) })
         col.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, c.dp(64)))
         col.addView(ScrollView(c).apply { addView(content) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         col.setOnApplyWindowInsetsListener { v, insets ->
@@ -59,20 +53,25 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
     }
 
     fun section(title: String) {
-        content.addView(TextView(content.context).apply {
-            text = title
-            textSize = 14f
-            typeface = MEDIUM
-            setTextColor(p.accent)
-            setPadding(content.dp(8), content.dp(24), 0, content.dp(8))
+        content.addView(content.context.label(title, Type.LABEL, p.primary).apply {
+            setPadding(content.dp(16), content.dp(28), 0, content.dp(10))
         })
     }
 
     /** A rounded group that rows go into. */
-    fun card(): LinearLayout = LinearLayout(content.context).apply {
+    fun card(dividers: Boolean = true): LinearLayout = LinearLayout(content.context).apply {
         orientation = LinearLayout.VERTICAL
-        background = rounded(p.surface, content.dp(20).toFloat())
-        setPadding(0, content.dp(4), 0, content.dp(4))
+        background = rounded(p.surfaceContainer, content.dp(24).toFloat())
+        setPadding(0, content.dp(6), 0, content.dp(6))
+        // A thin line between rows, inset from the edges.
+        showDividers = if (dividers) LinearLayout.SHOW_DIVIDER_MIDDLE else LinearLayout.SHOW_DIVIDER_NONE
+        dividerDrawable = android.graphics.drawable.InsetDrawable(
+            android.graphics.drawable.GradientDrawable().apply {
+                setColor(p.outlineVariant)
+                setSize(1, kotlin.math.max(1, content.dp(1) / 2))
+            },
+            content.dp(16), 0, content.dp(16), 0,
+        )
         content.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 
@@ -80,15 +79,8 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
         val c = content.context
         return LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            addView(TextView(c).apply {
-                text = title
-                textSize = 16f
-                setTextColor(p.text)
-            })
-            if (detail != null) addView(TextView(c).apply {
-                text = detail
-                textSize = 13f
-                setTextColor(p.textMuted)
+            addView(c.label(title, Type.BODY, p.onSurface))
+            if (detail != null) addView(c.label(detail, Type.BODY_SMALL, p.onSurfaceVariant).apply {
                 setPadding(0, c.dp(2), 0, 0)
             })
         }
@@ -145,7 +137,7 @@ class SettingsScreen(
         linkRadios(micRadios)
 
         // Mic test: talk and watch the bars, then play it back.
-        val test = page.card()
+        val test = page.card(dividers = false)
         test.setPadding(c.dp(16), c.dp(16), c.dp(16), c.dp(16))
         test.addView(page.rowText("Test the mic", "Talk for a few seconds. The bars should jump when you speak."))
         testMeter = LevelMeter(c, p)
@@ -163,7 +155,7 @@ class SettingsScreen(
         }
         testButton = c.pill(p, "Start test", R.drawable.ic_mic, filled = true) { testActions?.onTestToggle() }
         testRow.addView(testButton)
-        testRow.addView(c.pill(p, "Play it back", R.drawable.ic_play) { testActions?.onTestPlay() },
+        testRow.addView(c.pill(p, "Play it back", R.drawable.ic_play, kind = ButtonKind.TONAL) { testActions?.onTestPlay() },
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = c.dp(8) })
         test.addView(testRow)
         (test.layoutParams as ViewGroup.MarginLayoutParams).topMargin = c.dp(12)
@@ -192,7 +184,7 @@ class SettingsScreen(
         clean.addView(switchRow(c, "Copy automatically", "Each transcript goes to the clipboard", "autocopy", true))
 
         page.section("Your words")
-        val wordsCard = page.card()
+        val wordsCard = page.card(dividers = false)
         wordsCard.setPadding(c.dp(16), c.dp(8), c.dp(16), c.dp(8))
         wordsCard.addView(EditText(c).apply {
             hint = "Names and terms, separated by commas"
@@ -211,7 +203,7 @@ class SettingsScreen(
         })
 
         page.section("Last transcription")
-        val det = page.card()
+        val det = page.card(dividers = false)
         det.setPadding(c.dp(16), c.dp(12), c.dp(16), c.dp(12))
         details = TextView(c).apply {
             textSize = 12f
@@ -221,7 +213,7 @@ class SettingsScreen(
             text = "Nothing recorded yet."
         }
         det.addView(details)
-        det.addView(c.pill(p, "Copy details", R.drawable.ic_copy) { testActions?.onCopyDetails() },
+        det.addView(c.pill(p, "Copy details", R.drawable.ic_copy, kind = ButtonKind.TONAL) { testActions?.onCopyDetails() },
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(8) })
     }
 
@@ -235,7 +227,8 @@ class SettingsScreen(
         val row = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(c.dp(16), c.dp(10), c.dp(8), c.dp(10))
+            setPadding(c.dp(16), c.dp(14), c.dp(8), c.dp(14))
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(android.graphics.Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(radio)
             isClickable = true
@@ -255,13 +248,17 @@ class SettingsScreen(
     private fun switchRow(c: Context, title: String, detail: String, key: String, def: Boolean): View {
         val sw = Switch(c).apply {
             isChecked = prefs.getBoolean(key, def)
+            val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+            thumbTintList = ColorStateList(states, intArrayOf(p.onPrimary, p.outline))
+            trackTintList = ColorStateList(states, intArrayOf(p.primary, p.surfaceContainerHigh))
             setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean(key, on).apply() }
         }
         return LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(c.dp(16), c.dp(10), c.dp(16), c.dp(10))
-            addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(14))
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(android.graphics.Color.WHITE, 0f))
+            addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = c.dp(12) })
             addView(sw)
             setOnClickListener { sw.toggle() }
         }

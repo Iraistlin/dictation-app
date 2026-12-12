@@ -1,23 +1,39 @@
 package app.dictation
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.RippleDrawable
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.text.InputType
+import android.text.TextUtils
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.content.res.ColorStateList
 
 /**
- * The main screen: the text takes the middle, one big button sits at the
- * bottom where a thumb reaches it, and everything else stays out of the way.
- * Built in code so a test can draw it without a phone.
+ * The main screen.
+ *
+ * - Top: which mic is in use (one tap to change it), History and Settings.
+ * - Middle: the text, on a rounded card. While empty, the card says what to
+ *   do and which voice commands work.
+ * - Bottom: a dock where the thumb rests. The record button sits in the
+ *   middle, Share on the left and Copy on the right, so the most common
+ *   thing after talking (copy it) is one tap.
+ *
+ * Built in code, so a test can draw it without a phone.
  */
 class DictationScreen(private val context: Context) {
 
@@ -44,13 +60,23 @@ class DictationScreen(private val context: Context) {
     val meter: LevelMeter
     private val micChip: TextView
     private val status: TextView
-    private val textActions: LinearLayout
+    private val empty: LinearLayout
+    private val footer: LinearLayout
+    private val wordCount: TextView
+    private val rewriteScroll: HorizontalScrollView
+    private val rewriteRow: LinearLayout
+    private val footerSpacer: View
     private val problem: LinearLayout
     private val problemText: TextView
     private val setup: LinearLayout
     private val setupStatus: TextView
     private val setupBar: ProgressBar
     private val setupButton: TextView
+    private val shareButton: ImageView
+    private val shareLabel: TextView
+    private val copyButton: ImageView
+    private val copyLabel: TextView
+    private val main = Handler(Looper.getMainLooper())
 
     init {
         val c = context
@@ -58,175 +84,228 @@ class DictationScreen(private val context: Context) {
         val col = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         root.addView(col, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        // Top bar: name on the left, history and settings on the right.
+        // ---- Top bar: mic on the left, History and Settings on the right.
         val bar = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(c.dp(20), c.dp(8), c.dp(8), 0)
+            setPadding(c.dp(12), c.dp(8), c.dp(8), c.dp(4))
         }
-        bar.addView(TextView(c).apply {
-            text = "Dictation"
-            textSize = 22f
-            typeface = MEDIUM
-            setTextColor(p.text)
-        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        micChip = TextView(c).apply {
+            style(Type.LABEL, p.onSurface)
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = c.dp(40)
+            setPadding(c.dp(12), 0, c.dp(10), 0)
+            compoundDrawablePadding = c.dp(8)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            maxWidth = c.dp(240)
+            background = RippleDrawable(
+                ColorStateList.valueOf(p.ripple),
+                rounded(p.surfaceContainerHigh, c.dp(20).toFloat()),
+                rounded(Color.WHITE, c.dp(20).toFloat()),
+            )
+            isClickable = true
+            contentDescription = "Change mic"
+            setOnClickListener { actions?.onPickMic() }
+        }
+        bar.addView(micChip)
+        bar.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
         bar.addView(c.iconButton(p, R.drawable.ic_history, "History") { actions?.onHistory() },
             LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
         bar.addView(c.iconButton(p, R.drawable.ic_settings, "Settings") { actions?.onSettings() },
             LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
-        col.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, c.dp(64)))
+        col.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
-        // Which mic is in use, one tap to change it.
-        micChip = c.pill(p, "Phone mic", R.drawable.ic_mic) { actions?.onPickMic() }
-        val arrow = c.getDrawable(R.drawable.ic_dropdown)!!.mutate().apply {
-            setTint(p.textMuted)
-            setBounds(0, 0, c.dp(20), c.dp(20))
+        // ---- The card that holds the text.
+        val card = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(p.surfaceContainer, c.dp(28).toFloat())
+            clipToOutline = true
         }
-        micChip.setCompoundDrawablesRelative(micChip.compoundDrawablesRelative[0], null, arrow, null)
-        micChip.setPadding(c.dp(12), 0, c.dp(8), 0)
-        col.addView(micChip, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-            marginStart = c.dp(16)
-            topMargin = c.dp(4)
-        })
-
-        // The text, front and center.
-        val middle = FrameLayout(c)
+        val area = FrameLayout(c)
         text = EditText(c).apply {
-            hint = "Tap the mic and start talking.\n\nSay \"new line\", \"new paragraph\", \"period\" or \"scratch that\" as you go."
-            setHintTextColor(p.textFaint)
-            setTextColor(p.text)
-            textSize = 21f
-            setLineSpacing(0f, 1.25f)
+            style(Type.TRANSCRIPT, p.onSurface)
             gravity = Gravity.TOP or Gravity.START
             background = null
-            setPadding(c.dp(20), c.dp(16), c.dp(20), c.dp(16))
+            setPadding(c.dp(24), c.dp(22), c.dp(24), c.dp(16))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
                 InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             isVerticalScrollBarEnabled = true
+            highlightColor = Palette.withAlpha(p.primary, 0.3f)
         }
-        middle.addView(text, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        area.addView(text, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        // First run: a card that downloads the model.
+        // Empty: what to do, and what you can say. Taps go through to the text.
+        empty = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(c.dp(28), 0, c.dp(28), 0)
+        }
+        empty.addView(c.label("Tap the mic and talk", Type.HEADLINE, p.onSurface).apply { gravity = Gravity.CENTER })
+        empty.addView(c.label(
+            "Your words show up here, punctuated and cleaned up. Nothing leaves your phone.",
+            Type.BODY_SMALL, p.onSurfaceVariant,
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, c.dp(10), 0, c.dp(28))
+        })
+        empty.addView(c.label("YOU CAN SAY", Type.CAPTION, p.textFaint).apply { setPadding(0, 0, 0, c.dp(10)) })
+        val commands = FlowRow(c, c.dp(6), c.dp(6))
+        listOf("new line", "new paragraph", "period", "comma", "question mark", "scratch that")
+            .forEach { commands.addView(c.tag(p, it)) }
+        empty.addView(commands, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        area.addView(empty, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
+
+        // First run: download the model.
         setup = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(p.surface, c.dp(24).toFloat())
-            setPadding(c.dp(24), c.dp(24), c.dp(24), c.dp(24))
+            setPadding(c.dp(28), 0, c.dp(28), 0)
             visibility = View.GONE
         }
-        setup.addView(TextView(c).apply {
-            text = "One-time setup"
-            textSize = 20f
-            typeface = MEDIUM
-            setTextColor(p.text)
-        })
-        setupStatus = TextView(c).apply {
-            text = "Download the speech model once. After that, everything runs on your phone, even offline."
-            textSize = 15f
-            setLineSpacing(0f, 1.2f)
-            setTextColor(p.textMuted)
-            setPadding(0, c.dp(8), 0, c.dp(16))
-        }
+        setup.addView(ImageView(c).apply {
+            setImageResource(R.drawable.ic_mic)
+            imageTintList = ColorStateList.valueOf(p.onPrimaryContainer)
+            background = oval(p.primaryContainer)
+            scaleType = ImageView.ScaleType.CENTER
+        }, LinearLayout.LayoutParams(c.dp(56), c.dp(56)).apply { bottomMargin = c.dp(20) })
+        setup.addView(c.label("One-time setup", Type.HEADLINE, p.onSurface))
+        setupStatus = c.label(
+            "Download the speech model once. After that, everything runs on your phone, even offline.",
+            Type.BODY, p.onSurfaceVariant,
+        ).apply { setPadding(0, c.dp(8), 0, c.dp(20)) }
         setup.addView(setupStatus)
         setupBar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 1000
-            progressTintList = ColorStateList.valueOf(p.accent)
+            progressTintList = ColorStateList.valueOf(p.primary)
+            progressBackgroundTintList = ColorStateList.valueOf(p.surfaceContainerHigh)
             visibility = View.GONE
         }
-        setup.addView(setupBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            bottomMargin = c.dp(12)
-        })
+        setup.addView(setupBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = c.dp(16) })
         setupButton = c.pill(p, "Download speech model · 481 MB", filled = true) { actions?.onDownload() }
         setupButton.gravity = Gravity.CENTER
-        setupButton.minHeight = c.dp(48)
+        setupButton.minHeight = c.dp(52)
         setup.addView(setupButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        middle.addView(setup, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER).apply {
-            setMargins(c.dp(16), 0, c.dp(16), 0)
-        })
-        col.addView(middle, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        area.addView(setup, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
+        card.addView(area, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
-        // Copy, share and clear, shown once there's text.
-        textActions = LinearLayout(c).apply {
+        // Card footer: word count, room for rewrite buttons, and Clear.
+        footer = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(c.dp(24), 0, c.dp(8), c.dp(8))
             visibility = View.GONE
         }
-        fun action(label: String, icon: Int, f: () -> Unit) {
-            textActions.addView(c.pill(p, label, icon, onClick = f), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-                marginStart = c.dp(4)
-                marginEnd = c.dp(4)
-            })
+        wordCount = c.label("", Type.CAPTION, p.textFaint)
+        footer.addView(wordCount)
+        rewriteRow = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
+        rewriteScroll = HorizontalScrollView(c).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(rewriteRow)
+            visibility = View.GONE
         }
-        action("Copy", R.drawable.ic_copy) { actions?.onCopy() }
-        action("Share", R.drawable.ic_share) { actions?.onShare() }
-        action("Clear", R.drawable.ic_close) { actions?.onClear() }
-        col.addView(textActions, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            bottomMargin = c.dp(8)
+        footer.addView(rewriteScroll, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = c.dp(12) })
+        footerSpacer = View(c)
+        footer.addView(footerSpacer, LinearLayout.LayoutParams(0, 1, 1f))
+        footer.addView(c.iconButton(p, R.drawable.ic_close, "Clear text") { actions?.onClear() },
+            LinearLayout.LayoutParams(c.dp(44), c.dp(44)))
+        card.addView(footer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        col.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply {
+            setMargins(c.dp(12), c.dp(4), c.dp(12), 0)
         })
 
-        // A card that says plainly why nothing was heard, with what to try.
+        // ---- What went wrong, in plain words, with what to try.
         problem = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(p.surface, c.dp(20).toFloat(), c.dp(1), p.warn)
-            setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(12))
+            background = rounded(p.warnContainer, c.dp(20).toFloat())
+            setPadding(c.dp(18), c.dp(16), c.dp(18), c.dp(12))
             visibility = View.GONE
         }
-        problemText = TextView(c).apply {
-            textSize = 15f
-            setLineSpacing(0f, 1.2f)
-            setTextColor(p.text)
-        }
+        problemText = c.label("", Type.BODY_SMALL, p.onSurface)
         problem.addView(problemText)
         val problemRow = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, c.dp(10), 0, 0)
+            setPadding(0, c.dp(12), 0, 0)
         }
-        problemRow.addView(c.pill(p, "Play recording", R.drawable.ic_play) { actions?.onPlayLast() })
-        problemRow.addView(c.pill(p, "Change mic", R.drawable.ic_headset) { actions?.onPickMic() },
+        problemRow.addView(c.pill(p, "Play recording", R.drawable.ic_play, kind = ButtonKind.TONAL) { actions?.onPlayLast() })
+        problemRow.addView(c.pill(p, "Change mic", R.drawable.ic_headset, kind = ButtonKind.TONAL) { actions?.onPickMic() },
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = c.dp(8) })
         problem.addView(problemRow)
         col.addView(problem, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            setMargins(c.dp(16), 0, c.dp(16), c.dp(8))
+            setMargins(c.dp(12), c.dp(8), c.dp(12), 0)
         })
 
-        // Bottom: what's happening, the voice meter and the button.
-        status = TextView(c).apply {
-            textSize = 14f
+        // ---- The dock: what's happening, the voice, and the buttons.
+        status = c.label("", Type.LABEL, p.onSurfaceVariant).apply {
             gravity = Gravity.CENTER
-            setTextColor(p.textMuted)
-            setPadding(c.dp(24), 0, c.dp(24), 0)
+            maxLines = 2
+            setPadding(c.dp(24), c.dp(14), c.dp(24), 0)
         }
         col.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         meter = LevelMeter(c, p)
-        col.addView(meter, LinearLayout.LayoutParams(MATCH_PARENT, c.dp(36)).apply {
-            topMargin = c.dp(8)
-        })
-        record = RecordButton(c, p).apply { setOnClickListener { actions?.onRecord() } }
-        col.addView(record, LinearLayout.LayoutParams(MATCH_PARENT, c.dp(136)).apply {
-            bottomMargin = c.dp(12)
-        })
+        col.addView(meter, LinearLayout.LayoutParams(MATCH_PARENT, c.dp(32)).apply { topMargin = c.dp(8) })
+
+        val dock = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(c.dp(24), 0, c.dp(24), c.dp(8))
+        }
+        fun side(icon: Int, label: String, f: () -> Unit): Triple<LinearLayout, ImageView, TextView> {
+            val box = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            val b = c.iconButton(p, icon, label, tonal = true) { f() }
+            box.addView(b, LinearLayout.LayoutParams(c.dp(56), c.dp(56)))
+            val t = c.label(label, Type.CAPTION, p.onSurfaceVariant).apply { setPadding(0, c.dp(6), 0, 0) }
+            box.addView(t)
+            return Triple(box, b, t)
+        }
+        val share = side(R.drawable.ic_share, "Share") { actions?.onShare() }
+        val copy = side(R.drawable.ic_copy, "Copy") { actions?.onCopy() }
+        shareButton = share.second
+        shareLabel = share.third
+        copyButton = copy.second
+        copyLabel = copy.third
+        record = RecordButton(c, p).apply {
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                actions?.onRecord()
+            }
+        }
+        dock.addView(share.first, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        dock.addView(record, LinearLayout.LayoutParams(c.dp(120), c.dp(120)))
+        dock.addView(copy.first, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        col.addView(dock, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         root.setOnApplyWindowInsetsListener { v, insets ->
             val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
             v.setPadding(b.left, b.top, b.right, b.bottom)
             insets
         }
+        setMic("Phone mic", Mics.Kind.PHONE)
+        refreshTextActions()
     }
 
     fun setMic(label: String, kind: Mics.Kind) {
         micChip.text = label
+        val c = context
         val icon = if (kind == Mics.Kind.PHONE) R.drawable.ic_mic else R.drawable.ic_headset
-        val d = context.getDrawable(icon)!!.mutate().apply {
-            setTint(p.textMuted)
-            setBounds(0, 0, context.dp(18), context.dp(18))
+        val d = c.getDrawable(icon)!!.mutate().apply {
+            setTint(p.primary)
+            setBounds(0, 0, c.dp(18), c.dp(18))
         }
-        micChip.setCompoundDrawablesRelative(d, null, micChip.compoundDrawablesRelative[2], null)
+        val arrow = c.getDrawable(R.drawable.ic_dropdown)!!.mutate().apply {
+            setTint(p.onSurfaceVariant)
+            setBounds(0, 0, c.dp(20), c.dp(20))
+        }
+        micChip.setCompoundDrawablesRelative(d, null, arrow, null)
     }
 
     fun setStatus(message: String, tone: Tone = Tone.NORMAL) {
         status.text = message
         status.setTextColor(
             when (tone) {
-                Tone.NORMAL -> p.textMuted
+                Tone.NORMAL -> p.onSurfaceVariant
                 Tone.LIVE -> p.record
                 Tone.WARN -> p.warn
                 Tone.GOOD -> p.good
@@ -239,8 +318,52 @@ class DictationScreen(private val context: Context) {
         problemText.text = message ?: ""
     }
 
+    /** The footer, word count, Share and Copy only come alive when there's text. */
     fun refreshTextActions() {
-        textActions.visibility = if (text.text.isNullOrBlank() || setup.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        val t = text.text?.toString() ?: ""
+        val setupShown = setup.visibility == View.VISIBLE
+        val has = t.isNotBlank() && !setupShown
+        footer.visibility = if (has) View.VISIBLE else View.GONE
+        empty.visibility = if (t.isEmpty() && !setupShown) View.VISIBLE else View.GONE
+        val words = t.split(Regex("\\s+")).count { it.isNotBlank() }
+        wordCount.text = if (words == 1) "1 word" else "$words words"
+        for (v in listOf<View>(shareButton, copyButton, shareLabel, copyLabel)) {
+            v.isEnabled = has
+            v.alpha = if (has) 1f else 0.38f
+        }
+    }
+
+    /** Briefly shows that the text is on the clipboard: Copy turns into a check. */
+    fun flashCopied(label: String = "Copied") {
+        copyButton.setImageResource(R.drawable.ic_check)
+        copyButton.imageTintList = ColorStateList.valueOf(p.onPrimary)
+        copyButton.background = oval(p.primary)
+        copyLabel.text = label
+        copyLabel.setTextColor(p.primary)
+        main.removeCallbacksAndMessages(COPY_TOKEN)
+        main.postAtTime({
+            copyButton.setImageResource(R.drawable.ic_copy)
+            copyButton.imageTintList = ColorStateList.valueOf(p.onSecondaryContainer)
+            copyButton.background = RippleDrawable(
+                ColorStateList.valueOf(p.ripple), oval(p.secondaryContainer), oval(Color.WHITE),
+            )
+            copyLabel.text = "Copy"
+            copyLabel.setTextColor(p.onSurfaceVariant)
+        }, COPY_TOKEN, SystemClock.uptimeMillis() + 1600)
+    }
+
+    /**
+     * Buttons for rewrites of the text (for example Key points, Formal,
+     * Short), shown in the card footer. An empty list hides the row.
+     */
+    fun setRewrites(labels: List<String>, onPick: (String) -> Unit) {
+        rewriteRow.removeAllViews()
+        for (l in labels) {
+            rewriteRow.addView(context.pill(p, l, kind = ButtonKind.OUTLINED) { onPick(l) },
+                LinearLayout.LayoutParams(WRAP_CONTENT, context.dp(36)).apply { marginEnd = context.dp(6) })
+        }
+        rewriteScroll.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
+        footerSpacer.visibility = if (labels.isEmpty()) View.VISIBLE else View.GONE
     }
 
     /** Shows or hides the first-run download card. */
@@ -258,5 +381,9 @@ class DictationScreen(private val context: Context) {
         setupButton.visibility = if (buttonLabel == null) View.GONE else View.VISIBLE
         setupButton.isEnabled = buttonEnabled
         setupButton.alpha = if (buttonEnabled) 1f else 0.5f
+    }
+
+    private companion object {
+        val COPY_TOKEN = Any()
     }
 }

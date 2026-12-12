@@ -13,29 +13,98 @@ import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-/** Colors for the app, light or dark to match the phone. */
+/**
+ * The app's colors, as Material You roles.
+ *
+ * On Android 12 and later they come from the phone's own palette (the one
+ * built from the wallpaper), so the app matches the rest of the phone. Light
+ * or dark follows the phone. If the system palette can't be read, a calm
+ * blue-grey set is used instead.
+ */
 class Palette(context: Context) {
     val dark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
         Configuration.UI_MODE_NIGHT_YES
 
-    val background = if (dark) 0xFF0F1012.toInt() else 0xFFF7F7F8.toInt()
-    val surface = if (dark) 0xFF1B1C1F.toInt() else 0xFFFFFFFF.toInt()
-    val surfaceHigh = if (dark) 0xFF26272B.toInt() else 0xFFECECEF.toInt()
-    val text = if (dark) 0xFFEDEDEF.toInt() else 0xFF16171A.toInt()
-    val textMuted = if (dark) 0xFF9A9BA1.toInt() else 0xFF62636A.toInt()
-    val textFaint = if (dark) 0xFF5E5F66.toInt() else 0xFFA4A5AB.toInt()
-    val accent = if (dark) 0xFF8AB4FF.toInt() else 0xFF2F5BEA.toInt()
-    val onAccent = if (dark) 0xFF0B1A3A.toInt() else 0xFFFFFFFF.toInt()
-    val record = 0xFFFF4D57.toInt()
-    val onRecord = 0xFFFFFFFF.toInt()
-    val warn = if (dark) 0xFFFFB454.toInt() else 0xFFB25E00.toInt()
-    val good = if (dark) 0xFF6FD49B.toInt() else 0xFF1E8A50.toInt()
-    val divider = if (dark) 0x1FFFFFFF else 0x1F000000
+    private val ctx = context
+    private fun sys(id: Int, fallback: Long): Int =
+        runCatching { ctx.getColor(id) }.getOrNull()?.takeIf { it != 0 } ?: fallback.toInt()
+
+    // Tonal palettes from the system (lower number = lighter).
+    private val a1_100 = sys(android.R.color.system_accent1_100, 0xFFDCE1FF)
+    private val a1_200 = sys(android.R.color.system_accent1_200, 0xFFB7C4FF)
+    private val a1_600 = sys(android.R.color.system_accent1_600, 0xFF3D5BA9)
+    private val a1_700 = sys(android.R.color.system_accent1_700, 0xFF24428F)
+    private val a1_800 = sys(android.R.color.system_accent1_800, 0xFF0B2C78)
+    private val a1_900 = sys(android.R.color.system_accent1_900, 0xFF001849)
+    private val a2_100 = sys(android.R.color.system_accent2_100, 0xFFDDE1F9)
+    private val a2_700 = sys(android.R.color.system_accent2_700, 0xFF41465C)
+    private val a2_900 = sys(android.R.color.system_accent2_900, 0xFF161B2C)
+    private val n1_0 = sys(android.R.color.system_neutral1_0, 0xFFFFFFFF)
+    private val n1_10 = sys(android.R.color.system_neutral1_10, 0xFFFBF8FF)
+    private val n1_50 = sys(android.R.color.system_neutral1_50, 0xFFF2F0F7)
+    private val n1_100 = sys(android.R.color.system_neutral1_100, 0xFFE4E1E9)
+    private val n1_800 = sys(android.R.color.system_neutral1_800, 0xFF303036)
+    private val n1_900 = sys(android.R.color.system_neutral1_900, 0xFF1B1B21)
+    private val n1_1000 = sys(android.R.color.system_neutral1_1000, 0xFF000000)
+    private val n2_200 = sys(android.R.color.system_neutral2_200, 0xFFC6C5D0)
+    private val n2_400 = sys(android.R.color.system_neutral2_400, 0xFF90909A)
+    private val n2_500 = sys(android.R.color.system_neutral2_500, 0xFF767680)
+    private val n2_600 = sys(android.R.color.system_neutral2_600, 0xFF5E5E67)
+    private val n2_700 = sys(android.R.color.system_neutral2_700, 0xFF46464F)
+
+    // Material 3 roles.
+    val background = if (dark) blend(n1_900, n1_1000, 0.45f) else n1_10
+    val surfaceContainer = if (dark) n1_900 else n1_50
+    val surfaceContainerHigh = if (dark) blend(n1_900, n1_800, 0.45f) else n1_100
+    val onSurface = if (dark) n1_100 else n1_900
+    val onSurfaceVariant = if (dark) n2_200 else n2_700
+    val outline = if (dark) n2_400 else n2_500
+    val outlineVariant = if (dark) n2_700 else n2_200
+    val primary = if (dark) a1_200 else a1_600
+    val onPrimary = if (dark) a1_800 else n1_0
+    val primaryContainer = if (dark) a1_700 else a1_100
+    val onPrimaryContainer = if (dark) a1_100 else a1_900
+    val secondaryContainer = if (dark) a2_700 else a2_100
+    val onSecondaryContainer = if (dark) a2_100 else a2_900
+
+    /** Recording red: easy to read at a glance, but not alarming. */
+    val record = if (dark) 0xFFFFB4AB.toInt() else 0xFFC4342D.toInt()
+    val onRecord = if (dark) 0xFF690005.toInt() else 0xFFFFFFFF.toInt()
+    val warn = if (dark) 0xFFFFB95C.toInt() else 0xFF8B5000.toInt()
+    val warnContainer = if (dark) 0xFF3A2A10.toInt() else 0xFFFFEBD1.toInt()
+    val good = if (dark) 0xFF7FD8A0.toInt() else 0xFF1B7A46.toInt()
+    val ripple = if (dark) 0x33FFFFFF else 0x1F000000
+
+    // Shorter names used across the screens.
+    val surface get() = surfaceContainer
+    val surfaceHigh get() = surfaceContainerHigh
+    val text get() = onSurface
+    val textMuted get() = onSurfaceVariant
+    val textFaint get() = if (dark) n2_600 else n2_400
+    val accent get() = primary
+    val onAccent get() = onPrimary
+    val divider get() = outlineVariant
+
+    companion object {
+        fun blend(a: Int, b: Int, t: Float): Int = Color.rgb(
+            (Color.red(a) + (Color.red(b) - Color.red(a)) * t).toInt(),
+            (Color.green(a) + (Color.green(b) - Color.green(a)) * t).toInt(),
+            (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt(),
+        )
+
+        fun withAlpha(color: Int, alpha: Float): Int =
+            (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
+    }
 }
 
 fun View.dp(v: Number): Int =
@@ -44,7 +113,39 @@ fun View.dp(v: Number): Int =
 fun Context.dp(v: Number): Int =
     TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
-val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+/** The type scale: one place for sizes and weights, so screens stay consistent. */
+enum class Type(val sp: Float, val weight: Int, val tracking: Float = 0f, val lineMult: Float = 1.2f) {
+    DISPLAY(30f, 400, -0.01f, 1.15f),
+    HEADLINE(26f, 500, -0.01f, 1.2f),
+    TITLE(20f, 500, 0f, 1.25f),
+    TITLE_SMALL(16f, 500, 0.005f, 1.3f),
+    TRANSCRIPT(20f, 400, 0f, 1.45f),
+    BODY(16f, 400, 0.01f, 1.4f),
+    BODY_SMALL(14f, 400, 0.01f, 1.4f),
+    LABEL(14f, 500, 0.01f, 1.2f),
+    CAPTION(12f, 500, 0.03f, 1.2f),
+}
+
+private val faces = HashMap<Int, Typeface>()
+fun face(weight: Int): Typeface = faces.getOrPut(weight) { Typeface.create(Typeface.SANS_SERIF, weight, false) }
+
+/** The medium weight of the system font. */
+val MEDIUM: Typeface get() = face(500)
+
+fun TextView.style(t: Type, color: Int? = null): TextView {
+    textSize = t.sp
+    typeface = face(t.weight)
+    letterSpacing = t.tracking
+    setLineSpacing(0f, t.lineMult)
+    if (color != null) setTextColor(color)
+    return this
+}
+
+fun Context.label(text: String, t: Type, color: Int): TextView =
+    TextView(this).apply {
+        this.text = text
+        style(t, color)
+    }
 
 fun rounded(color: Int, radius: Float, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
     setColor(color)
@@ -52,57 +153,138 @@ fun rounded(color: Int, radius: Float, stroke: Int = 0, strokeColor: Int = 0) = 
     if (stroke > 0) setStroke(stroke, strokeColor)
 }
 
-/** A rounded, tappable label with an optional icon, like a Material chip. */
+fun oval(color: Int) = GradientDrawable().apply {
+    shape = GradientDrawable.OVAL
+    setColor(color)
+}
+
+enum class ButtonKind { FILLED, TONAL, OUTLINED, TEXT }
+
+/** A rounded, tappable label with an optional icon: Material 3 buttons and chips. */
 fun Context.pill(
     p: Palette,
     label: String,
     icon: Int? = null,
     filled: Boolean = false,
+    kind: ButtonKind = if (filled) ButtonKind.FILLED else ButtonKind.OUTLINED,
     onClick: () -> Unit,
 ): TextView = TextView(this).apply {
     text = label
-    textSize = 14f
-    typeface = MEDIUM
+    style(Type.LABEL)
     gravity = Gravity.CENTER_VERTICAL
-    val fg = if (filled) p.onAccent else p.text
+    val fg = when (kind) {
+        ButtonKind.FILLED -> p.onPrimary
+        ButtonKind.TONAL -> p.onSecondaryContainer
+        ButtonKind.OUTLINED -> p.onSurfaceVariant
+        ButtonKind.TEXT -> p.primary
+    }
     setTextColor(fg)
     minHeight = dp(40)
-    setPadding(dp(if (icon != null) 12 else 16), 0, dp(16), 0)
+    setPadding(dp(if (icon != null) 14 else 18), 0, dp(18), 0)
     if (icon != null) {
         val d = getDrawable(icon)!!.mutate()
-        d.setTint(if (filled) p.onAccent else p.textMuted)
+        d.setTint(fg)
         d.setBounds(0, 0, dp(18), dp(18))
         setCompoundDrawablesRelative(d, null, null, null)
         compoundDrawablePadding = dp(8)
     }
-    val bg = if (filled) rounded(p.accent, dp(20).toFloat())
-    else rounded(p.surface, dp(20).toFloat(), dp(1), p.divider)
-    background = RippleDrawable(ColorStateList.valueOf(p.divider), bg, null)
+    val r = dp(20).toFloat()
+    val bg = when (kind) {
+        ButtonKind.FILLED -> rounded(p.primary, r)
+        ButtonKind.TONAL -> rounded(p.secondaryContainer, r)
+        ButtonKind.OUTLINED -> rounded(Color.TRANSPARENT, r, dp(1), p.outlineVariant)
+        ButtonKind.TEXT -> rounded(Color.TRANSPARENT, r)
+    }
+    background = RippleDrawable(ColorStateList.valueOf(p.ripple), bg, rounded(Color.WHITE, r))
     isClickable = true
     setOnClickListener { onClick() }
 }
 
-/** A round icon button for the top bar. */
-fun Context.iconButton(p: Palette, icon: Int, description: String, onClick: () -> Unit) =
-    ImageView(this).apply {
-        setImageResource(icon)
-        imageTintList = ColorStateList.valueOf(p.textMuted)
-        contentDescription = description
-        scaleType = ImageView.ScaleType.CENTER
-        background = RippleDrawable(ColorStateList.valueOf(p.divider), null, rounded(Color.WHITE, dp(24).toFloat()))
-        isClickable = true
-        setOnClickListener { onClick() }
+/** A round icon button. Tonal ones sit on a filled circle. */
+fun Context.iconButton(
+    p: Palette,
+    icon: Int,
+    description: String,
+    tonal: Boolean = false,
+    onClick: () -> Unit,
+) = ImageView(this).apply {
+    setImageResource(icon)
+    imageTintList = ColorStateList.valueOf(if (tonal) p.onSecondaryContainer else p.onSurfaceVariant)
+    contentDescription = description
+    tooltipText = description
+    scaleType = ImageView.ScaleType.CENTER
+    background = RippleDrawable(
+        ColorStateList.valueOf(p.ripple),
+        if (tonal) oval(p.secondaryContainer) else null,
+        oval(Color.WHITE),
+    )
+    isClickable = true
+    setOnClickListener { onClick() }
+}
+
+/** A thin rule between rows in a card. */
+fun Context.divider(p: Palette, inset: Int = 16): View = View(this).apply {
+    setBackgroundColor(p.outlineVariant)
+    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, max(1, dp(1) / 2)).apply {
+        marginStart = dp(inset)
+        marginEnd = dp(inset)
     }
+}
+
+/** A small rounded tag, for example a voice command you can say. */
+fun Context.tag(p: Palette, text: String): TextView = TextView(this).apply {
+    this.text = text
+    style(Type.CAPTION, p.onSurfaceVariant)
+    letterSpacing = 0.01f
+    setPadding(dp(10), dp(6), dp(10), dp(6))
+    background = rounded(p.surfaceContainerHigh, dp(8).toFloat())
+}
 
 /**
- * The big round record button. It glows with the voice while listening and
- * spins while the model works, so it's always clear what the app is doing.
+ * A damped spring, stepped once per frame. Used for the record button's
+ * shape and size, so changes settle smoothly instead of snapping.
+ */
+class Spring(var value: Float, private val stiffness: Float = 420f, private val damping: Float = 0.82f) {
+    var target = value
+    private var velocity = 0f
+    private var last = 0L
+
+    /** Moves toward the target. Returns true while still moving. */
+    fun step(now: Long = System.nanoTime()): Boolean {
+        val dt = if (last == 0L) 1f / 60 else min(0.05f, (now - last) / 1e9f)
+        last = now
+        val c = 2f * damping * sqrt(stiffness)
+        val a = -stiffness * (value - target) - c * velocity
+        velocity += a * dt
+        value += velocity * dt
+        val moving = abs(value - target) > 0.001f || abs(velocity) > 0.001f
+        if (!moving) snap(target)
+        return moving
+    }
+
+    fun snap(v: Float) {
+        value = v
+        target = v
+        velocity = 0f
+        last = 0L
+    }
+}
+
+/**
+ * The big record button, in the middle of the bottom dock.
+ *
+ * - Ready: a circle in the theme color with a mic.
+ * - Listening: morphs into a rounded red square with a stop icon, inside a
+ *   soft halo that swells with your voice.
+ * - Writing: shrinks a little, with a sweeping arc while the model works.
+ * - Off (no model yet): greyed out.
  */
 class RecordButton(context: Context, private val p: Palette) : View(context) {
     enum class Mode { IDLE, STARTING, LISTENING, WORKING, DISABLED }
 
     var mode = Mode.IDLE
         set(v) {
+            val changed = field != v
             field = v
             contentDescription = when (v) {
                 Mode.LISTENING -> "Stop and transcribe"
@@ -110,12 +292,19 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
                 Mode.STARTING -> "Opening the mic"
                 else -> "Start talking"
             }
+            // 0 = circle, 1 = rounded square.
+            corner.target = if (v == Mode.LISTENING || v == Mode.STARTING) 1f else 0f
+            scale.target = if (v == Mode.WORKING) 0.86f else 1f
+            if (changed && isAttachedToWindow) pop.value = 0.92f
             invalidate()
         }
 
     /** Current loudness, 0 to 1. */
     var level = 0f
 
+    private val corner = Spring(0f)
+    private val scale = Spring(1f)
+    private val pop = Spring(1f, stiffness = 600f, damping = 0.5f)
     private var shown = 0f
     private var spin = 0f
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -125,62 +314,76 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
     }
     private val mic = context.getDrawable(R.drawable.ic_mic)!!.mutate()
     private val stop = context.getDrawable(R.drawable.ic_stop)!!.mutate()
+    private val box = RectF()
     private val arc = RectF()
 
     init {
         isClickable = true
         mode = Mode.IDLE
+        settle()
+    }
+
+    /** Jumps straight to the current state's look (for previews). */
+    fun settle() {
+        corner.snap(corner.target)
+        scale.snap(scale.target)
+        pop.snap(1f)
+        shown = level
+        spin = 300f
     }
 
     override fun onMeasure(w: Int, h: Int) {
-        val size = dp(136)
+        val size = dp(120)
         setMeasuredDimension(resolveSize(size, w), resolveSize(size, h))
     }
 
     override fun onDraw(c: Canvas) {
+        val moving = corner.step() or scale.step() or pop.step()
         val cx = width / 2f
         val cy = height / 2f
-        val r = dp(40).toFloat()
-        shown += (level - shown) * 0.35f
+        val r = dp(40) * scale.value * pop.value
+        shown += (level - shown) * 0.3f
+        // A circle's corner radius is r; the listening square's is 0.42 r.
+        val cr = r * (1f - 0.58f * corner.value)
+        box.set(cx - r, cy - r, cx + r, cy + r)
 
         when (mode) {
-            Mode.LISTENING -> {
-                fill.color = p.record
-                fill.alpha = 50
-                c.drawCircle(cx, cy, r * (1.18f + 0.48f * shown), fill)
-                fill.alpha = 255
-                c.drawCircle(cx, cy, r, fill)
-                stop.setTint(p.onRecord)
-                drawIcon(c, stop, cx, cy, dp(30))
-            }
-            Mode.STARTING -> {
-                fill.color = p.record
-                fill.alpha = 120
-                c.drawCircle(cx, cy, r, fill)
-                fill.alpha = 255
-                mic.setTint(p.onRecord)
-                drawIcon(c, mic, cx, cy, dp(36))
+            Mode.LISTENING, Mode.STARTING -> {
+                val live = mode == Mode.LISTENING
+                if (live) {
+                    fill.color = Palette.withAlpha(p.record, 0.18f)
+                    val hr = r * (1.14f + 0.36f * sqrt(shown.coerceIn(0f, 1f)))
+                    val hcr = hr * (1f - 0.5f * corner.value)
+                    c.drawRoundRect(cx - hr, cy - hr, cx + hr, cy + hr, hcr, hcr, fill)
+                }
+                fill.color = if (live) p.record else Palette.withAlpha(p.record, 0.55f)
+                c.drawRoundRect(box, cr, cr, fill)
+                val icon = if (live) stop else mic
+                icon.setTint(p.onRecord)
+                drawIcon(c, icon, cx, cy, dp(30))
             }
             Mode.WORKING -> {
-                fill.color = p.surfaceHigh
-                c.drawCircle(cx, cy, r, fill)
-                ring.color = p.accent
+                fill.color = p.surfaceContainerHigh
+                c.drawRoundRect(box, cr, cr, fill)
+                ring.color = p.primary
                 ring.strokeWidth = dp(4).toFloat()
-                val rr = r + dp(7)
+                val rr = r + dp(9)
                 arc.set(cx - rr, cy - rr, cx + rr, cy + rr)
-                spin = (spin + 7f) % 360f
-                c.drawArc(arc, spin, 100f, false, ring)
-                mic.setTint(p.textMuted)
-                drawIcon(c, mic, cx, cy, dp(36))
+                spin = (spin + 6f) % 360f
+                val sweep = 80f + 50f * sin(Math.toRadians(spin * 2.0)).toFloat()
+                c.drawArc(arc, spin, sweep, false, ring)
+                mic.setTint(p.onSurfaceVariant)
+                drawIcon(c, mic, cx, cy, dp(30))
             }
             Mode.IDLE, Mode.DISABLED -> {
-                fill.color = if (mode == Mode.IDLE) p.accent else p.surfaceHigh
-                c.drawCircle(cx, cy, r, fill)
-                mic.setTint(if (mode == Mode.IDLE) p.onAccent else p.textFaint)
-                drawIcon(c, mic, cx, cy, dp(36))
+                val on = mode == Mode.IDLE
+                fill.color = if (on) p.primary else p.surfaceContainerHigh
+                c.drawRoundRect(box, cr, cr, fill)
+                mic.setTint(if (on) p.onPrimary else p.textFaint)
+                drawIcon(c, mic, cx, cy, dp(32))
             }
         }
-        if (mode == Mode.LISTENING || mode == Mode.WORKING || mode == Mode.STARTING) postInvalidateOnAnimation()
+        if (moving || mode == Mode.LISTENING || mode == Mode.WORKING || mode == Mode.STARTING) postInvalidateOnAnimation()
     }
 
     private fun drawIcon(c: Canvas, d: android.graphics.drawable.Drawable, cx: Float, cy: Float, size: Int) {
@@ -191,11 +394,12 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
 }
 
 /**
- * A row of bars that rises and falls with the voice, newest on the right.
- * Flat bars while talking mean the mic isn't hearing anything.
+ * The voice as a waveform: bars mirrored around the middle, newest on the
+ * right, older ones fading toward the left. Flat bars while talking mean the
+ * mic isn't hearing anything.
  */
 class LevelMeter(context: Context, private val p: Palette) : View(context) {
-    private val bars = FloatArray(36)
+    private val bars = FloatArray(40)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     var active = false
@@ -218,27 +422,73 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
     }
 
     override fun onMeasure(w: Int, h: Int) {
-        setMeasuredDimension(resolveSize(dp(220), w), resolveSize(dp(36), h))
+        setMeasuredDimension(resolveSize(dp(240), w), resolveSize(dp(36), h))
     }
 
     override fun onDraw(c: Canvas) {
         val n = bars.size
         val gap = dp(3).toFloat()
-        val barW = max(dp(2).toFloat(), min(dp(4).toFloat(), (width - gap * (n - 1)) / n))
+        val barW = max(dp(2).toFloat(), min(dp(3.5f).toFloat(), (width - gap * (n - 1)) / n))
         val total = n * barW + (n - 1) * gap
         var x = (width - total) / 2
         val cy = height / 2f
-        val minH = dp(3).toFloat()
-        for (v in bars) {
-            val h = minH + (height - minH) * v
-            paint.color = when {
-                !active -> p.textFaint
-                v > 0.04f -> p.record
-                else -> p.textFaint
-            }
+        val minH = dp(4).toFloat()
+        for ((i, v) in bars.withIndex()) {
+            // Eased so quiet speech still shows and loud speech doesn't clip.
+            val h = minH + (height - minH) * sqrt(v.coerceIn(0f, 1f))
+            val age = i.toFloat() / (n - 1)
+            paint.color = if (active && v > 0.03f) Palette.withAlpha(p.record, 0.35f + 0.65f * age)
+            else Palette.withAlpha(p.outline, 0.3f + 0.3f * age)
             rect.set(x, cy - h / 2, x + barW, cy + h / 2)
             c.drawRoundRect(rect, barW / 2, barW / 2, paint)
             x += barW + gap
+        }
+    }
+}
+
+/** Lays its children out in rows that wrap, each row centered. */
+class FlowRow(context: Context, private val hGap: Int, private val vGap: Int) : ViewGroup(context) {
+    private fun rows(maxW: Int): List<List<View>> {
+        val rows = mutableListOf<MutableList<View>>(mutableListOf())
+        var x = 0
+        for (i in 0 until childCount) {
+            val ch = getChildAt(i)
+            if (ch.visibility == GONE) continue
+            if (x > 0 && x + ch.measuredWidth > maxW) {
+                rows += mutableListOf<View>()
+                x = 0
+            }
+            rows.last() += ch
+            x += ch.measuredWidth + hGap
+        }
+        return rows
+    }
+
+    override fun onMeasure(wSpec: Int, hSpec: Int) {
+        val maxW = MeasureSpec.getSize(wSpec) - paddingLeft - paddingRight
+        for (i in 0 until childCount) {
+            getChildAt(i).measure(MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED)
+        }
+        val rs = rows(maxW).filter { it.isNotEmpty() }
+        val h = rs.sumOf { r -> r.maxOf { it.measuredHeight } } + vGap * (rs.size - 1).coerceAtLeast(0)
+        val w = rs.maxOfOrNull { r -> r.sumOf { it.measuredWidth } + hGap * (r.size - 1) } ?: 0
+        setMeasuredDimension(
+            resolveSize(w + paddingLeft + paddingRight, wSpec),
+            resolveSize(h + paddingTop + paddingBottom, hSpec),
+        )
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val maxW = r - l - paddingLeft - paddingRight
+        var y = paddingTop
+        for (row in rows(maxW).filter { it.isNotEmpty() }) {
+            val w = row.sumOf { it.measuredWidth } + hGap * (row.size - 1)
+            var x = paddingLeft + (maxW - w) / 2
+            for (ch in row) {
+                ch.layout(x, y, x + ch.measuredWidth, y + ch.measuredHeight)
+                x += ch.measuredWidth + hGap
+            }
+            y += row.maxOf { it.measuredHeight } + vGap
         }
     }
 }

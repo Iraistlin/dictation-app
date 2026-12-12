@@ -146,12 +146,32 @@ jobs:
           name: dictation-${{ github.run_number }}
           path: out
 
+      - name: Get the screen pictures
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: screens-${{ github.run_number }}
+          path: screens
+
       - name: Publish build to the repo's Releases (private, like the repo)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "build-${GITHUB_RUN_NUMBER}" out/*.apk \
+          FILES=(out/*.apk)
+          if ls screens/*.png >/dev/null 2>&1; then
+            (cd screens && zip -q "../screens-${GITHUB_RUN_NUMBER}.zip" *.png)
+            FILES+=("screens-${GITHUB_RUN_NUMBER}.zip")
+          fi
+          SIZE=$(du -k out/*.apk | awk '{printf "%.1f MB", $1/1024}')
+          NOTES="Install dictation-${GITHUB_RUN_NUMBER}.apk on your phone (${SIZE}). Built from ${GITHUB_SHA::7}."
+          EXTRA=()
+          TITLE="Build ${GITHUB_RUN_NUMBER}"
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            EXTRA=(--prerelease)
+            TITLE="Test build ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          fi
+          gh release create "build-${GITHUB_RUN_NUMBER}" "${FILES[@]}" \
             --target "$GITHUB_SHA" \
-            --title "Build ${GITHUB_RUN_NUMBER}" \
-            --notes "Install dictation-${GITHUB_RUN_NUMBER}.apk on your phone. Built from ${GITHUB_SHA::7}."
+            --title "$TITLE" \
+            --notes "$NOTES" "${EXTRA[@]}"
