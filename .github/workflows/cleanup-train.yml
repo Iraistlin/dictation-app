@@ -32,7 +32,7 @@ jobs:
         run: |
           set -eux
           python3 -m venv "$RUNNER_TEMP/mlx"
-          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm pyarrow
           brew install llama.cpp
           llama-server --version 2>&1 | tail -2
           VER=$(llama-server --version 2>&1 | grep -oE 'version: [0-9]+' | grep -oE '[0-9]+' || true)
@@ -43,14 +43,16 @@ jobs:
 
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/huggingface
-          key: hf-minicpm5-1b
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/soda
+          key: hf-minicpm5-1b-soda
 
       - name: Score the current rules
         run: python3 -I tools/cleanup-train/cleanup_eval.py testdata/cleanup-eval/cases.txt --mode rules --label "current rules" --json result-0-rules.json
 
       - name: Make training examples
-        run: python3 -I tools/cleanup-train/gen_data.py data --train 4000 --valid 200
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py data --train 4000 --valid 200'
 
       - name: Train
         run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 700 --batch 8 --lr 2e-4'
@@ -86,14 +88,16 @@ jobs:
             data/valid.jsonl
 
   baselines:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         model:
+          # Run 48910034676 scored these: MiniCPM5 as it is 47/64, Qwen3 4B 58/64
+          # (rules alone 41/64). Only the trained model is scored again here.
           - { name: "MiniCPM5 as it is Q4_K_M", repo: openbmb/MiniCPM5-1B-GGUF, quant: Q4_K_M }
-          - { name: "Qwen3 4B Q4_K_M", repo: Qwen/Qwen3-4B-GGUF, quant: Q4_K_M }
     name: ${{ matrix.model.name }}
     steps:
       - uses: actions/checkout@v4

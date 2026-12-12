@@ -13,12 +13,13 @@ when to leave those alone ("this is like that" stays).
 
 Usage: gen_data.py OUT_DIR [--train N] [--valid N] [--seed S]
 """
-import argparse, json, os, random, re, sys, time, urllib.request
+import argparse, json, os, random, re, urllib.request
 
 SYSTEM = ("Clean up this dictation. Remove filler words, repeated words, false starts "
           "and words the speaker corrected. Keep every other word exactly as it is.")
 
-ROWS = "https://datasets-server.huggingface.co/rows?dataset=allenai%2Fsoda&config=default&split=train&offset={}&length=100"
+TREE = "https://huggingface.co/api/datasets/allenai/soda/tree/main?recursive=1"
+FILE = "https://huggingface.co/datasets/allenai/soda/resolve/main/{}"
 
 FILLERS = ["um", "uh", "umm", "uh", "um", "er", "hmm", "uhh"]
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -38,24 +39,32 @@ REAL = re.compile(r"\b(like|likes|liked|you know|i mean|no|sorry|actually|wait|h
 PREP = {"on", "at", "by", "in", "to", "for", "until", "from"}
 
 
-def fetch_soda(n_rows, seed):
-    """Fetch about n_rows dialogues from SODA and return their utterances."""
-    rnd = random.Random(seed)
-    offsets = rnd.sample(range(0, 1_100_000, 100), max(1, n_rows // 100))
+def fetch_soda(cache_dir):
+    """Download SODA's smallest data file (parquet or json lines) and return its utterances."""
+    with urllib.request.urlopen(TREE, timeout=60) as r:
+        tree = json.load(r)
+    files = [t for t in tree if t.get("type") == "file" and t["path"].endswith((".parquet", ".jsonl", ".json"))
+             and t.get("size", 0) > 1_000_000]
+    print("SODA files:", [(t["path"], t.get("size")) for t in files])
+    if not files:
+        raise SystemExit("No data file found in allenai/soda")
+    pick = min(files, key=lambda t: (not t["path"].endswith(".parquet"), t["size"]))
+    os.makedirs(cache_dir, exist_ok=True)
+    local = os.path.join(cache_dir, os.path.basename(pick["path"]))
+    if not os.path.exists(local) or os.path.getsize(local) != pick["size"]:
+        print("downloading", pick["path"], pick["size"])
+        urllib.request.urlretrieve(FILE.format(pick["path"]), local)
     out = []
-    for off in offsets:
-        for attempt in range(4):
-            try:
-                with urllib.request.urlopen(ROWS.format(off), timeout=60) as r:
-                    rows = json.load(r)["rows"]
-                break
-            except Exception as e:
-                print("fetch retry", off, e, file=sys.stderr)
-                time.sleep(2 + attempt * 3)
-        else:
-            continue
-        for row in rows:
-            out.extend(row["row"].get("dialogue") or [])
+    if local.endswith(".parquet"):
+        import pyarrow.parquet as pq
+        for d in pq.read_table(local, columns=["dialogue"]).column("dialogue").to_pylist():
+            out.extend(d or [])
+    else:
+        with open(local) as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    out.extend(json.loads(line).get("dialogue") or [])
     return out
 
 
@@ -263,7 +272,9 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
     rnd = random.Random(a.seed)
-    utts = [u for u in fetch_soda(2200, a.seed) if usable(u)]
+    utts = fetch_soda(os.path.expanduser("~/.cache/soda"))
+    rnd.shuffle(utts)
+    utts = [u for u in utts[:60000] if usable(u)]
     # favor utterances that use the tricky words as real words, so the model sees them often
     real = [u for u in utts if REAL.search(u)]
     rest = [u for u in utts if not REAL.search(u)]
@@ -278,6 +289,8 @@ def main():
     pool = [u for u in pool if u.lower() not in held]
     pairs, kinds = build(pool, a.train + a.valid, rnd)
     print("examples:", len(pairs), "by kind:", json.dumps(kinds, sort_keys=True))
+    if len(pairs) < a.train // 2:
+        raise SystemExit("Too few examples; stopping before training")
     os.makedirs(a.out, exist_ok=True)
     for name, chunk in (("train", pairs[a.valid:]), ("valid", pairs[:a.valid])):
         with open(os.path.join(a.out, name + ".jsonl"), "w") as f:
