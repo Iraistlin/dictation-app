@@ -4,9 +4,9 @@ on:
   push:
     # mac-app is the Mac app's working branch; its builds go up as test builds.
     branches: [main, mac-app]
-    paths: ["mac/**", ".github/workflows/mac.yml"]
+    paths: ["mac/**", "testdata/**", ".github/workflows/mac.yml"]
   pull_request:
-    paths: ["mac/**", ".github/workflows/mac.yml"]
+    paths: ["mac/**", "testdata/**", ".github/workflows/mac.yml"]
   workflow_dispatch:
 
 permissions:

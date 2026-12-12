@@ -10,7 +10,7 @@ let package = Package(
     ],
     targets: [
         // Text cleanup and voice commands: a Swift port of textcore/ (Kotlin).
-        // Both are checked against the same cases, so they behave the same.
+        // Both run the cases in testdata/formatter-cases.txt, so they behave the same.
         .target(name: "DictationText"),
         .testTarget(name: "DictationTextTests", dependencies: ["DictationText"]),
         // The menu-bar app. The speech engine (CrispASR) is loaded at run time

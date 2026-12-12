@@ -19,6 +19,10 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // The cleanup rules' test cases, shared with the Mac app's Swift tests.
+    val cases = rootProject.file("testdata/formatter-cases.txt")
+    inputs.file(cases)
+    systemProperty("casesFile", cases.path)
     testLogging {
         events("passed", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

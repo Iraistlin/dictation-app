@@ -13,8 +13,8 @@ whatever app you're typing in. Offline, on Apple silicon.
   unloads after 15 idle minutes.
 - **Model** (`ModelStore.swift`): Cohere Transcribe 2 Nano Q8_0, the same file as the phone, downloaded
   once into `~/Library/Application Support/Dictation`.
-- **Text cleanup** (`Sources/DictationText`): a Swift port of `textcore/`. The tests are the same cases as
-  `textcore`'s; a change to one needs the same change and test in the other.
+- **Text cleanup** (`Sources/DictationText`): a Swift port of `textcore/`. Both run every case in
+  `testdata/formatter-cases.txt`; a rule change goes in both, with its new cases in that one file.
 
 ## Building
 
