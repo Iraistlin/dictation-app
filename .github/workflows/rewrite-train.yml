@@ -13,6 +13,11 @@ on:
     branches: [rewrite-train]
     paths: ["tools/cleanup-train/**", "testdata/**", ".github/workflows/rewrite-train.yml"]
   workflow_dispatch:
+    inputs:
+      teacher_run:
+        description: "Run id whose rewrites-shard-* artifacts to train on (skips writing new examples)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -25,10 +30,13 @@ concurrency:
 env:
   # Free machines for a public repo have 3 cores and 7 GB, too small for an 8B
   # model, so a 4B one writes and judges the examples, split over 4 machines.
-  TEACHER: mlx-community/Qwen3-4B-4bit
+  # The 2507 instruct version follows length goals; the first Qwen3 4B wrote
+  # summaries 3 to 7 sentences long and long versions no longer than the text.
+  TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
 
 jobs:
   teacher:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.teacher_run == '' }}
     runs-on: macos-15
     timeout-minutes: 110
     strategy:
@@ -45,7 +53,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: hf-qwen3-4b-4bit
+          key: hf-qwen3-4b-instruct-2507-4bit
       - name: Write rewrite examples
         run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-${{ matrix.shard }}.jsonl" --notes 100 --minutes 80 --batch 8 --seed ${{ matrix.shard }}1 --teacher "$TEACHER"'
       - uses: actions/upload-artifact@v4
@@ -57,7 +65,8 @@ jobs:
 
   baselines:
     runs-on: macos-15
-    timeout-minutes: 60
+    # Qwen3 4B needs over an hour for the test set on the free 3-core machine.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -107,11 +116,19 @@ jobs:
           path: |
             ~/.cache/huggingface
             ~/.cache/soda
-          key: hf-minicpm5-qwen3-4b-soda
+          key: hf-minicpm5-qwen3-4b-instruct-2507-soda
       - uses: actions/download-artifact@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.teacher_run == '' }}
         with:
           pattern: rewrites-shard-*
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.teacher_run != '' }}
+        with:
+          pattern: rewrites-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.teacher_run }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           pattern: rewrites-baseline-*
