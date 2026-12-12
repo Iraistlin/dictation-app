@@ -211,8 +211,11 @@ final class Recorder {
         guard status == noErr, let q = newQueue else {
             return .failure(.startFailed(describe(status)))
         }
-        var uid: CFString = mic.uid as CFString
-        status = AudioQueueSetProperty(q, kAudioQueueProperty_CurrentDevice, &uid, UInt32(MemoryLayout<CFString>.size))
+        var uid: Unmanaged<CFString> = Unmanaged.passRetained(mic.uid as CFString)
+        status = withUnsafePointer(to: &uid) {
+            AudioQueueSetProperty(q, kAudioQueueProperty_CurrentDevice, $0, UInt32(MemoryLayout<CFString>.size))
+        }
+        uid.release()
         if status != noErr {
             AudioQueueDispose(q, true)
             return .failure(.startFailed("couldn't open \(mic.name): \(describe(status))"))

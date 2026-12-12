@@ -1,4 +1,5 @@
 import AVFoundation
+import DictationText
 import SwiftUI
 
 /// The Dictation window: a sidebar on the left, the chosen page on the right,
@@ -8,6 +9,7 @@ struct MainView: View {
         case dictate = "Dictate"
         case history = "History"
         case words = "Your words"
+        case snippets = "Snippets"
         case settings = "Settings"
         var id: String { rawValue }
         var icon: String {
@@ -15,6 +17,7 @@ struct MainView: View {
             case .dictate: return "mic"
             case .history: return "clock.arrow.circlepath"
             case .words: return "character.book.closed"
+            case .snippets: return "text.badge.plus"
             case .settings: return "gearshape"
             }
         }
@@ -40,6 +43,7 @@ struct MainView: View {
                 case .dictate: DictateTab(text: draft)
                 case .history: HistoryTab()
                 case .words: WordsTab()
+                case .snippets: SnippetsTab()
                 case .settings: SettingsTab()
                 }
             }
@@ -265,6 +269,17 @@ struct DictateTab: View {
     @State var text = ""
     @State private var player: AVAudioPlayer?
     @State private var copied = false
+    @ObservedObject private var textModel = ModelStore.text
+    /// The rewrite running now, if any.
+    @State private var rewriting: LLM.Task?
+    /// The text before the last rewrite, for Undo.
+    @State private var beforeRewrite: String?
+    @State private var note = ""
+    @State private var asking = false
+    @State private var request = ""
+    /// What dictation wrote, so the user's own fixes can teach "Your words".
+    @State private var dictated = ""
+    @State private var suggestions: [WordLearner.Suggestion] = []
 
     var recording: Bool { if case .recording = dictator.phase { return true }; return false }
 
@@ -313,7 +328,13 @@ struct DictateTab: View {
             // Actions.
             HStack(spacing: 10) {
                 Button(action: {
-                    dictator.toggleIntoWindow { t in text = text.isEmpty ? t : text + "\n" + t }
+                    dictator.toggleIntoWindow { t in
+                        text = text.isEmpty ? t : text + "\n" + t
+                        dictated = text
+                        suggestions = []
+                        beforeRewrite = nil
+                        note = ""
+                    }
                 }) {
                     Label(recording ? "Stop" : (dictator.phase == .working ? "Writing…" : "Dictate here"),
                           systemImage: recording ? "stop.fill" : "mic.fill")
@@ -334,9 +355,40 @@ struct DictateTab: View {
                 .controlSize(.large)
                 .disabled(text.isEmpty)
 
-                Button { text = "" } label: { Label("Clear", systemImage: "xmark") }
+                Button {
+                    text = ""
+                    dictated = ""
+                    suggestions = []
+                    beforeRewrite = nil
+                    note = ""
+                } label: { Label("Clear", systemImage: "xmark") }
                     .controlSize(.large)
                     .disabled(text.isEmpty)
+
+                Menu {
+                    ForEach(LLM.Task.rewrites, id: \.self) { t in
+                        Button { rewrite(t) } label: { Label(t.label, systemImage: t.symbol) }
+                    }
+                    Divider()
+                    Button { asking = true } label: { Label("Ask for an edit…", systemImage: "text.bubble") }
+                } label: {
+                    Label(rewriting == nil ? "Rewrite" : "Rewriting…", systemImage: "wand.and.stars")
+                }
+                .controlSize(.large)
+                .fixedSize()
+                .disabled(text.isEmpty || rewriting != nil || !textModel.hasModel)
+                .help(textModel.hasModel ? "Rewrite the text on this Mac with the text model"
+                                         : "Download the text model in Settings first")
+                .popover(isPresented: $asking, arrowEdge: .bottom) { askBox }
+
+                if beforeRewrite != nil {
+                    Button {
+                        if let b = beforeRewrite { text = b }
+                        beforeRewrite = nil
+                        note = ""
+                    } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                        .controlSize(.large)
+                }
 
                 Spacer()
 
@@ -355,7 +407,97 @@ struct DictateTab: View {
                     .disabled(!FileManager.default.fileExists(atPath: Dictator.lastRecordingURL.path))
             }
             .padding(.horizontal, 28)
-            .padding(.vertical, 16)
+            .padding(.top, 16)
+            .padding(.bottom, notesShown ? 6 : 16)
+
+            if notesShown {
+                VStack(alignment: .leading, spacing: 6) {
+                    if !note.isEmpty {
+                        Label(note, systemImage: "exclamationmark.circle")
+                            .font(.caption).foregroundColor(.orange)
+                    }
+                    if !text.isEmpty && !textModel.hasModel && textModel.progress == nil {
+                        Text("Rewrites need the text model. Download it in Settings (about 690 MB).")
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+                    if !suggestions.isEmpty {
+                        HStack(spacing: 6) {
+                            Text("Add to Your words:").font(.caption).foregroundColor(.secondary)
+                            ForEach(suggestions.indices, id: \.self) { i in
+                                Button(suggestions[i].entry) {
+                                    settings.addWords([suggestions[i]])
+                                    suggestions.remove(at: i)
+                                }
+                                .controlSize(.small)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 28)
+                .padding(.bottom, 14)
+            }
+        }
+        .onChange(of: text) { new in
+            guard !dictated.isEmpty, new != dictated, new.count < 6000 else { return }
+            suggestions = Array(settings.wordSuggestions(original: dictated, edited: new).prefix(4))
+        }
+    }
+
+    private var notesShown: Bool {
+        !note.isEmpty || !suggestions.isEmpty || (!text.isEmpty && !textModel.hasModel && textModel.progress == nil)
+    }
+
+    private var askBox: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("What should change?").font(.headline)
+            TextField("Like: turn this into a thank-you note", text: $request)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 320)
+                .onSubmit { ask() }
+            HStack {
+                Spacer()
+                Button("Cancel") { asking = false }
+                Button("Rewrite") { ask() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(request.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(14)
+    }
+
+    private func ask() {
+        let r = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !r.isEmpty else { return }
+        asking = false
+        rewrite(.instruct, request: r)
+    }
+
+    /// Runs one rewrite on the text model's queue and swaps the text in, with Undo.
+    private func rewrite(_ task: LLM.Task, request: String? = nil) {
+        let source = text
+        guard !source.isEmpty, rewriting == nil else { return }
+        rewriting = task
+        note = ""
+        LLM.shared.queue.async {
+            let result = Swift.Result { try LLM.shared.rewrite(task, text: source, request: request) }
+            DispatchQueue.main.async {
+                rewriting = nil
+                switch result {
+                case .success(let out) where !out.isEmpty:
+                    beforeRewrite = source
+                    text = out
+                    dictated = ""
+                    suggestions = []
+                    let missing = RewriteCheck.missingNumbers(source: source, output: out)
+                    if !missing.isEmpty {
+                        note = "Not in the new version: \(missing.joined(separator: ", ")). Check it, or Undo."
+                    }
+                case .success:
+                    note = "The text model gave back nothing. Try again."
+                case .failure(let error):
+                    note = error.localizedDescription
+                }
+            }
         }
     }
 
@@ -407,10 +549,7 @@ struct HistoryTab: View {
         return f
     }()
 
-    private var filtered: [HistoryEntry] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        return q.isEmpty ? history.entries : history.entries.filter { $0.text.lowercased().contains(q) }
-    }
+    private var filtered: [HistoryEntry] { history.search(query) }
 
     /// Entries grouped by day, newest first.
     private var groups: [(String, [HistoryEntry])] {
@@ -430,6 +569,12 @@ struct HistoryTab: View {
                 if !history.entries.isEmpty {
                     Button("Clear History…") { confirmClear = true }
                 }
+            }
+
+            if !history.entries.isEmpty {
+                StatsRow(stats: history.stats)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 12)
             }
 
             HStack(spacing: 6) {
@@ -576,6 +721,73 @@ struct WordsTab: View {
     }
 }
 
+/// Four numbers about your dictation, over the whole history.
+private struct StatsRow: View {
+    let stats: HistoryTools.Stats
+
+    var body: some View {
+        HStack(spacing: 10) {
+            tile("\(stats.words)", "words dictated")
+            tile(stats.minutesSaved >= 60 ? String(format: "%.1f h", Double(stats.minutesSaved) / 60) : "\(stats.minutesSaved) min",
+                 "saved vs typing")
+            tile(stats.wordsPerMinute > 0 ? "\(stats.wordsPerMinute)" : "–", "words a minute")
+            tile("\(stats.streakDays)", stats.streakDays == 1 ? "day in a row" : "days in a row")
+        }
+    }
+
+    private func tile(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(size: 20, weight: .semibold).monospacedDigit())
+            Text(label).font(.caption).foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
+    }
+}
+
+struct SnippetsTab: View {
+    @EnvironmentObject var settings: AppSettings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageHeader("Snippets", "Say a short cue, and it types the longer text for you.")
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Text("One per line: the cue, =, then the text.")
+                    Token(text: "my address = 12 Main St, Springfield")
+                }
+                Text("Say the cue on its own, or \"insert\" and the cue in the middle of a sentence. Write \\n for a new line.")
+            }
+            .font(.callout)
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 28)
+            .padding(.bottom, 14)
+            Panel {
+                ZStack(alignment: .topLeading) {
+                    TextEditor(text: $settings.snippets)
+                        .font(.system(size: 14, design: .monospaced))
+                        .lineSpacing(3)
+                        .scrollContentBackground(.hidden)
+                        .padding(12)
+                    if settings.snippets.isEmpty {
+                        Text("my address = 12 Main St, Springfield\nsign off = Thanks,\\nZach\nzoom link = https://zoom.us/j/123")
+                            .font(.system(size: 14, design: .monospaced))
+                            .lineSpacing(3)
+                            .foregroundColor(Color(nsColor: .placeholderTextColor))
+                            .padding(.horizontal, 17)
+                            .padding(.vertical, 12)
+                            .allowsHitTesting(false)
+                    }
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.bottom, 24)
+        }
+    }
+}
+
 // MARK: - Settings
 
 struct SettingsTab: View {
@@ -587,6 +799,7 @@ struct SettingsTab: View {
     @State private var testing = false
     @State private var testLevel: Float = 0
     @State private var tester = Recorder()
+    @ObservedObject private var textModel = ModelStore.text
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -629,6 +842,38 @@ struct SettingsTab: View {
                     Toggle("Add a space before the text when needed", isOn: $settings.smartSpacing)
                     Toggle("Put back what was on the clipboard after pasting", isOn: $settings.restoreClipboard)
                     Toggle("Play a sound when it starts and stops listening", isOn: $settings.playSounds)
+                    Toggle(isOn: $settings.liveText) {
+                        Text("Live words in the pill")
+                        Text("Shows the last few words while you talk")
+                    }
+                }
+
+                Section("Text model") {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Smart cleanup, rewrites and voice edits")
+                            Text(textModelStatus).font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        if textModel.state == .ready {
+                            Button("Delete") { textModel.delete() }
+                        } else if case .downloading = textModel.state {
+                            ProgressView(value: textModel.progress ?? 0).frame(width: 90)
+                            Button("Cancel") { textModel.cancel() }
+                        } else {
+                            Button("Download") { textModel.download() }
+                        }
+                    }
+                    Toggle(isOn: $settings.smartCleanup) {
+                        Text("Smart cleanup")
+                        Text("Tidies what you dictate into other apps. It never rewrites it, and keeps the rules' text if it would change a word.")
+                    }
+                    .disabled(!textModel.hasModel)
+                    Toggle(isOn: $settings.voiceEdits) {
+                        Text("Voice edits")
+                        Text("Select text in any app, hold the key and say what to change, like \"make this friendlier\"")
+                    }
+                    .disabled(!textModel.hasModel)
                 }
 
                 Section("General") {
@@ -668,6 +913,16 @@ struct SettingsTab: View {
         .onDisappear { if testing { toggleTest() } }
         // A headset was plugged in or turned on: show it without pressing Refresh.
         .onReceive(NotificationCenter.default.publisher(for: MicWatcher.changed)) { _ in mics = Mics.all() }
+    }
+
+    private var textModelStatus: String {
+        switch textModel.state {
+        case .missing: return "Trained MiniCPM5 1B, about 690 MB. Runs on this Mac and unloads when idle."
+        case .downloading(let done, let total):
+            return total > 0 ? "Downloading, \(Int(Double(done) / Double(total) * 100))%" : "Starting the download"
+        case .ready: return "\(textModel.modelSizeText) on disk, round 5"
+        case .failed(let why): return why
+        }
     }
 
     private func toggleTest() {

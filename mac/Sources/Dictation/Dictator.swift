@@ -172,6 +172,7 @@ final class Dictator: ObservableObject {
         liveTimer = nil
         liveRun += 1
         liveText = ""
+        pill.model.liveText = ""
     }
 
     /// Transcribes the last few seconds on the engine's queue, one pass at a time,
@@ -194,6 +195,7 @@ final class Dictator: ObservableObject {
                 self.liveBusy = false
                 guard run == self.liveRun, case .recording = self.phase else { return }
                 self.liveText = shown
+                self.pill.model.liveText = shown
             }
         }
     }

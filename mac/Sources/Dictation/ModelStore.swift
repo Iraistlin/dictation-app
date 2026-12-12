@@ -1,13 +1,25 @@
 import Foundation
 
-/// The speech model file: where it lives, and downloading it once.
-/// Same file as the phone app: Cohere Transcribe 2 Nano, 8-bit GGUF.
+/// A model file the app downloads once: where it lives, and the download.
+/// `shared` is the speech model (Cohere Transcribe 2 Nano, the same file as the
+/// phone app). `text` is the trained MiniCPM5 1B for smart cleanup and rewrites.
 final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
-    static let shared = ModelStore()
+    static let shared = ModelStore(
+        fileName: "cohere-transcribe-2-nano-q8_0.gguf",
+        url: "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf",
+        pathEnv: "DICTATION_MODEL_PATH",
+        beforeReplace: { Engine.shared.unload() },
+        whenReady: { Engine.shared.preload() })
 
-    static let modelURLString =
-        "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf"
-    static let modelName = "cohere-transcribe-2-nano-q8_0.gguf"
+    /// Each training round gets its own file name, so a new round downloads
+    /// fresh and the old file is removed once the new one is in place.
+    static let text = ModelStore(
+        fileName: "dictation-text-r5-q4_k_m.gguf",
+        url: "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r5/dictation-text-q4_k_m.gguf",
+        pathEnv: "DICTATION_LLM_PATH",
+        oldFilesPrefix: "dictation-text-",
+        beforeReplace: { LLM.shared.queue.sync { LLM.shared.unload() } },
+        whenReady: {})
 
     enum State: Equatable {
         case missing
@@ -18,6 +30,13 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
 
     @Published private(set) var state: State = .missing
 
+    let fileName: String
+    private let urlString: String
+    private let pathEnv: String
+    private let oldFilesPrefix: String?
+    private let beforeReplace: () -> Void
+    private let whenReady: () -> Void
+
     /// ~/Library/Application Support/Dictation
     static var supportDir: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -27,25 +46,35 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
     }
 
     var modelURL: URL {
-        // DICTATION_MODEL_PATH is for the build's self-check; the app uses Application Support.
-        if let p = ProcessInfo.processInfo.environment["DICTATION_MODEL_PATH"] { return URL(fileURLWithPath: p) }
-        return Self.supportDir.appendingPathComponent(Self.modelName)
+        // The environment path is for the build's self-checks; the app uses Application Support.
+        if let p = ProcessInfo.processInfo.environment[pathEnv] { return URL(fileURLWithPath: p) }
+        return Self.supportDir.appendingPathComponent(fileName)
     }
 
-    var hasModel: Bool {
-        let size = (try? FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value ?? 0
-        return size > 100_000_000
+    private var fileSize: Int64 {
+        (try? FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value ?? 0
     }
 
-    var modelSizeText: String {
-        let size = (try? FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value ?? 0
-        return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    var hasModel: Bool { fileSize > 100_000_000 }
+
+    var modelSizeText: String { ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file) }
+
+    var progress: Double? {
+        if case .downloading(let done, let total) = state, total > 0 { return Double(done) / Double(total) }
+        return nil
     }
 
     private var session: URLSession?
     private var task: URLSessionDownloadTask?
 
-    override init() {
+    private init(fileName: String, url: String, pathEnv: String, oldFilesPrefix: String? = nil,
+                 beforeReplace: @escaping () -> Void, whenReady: @escaping () -> Void) {
+        self.fileName = fileName
+        self.urlString = url
+        self.pathEnv = pathEnv
+        self.oldFilesPrefix = oldFilesPrefix
+        self.beforeReplace = beforeReplace
+        self.whenReady = whenReady
         super.init()
         state = hasModel ? .ready : .missing
     }
@@ -58,7 +87,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         config.timeoutIntervalForResource = 60 * 60
         let s = URLSession(configuration: config, delegate: self, delegateQueue: .main)
         session = s
-        var req = URLRequest(url: URL(string: Self.modelURLString)!)
+        var req = URLRequest(url: URL(string: urlString)!)
         req.setValue("dictation-app", forHTTPHeaderField: "User-Agent")
         let t = s.downloadTask(with: req)
         task = t
@@ -72,9 +101,19 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
     }
 
     func delete() {
-        Engine.shared.unload()
+        beforeReplace()
         try? FileManager.default.removeItem(at: modelURL)
         state = .missing
+    }
+
+    /// Earlier rounds' files, left behind when a newer round downloaded.
+    private func removeOldFiles() {
+        guard let prefix = oldFilesPrefix else { return }
+        let fm = FileManager.default
+        let names = (try? fm.contentsOfDirectory(atPath: Self.supportDir.path)) ?? []
+        for n in names where n.hasPrefix(prefix) && n != fileName {
+            try? fm.removeItem(at: Self.supportDir.appendingPathComponent(n))
+        }
     }
 
     // MARK: URLSessionDownloadDelegate
@@ -97,7 +136,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         try? fm.removeItem(at: part)
         do {
             try fm.moveItem(at: location, to: part)
-            Engine.shared.unload()
+            beforeReplace()
             try? fm.removeItem(at: modelURL)
             try fm.moveItem(at: part, to: modelURL)
         } catch {
@@ -105,7 +144,10 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
             return
         }
         state = hasModel ? .ready : .failed("The downloaded file looks incomplete.")
-        if state == .ready { Engine.shared.preload() }
+        if state == .ready {
+            removeOldFiles()
+            whenReady()
+        }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

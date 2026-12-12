@@ -22,6 +22,8 @@ final class PillModel: ObservableObject {
     @Published var hotkeyName = "Right Option"
     /// When listening began, for the timer.
     @Published var startedAt = Date()
+    /// The last few words heard so far, when live text is on.
+    @Published var liveText = ""
 
     func push(_ level: Float) {
         self.level = level
@@ -83,7 +85,16 @@ struct PillView: View {
                         KeyCap(label: Self.keySymbol(model.hotkeyName), dark: true)
                         Text("to finish").font(.system(size: 11, weight: .medium)).foregroundColor(.white.opacity(0.7))
                     }
-                } else if !model.micName.isEmpty {
+                }
+                if !model.liveText.isEmpty {
+                    Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
+                    Text(model.liveText)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.white.opacity(0.85))
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                        .frame(maxWidth: handsFree ? 170 : 230, alignment: .trailing)
+                } else if !handsFree && !model.micName.isEmpty {
                     Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
                     Text(model.micName)
                         .font(.system(size: 11, weight: .medium))

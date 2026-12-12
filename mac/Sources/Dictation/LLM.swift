@@ -46,6 +46,51 @@ final class LLM {
             case .instruct: return "Edit the text the way the request asks. Keep every fact, name, number and date unless the request says otherwise, and do not add new facts. Output only the edited text."
             }
         }
+
+        /// The rewrites offered in the Dictation window, in menu order.
+        static let rewrites: [Task] = [.summary, .keypoints, .formal, .short, .long, .rephrase, .friendly, .casual]
+
+        var label: String {
+            switch self {
+            case .cleanup: return "Clean up"
+            case .summary: return "Summary"
+            case .keypoints: return "Key points"
+            case .formal: return "More professional"
+            case .short: return "Shorter"
+            case .long: return "Longer"
+            case .rephrase: return "Rephrase"
+            case .friendly: return "Friendlier"
+            case .casual: return "More casual"
+            case .instruct: return "Ask for an edit"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .summary: return "text.alignleft"
+            case .keypoints: return "list.bullet"
+            case .formal: return "briefcase"
+            case .short: return "arrow.down.right.and.arrow.up.left"
+            case .long: return "arrow.up.left.and.arrow.down.right"
+            case .rephrase: return "arrow.triangle.2.circlepath"
+            case .friendly: return "face.smiling"
+            case .casual: return "bubble.left"
+            default: return "wand.and.stars"
+            }
+        }
+
+        /// Room for the answer, from the length of the text (about 4 characters a token).
+        func budget(for text: String) -> Int {
+            let c = text.count
+            switch self {
+            case .summary: return 160
+            case .keypoints: return min(800, c / 3 + 100)
+            case .short: return min(800, c / 4 + 64)
+            case .long: return min(1500, c / 2 + 200)
+            case .instruct: return min(1500, max(200, c / 2 + 150))
+            default: return min(1500, c / 3 + 100)
+            }
+        }
     }
 
     private typealias Open = @convention(c) (UnsafePointer<CChar>?, Int32, Int32, Int32) -> OpaquePointer?
@@ -61,7 +106,6 @@ final class LLM {
     }
 
     static let shared = LLM()
-    static let modelName = "dictation-text-q5_k_m.gguf"
 
     let queue = DispatchQueue(label: "dictation.llm", qos: .userInitiated)
     private var api: API?
@@ -71,15 +115,10 @@ final class LLM {
     private let idleSeconds: Double = 5 * 60
     private(set) var isLoaded = false
 
-    var modelURL: URL {
-        if let p = ProcessInfo.processInfo.environment["DICTATION_LLM_PATH"] { return URL(fileURLWithPath: p) }
-        return ModelStore.supportDir.appendingPathComponent(Self.modelName)
-    }
+    /// The file lives with ModelStore.text, which downloads it.
+    var modelURL: URL { ModelStore.text.modelURL }
 
-    var hasModel: Bool {
-        let size = (try? FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value ?? 0
-        return size > 100_000_000
-    }
+    var hasModel: Bool { ModelStore.text.hasModel }
 
     private func library() throws -> API {
         if let api = api { return api }
@@ -151,6 +190,11 @@ final class LLM {
         guard let out = p.withCString({ a.generate(h, $0, Int32(maxTokens)) }) else { throw LLMError.generateFailed }
         defer { a.freeString(out) }
         return String(cString: out).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// An in-app rewrite of the Dictation window's text. Blocking: call on `queue`.
+    func rewrite(_ task: Task, text: String, request: String? = nil) throws -> String {
+        try run(task, text: text, request: request, maxTokens: task.budget(for: text))
     }
 
     /// Cleanup with the safety check: if the model changed or added a word,
