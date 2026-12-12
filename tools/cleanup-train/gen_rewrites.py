@@ -86,7 +86,8 @@ def rewrite_prompt(task, note, request=None, kind=None, draft=None, why=None):
             "dictation back as it was. Output only the rewritten text, with no preface.\n\nDictation:\n" + note + tail)
 
 
-RETRY = ("unchanged", "not shorter", "not longer", "too long for a summary", "length way off")
+RETRY = ("unchanged", "not shorter", "not longer", "too long for a summary", "length way off", "padded copy",
+         "repeats itself")
 
 
 def chat(tok, text):

@@ -29,6 +29,6 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: hf-qwen3-4b-4bit
-      - name: Summaries and long versions
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py probe.jsonl --notes 16 --minutes 25 --batch 8 --seed 77 --tasks summary,long --show-drops --teacher mlx-community/Qwen3-4B-4bit'
+          key: hf-qwen3-4b-instruct-2507-4bit
+      - name: Summaries, long and short versions with Qwen3 4B Instruct 2507
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py probe.jsonl --notes 16 --minutes 25 --batch 8 --seed 77 --tasks summary,long,short --show-drops --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'

@@ -111,6 +111,18 @@ def shape(src, out, task):
         return "not longer"
     if task in ("formal", "rephrase", "friendly", "casual") and not (0.5 * sw <= ow <= 1.8 * sw):
         return "length way off"
+    if task == "long":
+        # A long version made by pasting the dictation and adding more after it,
+        # or by saying the same sentence twice, teaches padding, not writing.
+        a = re.findall(r"[a-z0-9']+", src.lower())
+        b = re.findall(r"[a-z0-9']+", out.lower())
+        m = difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b))
+        if a and m.size > 0.6 * len(a):
+            return "padded copy"
+        sents = [" ".join(re.findall(r"[a-z0-9']+", x.lower())) for x in re.split(r"[.!?]\s+", out)]
+        sents = [x for x in sents if len(x.split()) >= 6]
+        if len(sents) != len(set(sents)):
+            return "repeats itself"
     if task in ("formal", "rephrase", "friendly", "casual", "short", "long"):
         # A rewrite that hands the dictation back nearly word for word would
         # teach the model to copy.
