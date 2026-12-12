@@ -109,6 +109,20 @@ jobs:
             "$BIN" --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | tee check.txt
           grep -qi "ask not what your country can do for you" check.txt
 
+      - name: Our side of the comparison set (spoken by the Mac's voice, rules only)
+        continue-on-error: true
+        run: |
+          set -u
+          n=0
+          while IFS= read -r line; do
+            n=$((n + 1))
+            say -o "cmp-$n.aiff" "$line"
+            echo "== $n: $line"
+            DICTATION_ENGINE_DIR="$GITHUB_WORKSPACE/engine-mac" \
+            DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
+              "$BIN" --check "cmp-$n.aiff" | grep -E "^(text|audio):"
+          done < testdata/compare/lines.txt
+
       - name: Cache text model
         uses: actions/cache@v4
         with:
