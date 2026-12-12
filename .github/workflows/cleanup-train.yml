@@ -34,4 +34,5 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-minicpm5-1b
       - name: Load the model and time training steps
-        run: "$RUNNER_TEMP/venv/bin/python" tools/cleanup-train/probe.py openbmb/MiniCPM5-1B
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" tools/cleanup-train/probe.py openbmb/MiniCPM5-1B

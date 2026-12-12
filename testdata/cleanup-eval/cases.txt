@@ -1,0 +1,407 @@
+# Held-out test set for the dictation cleanup model. Never used in training.
+# Inputs are raw text the way Nano's clean mode might return it, before the
+# cleanup rules run. The eval runs the rules first, then the model.
+#
+# area: filler (um, uh), like, you-know, i-mean, repeat, correction, none
+# kind: drop  something should go       keep  nothing should go
+#       mixed some of each              unsure  reported, not scored
+# want: an acceptable result (repeat for more). Scoring ignores case and
+# punctuation, so only the words have to match.
+
+name: um at the start
+area: filler
+kind: drop
+in: Um, I think the package came today.
+want: I think the package came today.
+
+name: uh in the middle
+area: filler
+kind: drop
+in: Can you, uh, check the oven before you leave?
+want: Can you check the oven before you leave?
+
+name: long umm and hmm
+area: filler
+kind: drop
+in: Umm, hmm, let's go with the blue one.
+want: Let's go with the blue one.
+
+name: er before a number
+area: filler
+kind: drop
+in: The rent is, er, due on the fifth.
+want: The rent is due on the fifth.
+
+name: uh twice
+area: filler
+kind: drop
+in: I need, uh, two pounds of, uh, ground beef.
+want: I need two pounds of ground beef.
+
+name: like after we were
+area: like
+kind: drop
+in: We were like, halfway home when it started raining.
+want: We were halfway home when it started raining.
+
+name: like before totally
+area: like
+kind: drop
+in: That movie was, like, totally worth it.
+want: That movie was totally worth it.
+
+name: like at the start of a question
+area: like
+kind: drop
+in: Like, how long is this going to take?
+want: How long is this going to take?
+
+name: like before so many
+area: like
+kind: drop
+in: There were like so many people at the park.
+want: There were so many people at the park.
+
+name: like before a verb
+area: like
+kind: drop
+in: I kind of, like, forgot to call the bank.
+want: I kind of forgot to call the bank.
+
+name: like as comparison
+area: like
+kind: keep
+in: This is like that.
+want: This is like that.
+
+name: like as comparison in a longer sentence
+area: like
+kind: keep
+in: The new contract is like the old one, just shorter.
+want: The new contract is like the old one, just shorter.
+
+name: like meaning enjoy
+area: like
+kind: keep
+in: My kids like the park near the library.
+want: My kids like the park near the library.
+
+name: like meaning such as
+area: like
+kind: keep
+in: Bring warm things, like gloves and a hat.
+want: Bring warm things, like gloves and a hat.
+
+name: sounds like
+area: like
+kind: keep
+in: That sounds like a good plan to me.
+want: That sounds like a good plan to me.
+
+name: something like that
+area: like
+kind: keep
+in: He said he'd be late or something like that.
+want: He said he'd be late or something like that.
+
+name: feel like
+area: like
+kind: keep
+in: I feel like we should wait until Monday.
+want: I feel like we should wait until Monday.
+
+name: likes
+area: like
+kind: keep
+in: She likes her coffee black.
+want: She likes her coffee black.
+
+name: like a question of preference
+area: like
+kind: keep
+in: How would you like your steak?
+want: How would you like your steak?
+
+name: quote with like
+area: like
+kind: keep
+in: My boss was like, take the afternoon off.
+want: My boss was like, take the afternoon off.
+
+name: like filler then like comparison
+area: like
+kind: mixed
+in: It's, like, just like the one we had before.
+want: It's just like the one we had before.
+
+name: like filler then like enjoy
+area: like
+kind: mixed
+in: Like, do you like the color or not?
+want: Do you like the color or not?
+
+name: you know at the end
+area: you-know
+kind: drop
+in: It's been a long week, you know.
+want: It's been a long week.
+
+name: you know in the middle
+area: you-know
+kind: drop
+in: We could, you know, just order pizza tonight.
+want: We could just order pizza tonight.
+
+name: you know at the start
+area: you-know
+kind: drop
+in: You know, I never liked that restaurant.
+want: I never liked that restaurant.
+
+name: do you know
+area: you-know
+kind: keep
+in: Do you know where I left my keys?
+want: Do you know where I left my keys?
+
+name: you know the answer
+area: you-know
+kind: keep
+in: You know the answer better than I do.
+want: You know the answer better than I do.
+
+name: as you know
+area: you-know
+kind: keep
+in: As you know, the office closes early on Friday.
+want: As you know, the office closes early on Friday.
+
+name: let me know
+area: you-know
+kind: keep
+in: Let me know if you need anything from the store.
+want: Let me know if you need anything from the store.
+
+name: you know him
+area: you-know
+kind: keep
+in: You know him from the gym, right?
+want: You know him from the gym, right?
+
+name: i mean as a filler
+area: i-mean
+kind: drop
+in: I mean, it's not the worst idea.
+want: It's not the worst idea.
+
+name: i mean in the middle
+area: i-mean
+kind: drop
+in: The food was good, I mean, the service was slow though.
+want: The food was good, the service was slow though.
+
+name: i mean it
+area: i-mean
+kind: keep
+in: I mean it, you did a great job.
+want: I mean it, you did a great job.
+
+name: what i mean is
+area: i-mean
+kind: keep
+in: What I mean is that we need more time.
+want: What I mean is that we need more time.
+
+name: i meant to
+area: i-mean
+kind: keep
+in: I meant to send this yesterday.
+want: I meant to send this yesterday.
+
+name: repeated word
+area: repeat
+kind: drop
+in: I think the the meeting got moved.
+want: I think the meeting got moved.
+
+name: repeated phrase
+area: repeat
+kind: drop
+in: We should, we should leave by six.
+want: We should leave by six.
+
+name: repeated pronoun with a comma
+area: repeat
+kind: drop
+in: She, she said the store was closed.
+want: She said the store was closed.
+
+name: restart of a clause
+area: repeat
+kind: drop
+in: Can you, can you grab the mail on your way in?
+want: Can you grab the mail on your way in?
+
+name: had had stays
+area: repeat
+kind: keep
+in: By then they had had three meetings about it.
+want: By then they had had three meetings about it.
+
+name: that that stays
+area: repeat
+kind: keep
+in: I know that that sounds strange.
+want: I know that that sounds strange.
+
+name: bye bye stays
+area: repeat
+kind: keep
+in: Say bye bye to grandma.
+want: Say bye bye to grandma.
+
+name: correction with no
+area: correction
+kind: drop
+in: Let's meet Tuesday, no, Wednesday at noon.
+want: Let's meet Wednesday at noon.
+
+name: correction with sorry
+area: correction
+kind: drop
+in: Send it to Mark, sorry, to Mike.
+want: Send it to Mike.
+
+name: correction with i mean
+area: correction
+kind: drop
+in: The call is at three, I mean four.
+want: The call is at four.
+
+name: correction with actually
+area: correction
+kind: drop
+in: Get two loaves, actually three loaves of bread.
+want: Get three loaves of bread.
+
+name: correction with wait
+area: correction
+kind: drop
+in: Turn left on Main, wait, turn right on Main.
+want: Turn right on Main.
+
+name: a real no
+area: correction
+kind: keep
+in: No, I can't make it on Tuesday.
+want: No, I can't make it on Tuesday.
+
+name: a real sorry
+area: correction
+kind: keep
+in: Sorry, I missed your call this morning.
+want: Sorry, I missed your call this morning.
+
+name: a real actually
+area: correction
+kind: keep
+in: I actually enjoyed the lecture.
+want: I actually enjoyed the lecture.
+
+name: no inside a sentence
+area: correction
+kind: keep
+in: There is no milk left in the fridge.
+want: There is no milk left in the fridge.
+
+name: wait as a verb
+area: correction
+kind: keep
+in: Wait for me by the front door.
+want: Wait for me by the front door.
+
+name: none short request
+area: none
+kind: keep
+in: Please call the pharmacy before five.
+want: Please call the pharmacy before five.
+
+name: none with numbers
+area: none
+kind: keep
+in: The total came to $48.20 with tax.
+want: The total came to $48.20 with tax.
+
+name: none informal grammar
+area: none
+kind: keep
+in: Me and Sam is going to the game.
+want: Me and Sam is going to the game.
+
+name: none slang stays
+area: none
+kind: keep
+in: That burger was lowkey the best I've had.
+want: That burger was lowkey the best I've had.
+
+name: none long sentence
+area: none
+kind: keep
+in: If the weather holds, we'll drive up Saturday morning and come back Sunday night.
+want: If the weather holds, we'll drive up Saturday morning and come back Sunday night.
+
+name: none so at the start stays
+area: none
+kind: keep
+in: So the plan is to leave at eight.
+want: So the plan is to leave at eight.
+
+name: none philosophy
+area: none
+kind: keep
+in: The argument assumes the premise it is trying to prove.
+want: The argument assumes the premise it is trying to prove.
+
+name: none name list
+area: none
+kind: keep
+in: Invite Priya, Dev, and Jordan to the review.
+want: Invite Priya, Dev, and Jordan to the review.
+
+name: none two sentences
+area: none
+kind: keep
+in: The printer is fixed. Thanks for your patience.
+want: The printer is fixed. Thanks for your patience.
+
+name: several kinds together
+area: mixed
+kind: drop
+in: Um, so I was, like, thinking we could, you know, push the launch to Friday, no, Monday.
+want: So I was thinking we could push the launch to Monday.
+
+name: filler and a real like
+area: mixed
+kind: mixed
+in: Uh, I'd like to, like, book a table for two.
+want: I'd like to book a table for two.
+
+name: repeat and real you know
+area: mixed
+kind: mixed
+in: I, I don't know if you know her.
+want: I don't know if you know her.
+
+name: unsure kind of
+area: like
+kind: unsure
+in: It was kind of a mess, honestly.
+want: It was kind of a mess, honestly.
+want: It was a mess, honestly.
+
+name: unsure basically
+area: none
+kind: unsure
+in: Basically, the server crashed overnight.
+want: Basically, the server crashed overnight.
+want: The server crashed overnight.
