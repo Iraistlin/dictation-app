@@ -1,0 +1,14 @@
+name: Runner probe
+on:
+  push:
+    branches: [runner-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          vm_stat | head -5
