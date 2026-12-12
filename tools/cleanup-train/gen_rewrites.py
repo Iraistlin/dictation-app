@@ -102,7 +102,12 @@ def main():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--minutes", type=float, default=60, help="stop starting new work after this long")
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--tasks", default="", help="comma list: only these rewrite tasks (and no spoken requests)")
+    ap.add_argument("--show-drops", action="store_true", help="print every dropped output with its reason")
     a = ap.parse_args()
+    global REWRITES
+    if a.tasks:
+        REWRITES = [t for t in a.tasks.split(",") if t in TASKS]
     rnd = random.Random(a.seed)
     t0 = time.time()
     model, tok = load(a.teacher)
@@ -116,7 +121,8 @@ def main():
             notes = [" ".join(n.split()) for n in notes]
             notes = [n for n in notes if 25 <= len(n.split()) <= 200 and not n.startswith(("Subject", "Dear", "#"))]
             jobs = [(n, t, None) for n in notes for t in REWRITES]
-            jobs += [(n, "instruct", rnd.choice(spoken.TRAIN)) for n in notes]
+            if not a.tasks:
+                jobs += [(n, "instruct", rnd.choice(spoken.TRAIN)) for n in notes]
             for again in (False, True):
                 prompts = [rewrite_prompt(t, n, r and r[0], r and r[1], again) for n, t, r in jobs]
                 outs = run(model, tok, prompts, 0.7 if again else 0.4, 400, a.batch)
@@ -128,6 +134,8 @@ def main():
                         retry.append((n, t, r))
                         continue
                     total += 1
+                    if (probs or bad) and a.show_drops:
+                        print(f"xxx {t} ({bad or probs[0]}) {len(n.split())}->{len(o.split())} words\nIN : {n}\nOUT: {o}", flush=True)
                     if probs or bad:
                         k = t + ": " + (bad or " ".join(probs[0].split(" ")[:2]))
                         why[k] = why.get(k, 0) + 1
