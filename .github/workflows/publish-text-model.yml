@@ -62,8 +62,8 @@ jobs:
       - name: Score cleanup on the file being published
         run: |
           set -eux
-          tools/cleanup-train/eval_gguf.sh "published" dictation-text-q4_k_m.gguf trained
-          grep -q '"score"' result-published.json
+          tools/cleanup-train/eval_gguf.sh "published" dictation-text-q4_k_m.gguf trained | tee published.txt
+          grep -q '^RESULT .*"score"' published.txt
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
