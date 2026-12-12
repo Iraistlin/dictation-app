@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-12)
 
 ## Corpus Check
-- 44 files · ~26,496 words
+- 51 files · ~33,005 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: .xml 13, (none) 2, .keystore 1)
 
 ## Summary
-- 576 nodes · 990 edges · 26 communities (16 shown, 10 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 41 edges (avg confidence: 0.86)
+- 671 nodes · 1159 edges · 27 communities (17 shown, 10 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 47 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2e2dc19d`
+- Built from commit: `cccef708`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,8 +32,9 @@
 - steps
 - steps
 - DictationFormatterTests
-- like_eval.py
+- gen_data.py
 - Package.swift
+- cleanup-train.yml
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainActivity` - 32 edges
@@ -62,7 +63,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 10 thin omitted)
+## Communities (27 total, 10 thin omitted)
 
 ### Community 0 - "Recorder"
 Cohesion: 0.08
@@ -124,23 +125,27 @@ Nodes (37): flags, name, concurrency, cancel-in-progress, group, GH_TOKEN, name,
 Cohesion: 0.10
 Nodes (3): DictationText, DictationFormatterTests, XCTest
 
-### Community 24 - "like_eval.py"
-Cohesion: 0.24
-Nodes (6): ask(), main(), only_deletions(), parse_cases(), score(), words()
+### Community 24 - "gen_data.py"
+Cohesion: 0.06
+Nodes (36): ask(), guarded(), key(), main(), only_deletions(), parse_cases(), rules(), words() (+28 more)
+
+### Community 26 - "cleanup-train.yml"
+Cohesion: 0.06
+Nodes (38): name, runs-on, steps, strategy, timeout-minutes, concurrency, cancel-in-progress, group (+30 more)
 
 ## Knowledge Gaps
-- **48 isolated node(s):** `PackageDescription`, `XCTest`, `DictationText`, `AVFoundation`, `CoreAudio` (+43 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 234 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **48 isolated node(s):** `AVFoundation`, `CoreAudio`, `Foundation`, `.isRecording`, `.peakLevel` (+43 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 269 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `MainActivity` connect `Engine` to `Engine`, `Recorder.kt`, `History`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `DictationScreen` (e.g. with `Palette` and `rounded()`) actually correct?**
   _`DictationScreen` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `PackageDescription`, `XCTest`, `DictationText` to the rest of the system?**
+- **What connects `AVFoundation`, `CoreAudio`, `Foundation` to the rest of the system?**
   _48 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Recorder` be split into smaller, more focused modules?**
   _Cohesion score 0.08250355618776671 - nodes in this community are weakly interconnected._

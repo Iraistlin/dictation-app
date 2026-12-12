@@ -1,7 +1,10 @@
 name: Train the cleanup model
 
-# Teaches MiniCPM5 1B to clean up dictation (fillers, repeats, corrections),
-# then scores it. Runs on GitHub's Mac with MLX. Nothing is published here.
+# Teaches MiniCPM5 1B to clean up dictation (fillers, filler "like", repeats,
+# corrections) with MLX on GitHub's Mac, turns it into GGUF files llama.cpp
+# can run, and scores them on testdata/cleanup-eval/cases.txt next to the
+# current rules, MiniCPM5 as it is and Qwen3 4B. Nothing is published; the
+# adapter and the scores are kept as run artifacts.
 
 on:
   push:
@@ -17,22 +20,102 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  probe:
+  train:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - name: Machine
-        run: sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; sw_vers
-      - name: Install MLX
+        run: sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+
+      - name: Install MLX and llama.cpp
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -q mlx-lm
-          "$RUNNER_TEMP/venv/bin/pip" list 2>/dev/null | grep -iE "^mlx|transformers"
+          set -eux
+          python3 -m venv "$RUNNER_TEMP/mlx"
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm
+          brew install llama.cpp
+          llama-server --version 2>&1 | tail -2
+          VER=$(llama-server --version 2>&1 | grep -oE 'version: [0-9]+' | grep -oE '[0-9]+' || true)
+          git clone -q --depth 1 --branch "b$VER" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp" \
+            || git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          python3 -m venv "$RUNNER_TEMP/conv"
+          "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
+
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: hf-minicpm5-1b
-      - name: Load the model and time training steps
+
+      - name: Score the current rules
+        run: python3 -I tools/cleanup-train/cleanup_eval.py testdata/cleanup-eval/cases.txt --mode rules --label "current rules" --json result-0-rules.json
+
+      - name: Make training examples
+        run: python3 -I tools/cleanup-train/gen_data.py data --train 4000 --valid 200
+
+      - name: Train
+        run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 700 --batch 8 --lr 2e-4'
+
+      - name: Fold the adapter into the model and make GGUF files
         run: |
-          "$RUNNER_TEMP/venv/bin/python" tools/cleanup-train/probe.py openbmb/MiniCPM5-1B
+          set -eux
+          "$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B adapter merged
+          python3 -c "import json; c=json.load(open('merged/config.json')); print(c.get('architectures'), c.get('model_type'))"
+          "$RUNNER_TEMP/conv/bin/python" "$RUNNER_TEMP/llama.cpp/convert_hf_to_gguf.py" merged --outtype f16 --outfile cleanup-f16.gguf
+          for q in Q4_K_M Q5_K_M Q8_0; do llama-quantize cleanup-f16.gguf "cleanup-$q.gguf" $q > /dev/null 2>&1; done
+          ls -la *.gguf
+
+      - name: Score the trained model
+        run: |
+          for q in Q4_K_M Q5_K_M Q8_0; do
+            tools/cleanup-train/eval_gguf.sh "MiniCPM5 trained $q" "cleanup-$q.gguf" trained
+          done
+
+      - name: Summary
+        if: always()
+        run: python3 -I tools/cleanup-train/summarize.py >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cleanup-train
+          retention-days: 30
+          path: |
+            adapter/
+            result-*.json
+            eval-*.txt
+            data/valid.jsonl
+
+  baselines:
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - { name: "MiniCPM5 as it is Q4_K_M", repo: openbmb/MiniCPM5-1B-GGUF, quant: Q4_K_M }
+          - { name: "Qwen3 4B Q4_K_M", repo: Qwen/Qwen3-4B-GGUF, quant: Q4_K_M }
+    name: ${{ matrix.model.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install llama.cpp
+        run: brew install llama.cpp
+      - name: Download the model
+        run: |
+          set -eux
+          F=$(curl -sfL "https://huggingface.co/api/models/${{ matrix.model.repo }}" | python3 -c "
+          import json,sys; q='${{ matrix.model.quant }}'.lower()
+          fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if s['rfilename'].endswith('.gguf') and q in s['rfilename'].lower()]
+          print(sorted(fs,key=len)[0])")
+          curl -fL --retry 3 -o model.gguf "https://huggingface.co/${{ matrix.model.repo }}/resolve/main/$F"
+      - name: Score it
+        run: tools/cleanup-train/eval_gguf.sh "${{ matrix.model.name }}" model.gguf fewshot
+      - name: Summary
+        if: always()
+        run: python3 -I tools/cleanup-train/summarize.py >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-${{ strategy.job-index }}
+          path: |
+            result-*.json
+            eval-*.txt

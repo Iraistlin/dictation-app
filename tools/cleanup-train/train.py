@@ -1,0 +1,131 @@
+"""LoRA-trains a chat model on cleanup examples with MLX, scoring only the
+answer tokens, then writes the adapter in the layout mlx_lm.fuse reads.
+
+Usage: train.py MODEL DATA_DIR OUT_DIR [--iters N] [--batch B] [--lr LR] [--rank R]
+"""
+import argparse, json, math, os, random, time
+import mlx.core as mx
+import mlx.nn as nn
+import mlx.optimizers as optim
+from mlx.utils import tree_flatten
+from mlx_lm import load
+from mlx_lm.tuner.utils import linear_to_lora_layers
+
+ap = argparse.ArgumentParser()
+ap.add_argument("model"); ap.add_argument("data"); ap.add_argument("out")
+ap.add_argument("--iters", type=int, default=600)
+ap.add_argument("--batch", type=int, default=8)
+ap.add_argument("--lr", type=float, default=2e-4)
+ap.add_argument("--rank", type=int, default=16)
+ap.add_argument("--scale", type=float, default=2.0)
+ap.add_argument("--max-len", type=int, default=320)
+ap.add_argument("--seed", type=int, default=1)
+a = ap.parse_args()
+random.seed(a.seed); mx.random.seed(a.seed)
+
+model, tok = load(a.model)
+warned = []
+
+
+def encode(ex):
+    msgs = ex["messages"]
+    answer = msgs[-1]["content"]
+    prompt = tok.apply_chat_template(msgs[:-1], add_generation_prompt=True, tokenize=False, enable_thinking=False)
+    full = tok.apply_chat_template(msgs, tokenize=False, enable_thinking=False)
+    if full.startswith(prompt):
+        completion = full[len(prompt):]
+    else:
+        # The template drops the empty think block from past turns, so build the
+        # answer the way the model will see it at run time: prompt, answer, end of turn.
+        end = full[full.rfind(answer) + len(answer):]
+        completion = answer + end
+        if not warned:
+            warned.append(1)
+            print("completion built by hand; ends with", repr(end))
+    p = tok.encode(prompt, add_special_tokens=False)
+    c = tok.encode(completion, add_special_tokens=False)
+    return p + c, len(p)
+
+
+def read(name):
+    rows = [json.loads(l) for l in open(os.path.join(a.data, name + ".jsonl"))]
+    out = [encode(r) for r in rows]
+    return [x for x in out if len(x[0]) <= a.max_len]
+
+
+train, valid = read("train"), read("valid")
+print(f"train {len(train)} valid {len(valid)}; longest {max(len(t) for t, _ in train)} tokens")
+ex_toks, ex_off = train[0]
+print("example prompt tail:", repr(tok.decode(ex_toks[max(0, ex_off - 12):ex_off])))
+print("example answer:", repr(tok.decode(ex_toks[ex_off:])))
+
+model.freeze()
+lora = {"rank": a.rank, "scale": a.scale, "dropout": 0.0}
+n_layers = len(model.layers)
+linear_to_lora_layers(model, n_layers, lora)
+print("trainable params:", sum(v.size for _, v in tree_flatten(model.trainable_parameters())))
+
+
+def batches(data, size, shuffle=True):
+    idx = sorted(range(len(data)), key=lambda i: len(data[i][0]))
+    groups = [idx[i:i + size] for i in range(0, len(idx), size)]
+    while True:
+        if shuffle:
+            random.shuffle(groups)
+        for g in groups:
+            seqs = [data[i] for i in g]
+            L = max(len(s) for s, _ in seqs)
+            arr = mx.array([s + [0] * (L - len(s)) for s, _ in seqs])
+            offs = mx.array([o for _, o in seqs])
+            lens = mx.array([len(s) for s, _ in seqs])
+            yield arr, offs, lens
+        if not shuffle:
+            return
+
+
+def loss_fn(m, arr, offs, lens):
+    x, y = arr[:, :-1], arr[:, 1:]
+    logits = m(x)
+    pos = mx.arange(y.shape[1])[None, :]
+    mask = (pos >= (offs[:, None] - 1)) & (pos < (lens[:, None] - 1))
+    ce = nn.losses.cross_entropy(logits, y) * mask
+    n = mask.sum()
+    return ce.sum() / n, n
+
+
+warm = 30
+sched = optim.join_schedules([optim.linear_schedule(1e-6, a.lr, warm),
+                              optim.cosine_decay(a.lr, a.iters - warm, a.lr * 0.05)], [warm])
+opt = optim.AdamW(learning_rate=sched, weight_decay=0.0)
+step = nn.value_and_grad(model, loss_fn)
+
+
+def val_loss():
+    tot, cnt = 0.0, 0
+    for arr, offs, lens in batches(valid, a.batch, shuffle=False):
+        l, n = loss_fn(model, arr, offs, lens)
+        tot += l.item() * n.item(); cnt += n.item()
+    return tot / max(cnt, 1)
+
+
+print(f"start val loss {val_loss():.4f}")
+it = batches(train, a.batch)
+t0 = time.time(); run = []
+for i in range(1, a.iters + 1):
+    arr, offs, lens = next(it)
+    (l, n), g = step(model, arr, offs, lens)
+    opt.update(model, g)
+    mx.eval(model.parameters(), opt.state, l)
+    run.append(l.item())
+    if i % 50 == 0:
+        print(f"iter {i} train loss {sum(run)/len(run):.4f} lr {opt.learning_rate.item():.2e} {time.time()-t0:.0f}s")
+        run = []
+    if i % 200 == 0 or i == a.iters:
+        print(f"iter {i} val loss {val_loss():.4f}")
+
+os.makedirs(a.out, exist_ok=True)
+mx.save_safetensors(os.path.join(a.out, "adapters.safetensors"), dict(tree_flatten(model.trainable_parameters())))
+json.dump({"fine_tune_type": "lora", "num_layers": n_layers, "lora_parameters": lora},
+          open(os.path.join(a.out, "adapter_config.json"), "w"), indent=1)
+print("peak memory GB:", round(mx.get_peak_memory() / 1e9, 2))
+print("saved", a.out)
