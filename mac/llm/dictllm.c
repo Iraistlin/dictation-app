@@ -38,6 +38,15 @@ void *dictllm_open(const char *path, int n_ctx, int gpu, int threads) {
     struct llama_context_params cp = llama_context_default_params();
     cp.n_ctx = (uint32_t)n_ctx;
     cp.n_batch = (uint32_t)n_ctx;
+    // The scratch space for one step holds a score for every word in the
+    // vocabulary (130k) for each token in a step, so small steps save
+    // ~200 MB. Prompts here are short, so this costs little speed.
+    cp.n_ubatch = 128;
+    if (!gpu) {
+        // Keep everything on the CPU, including the attention cache.
+        cp.offload_kqv = false;
+        cp.op_offload = false;
+    }
     cp.n_threads = threads;
     cp.n_threads_batch = threads;
     struct llama_context *ctx = llama_init_from_model(model, cp);
