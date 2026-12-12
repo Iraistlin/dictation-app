@@ -44,12 +44,32 @@ def note_prompt(rnd):
             "bullet points, no greeting line breaks, no quotes. Output only the note.")
 
 
-def rewrite_prompt(task, note, request=None):
+def target(kind, sw):
+    """A length goal the teacher can follow; without one the 4B teacher hands
+    summaries, short and long versions back at nearly the dictation's length."""
+    if kind == "summary":
+        return f" Use one or two sentences and at most {max(12, int(0.45 * sw))} words."
+    if kind == "short":
+        return f" Use about {max(10, int(0.5 * sw))} words."
+    if kind == "long":
+        return f" Use about {int(1.5 * sw) + 10} words."
+    if kind in ("formal", "rephrase", "friendly", "casual"):
+        return " Use different words and sentence structure than the dictation, not just a few swaps."
+    return ""
+
+
+def rewrite_prompt(task, note, request=None, kind=None, again=False):
     head = TASKS[task] if request is None else f'Edit this dictation the way the speaker asks: "{request}".'
+    head += target(kind or task, len(note.split()))
+    if again:
+        head += " Your last try was too close to the original, so change it more this time."
     return (head + "\n\nRules: keep every name, number, date, time and amount exactly. Never add a "
             "fact, name or number that is not in the dictation. Write in the speaker's own voice (first "
             "person). Really rewrite it: change the wording to fit the request, never hand the "
             "dictation back as it was. Output only the rewritten text, with no preface.\n\nDictation:\n" + note)
+
+
+RETRY = ("unchanged", "not shorter", "not longer", "too long for a summary", "length way off")
 
 
 def chat(tok, text):
@@ -97,23 +117,34 @@ def main():
             notes = [n for n in notes if 25 <= len(n.split()) <= 200 and not n.startswith(("Subject", "Dear", "#"))]
             jobs = [(n, t, None) for n in notes for t in REWRITES]
             jobs += [(n, "instruct", rnd.choice(spoken.TRAIN)) for n in notes]
-            outs = run(model, tok, [rewrite_prompt(t, n, r and r[0]) for n, t, r in jobs], 0.3, 320, a.batch)
-            for (n, t, r), o in zip(jobs, outs):
-                total += 1
-                kind = r[1] if r else t
-                probs, bad = facts.check(n, o, kind), facts.shape(n, o, kind)
-                if probs or bad:
-                    k = t + ": " + (bad or " ".join(probs[0].split(" ")[:2]))
-                    why[k] = why.get(k, 0) + 1
-                    continue
-                kept += 1
-                user = spoken.user_text(r[0], n) if r else n
-                f.write(json.dumps({"messages": [{"role": "system", "content": TASKS[t]},
-                                                 {"role": "user", "content": user},
-                                                 {"role": "assistant", "content": o}], "task": t, "note": n}) + "\n")
-                if shown < 8:
-                    shown += 1
-                    print(f"--- {t} {r[0] if r else ''}\nIN : {n}\nOUT: {o}", flush=True)
+            for again in (False, True):
+                prompts = [rewrite_prompt(t, n, r and r[0], r and r[1], again) for n, t, r in jobs]
+                outs = run(model, tok, prompts, 0.7 if again else 0.4, 400, a.batch)
+                retry = []
+                for (n, t, r), o in zip(jobs, outs):
+                    kind = r[1] if r else t
+                    probs, bad = facts.check(n, o, kind), facts.shape(n, o, kind)
+                    if bad in RETRY and not again:
+                        retry.append((n, t, r))
+                        continue
+                    total += 1
+                    if probs or bad:
+                        k = t + ": " + (bad or " ".join(probs[0].split(" ")[:2]))
+                        why[k] = why.get(k, 0) + 1
+                        continue
+                    kept += 1
+                    user = spoken.user_text(r[0], n) if r else n
+                    f.write(json.dumps({"messages": [{"role": "system", "content": TASKS[t]},
+                                                     {"role": "user", "content": user},
+                                                     {"role": "assistant", "content": o}],
+                                        "task": t, "kind": kind, "note": n, "retried": again}) + "\n")
+                    if shown < 12:
+                        shown += 1
+                        print(f"--- {t} {r[0] if r else ''}{' (retry)' if again else ''}\nIN : {n}\nOUT: {o}", flush=True)
+                jobs = retry
+                print(f"  {len(retry)} sent back for a second try" if not again else "", flush=True)
+                if not jobs:
+                    break
             f.flush()
             print(f"rewrites kept {kept} of {total} after {time.time() - t0:.0f}s", flush=True)
     print(f"done: kept {kept} of {total}; dropped: {json.dumps(why, sort_keys=True)}")

@@ -103,7 +103,7 @@ def shape(src, out, task):
         if len(lines) < 2 or not all(l.lstrip().startswith(("- ", "• ", "* ")) for l in lines):
             return "not a list"
     if task == "summary":
-        if len(re.findall(r"[.!?](\s|$)", out.strip())) > 2 or ow > 0.6 * sw:
+        if len(re.findall(r"[.!?](\s|$)", out.strip())) > 2 or ow > max(25, 0.6 * sw):
             return "too long for a summary"
     if task == "short" and ow > 0.8 * sw:
         return "not shorter"

@@ -11,6 +11,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("cleanup"); ap.add_argument("rewrites"); ap.add_argument("out")
 ap.add_argument("--valid-notes", type=int, default=15)
 ap.add_argument("--repeat", type=int, default=1, help="times each rewrite example appears in training")
+ap.add_argument("--cap", type=float, default=2.0,
+                help="keep at most this many times the median task's count per rewrite task, so easy tasks don't swamp the rest")
 a = ap.parse_args()
 rnd = random.Random(5)
 
@@ -25,7 +27,19 @@ key = lambda r: r.get("note", r["messages"][1]["content"])
 notes = sorted({key(r) for r in rw})
 rnd.shuffle(notes)
 held = set(notes[:a.valid_notes])
-rt = [r for r in rw if key(r) not in held] * a.repeat
+rt = [r for r in rw if key(r) not in held]
+counts = Counter(r["task"] for r in rt)
+if counts:
+    med = sorted(counts.values())[len(counts) // 2]
+    limit, seen, capped = max(1, int(a.cap * med)), Counter(), []
+    rnd.shuffle(rt)
+    for r in rt:
+        seen[r["task"]] += 1
+        if seen[r["task"]] <= limit:
+            capped.append(r)
+    print("rewrite rows per task before the cap", dict(counts), "cap", limit)
+    rt = capped
+rt = rt * a.repeat
 rv = [r for r in rw if key(r) in held]
 train, valid = ct + rt, cv + rv
 rnd.shuffle(train)
