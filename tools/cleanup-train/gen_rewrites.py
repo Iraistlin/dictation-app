@@ -14,10 +14,11 @@ from mlx_lm.sample_utils import make_sampler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import facts  # noqa: E402
+import spoken  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASKS = json.load(open(os.path.join(HERE, "tasks.json")))
-REWRITES = [t for t in TASKS if t != "cleanup"]
+REWRITES = [t for t in TASKS if t not in ("cleanup", "instruct")]
 
 KINDS = ["an email to a coworker", "a text to a friend", "a note to self", "a message to a landlord",
          "a recap of a meeting", "a to-do brain dump", "a thank-you note to a relative", "a project status update",
@@ -43,8 +44,9 @@ def note_prompt(rnd):
             "bullet points, no greeting line breaks, no quotes. Output only the note.")
 
 
-def rewrite_prompt(task, note):
-    return (TASKS[task] + "\n\nRules: keep every name, number, date, time and amount exactly. Never add a "
+def rewrite_prompt(task, note, request=None):
+    head = TASKS[task] if request is None else f'Edit this dictation the way the speaker asks: "{request}".'
+    return (head + "\n\nRules: keep every name, number, date, time and amount exactly. Never add a "
             "fact, name or number that is not in the dictation. Write in the speaker's own voice (first "
             "person). Output only the rewritten text, with no preface.\n\nDictation:\n" + note)
 
@@ -88,26 +90,29 @@ def main():
     with open(a.out, "w") as f:
         # Work in small rounds (notes, then their rewrites) and write as we go,
         # so a slow machine still leaves a usable set when time runs out.
-        while total < a.notes * len(REWRITES) and time.time() - t0 < a.minutes * 60:
+        while total < a.notes * (len(REWRITES) + 1) and time.time() - t0 < a.minutes * 60:
             notes = run(model, tok, [note_prompt(rnd) for _ in range(a.batch)], 0.9, 260, a.batch)
             notes = [" ".join(n.split()) for n in notes]
             notes = [n for n in notes if 25 <= len(n.split()) <= 200 and not n.startswith(("Subject", "Dear", "#"))]
-            jobs = [(n, t) for n in notes for t in REWRITES]
-            outs = run(model, tok, [rewrite_prompt(t, n) for n, t in jobs], 0.3, 320, a.batch)
-            for (n, t), o in zip(jobs, outs):
+            jobs = [(n, t, None) for n in notes for t in REWRITES]
+            jobs += [(n, "instruct", rnd.choice(spoken.TRAIN)) for n in notes]
+            outs = run(model, tok, [rewrite_prompt(t, n, r and r[0]) for n, t, r in jobs], 0.3, 320, a.batch)
+            for (n, t, r), o in zip(jobs, outs):
                 total += 1
-                probs, bad = facts.check(n, o, t), facts.shape(n, o, t)
+                kind = r[1] if r else t
+                probs, bad = facts.check(n, o, kind), facts.shape(n, o, kind)
                 if probs or bad:
                     k = t + ": " + (bad or " ".join(probs[0].split(" ")[:2]))
                     why[k] = why.get(k, 0) + 1
                     continue
                 kept += 1
+                user = spoken.user_text(r[0], n) if r else n
                 f.write(json.dumps({"messages": [{"role": "system", "content": TASKS[t]},
-                                                 {"role": "user", "content": n},
-                                                 {"role": "assistant", "content": o}], "task": t}) + "\n")
-                if shown < 6:
+                                                 {"role": "user", "content": user},
+                                                 {"role": "assistant", "content": o}], "task": t, "note": n}) + "\n")
+                if shown < 8:
                     shown += 1
-                    print(f"--- {t}\nIN : {n}\nOUT: {o}", flush=True)
+                    print(f"--- {t} {r[0] if r else ''}\nIN : {n}\nOUT: {o}", flush=True)
             f.flush()
             print(f"rewrites kept {kept} of {total} after {time.time() - t0:.0f}s", flush=True)
     print(f"done: kept {kept} of {total}; dropped: {json.dumps(why, sort_keys=True)}")

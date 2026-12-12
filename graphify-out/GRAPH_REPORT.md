@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-12)
 
 ## Corpus Check
-- 59 files · ~40,899 words
+- 60 files · ~41,364 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: .xml 13, (none) 3, .keystore 1)
 
 ## Summary
-- 774 nodes · 1323 edges · 31 communities (21 shown, 10 thin omitted)
+- 777 nodes · 1329 edges · 36 communities (25 shown, 11 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 51 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b203bb65`
+- Built from commit: `b7a4bb6d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,13 +32,17 @@
 - steps
 - steps
 - DictationFormatterTests
-- gen_data.py
+- gen_rewrites.py
 - Package.swift
 - cleanup-train.yml
 - gen_data.py
 - with
 - cleanup_eval.py
 - rewrite-train.yml
+- like_eval.py
+- train.py
+- json
+- re
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainActivity` - 32 edges
@@ -67,7 +71,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (31 total, 10 thin omitted)
+## Communities (36 total, 11 thin omitted)
 
 ### Community 0 - "Recorder"
 Cohesion: 0.08
@@ -129,9 +133,9 @@ Nodes (37): flags, name, concurrency, cancel-in-progress, group, GH_TOKEN, name,
 Cohesion: 0.10
 Nodes (3): DictationText, DictationFormatterTests, XCTest
 
-### Community 24 - "gen_data.py"
-Cohesion: 0.06
-Nodes (31): check(), names(), numbers(), shape(), spelled(), chat(), main(), note_prompt() (+23 more)
+### Community 24 - "gen_rewrites.py"
+Cohesion: 0.21
+Nodes (6): chat(), main(), note_prompt(), rewrite_prompt(), run(), rows()
 
 ### Community 26 - "cleanup-train.yml"
 Cohesion: 0.09
@@ -146,23 +150,39 @@ Cohesion: 0.08
 Nodes (33): name, runs-on, steps, strategy, timeout-minutes, jobs, baselines, teacher (+25 more)
 
 ### Community 29 - "cleanup_eval.py"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (10): ask(), guarded(), key(), layout(), main(), norm_numbers(), only_deletions(), parse_cases() (+2 more)
 
 ### Community 30 - "rewrite-train.yml"
 Cohesion: 0.06
 Nodes (27): concurrency, cancel-in-progress, group, name, on, push, workflow_dispatch, permissions (+19 more)
 
+### Community 31 - "like_eval.py"
+Cohesion: 0.27
+Nodes (10): ask(), ask_filler(), classify_case(), delete_like(), main(), mark(), only_deletions(), parse_cases() (+2 more)
+
+### Community 32 - "train.py"
+Cohesion: 0.19
+Nodes (5): batches(), encode(), loss_fn(), read(), val_loss()
+
+### Community 33 - "json"
+Cohesion: 0.30
+Nodes (6): ask(), cmd_judge(), cmd_run(), main(), read_dictations(), user_text()
+
+### Community 35 - "re"
+Cohesion: 0.33
+Nodes (5): check(), names(), numbers(), shape(), spelled()
+
 ## Knowledge Gaps
 - **48 isolated node(s):** `AVFoundation`, `CoreAudio`, `Foundation`, `.isRecording`, `.peakLevel` (+43 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 317 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 318 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `MainActivity` connect `Engine` to `Engine`, `Recorder.kt`, `History`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `DictationScreen` (e.g. with `Palette` and `rounded()`) actually correct?**
   _`DictationScreen` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `AVFoundation`, `CoreAudio`, `Foundation` to the rest of the system?**

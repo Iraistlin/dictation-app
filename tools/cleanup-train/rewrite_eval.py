@@ -16,12 +16,15 @@ import argparse, json, os, re, statistics, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import facts  # noqa: E402
+import spoken  # noqa: E402
 
 TASKS = json.load(open(os.path.join(HERE, "tasks.json")))
-REWRITES = [t for t in TASKS if t != "cleanup"]
+REWRITES = [t for t in TASKS if t not in ("cleanup", "instruct")]
+ALL = REWRITES + (["instruct"] if "instruct" in TASKS else [])
 WHAT = {"summary": "a one or two sentence summary", "keypoints": "a list of key points",
         "formal": "a formal, professional version", "short": "a much shorter version",
-        "long": "a fuller, well organized version", "rephrase": "a clearer, more natural version"}
+        "long": "a fuller, well organized version", "rephrase": "a clearer, more natural version",
+        "friendly": "a warmer, friendlier version", "casual": "a relaxed, casual version"}
 
 
 def read_dictations(path):
@@ -47,15 +50,20 @@ def ask(server, system, text):
 
 def cmd_run(a):
     rows = []
-    for name, text in read_dictations(a.dictations):
-        for t in REWRITES:
+    for i, (name, text) in enumerate(read_dictations(a.dictations)):
+        jobs = [(t, None) for t in REWRITES]
+        if "instruct" in TASKS:
+            jobs += [("instruct", spoken.TEST[i % len(spoken.TEST)]), ("instruct", spoken.TEST[(i + 5) % len(spoken.TEST)])]
+        for t, req in jobs:
+            kind = req[1] if req else t
             t0 = time.time()
-            out = ask(a.server, TASKS[t], text)
+            out = ask(a.server, TASKS[t], spoken.user_text(req[0], text) if req else text)
             ms = round((time.time() - t0) * 1000)
-            probs, bad = facts.check(text, out, t), facts.shape(text, out, t)
-            rows.append({"name": name, "task": t, "in": text, "out": out, "ms": ms, "facts": probs, "shape": bad})
+            probs, bad = facts.check(text, out, kind), facts.shape(text, out, kind)
+            rows.append({"name": name, "task": t, "kind": kind, "request": req[0] if req else None,
+                         "in": text, "out": out, "ms": ms, "facts": probs, "shape": bad})
             flag = "" if not probs and not bad else "  <-- " + "; ".join(probs + ([bad] if bad else []))
-            print(f"[{t}] {name} ({ms} ms){flag}\n  {out[:300]!r}", flush=True)
+            print(f"[{t}{' ' + req[0] if req else ''}] {name} ({ms} ms){flag}\n  {out[:300]!r}", flush=True)
     json.dump({"label": a.label, "rows": rows}, open(a.out, "w"), indent=1)
 
 
@@ -86,7 +94,10 @@ def cmd_judge(a):
     for path in a.outputs:
         r = json.load(open(path))
         for row in r["rows"]:
-            msg = JUDGE.format(what=WHAT[row["task"]], src=row["in"], out=row["out"])
+            what = WHAT[row.get("kind", row["task"])]
+            if row.get("request"):
+                what = f'the edit the speaker asked for, "{row["request"]}" ({what})'
+            msg = JUDGE.format(what=what, src=row["in"], out=row["out"])
             p = tok.apply_chat_template([{"role": "user", "content": msg}], add_generation_prompt=True,
                                         tokenize=False, enable_thinking=False)
             g = generate(model, tok, p, max_tokens=8, sampler=greedy)
@@ -94,8 +105,10 @@ def cmd_judge(a):
             row["judge"] = int(m.group()) if m else 0
             row["ok"] = not row["facts"] and not row["shape"] and row["judge"] >= 4
         by = {}
-        for t in REWRITES:
+        for t in ALL:
             rs = [x for x in r["rows"] if x["task"] == t]
+            if not rs:
+                continue
             by[t] = f"{sum(x['ok'] for x in rs)}/{len(rs)}"
         s = {"label": r["label"], "score": f"{sum(x['ok'] for x in r['rows'])}/{len(r['rows'])}", "by_task": by,
              "facts_added": sum(any(p.startswith("new") for p in x["facts"]) for x in r["rows"]),

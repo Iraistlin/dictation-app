@@ -21,11 +21,12 @@ ct, cv = rows(os.path.join(a.cleanup, "train.jsonl")), rows(os.path.join(a.clean
 for r in ct + cv:
     r.setdefault("task", "cleanup")
 rw = rows(a.rewrites)
-notes = sorted({r["messages"][1]["content"] for r in rw})
+key = lambda r: r.get("note", r["messages"][1]["content"])
+notes = sorted({key(r) for r in rw})
 rnd.shuffle(notes)
 held = set(notes[:a.valid_notes])
-rt = [r for r in rw if r["messages"][1]["content"] not in held] * a.repeat
-rv = [r for r in rw if r["messages"][1]["content"] in held]
+rt = [r for r in rw if key(r) not in held] * a.repeat
+rv = [r for r in rw if key(r) in held]
 train, valid = ct + rt, cv + rv
 rnd.shuffle(train)
 os.makedirs(a.out, exist_ok=True)

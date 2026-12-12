@@ -5,5 +5,8 @@
   "formal": "Rewrite this dictation in a formal, professional tone. Keep every fact, name, number and date. Do not add anything.",
   "short": "Rewrite this dictation to be much shorter. Keep every fact, name, number and date. Do not add anything.",
   "long": "Rewrite this dictation as a fuller, well organized version with complete sentences. Keep every fact, name, number and date, and do not add new facts.",
-  "rephrase": "Rewrite this dictation so it reads clearly and naturally. Keep the meaning and every fact, name, number and date. Do not add anything."
+  "rephrase": "Rewrite this dictation so it reads clearly and naturally. Keep the meaning and every fact, name, number and date. Do not add anything.",
+  "friendly": "Rewrite this dictation in a warmer, friendlier tone. Keep every fact, name, number and date. Do not add anything.",
+  "casual": "Rewrite this dictation in a relaxed, casual tone, like a message to a friend. Keep every fact, name, number and date. Do not add anything.",
+  "instruct": "Edit the text the way the request asks. Keep every fact, name, number and date unless the request says otherwise, and do not add new facts. Output only the edited text."
 }

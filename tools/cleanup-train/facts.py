@@ -109,6 +109,6 @@ def shape(src, out, task):
         return "not shorter"
     if task == "long" and ow < 1.1 * sw:
         return "not longer"
-    if task in ("formal", "rephrase") and not (0.5 * sw <= ow <= 1.8 * sw):
+    if task in ("formal", "rephrase", "friendly", "casual") and not (0.5 * sw <= ow <= 1.8 * sw):
         return "length way off"
     return None
