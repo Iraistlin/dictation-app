@@ -3,6 +3,9 @@ name: Publish a trained text model
 # Folds a training run's adapter into MiniCPM5 1B, makes the Q4_K_M GGUF the
 # Mac app downloads, checks it loads, and puts it on a release the app links to.
 on:
+  # A push of this file publishes round 5, the first model the app uses.
+  push:
+    paths: [".github/workflows/publish-text-model.yml"]
   workflow_dispatch:
     inputs:
       train_run:
@@ -15,6 +18,10 @@ on:
 permissions:
   contents: write
   actions: read
+
+env:
+  TRAIN_RUN: ${{ inputs.train_run || '48960422722' }}
+  TAG: ${{ inputs.tag || 'text-model-r5' }}
 
 jobs:
   publish:
@@ -43,7 +50,7 @@ jobs:
         with:
           name: rewrite-train
           path: run
-          run-id: ${{ inputs.train_run }}
+          run-id: ${{ env.TRAIN_RUN }}
           github-token: ${{ github.token }}
       - name: Fold the adapter into the model and make the GGUF
         run: |
@@ -65,7 +72,7 @@ jobs:
           SHA=$(shasum -a 256 dictation-text-q4_k_m.gguf | cut -d' ' -f1)
           SIZE=$(stat -f%z dictation-text-q4_k_m.gguf)
           printf 'Trained text model for the Mac app (MiniCPM5 1B, Q4_K_M), from training run %s.\n\nsha256 %s\nsize %s bytes\n' \
-            "${{ inputs.train_run }}" "$SHA" "$SIZE" > notes.md
-          gh release create "${{ inputs.tag }}" dictation-text-q4_k_m.gguf --prerelease \
-            --title "Text model ${{ inputs.tag }}" --notes-file notes.md --target "$GITHUB_SHA"
+            "$TRAIN_RUN" "$SHA" "$SIZE" > notes.md
+          gh release create "$TAG" dictation-text-q4_k_m.gguf --prerelease \
+            --title "Text model $TAG" --notes-file notes.md --target "$GITHUB_SHA"
           echo "sha256 $SHA size $SIZE" >> "$GITHUB_STEP_SUMMARY"
