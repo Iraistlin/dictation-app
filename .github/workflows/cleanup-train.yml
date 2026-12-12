@@ -88,16 +88,16 @@ jobs:
             data/valid.jsonl
 
   baselines:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         model:
-          # Run 48910034676 scored these: MiniCPM5 as it is 47/64, Qwen3 4B 58/64
-          # (rules alone 41/64). Only the trained model is scored again here.
+          # On the first 64 cases (run 48910034676): rules 41, MiniCPM5 as it is 47,
+          # Qwen3 4B 58. Scored again on the wider set.
           - { name: "MiniCPM5 as it is Q4_K_M", repo: openbmb/MiniCPM5-1B-GGUF, quant: Q4_K_M }
+          - { name: "Qwen3 4B Q4_K_M", repo: Qwen/Qwen3-4B-GGUF, quant: Q4_K_M }
     name: ${{ matrix.model.name }}
     steps:
       - uses: actions/checkout@v4

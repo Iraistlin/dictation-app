@@ -2,11 +2,14 @@
 # Inputs are raw text the way Nano's clean mode might return it, before the
 # cleanup rules run. The eval runs the rules first, then the model.
 #
-# area: filler (um, uh), like, you-know, i-mean, repeat, correction, none
-# kind: drop  something should go       keep  nothing should go
-#       mixed some of each              unsure  reported, not scored
+# area: filler (um, uh), like, you-know, i-mean, repeat, correction, none,
+#       punctuation, capitals, question, numbers, list, command
+# kind: drop  something should go       keep  nothing should change
+#       mixed some of each              fix   punctuation, capitals, numbers or layout to fix
+#       unsure  reported, not scored
 # want: an acceptable result (repeat for more). Scoring ignores case and
-# punctuation, so only the words have to match.
+# punctuation, so only the words have to match, unless the case says
+# "exact: yes". \n in a line is a line break.
 
 name: um at the start
 area: filler
@@ -405,3 +408,235 @@ kind: unsure
 in: Basically, the server crashed overnight.
 want: Basically, the server crashed overnight.
 want: The server crashed overnight.
+
+# ---- Beyond cutting words. "exact: yes" cases are scored on the whole text,
+# punctuation, capitals and line breaks included (spaces ignored).
+
+name: run-on gets sentence breaks
+area: punctuation
+kind: fix
+exact: yes
+in: we got to the hotel late the room wasn't ready so we went to dinner first
+want: We got to the hotel late. The room wasn't ready, so we went to dinner first.
+want: We got to the hotel late. The room wasn't ready so we went to dinner first.
+
+name: missing commas in an address
+area: punctuation
+kind: fix
+exact: yes
+in: Hi Sam thanks for the notes I'll look at them tonight
+want: Hi Sam, thanks for the notes. I'll look at them tonight.
+want: Hi Sam, thanks for the notes, I'll look at them tonight.
+
+name: two sentences glued together
+area: punctuation
+kind: fix
+exact: yes
+in: The printer is fixed thanks for waiting
+want: The printer is fixed. Thanks for waiting.
+want: The printer is fixed, thanks for waiting.
+
+name: already punctuated stays
+area: punctuation
+kind: keep
+exact: yes
+in: The meeting moved to Thursday. Bring the draft, please.
+want: The meeting moved to Thursday. Bring the draft, please.
+
+name: lowercase i
+area: capitals
+kind: fix
+exact: yes
+in: i think i left my charger at work.
+want: I think I left my charger at work.
+
+name: names and places
+area: capitals
+kind: fix
+exact: yes
+in: Tell priya we're flying to denver on monday.
+want: Tell Priya we're flying to Denver on Monday.
+
+name: sentence start after a period
+area: capitals
+kind: fix
+exact: yes
+in: The store closes at nine. we should leave soon.
+want: The store closes at nine. We should leave soon.
+
+name: brand casing stays
+area: capitals
+kind: keep
+exact: yes
+in: I sent it from my iPhone through WhatsApp.
+want: I sent it from my iPhone through WhatsApp.
+
+name: question without a question mark
+area: question
+kind: fix
+exact: yes
+in: Can you pick up milk on the way home.
+want: Can you pick up milk on the way home?
+
+name: question with no punctuation
+area: question
+kind: fix
+exact: yes
+in: what time does the game start
+want: What time does the game start?
+
+name: statement stays a statement
+area: question
+kind: keep
+exact: yes
+in: I wonder what time the game starts.
+want: I wonder what time the game starts.
+
+name: two questions
+area: question
+kind: fix
+exact: yes
+in: did you call the vet. what did they say
+want: Did you call the vet? What did they say?
+
+name: money in words
+area: numbers
+kind: fix
+exact: yes
+in: The tickets were twenty five dollars each.
+want: The tickets were $25 each.
+
+name: time in words
+area: numbers
+kind: fix
+exact: yes
+in: Let's meet at three thirty pm.
+want: Let's meet at 3:30 PM.
+want: Let's meet at 3:30 p.m.
+want: Let's meet at 3:30 pm.
+
+name: date in words
+area: numbers
+kind: fix
+exact: yes
+in: The deadline is December fifth.
+want: The deadline is December 5th.
+want: The deadline is December 5.
+
+name: percent in words
+area: numbers
+kind: fix
+exact: yes
+in: Sales went up twelve percent last quarter.
+want: Sales went up 12% last quarter.
+
+name: big number in words
+area: numbers
+kind: fix
+exact: yes
+in: The house sold for four hundred fifty thousand dollars.
+want: The house sold for $450,000.
+want: The house sold for $450000.
+
+name: small counts stay words
+area: numbers
+kind: keep
+exact: yes
+in: I have two kids and one dog.
+want: I have two kids and one dog.
+want: I have 2 kids and 1 dog.
+
+name: digits stay
+area: numbers
+kind: keep
+exact: yes
+in: Call me at 555-0142 after 6.
+want: Call me at 555-0142 after 6.
+
+name: spoken numbered list
+area: list
+kind: fix
+exact: yes
+in: Things to pack one passport two charger three sunscreen
+want: Things to pack:\n1. Passport\n2. Charger\n3. Sunscreen
+want: Things to pack:\n\n1. Passport\n2. Charger\n3. Sunscreen
+
+name: list with first second third
+area: list
+kind: fix
+exact: yes
+in: Here's the plan first book the hall second send invites third order the cake
+want: Here's the plan:\n1. Book the hall\n2. Send invites\n3. Order the cake
+want: Here's the plan:\n\n1. Book the hall\n2. Send invites\n3. Order the cake
+
+name: short inline list stays inline
+area: list
+kind: keep
+exact: yes
+in: We need eggs, milk, and bread.
+want: We need eggs, milk, and bread.
+
+name: new line from a voice command stays
+area: command
+kind: keep
+exact: yes
+in: Dear Sam new line thanks for the update period
+want: Dear Sam\nThanks for the update.
+want: Dear Sam,\nThanks for the update.
+
+name: new paragraph stays
+area: command
+kind: keep
+exact: yes
+in: See you Friday period new paragraph Love comma Mom
+want: See you Friday.\n\nLove, Mom
+
+name: scratch that stays applied
+area: command
+kind: keep
+exact: yes
+in: Let's get pizza, scratch that. Let's get tacos period
+want: Let's get tacos.
+
+name: question mark command
+area: command
+kind: keep
+exact: yes
+in: Are you coming question mark
+want: Are you coming?
+
+name: clean email stays
+area: none
+kind: keep
+exact: yes
+in: Hi Jordan,\nThe contract is attached. Let me know if anything looks off.\nThanks,\nZach
+want: Hi Jordan,\nThe contract is attached. Let me know if anything looks off.\nThanks,\nZach
+
+name: clean casual text stays
+area: none
+kind: keep
+exact: yes
+in: lol that's amazing, see you at 7
+want: lol that's amazing, see you at 7
+want: Lol that's amazing, see you at 7
+want: Lol, that's amazing, see you at 7.
+want: lol that's amazing, see you at 7.
+
+name: clean technical text stays
+area: none
+kind: keep
+exact: yes
+in: Run npm install, then restart the dev server on port 3000.
+want: Run npm install, then restart the dev server on port 3000.
+
+name: false start abandoned
+area: correction
+kind: drop
+in: I was going to, actually let's just meet at the cafe.
+want: Let's just meet at the cafe.
+
+name: restarted sentence
+area: correction
+kind: drop
+in: The thing is, the problem is that the server is slow.
+want: The problem is that the server is slow.
