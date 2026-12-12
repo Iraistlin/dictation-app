@@ -1,8 +1,8 @@
-name: Write rewrite examples (next round)
+name: Write extra summary and key point examples
 
-# Writes the next round's rewrite examples with Qwen3 4B Instruct 2507 while
-# the current round trains. The training workflow can take these artifacts by
-# run id (input teacher_run). Nothing is trained or published here.
+# Writes extra summary and key point examples with Qwen3 4B Instruct 2507 (the
+# two the model learns worst) while a round trains. The training workflow adds
+# them by run id (input extra_run). Nothing is trained or published here.
 
 on:
   push:
@@ -37,9 +37,9 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-qwen3-4b-instruct-2507-4bit
       - name: Write rewrite examples
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-${{ matrix.shard }}.jsonl" --notes 100 --minutes 85 --batch 8 --seed ${{ matrix.shard }}5 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-extra-${{ matrix.shard }}.jsonl" --notes 300 --tasks summary,keypoints --minutes 85 --batch 8 --seed ${{ matrix.shard }}7 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rewrites-shard-${{ matrix.shard }}
-          path: rewrites-${{ matrix.shard }}.jsonl
+          name: extra-shard-${{ matrix.shard }}
+          path: rewrites-extra-${{ matrix.shard }}.jsonl
