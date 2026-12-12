@@ -77,33 +77,40 @@ def main():
     ap.add_argument("--notes", type=int, default=400)
     ap.add_argument("--teacher", default="mlx-community/Qwen3-8B-4bit")
     ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--minutes", type=float, default=60, help="stop starting new work after this long")
     ap.add_argument("--seed", type=int, default=11)
     a = ap.parse_args()
     rnd = random.Random(a.seed)
-    model, tok = load(a.teacher)
     t0 = time.time()
-    notes = run(model, tok, [note_prompt(rnd) for _ in range(a.notes)], 0.9, 260, a.batch)
-    notes = [" ".join(n.split()) for n in notes]
-    notes = [n for n in notes if 25 <= len(n.split()) <= 200 and not n.startswith(("Subject", "Dear", "#"))]
-    print(f"notes kept: {len(notes)} in {time.time() - t0:.0f}s", flush=True)
-    jobs = [(n, t) for n in notes for t in REWRITES]
-    outs = run(model, tok, [rewrite_prompt(t, n) for n, t in jobs], 0.3, 320, a.batch)
-    kept, why = 0, {}
+    model, tok = load(a.teacher)
+    print(f"teacher loaded in {time.time() - t0:.0f}s", flush=True)
+    kept, total, why, shown = 0, 0, {}, 0
     with open(a.out, "w") as f:
-        for (n, t), o in zip(jobs, outs):
-            probs = facts.check(n, o, t)
-            bad = facts.shape(n, o, t)
-            if probs or bad:
-                k = t + ": " + (bad or probs[0].split(" ")[0] + " " + probs[0].split(" ")[1])
-                why[k] = why.get(k, 0) + 1
-                continue
-            kept += 1
-            f.write(json.dumps({"messages": [{"role": "system", "content": TASKS[t]},
-                                             {"role": "user", "content": n},
-                                             {"role": "assistant", "content": o}], "task": t}) + "\n")
-    print(f"rewrites kept {kept} of {len(jobs)} in {time.time() - t0:.0f}s; dropped: {json.dumps(why, sort_keys=True)}")
-    for (n, t), o in list(zip(jobs, outs))[:7]:
-        print(f"--- {t}\nIN : {n}\nOUT: {o}")
+        # Work in small rounds (notes, then their rewrites) and write as we go,
+        # so a slow machine still leaves a usable set when time runs out.
+        while total < a.notes * len(REWRITES) and time.time() - t0 < a.minutes * 60:
+            notes = run(model, tok, [note_prompt(rnd) for _ in range(a.batch)], 0.9, 260, a.batch)
+            notes = [" ".join(n.split()) for n in notes]
+            notes = [n for n in notes if 25 <= len(n.split()) <= 200 and not n.startswith(("Subject", "Dear", "#"))]
+            jobs = [(n, t) for n in notes for t in REWRITES]
+            outs = run(model, tok, [rewrite_prompt(t, n) for n, t in jobs], 0.3, 320, a.batch)
+            for (n, t), o in zip(jobs, outs):
+                total += 1
+                probs, bad = facts.check(n, o, t), facts.shape(n, o, t)
+                if probs or bad:
+                    k = t + ": " + (bad or " ".join(probs[0].split(" ")[:2]))
+                    why[k] = why.get(k, 0) + 1
+                    continue
+                kept += 1
+                f.write(json.dumps({"messages": [{"role": "system", "content": TASKS[t]},
+                                                 {"role": "user", "content": n},
+                                                 {"role": "assistant", "content": o}], "task": t}) + "\n")
+                if shown < 6:
+                    shown += 1
+                    print(f"--- {t}\nIN : {n}\nOUT: {o}", flush=True)
+            f.flush()
+            print(f"rewrites kept {kept} of {total} after {time.time() - t0:.0f}s", flush=True)
+    print(f"done: kept {kept} of {total}; dropped: {json.dumps(why, sort_keys=True)}")
 
 
 if __name__ == "__main__":

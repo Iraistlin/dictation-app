@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-12)
 
 ## Corpus Check
-- 59 files · ~40,584 words
+- 59 files · ~40,899 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 19 file(s) not represented in the graph (top: .xml 13, (none) 3, .keystore 1)
 
 ## Summary
-- 772 nodes · 1319 edges · 31 communities (21 shown, 10 thin omitted)
+- 774 nodes · 1323 edges · 31 communities (21 shown, 10 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 51 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `85fbb19b`
+- Built from commit: `b203bb65`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,15 +48,15 @@
 5. `AppSettings` - 19 edges
 6. `DictationFormatterTests` - 17 edges
 7. `SettingsScreen` - 17 edges
-8. `Recorder` - 16 edges
-9. `DictationFormatterTest` - 16 edges
+8. `DictationFormatterTest` - 16 edges
+9. `Recorder` - 16 edges
 10. `Mics` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Notes for Copilot` --references--> `Recorder`  [INFERRED]
-  .github/copilot-instructions.md → app/src/main/java/app/dictation/Recorder.kt
 - `Notes for Copilot` --references--> `DictationFormatter`  [INFERRED]
   .github/copilot-instructions.md → textcore/src/main/kotlin/app/dictation/text/DictationFormatter.kt
+- `Notes for Copilot` --references--> `Recorder`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/Recorder.kt
 - `Notes for Copilot` --references--> `History`  [INFERRED]
   .github/copilot-instructions.md → app/src/main/java/app/dictation/History.kt
 - `Notes for Copilot` --references--> `Engine`  [INFERRED]
@@ -70,7 +70,7 @@
 ## Communities (31 total, 10 thin omitted)
 
 ### Community 0 - "Recorder"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (13): AVFoundation, CoreAudio, Foundation, Mic, Mics, Recorder, .isRecording, .peakLevel (+5 more)
 
 ### Community 1 - "HotkeyChoice"
@@ -131,11 +131,11 @@ Nodes (3): DictationText, DictationFormatterTests, XCTest
 
 ### Community 24 - "gen_data.py"
 Cohesion: 0.06
-Nodes (30): check(), names(), numbers(), shape(), chat(), main(), note_prompt(), rewrite_prompt() (+22 more)
+Nodes (31): check(), names(), numbers(), shape(), spelled(), chat(), main(), note_prompt() (+23 more)
 
 ### Community 26 - "cleanup-train.yml"
-Cohesion: 0.06
-Nodes (38): name, runs-on, steps, strategy, timeout-minutes, concurrency, cancel-in-progress, group (+30 more)
+Cohesion: 0.09
+Nodes (26): name, runs-on, steps, strategy, timeout-minutes, jobs, baselines, train (+18 more)
 
 ### Community 27 - "gen_data.py"
 Cohesion: 0.12
@@ -146,16 +146,16 @@ Cohesion: 0.08
 Nodes (33): name, runs-on, steps, strategy, timeout-minutes, jobs, baselines, teacher (+25 more)
 
 ### Community 29 - "cleanup_eval.py"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (10): ask(), guarded(), key(), layout(), main(), norm_numbers(), only_deletions(), parse_cases() (+2 more)
 
 ### Community 30 - "rewrite-train.yml"
-Cohesion: 0.12
-Nodes (15): concurrency, cancel-in-progress, group, env, TEACHER, name, on, push (+7 more)
+Cohesion: 0.06
+Nodes (27): concurrency, cancel-in-progress, group, name, on, push, workflow_dispatch, permissions (+19 more)
 
 ## Knowledge Gaps
 - **48 isolated node(s):** `AVFoundation`, `CoreAudio`, `Foundation`, `.isRecording`, `.peakLevel` (+43 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 316 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 317 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -168,10 +168,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `AVFoundation`, `CoreAudio`, `Foundation` to the rest of the system?**
   _48 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Recorder` be split into smaller, more focused modules?**
-  _Cohesion score 0.08558558558558559 - nodes in this community are weakly interconnected._
-- **Why does `Mic` connect `Recorder` to `HotkeyChoice`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+  _Cohesion score 0.08250355618776671 - nodes in this community are weakly interconnected._
 - **Are the 4 inferred relationships involving `DictationFormatter` (e.g. with `Notes for Copilot` and `DictationFormatterTest`) actually correct?**
   _`DictationFormatter` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `HotkeyChoice` be split into smaller, more focused modules?**
-  _Cohesion score 0.058693244739756366 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06039488966318235 - nodes in this community are weakly interconnected._
+- **Should `Engine` be split into smaller, more focused modules?**
+  _Cohesion score 0.06821787414066631 - nodes in this community are weakly interconnected._

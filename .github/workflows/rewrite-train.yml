@@ -39,7 +39,7 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-qwen3-8b-4bit
       - name: Write rewrite examples
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py rewrites.jsonl --notes 320 --teacher "$TEACHER"'
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py rewrites.jsonl --notes 320 --minutes 70 --teacher "$TEACHER"'
       - uses: actions/upload-artifact@v4
         with:
           name: rewrites

@@ -463,6 +463,7 @@ kind: fix
 exact: yes
 in: The store closes at nine. we should leave soon.
 want: The store closes at nine. We should leave soon.
+want: The store closes at 9. We should leave soon.
 
 name: brand casing stays
 area: capitals

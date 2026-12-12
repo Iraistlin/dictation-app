@@ -203,12 +203,18 @@ def only_deletions(src, out):
     return all(any(w == x for x in it) for w in words(out))
 
 
+# A spoken correction ("left, wait, right") can rightly remove half the words,
+# so with one of these cues the cleanup may keep as little as 30%.
+CORRECTION_CUE = re.compile(r"\b(wait|no|sorry|actually|i mean|scratch that|rather|make that|i meant)\b", re.I)
+
+
 def guarded(src, reply):
     if not reply.strip():
         return src, "empty"
     if not only_deletions(src, reply):
         return src, "changed words"
-    if len(words(reply)) < 0.5 * len(words(src)):
+    floor = 0.3 if CORRECTION_CUE.search(src) else 0.5
+    if len(words(reply)) < floor * len(words(src)):
         return src, "cut too much"
     if reply.count("\n") < src.count("\n"):
         return src, "dropped a line break"

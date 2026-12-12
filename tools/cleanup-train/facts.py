@@ -13,8 +13,37 @@ COMMON_CAPS = {"i", "i'm", "i'll", "i'd", "i've", "the", "a", "an", "we", "you",
                "am", "pm", "a.m", "p.m", "ok", "okay", "dr", "mr", "ms", "mrs", "aunt", "uncle"}
 
 
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " \
+       "sixteen seventeen eighteen nineteen".split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+       "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fifteenth": 15,
+       "twentieth": 20, "thirtieth": 30}
+WORDNUM = {w: i for i, w in enumerate(ONES)} | {w: 20 + 10 * i for i, w in enumerate(TENS)} | ORD
+
+
+def spelled(text):
+    """Turns spelled-out numbers into digits ("twenty five" -> "25", "third" -> "3"),
+    so "the third time" and "the 3rd time" count as the same fact. "one" and
+    "second" are left alone: too often they are not numbers."""
+    toks = re.split(r"(\W+)", text)
+    out, i = [], 0
+    while i < len(toks):
+        w = toks[i].lower()
+        if w in WORDNUM and w not in ("one", "second", "zero"):
+            v = WORDNUM[w]
+            if w in TENS and i + 2 < len(toks) and toks[i + 1] in (" ", "-") and toks[i + 2].lower() in ONES[1:10]:
+                v += WORDNUM[toks[i + 2].lower()]
+                i += 2
+            out.append(str(v))
+        else:
+            out.append(toks[i])
+        i += 1
+    return "".join(out)
+
+
 def numbers(text):
-    t = text.replace(",", "")
+    t = spelled(text).replace(",", "")
     out = set()
     for m in re.finditer(r"\d+(?:\.\d+)?", t):
         v = m.group(0)
