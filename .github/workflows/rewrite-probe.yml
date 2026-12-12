@@ -1,7 +1,8 @@
-name: Probe the rewrite teacher
+name: Write rewrite examples (next round)
 
-# Short run that prints the teacher's dropped rewrites for chosen tasks, to see
-# why they fail the checks. Nothing is trained or published.
+# Writes the next round's rewrite examples with Qwen3 4B Instruct 2507 while
+# the current round trains. The training workflow can take these artifacts by
+# run id (input teacher_run). Nothing is trained or published here.
 
 on:
   push:
@@ -17,9 +18,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  probe:
+  teacher:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: teacher ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v4
       - name: Install MLX
@@ -30,5 +36,10 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: hf-qwen3-4b-instruct-2507-4bit
-      - name: Summaries, long and short versions with Qwen3 4B Instruct 2507
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py probe.jsonl --notes 16 --minutes 25 --batch 8 --seed 77 --tasks summary,long,short --show-drops --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
+      - name: Write rewrite examples
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-${{ matrix.shard }}.jsonl" --notes 100 --minutes 85 --batch 8 --seed ${{ matrix.shard }}5 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rewrites-shard-${{ matrix.shard }}
+          path: rewrites-${{ matrix.shard }}.jsonl
