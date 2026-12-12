@@ -27,7 +27,8 @@ cmake -S "$SRC" -B "$BUILD" \
   -DGGML_METAL=ON \
   -DGGML_METAL_EMBED_LIBRARY=ON \
   -DGGML_NATIVE=OFF \
-  -DGGML_OPENMP=OFF
+  -DGGML_OPENMP=OFF \
+  -DGGML_BLAS=OFF
 cmake --build "$BUILD" --target llama -j"$(sysctl -n hw.ncpu)"
 
 mkdir -p "$OUT"

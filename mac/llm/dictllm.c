@@ -95,7 +95,11 @@ char *dictllm_generate(void *handle, const char *prompt, int max_tokens) {
         if (llama_decode(h->ctx, llama_batch_get_one(&tok, 1)) != 0) break;
     }
     llama_sampler_free(smpl);
-    if (verbose()) fprintf(stderr, "dictllm: wrote %zu bytes\n", used);
+    if (verbose()) {
+        fprintf(stderr, "dictllm: wrote %zu bytes\n", used);
+        llama_perf_context_print(h->ctx);
+        llama_perf_context_reset(h->ctx);
+    }
     return out;
 }
 

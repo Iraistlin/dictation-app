@@ -131,11 +131,20 @@ jobs:
           # The runner's virtual GPU can't hold the weights, so llama.cpp splits
           # every step between GPU and CPU and takes over a minute per line.
           # Real Apple silicon runs it on Metal; here the CPU is the fair test.
-          DICTATION_LLM_CPU=1 DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
+          DICTLLM_VERBOSE=1 DICTATION_LLM_CPU=1 DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac" \
           DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
             /usr/bin/time -l "$BIN" --llm-check 2> >(tee llm-time.txt >&2) | tee llm-check.txt
           grep -q "summary: ." llm-check.txt
           grep -q "round 2" llm-check.txt
+          grep -E "dictllm:|eval time|load time" llm-time.txt || true
+
+      - name: Reference speed from Homebrew's llama.cpp on the same machine
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          brew install --quiet llama.cpp
+          llama-bench -m llm-model/model.gguf -ngl 0 -t 4 -p 96 -n 32
+          llama-bench -m llm-model/model.gguf -ngl 99 -p 96 -n 32
 
       - name: Record through a virtual headset mic and transcribe it
         # Plays the sample into BlackHole (a virtual audio device) set to a Bluetooth

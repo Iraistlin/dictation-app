@@ -1,7 +1,7 @@
 # Graph Report - dictation-app  (2026-12-12)
 
 ## Corpus Check
-- 49 files · ~32,777 words
+- 49 files · ~32,833 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .xml 17, (none) 2, .keystore 1)
 - WARNING: 22 of 72 files seen (31%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0fbdc034`
+- Built from commit: `4755990c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -330,7 +330,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `HotkeyChoice` be split into smaller, more focused modules?**
   _Cohesion score 0.14166666666666666 - nodes in this community are weakly interconnected._
 - **Why does `MainActivity` connect `cleanup_eval.py` to `Engine`, `MainActivity.kt`, `.onCreate`, `steps`, `.flashCopied`?**
-  _High betweenness centrality (0.272) - this node is a cross-community bridge._
+  _High betweenness centrality (0.238) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Dictator` (e.g. with `Notes for Copilot` and `AppDelegate`) actually correct?**
   _`Dictator` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Engine` be split into smaller, more focused modules?**
