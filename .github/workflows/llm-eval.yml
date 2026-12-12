@@ -24,11 +24,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Round 1 (MiniCPM5 1B and Gemma 3 1B at 4-bit, Metal and CPU) is in the
+        # first runs on this branch. Round 2 checks whether a better quant or a
+        # bigger model is what the task needs. CPU only: the runner's GPU is a
+        # slow virtual one, so its Metal times don't reflect a real Mac.
         model:
-          - { name: minicpm5-1b, repo: openbmb/MiniCPM5-1B-GGUF, quant: Q4_K_M }
-          - { name: gemma3-1b, repo: ggml-org/gemma-3-1b-it-GGUF, quant: Q4_K_M }
+          - { name: minicpm5-1b-q8, repo: openbmb/MiniCPM5-1B-GGUF, quant: Q8_0 }
+          - { name: qwen3-1.7b, repo: Qwen/Qwen3-1.7B-GGUF, quant: Q4_K_M }
+          - { name: qwen3-4b, repo: Qwen/Qwen3-4B-GGUF, quant: Q4_K_M }
+          - { name: gemma3-4b, repo: ggml-org/gemma-3-4b-it-GGUF, quant: Q4_K_M }
         backend:
-          - { name: metal, flags: "-ngl 99" }
           - { name: cpu, flags: "-ngl 0 -t 3" }
     name: ${{ matrix.model.name }} (${{ matrix.backend.name }})
     steps:
