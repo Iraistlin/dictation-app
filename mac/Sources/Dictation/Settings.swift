@@ -75,6 +75,8 @@ final class AppSettings: ObservableObject {
     @Published var voiceEdits: Bool { didSet { d.set(voiceEdits, forKey: "voiceEdits") } }
     /// One "cue = text" per line; "\n" in the text is a line break. See Snippets.
     @Published var snippets: String { didSet { d.set(snippets, forKey: "snippets") } }
+    /// Show words in the pill while talking (a quick pass over the last few seconds).
+    @Published var liveText: Bool { didSet { d.set(liveText, forKey: "liveText") } }
 
     private init() {
         d.register(defaults: [
@@ -90,6 +92,7 @@ final class AppSettings: ObservableObject {
             "smartCleanup": true,
             "voiceEdits": true,
             "snippets": "",
+            "liveText": true,
         ])
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
         micUID = d.string(forKey: "micUID") ?? ""
@@ -103,6 +106,7 @@ final class AppSettings: ObservableObject {
         smartCleanup = d.bool(forKey: "smartCleanup")
         voiceEdits = d.bool(forKey: "voiceEdits")
         snippets = d.string(forKey: "snippets") ?? ""
+        liveText = d.bool(forKey: "liveText")
     }
 
     /// The word list as the formatter and the engine need it.

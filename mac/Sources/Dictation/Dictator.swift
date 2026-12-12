@@ -18,6 +18,11 @@ final class Dictator: ObservableObject {
     /// The latest finished text, for the main window.
     @Published private(set) var lastText = ""
     @Published private(set) var lastDetails = ""
+    /// The last few words heard so far, while recording (empty otherwise). For the pill.
+    @Published private(set) var liveText = ""
+    private var liveTimer: Timer?
+    private var liveBusy = false
+    private var liveRun = 0
 
     let pill = PillPanel()
     private let recorder = Recorder()
@@ -117,6 +122,7 @@ final class Dictator: ObservableObject {
         phase = .idle
         intoWindow = nil
         selection = nil
+        stopLive()
         pill.model.resetLevels()
         if let r = reason { pill.show(.message(r, isError: true), autoHideAfter: 3) } else { pill.show(.hidden) }
     }
@@ -150,10 +156,51 @@ final class Dictator: ObservableObject {
         // Load the model while the user talks, if it was unloaded.
         Engine.shared.preload()
         if settings.smartCleanup || selection != nil { LLM.shared.warmUp() }
+        startLive()
+    }
+
+    // MARK: Live text
+
+    private func startLive() {
+        stopLive()
+        guard settings.liveText else { return }
+        liveTimer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: true) { [weak self] _ in self?.liveTick() }
+    }
+
+    private func stopLive() {
+        liveTimer?.invalidate()
+        liveTimer = nil
+        liveRun += 1
+        liveText = ""
+    }
+
+    /// Transcribes the last few seconds on the engine's queue, one pass at a time,
+    /// and only once the model is loaded, so it never delays loading or piles up.
+    private func liveTick() {
+        guard case .recording = phase, !liveBusy, Engine.shared.isLoaded else { return }
+        let pcm = recorder.snapshot(lastSeconds: 12)
+        guard pcm.count >= 16_000 else { return }
+        liveBusy = true
+        let run = liveRun
+        let words = settings.wordList
+        let formatter = DictationFormatter(config: .init(voiceCommands: false, replacements: words.replacements,
+                                                         names: words.hotwords))
+        let engine = Engine.shared
+        engine.queue.async { [weak self] in
+            let raw = (try? engine.transcribe(pcm, clean: true, hotwords: words.hotwords))?.text ?? ""
+            let shown = LiveText.tail(formatter.format(raw), words: 10)
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.liveBusy = false
+                guard run == self.liveRun, case .recording = self.phase else { return }
+                self.liveText = shown
+            }
+        }
     }
 
     private func finish() {
         guard case .recording = phase else { return }
+        stopLive()
         let samples = recorder.stop()
         let peak = recorder.peakLevel
         let deliver = intoWindow

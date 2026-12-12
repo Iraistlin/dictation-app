@@ -169,6 +169,13 @@ final class Recorder {
     }
 
     /// Stops and returns everything recorded. Never waits on the audio system.
+    /// A copy of the last `seconds` of audio so far, for live text while recording.
+    func snapshot(lastSeconds seconds: Double) -> [Float] {
+        lock.lock(); defer { lock.unlock() }
+        let n = Int(seconds * Self.rate)
+        return samples.count > n ? Array(samples.suffix(n)) : samples
+    }
+
     func stop() -> [Float] {
         stopQueue()
         lock.lock(); defer { lock.unlock() }
