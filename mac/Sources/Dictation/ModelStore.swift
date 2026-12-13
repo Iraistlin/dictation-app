@@ -14,8 +14,8 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
     /// Each training round gets its own file name, so a new round downloads
     /// fresh and the old file is removed once the new one is in place.
     static let text = ModelStore(
-        fileName: "dictation-text-r5-q4_k_m.gguf",
-        url: "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r5/dictation-text-q4_k_m.gguf",
+        fileName: "dictation-text-r7-q4_k_m.gguf",
+        url: "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r7/dictation-text-q4_k_m.gguf",
         pathEnv: "DICTATION_LLM_PATH",
         oldFilesPrefix: "dictation-text-",
         beforeReplace: { LLM.shared.queue.sync { LLM.shared.unload() } },

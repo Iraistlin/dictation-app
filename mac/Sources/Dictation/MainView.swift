@@ -920,7 +920,7 @@ struct SettingsTab: View {
         case .missing: return "Trained MiniCPM5 1B, about 690 MB. Runs on this Mac and unloads when idle."
         case .downloading(let done, let total):
             return total > 0 ? "Downloading, \(Int(Double(done) / Double(total) * 100))%" : "Starting the download"
-        case .ready: return "\(textModel.modelSizeText) on disk, round 5"
+        case .ready: return "\(textModel.modelSizeText) on disk, round 7"
         case .failed(let why): return why
         }
     }
