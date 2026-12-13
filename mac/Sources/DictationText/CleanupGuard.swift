@@ -14,6 +14,7 @@ public enum CleanupGuard {
         case changedWords = "changed words"
         case cutTooMuch = "cut too much"
         case droppedLineBreak = "dropped a line break"
+        case droppedSymbol = "dropped a symbol"
     }
 
     /// Nil when `reply` is a safe cleanup of `source`, otherwise why it isn't.
@@ -24,8 +25,14 @@ public enum CleanupGuard {
         let floor = hasCorrectionCue(source) ? 0.3 : 0.5
         if Double(out.count) < floor * Double(src.count) { return .cutTooMuch }
         if count("\n", in: reply) < count("\n", in: source) { return .droppedLineBreak }
+        if keptSymbols.contains(where: { g in reply.filter { g.contains($0) }.count < source.filter { g.contains($0) }.count }) {
+            return .droppedSymbol
+        }
         return nil
     }
+
+    /// Marks people say out loud ("open paren", "slash"); the model may not take them out or turn them into words.
+    static let keptSymbols = ["(", ")", "[", "]", "{", "}", "/", "\"“”"]
 
     /// The model's reply if it passes, otherwise the source.
     public static func choose(source: String, reply: String) -> (text: String, rejection: Rejection?) {

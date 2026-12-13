@@ -1,25 +1,131 @@
 """Fact checks shared by the rewrite data filter and the rewrite scoring:
 numbers and names in the source must survive a rewrite, and a rewrite must
 not bring in numbers or names the source never said."""
-import difflib, re
 
-COMMON_CAPS = {"i", "i'm", "i'll", "i'd", "i've", "the", "a", "an", "we", "you", "he", "she", "they", "it",
-               "this", "that", "please", "thanks", "thank", "hi", "hello", "hey", "dear", "also", "and", "but",
-               "so", "if", "my", "our", "your", "next", "in", "on", "at", "for", "to", "with", "as", "after",
-               "before", "once", "when", "otherwise", "best", "regards", "sincerely", "key", "points", "summary",
-               "could", "can", "would", "will", "let", "let's", "there", "here", "what", "how", "is", "are",
-               "do", "did", "please,", "kind", "warm", "unfortunately", "additionally", "however", "first",
-               "second", "third", "finally", "then", "note", "action", "items", "decision", "decisions",
-               "am", "pm", "a.m", "p.m", "ok", "okay", "dr", "mr", "ms", "mrs", "aunt", "uncle"}
+import difflib
+import re
+
+COMMON_CAPS = {
+    "i",
+    "i'm",
+    "i'll",
+    "i'd",
+    "i've",
+    "the",
+    "a",
+    "an",
+    "we",
+    "you",
+    "he",
+    "she",
+    "they",
+    "it",
+    "this",
+    "that",
+    "please",
+    "thanks",
+    "thank",
+    "hi",
+    "hello",
+    "hey",
+    "dear",
+    "also",
+    "and",
+    "but",
+    "so",
+    "if",
+    "my",
+    "our",
+    "your",
+    "next",
+    "in",
+    "on",
+    "at",
+    "for",
+    "to",
+    "with",
+    "as",
+    "after",
+    "before",
+    "once",
+    "when",
+    "otherwise",
+    "best",
+    "regards",
+    "sincerely",
+    "key",
+    "points",
+    "summary",
+    "could",
+    "can",
+    "would",
+    "will",
+    "let",
+    "let's",
+    "there",
+    "here",
+    "what",
+    "how",
+    "is",
+    "are",
+    "do",
+    "did",
+    "please,",
+    "kind",
+    "warm",
+    "unfortunately",
+    "additionally",
+    "however",
+    "first",
+    "second",
+    "third",
+    "finally",
+    "then",
+    "note",
+    "action",
+    "items",
+    "decision",
+    "decisions",
+    "am",
+    "pm",
+    "a.m",
+    "p.m",
+    "ok",
+    "okay",
+    "dr",
+    "mr",
+    "ms",
+    "mrs",
+    "aunt",
+    "uncle",
+}
 
 
-ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen " \
-       "sixteen seventeen eighteen nineteen".split()
+ONES = (
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen".split()
+)
 TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
-ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
-       "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fifteenth": 15,
-       "twentieth": 20, "thirtieth": 30}
+ORD = {
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
+    "tenth": 10,
+    "eleventh": 11,
+    "twelfth": 12,
+    "thirteenth": 13,
+    "fifteenth": 15,
+    "twentieth": 20,
+    "thirtieth": 30,
+}
 WORDNUM = {w: i for i, w in enumerate(ONES)} | {w: 20 + 10 * i for i, w in enumerate(TENS)} | ORD
+TITLES = {"dr", "mr", "ms", "mrs", "st", "jr"}  # "Dr." does not end a sentence
 
 
 def spelled(text):
@@ -59,19 +165,19 @@ def names(text):
         start, prev = True, ""
         for t in toks:
             if t in ".!?:":
-                if not (t == "." and prev.lower() in {"dr", "mr", "ms", "mrs", "st", "jr"}):
+                if not (t == "." and prev.lower() in TITLES):
                     start = True
-                prev = t
-                continue
-            prev = t
-            if t[0].isdigit():
+            else:
+                # Numbers are never capitalized, but they still end a sentence start.
+                if t[0].isupper() and not start and len(t) > 1 and t.lower() not in COMMON_CAPS:
+                    out.add(re.sub(r"'s$", "", t.lower()))
                 start = False
-                continue
-            w = t
-            if w[:1].isupper() and not start and len(w) > 1 and w.lower() not in COMMON_CAPS:
-                out.add(re.sub(r"'s$", "", w.lower()))
-            start = False
+            prev = t
     return out
+
+
+def has(name, text):
+    return re.search(r"\b" + re.escape(name) + r"\b", text.lower()) is not None
 
 
 def check(src, out, task):
@@ -81,22 +187,24 @@ def check(src, out, task):
     sa, oa = names(src), names(out)
     if on - sn:
         probs.append("new numbers " + ",".join(sorted(on - sn)))
-    has = lambda n, t: re.search(r"\b" + re.escape(n) + r"\b", t.lower()) is not None
     new_names = {n for n in oa - sa if not has(n, src)}
     if new_names:
         probs.append("new names " + ",".join(sorted(new_names)))
-    if task == "summary" and len(sa) >= 2:
+    lost = {n for n in sa if not has(n, out)}
+    if task == "summary":
         # A summary may drop details, but not most of who and where it is about.
-        lost = {n for n in sa if not has(n, out)}
-        if len(lost) > len(sa) / 2:
+        if len(sa) >= 2 and len(lost) > len(sa) / 2:
             probs.append("lost names " + ",".join(sorted(lost)))
-    if task != "summary":
+    else:
         if sn - on:
             probs.append("lost numbers " + ",".join(sorted(sn - on)))
-        lost = {n for n in sa if not has(n, out)}
         if lost:
             probs.append("lost names " + ",".join(sorted(lost)))
     return probs
+
+
+def tokens(text):
+    return re.findall(r"[a-z0-9']+", text.lower())
 
 
 def shape(src, out, task):
@@ -120,20 +228,18 @@ def shape(src, out, task):
     if task == "long":
         # A long version made by pasting the dictation and adding more after it,
         # or by saying the same sentence twice, teaches padding, not writing.
-        a = re.findall(r"[a-z0-9']+", src.lower())
-        b = re.findall(r"[a-z0-9']+", out.lower())
+        a, b = tokens(src), tokens(out)
         m = difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b))
         if a and m.size > 0.6 * len(a):
             return "padded copy"
-        sents = [" ".join(re.findall(r"[a-z0-9']+", x.lower())) for x in re.split(r"[.!?]\s+", out)]
+        sents = [" ".join(tokens(x)) for x in re.split(r"[.!?]\s+", out)]
         sents = [x for x in sents if len(x.split()) >= 6]
         if len(sents) != len(set(sents)):
             return "repeats itself"
     if task in ("formal", "rephrase", "friendly", "casual", "short", "long"):
         # A rewrite that hands the dictation back nearly word for word would
         # teach the model to copy.
-        a = re.findall(r"[a-z0-9']+", src.lower())
-        b = re.findall(r"[a-z0-9']+", out.lower())
+        a, b = tokens(src), tokens(out)
         if difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() > 0.9:
             return "unchanged"
     return None

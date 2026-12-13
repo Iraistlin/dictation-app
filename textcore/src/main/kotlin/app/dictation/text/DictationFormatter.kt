@@ -105,9 +105,14 @@ class DictationFormatter(private val config: Config = Config()) {
     private data class Mark(val mark: String, val spoken: Boolean) : Piece   // attaches to the word before
     private data class Open(val mark: String) : Piece                       // attaches to the word after
     private data class Break(val lines: Int) : Piece
+    private data class Join(val mark: String) : Piece                       // no space on either side ("well-known", "and/or")
+    private data class Dash(val mark: String) : Piece                       // "40–45" between numbers, "now – later" between words
 
-    private enum class Kind { NEWLINE, PARAGRAPH, MARK, OPEN, SCRATCH }
-    private data class Command(val phrase: List<String>, val kind: Kind, val mark: String = "")
+    /** JOIN glues both sides, DASH glues only between numbers, PAREN is a bare "parenthesis" that opens or closes. */
+    private enum class Kind { NEWLINE, PARAGRAPH, MARK, OPEN, SCRATCH, JOIN, DASH, PAREN }
+
+    /** [needsCloser]: only a command when a later command writes this mark ("quote ... unquote"). */
+    private data class Command(val phrase: List<String>, val kind: Kind, val mark: String = "", val needsCloser: String? = null)
 
     private val commands: List<Command> = listOf(
         Command(listOf("new", "paragraph"), Kind.PARAGRAPH),
@@ -126,15 +131,37 @@ class DictationFormatter(private val config: Config = Config()) {
         Command(listOf("colon"), Kind.MARK, ":"),
         Command(listOf("semicolon"), Kind.MARK, ";"),
         Command(listOf("semi", "colon"), Kind.MARK, ";"),
-        Command(listOf("open", "quote"), Kind.OPEN, "“"),
-        Command(listOf("close", "quote"), Kind.MARK, "”"),
-        Command(listOf("end", "quote"), Kind.MARK, "”"),
         Command(listOf("unquote"), Kind.MARK, "”"),
-        Command(listOf("open", "paren"), Kind.OPEN, "("),
-        Command(listOf("open", "parenthesis"), Kind.OPEN, "("),
-        Command(listOf("close", "paren"), Kind.MARK, ")"),
-        Command(listOf("close", "parenthesis"), Kind.MARK, ")"),
-    ).sortedByDescending { it.phrase.size }
+        Command(listOf("quote"), Kind.OPEN, "“", needsCloser = "”"),
+        Command(listOf("dash"), Kind.DASH, "–"),
+        Command(listOf("en", "dash"), Kind.JOIN, "–"),
+        Command(listOf("em", "dash"), Kind.JOIN, "—"),
+        Command(listOf("hyphen"), Kind.JOIN, "-"),
+        Command(listOf("slash"), Kind.JOIN, "/"),
+        Command(listOf("forward", "slash"), Kind.JOIN, "/"),
+        Command(listOf("backslash"), Kind.JOIN, "\\"),
+        Command(listOf("back", "slash"), Kind.JOIN, "\\"),
+    ).plus(pair(listOf("open", "left", "begin", "start"), listOf("close", "right", "end"), PARENS, "(", ")"))
+        .plus(pair(listOf("open", "left"), listOf("close", "right"), BRACKETS, "[", "]"))
+        .plus(pair(listOf("open", "left"), listOf("close", "right"), BRACES, "{", "}"))
+        .plus(pair(listOf("open", "begin", "start"), listOf("close", "end"), QUOTES, "“", "”"))
+        .plus(PARENS.filter { it.size == 1 }.map { Command(it, Kind.PAREN) })
+        .sortedByDescending { it.phrase.size }
+
+    private companion object {
+        val PARENS = listOf("paren", "parens", "parenthesis", "parentheses").map { listOf(it) }
+        val BRACKETS = listOf("bracket", "brackets").flatMap { listOf(listOf(it), listOf("square", it)) }
+        val BRACES = listOf("brace", "braces").flatMap { listOf(listOf(it), listOf("curly", it)) }
+        val QUOTES = listOf("quote", "quotes").map { listOf(it) }
+
+        /** "open paren" / "close paren" and the like, for every name of the mark. */
+        fun pair(openers: List<String>, closers: List<String>, names: List<List<String>>, open: String, close: String) =
+            names.flatMap { n -> openers.map { Command(listOf(it) + n, Kind.OPEN, open) } + closers.map { Command(listOf(it) + n, Kind.MARK, close) } }
+
+        /** Closing marks keep a sentence end the model put after them ("close paren."). */
+        val CLOSERS = setOf(")", "]", "}", "”")
+        val PERIOD = listOf("period")
+    }
 
     /** Words that, said just before a command word, mean it is an ordinary word ("the period", "a new line"). */
     private val literalBefore = setOf(
@@ -145,6 +172,19 @@ class DictationFormatter(private val config: Config = Config()) {
 
     /** Words that, said just after a single command word, mean it is an ordinary word ("period of time"). */
     private val literalAfter = setOf("of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had")
+
+    /** "The medieval period", "a trial period": said after these, "period" is the word. */
+    private val periodBefore = setOf(
+        "medieval", "modern", "early", "late", "later", "renaissance", "colonial", "victorian", "classical", "ancient",
+        "historical", "hellenistic", "romantic", "enlightenment", "baroque", "postwar", "prewar", "interwar", "time",
+        "transition", "transitional", "cooling", "probation", "probationary", "billing", "reporting", "study", "given",
+        "brief", "extended", "certain", "specific", "rest", "holiday", "critical", "incubation", "initial", "final",
+        "entire", "whole", "introductory", "notice", "sample", "review", "testing", "comment", "payment", "contract",
+        "school", "class", "fiscal", "accounting", "election", "vacation", "two-week", "six-month", "lunch",
+    )
+
+    /** "Period of time", "the period when": said before these, "period" is the word. */
+    private val periodAfter = setOf("of", "in", "for", "when", "where", "during", "between", "from", "was", "is", "which", "lasted", "ended")
 
     private val fillers = setOf("um", "umm", "uh", "uhh", "uhm", "er", "erm", "hmm", "mm", "mhm")
     private val abbreviations = setOf("a.m", "p.m", "mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "e.g", "i.e", "etc", "approx")
@@ -159,16 +199,22 @@ class DictationFormatter(private val config: Config = Config()) {
             val t = tokens[i]
 
             // "literal period" writes the word itself.
-            if (config.voiceCommands && t.key == "literal" && i + 1 < tokens.size && commandAt(tokens, i + 1) != null) {
-                val cmd = commandAt(tokens, i + 1)!!
-                for (k in 0 until cmd.phrase.size) emitWord(out, tokens[i + 1 + k])
-                i += 1 + cmd.phrase.size
+            val literal = if (config.voiceCommands && t.key == "literal") commandAt(tokens, i + 1) else null
+            if (literal != null) {
+                for (k in literal.phrase.indices) emitWord(out, tokens[i + 1 + k])
+                i += 1 + literal.phrase.size
                 continue
             }
 
-            val cmd = if (config.voiceCommands) commandAt(tokens, i) else null
+            val found = if (config.voiceCommands) commandAt(tokens, i) else null
+            // A bare "parenthesis" closes one that is open, or opens one that a later word closes.
+            val cmd = if (found?.kind != Kind.PAREN) found
+            else if (openParens(out) > 0) Command(found.phrase, Kind.MARK, ")")
+            else Command(found.phrase, Kind.OPEN, "(", needsCloser = ")")
             if (cmd != null && isCommand(tokens, i, cmd)) {
                 applyCommand(out, cmd)
+                val end = tokens[i + cmd.phrase.size - 1].suffix.filter { it in ".?!" }
+                if (cmd.kind == Kind.MARK && cmd.mark in CLOSERS && end.isNotEmpty()) out += Mark(end, spoken = false)
                 i += cmd.phrase.size
                 continue
             }
@@ -205,11 +251,20 @@ class DictationFormatter(private val config: Config = Config()) {
     private fun commandAt(tokens: List<Token>, at: Int): Command? =
         commands.firstOrNull { matches(tokens, at, it.phrase) }
 
+    private fun openParens(out: List<Piece>): Int =
+        out.count { it is Open && it.mark == "(" } - out.sumOf { if (it is Mark) it.mark.count { c -> c == ')' } else 0 }
+
+    /** Whether a command after [from] writes [mark] (a bare "parenthesis" counts as a closing one). */
+    private fun closedLater(tokens: List<Token>, from: Int, mark: String): Boolean =
+        (from until tokens.size).any { j ->
+            val c = commandAt(tokens, j)
+            c != null && (c.kind == Kind.MARK && c.mark == mark || mark == ")" && c.kind == Kind.PAREN)
+        }
+
     private fun isCommand(tokens: List<Token>, at: Int, cmd: Command): Boolean {
         val before = tokens.getOrNull(at - 1)
         val after = tokens.getOrNull(at + cmd.phrase.size)
         val last = tokens[at + cmd.phrase.size - 1]
-        val prevIsPlainWord = before != null && before.suffix.isEmpty()
 
         if (cmd.kind == Kind.SCRATCH) {
             // "scratch that itch" is not a command; "scratch that." / end of input / new sentence / a pause is.
@@ -220,10 +275,23 @@ class DictationFormatter(private val config: Config = Config()) {
             return gap != null && gap >= config.commandPauseMs
         }
 
+        if (cmd.needsCloser != null && !closedLater(tokens, at + cmd.phrase.size, cmd.needsCloser)) return false
+
         // A command word that ends the dictation is almost always meant as a command.
         if (after == null) return true
-        if (prevIsPlainWord && before!!.key in literalBefore) return false
-        if (cmd.phrase.size == 1 && after != null && last.suffix.isEmpty() && after.key in literalAfter) return false
+        if (before != null && before.suffix.isEmpty() &&
+            (before.key in literalBefore || cmd.phrase == PERIOD && before.key in periodBefore)
+        ) return false
+        if (cmd.phrase.size == 1 && last.suffix.isEmpty()) {
+            // The model starting a new sentence right after the word means it was said as a command.
+            if (after.core.firstOrNull()?.isUpperCase() == true && after.key != "i") return true
+            val words = when {
+                cmd.phrase == PERIOD -> periodAfter
+                cmd.mark == "," || cmd.mark in CLOSERS -> emptySet() // "comma and", "unquote to": always commands
+                else -> literalAfter
+            }
+            if (after.key in words) return false
+        }
         return true
     }
 
@@ -235,6 +303,11 @@ class DictationFormatter(private val config: Config = Config()) {
                 out += Mark(cmd.mark, spoken = true)
             }
             Kind.OPEN -> out += Open(cmd.mark)
+            Kind.JOIN, Kind.DASH -> {
+                while (out.lastOrNull().let { it is Mark && !it.spoken }) out.removeAt(out.size - 1)
+                out += if (cmd.kind == Kind.JOIN) Join(cmd.mark) else Dash(cmd.mark)
+            }
+            Kind.PAREN -> {} // resolved to OPEN or MARK in buildPieces
             Kind.NEWLINE, Kind.PARAGRAPH -> {
                 // Drop a comma or semicolon the model guessed before the break; keep real sentence ends.
                 while (out.lastOrNull().let { it is Mark && !it.spoken && it.mark.none { c -> c in ".?!" } }) {
@@ -270,7 +343,7 @@ class DictationFormatter(private val config: Config = Config()) {
         var capNext = config.autoCapitalize
         var glueNext = true // no space before the very first word
         var lastWord = ""
-        for (p in pieces) {
+        for ((n, p) in pieces.withIndex()) {
             when (p) {
                 is WordP -> {
                     lastWord = p.text.lowercase()
@@ -293,6 +366,17 @@ class DictationFormatter(private val config: Config = Config()) {
                     if (!glueNext) sb.append(' ')
                     sb.append(p.mark)
                     glueNext = true
+                }
+                is Join -> {
+                    sb.append(p.mark)
+                    glueNext = true
+                }
+                is Dash -> {
+                    val next = pieces.getOrNull(n + 1)
+                    val between = sb.lastOrNull()?.isDigit() == true && next is WordP && next.text.first().isDigit()
+                    if (!between && sb.isNotEmpty()) sb.append(' ')
+                    sb.append(p.mark)
+                    glueNext = between
                 }
                 is Break -> {
                     while (sb.isNotEmpty() && sb.last() == ' ') sb.setLength(sb.length - 1)

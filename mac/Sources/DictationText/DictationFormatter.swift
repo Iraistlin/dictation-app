@@ -145,18 +145,36 @@ public struct DictationFormatter {
         case mark(String, spoken: Bool) // attaches to the word before
         case open(String)               // attaches to the word after
         case lineBreak(Int)
+        case join(String)               // no space on either side ("well-known", "and/or")
+        case dash(String)               // "40–45" between numbers, "now – later" between words
     }
 
-    enum Kind { case newline, paragraph, mark, open, scratch }
+    /// join glues both sides, dash glues only between numbers, paren is a bare "parenthesis" that opens or closes.
+    enum Kind { case newline, paragraph, mark, open, scratch, join, dash, paren }
 
     struct Command {
         let phrase: [String]
         let kind: Kind
         let mark: String
-        init(_ phrase: [String], _ kind: Kind, _ mark: String = "") {
-            self.phrase = phrase; self.kind = kind; self.mark = mark
+        /// Only a command when a later command writes this mark ("quote ... unquote").
+        let needsCloser: String?
+        init(_ phrase: [String], _ kind: Kind, _ mark: String = "", needsCloser: String? = nil) {
+            self.phrase = phrase; self.kind = kind; self.mark = mark; self.needsCloser = needsCloser
         }
     }
+
+    static let parens: [[String]] = ["paren", "parens", "parenthesis", "parentheses"].map { [$0] }
+    static let brackets: [[String]] = ["bracket", "brackets"].flatMap { [[$0], ["square", $0]] }
+    static let braces: [[String]] = ["brace", "braces"].flatMap { [[$0], ["curly", $0]] }
+    static let quotes: [[String]] = ["quote", "quotes"].map { [$0] }
+
+    /// "open paren" / "close paren" and the like, for every name of the mark.
+    static func pair(_ openers: [String], _ closers: [String], _ names: [[String]], _ open: String, _ close: String) -> [Command] {
+        names.flatMap { n in openers.map { Command([$0] + n, .open, open) } + closers.map { Command([$0] + n, .mark, close) } }
+    }
+
+    /// Closing marks keep a sentence end the model put after them ("close paren.").
+    static let closers: Set<String> = [")", "]", "}", "”"]
 
     // Same order as the Kotlin list, then a stable sort by phrase length (longest first).
     static let commands: [Command] = {
@@ -177,15 +195,22 @@ public struct DictationFormatter {
             Command(["colon"], .mark, ":"),
             Command(["semicolon"], .mark, ";"),
             Command(["semi", "colon"], .mark, ";"),
-            Command(["open", "quote"], .open, "“"),
-            Command(["close", "quote"], .mark, "”"),
-            Command(["end", "quote"], .mark, "”"),
             Command(["unquote"], .mark, "”"),
-            Command(["open", "paren"], .open, "("),
-            Command(["open", "parenthesis"], .open, "("),
-            Command(["close", "paren"], .mark, ")"),
-            Command(["close", "parenthesis"], .mark, ")"),
+            Command(["quote"], .open, "“", needsCloser: "”"),
+            Command(["dash"], .dash, "–"),
+            Command(["en", "dash"], .join, "–"),
+            Command(["em", "dash"], .join, "—"),
+            Command(["hyphen"], .join, "-"),
+            Command(["slash"], .join, "/"),
+            Command(["forward", "slash"], .join, "/"),
+            Command(["backslash"], .join, "\\"),
+            Command(["back", "slash"], .join, "\\"),
         ]
+            + DictationFormatter.pair(["open", "left", "begin", "start"], ["close", "right", "end"], DictationFormatter.parens, "(", ")")
+            + DictationFormatter.pair(["open", "left"], ["close", "right"], DictationFormatter.brackets, "[", "]")
+            + DictationFormatter.pair(["open", "left"], ["close", "right"], DictationFormatter.braces, "{", "}")
+            + DictationFormatter.pair(["open", "begin", "start"], ["close", "end"], DictationFormatter.quotes, "“", "”")
+            + DictationFormatter.parens.map { Command($0, .paren) }
         return list.enumerated()
             .sorted { a, b in
                 a.element.phrase.count != b.element.phrase.count
@@ -205,6 +230,21 @@ public struct DictationFormatter {
     /// Words that, said just after a single command word, mean it is an ordinary word ("period of time").
     static let literalAfter: Set<String> = ["of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had"]
 
+    /// "The medieval period", "a trial period": said after these, "period" is the word.
+    static let periodBefore: Set<String> = [
+        "medieval", "modern", "early", "late", "later", "renaissance", "colonial", "victorian", "classical", "ancient",
+        "historical", "hellenistic", "romantic", "enlightenment", "baroque", "postwar", "prewar", "interwar", "time",
+        "transition", "transitional", "cooling", "probation", "probationary", "billing", "reporting", "study", "given",
+        "brief", "extended", "certain", "specific", "rest", "holiday", "critical", "incubation", "initial", "final",
+        "entire", "whole", "introductory", "notice", "sample", "review", "testing", "comment", "payment", "contract",
+        "school", "class", "fiscal", "accounting", "election", "vacation", "two-week", "six-month", "lunch",
+    ]
+
+    /// "Period of time", "the period when": said before these, "period" is the word.
+    static let periodAfter: Set<String> = [
+        "of", "in", "for", "when", "where", "during", "between", "from", "was", "is", "which", "lasted", "ended",
+    ]
+
     static let abbreviations: Set<String> = ["a.m", "p.m", "mr", "mrs", "ms", "dr", "st", "jr", "sr", "vs", "e.g", "i.e", "etc", "approx"]
     static let fillers: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "er", "erm", "hmm", "mm", "mhm"]
 
@@ -218,17 +258,26 @@ public struct DictationFormatter {
             let t = tokens[i]
 
             // "literal period" writes the word itself.
-            if config.voiceCommands && t.key == "literal" && i + 1 < tokens.count,
-               let cmd = commandAt(tokens, i + 1) {
-                for k in 0..<cmd.phrase.count { emitWord(&out, tokens[i + 1 + k]) }
-                i += 1 + cmd.phrase.count
+            if config.voiceCommands && t.key == "literal", let literal = commandAt(tokens, i + 1) {
+                for k in literal.phrase.indices { emitWord(&out, tokens[i + 1 + k]) }
+                i += 1 + literal.phrase.count
                 continue
             }
 
-            if config.voiceCommands, let cmd = commandAt(tokens, i), isCommand(tokens, i, cmd) {
-                applyCommand(&out, cmd)
-                i += cmd.phrase.count
-                continue
+            if config.voiceCommands, let found = commandAt(tokens, i) {
+                // A bare "parenthesis" closes one that is open, or opens one that a later word closes.
+                let cmd = found.kind != .paren ? found
+                    : openParens(out) > 0 ? Command(found.phrase, .mark, ")")
+                    : Command(found.phrase, .open, "(", needsCloser: ")")
+                if isCommand(tokens, i, cmd) {
+                    applyCommand(&out, cmd)
+                    let end = String(tokens[i + cmd.phrase.count - 1].suffix.filter { ".?!".contains($0) })
+                    if cmd.kind == .mark && Self.closers.contains(cmd.mark) && !end.isEmpty {
+                        out.append(.mark(end, spoken: false))
+                    }
+                    i += cmd.phrase.count
+                    continue
+                }
             }
 
             if config.removeFillers && Self.fillers.contains(t.key) {
@@ -262,12 +311,28 @@ public struct DictationFormatter {
         Self.commands.first { matches(tokens, at, $0.phrase) }
     }
 
+    private func openParens(_ out: [Piece]) -> Int {
+        var n = 0
+        for p in out {
+            if case .open("(") = p { n += 1 }
+            if case .mark(let m, _) = p { n -= m.filter { $0 == ")" }.count }
+        }
+        return n
+    }
+
+    /// Whether a command after `from` writes `mark` (a bare "parenthesis" counts as a closing one).
+    private func closedLater(_ tokens: [Token], _ from: Int, _ mark: String) -> Bool {
+        (from..<max(from, tokens.count)).contains { j in
+            guard let c = commandAt(tokens, j) else { return false }
+            return (c.kind == .mark && c.mark == mark) || (mark == ")" && c.kind == .paren)
+        }
+    }
+
     private func isCommand(_ tokens: [Token], _ at: Int, _ cmd: Command) -> Bool {
-        let before: Token? = at - 1 >= 0 ? tokens[at - 1] : nil
+        let before: Token? = at > 0 ? tokens[at - 1] : nil
         let afterIndex = at + cmd.phrase.count
         let after: Token? = afterIndex < tokens.count ? tokens[afterIndex] : nil
-        let last = tokens[at + cmd.phrase.count - 1]
-        let prevIsPlainWord = before != nil && before!.suffix.isEmpty
+        let last = tokens[afterIndex - 1]
 
         if cmd.kind == .scratch {
             // "scratch that itch" is not a command; "scratch that." / end of input / new sentence / a pause is.
@@ -278,10 +343,22 @@ public struct DictationFormatter {
             return false
         }
 
+        if let closer = cmd.needsCloser, !closedLater(tokens, afterIndex, closer) { return false }
+
         // A command word that ends the dictation is almost always meant as a command.
         guard let after = after else { return true }
-        if prevIsPlainWord && Self.literalBefore.contains(before!.key) { return false }
-        if cmd.phrase.count == 1 && last.suffix.isEmpty && Self.literalAfter.contains(after.key) { return false }
+        if let before = before, before.suffix.isEmpty,
+           Self.literalBefore.contains(before.key) || (cmd.phrase == ["period"] && Self.periodBefore.contains(before.key)) {
+            return false
+        }
+        if cmd.phrase.count == 1 && last.suffix.isEmpty {
+            // The model starting a new sentence right after the word means it was said as a command.
+            if after.core.first?.isUppercase == true && after.key != "i" { return true }
+            let words: Set<String> = cmd.phrase == ["period"] ? Self.periodAfter
+                : (cmd.mark == "," || Self.closers.contains(cmd.mark)) ? [] // "comma and", "unquote to": always commands
+                : Self.literalAfter
+            if words.contains(after.key) { return false }
+        }
         return true
     }
 
@@ -293,6 +370,11 @@ public struct DictationFormatter {
             out.append(.mark(cmd.mark, spoken: true))
         case .open:
             out.append(.open(cmd.mark))
+        case .join, .dash:
+            while case .mark(_, spoken: false)? = out.last { out.removeLast() }
+            out.append(cmd.kind == .join ? .join(cmd.mark) : .dash(cmd.mark))
+        case .paren:
+            break // resolved to .open or .mark in buildPieces
         case .newline, .paragraph:
             // Drop a comma or semicolon the model guessed before the break; keep real sentence ends.
             while case .mark(let m, spoken: false)? = out.last, !m.contains(where: { ".?!".contains($0) }) {
@@ -336,7 +418,7 @@ public struct DictationFormatter {
         var capNext = config.autoCapitalize
         var glueNext = true // no space before the very first word
         var lastWord = ""
-        for p in pieces {
+        for (n, p) in pieces.enumerated() {
             switch p {
             case .word(let text):
                 lastWord = text.lowercased()
@@ -357,6 +439,17 @@ public struct DictationFormatter {
                 if !glueNext { sb.append(" ") }
                 sb.append(m)
                 glueNext = true
+            case .join(let m):
+                sb.append(m)
+                glueNext = true
+            case .dash(let m):
+                var between = false
+                if n + 1 < pieces.count, case .word(let next) = pieces[n + 1] {
+                    between = sb.last?.isNumber == true && next.first?.isNumber == true
+                }
+                if !between && !sb.isEmpty { sb.append(" ") }
+                sb.append(m)
+                glueNext = between
             case .lineBreak(let lines):
                 while sb.last == " " { sb.removeLast() }
                 sb.append(String(repeating: "\n", count: lines))

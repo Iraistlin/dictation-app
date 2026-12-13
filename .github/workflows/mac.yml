@@ -246,7 +246,7 @@ jobs:
           cat > notes.md <<EOF
           Dictation for Mac (Apple silicon, macOS 13 or later). Built from ${GITHUB_SHA::7}.
 
-          1. Download Dictation-mac-${GITHUB_RUN_NUMBER}.zip, open it, and drag Dictation into Applications.
+          1. Download Dictation-mac-${GITHUB_RUN_NUMBER}.zip and open it. Dictation offers to move itself into Applications, replacing the older copy.
           2. Open it. The first time, macOS blocks it because it isn't from the App Store. Go to System Settings > Privacy & Security, scroll down, and click Open Anyway.
           3. In the Dictation window: download the speech model, allow the microphone, and turn on Accessibility.
           4. Hold Right Option and talk.

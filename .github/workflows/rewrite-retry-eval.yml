@@ -1,0 +1,75 @@
+name: Score the in-app rewrite retry
+
+# Scores the published text model's rewrites twice on testdata/rewrite-eval:
+# as the model writes them, and with the app's one retry (RewriteCheck in the
+# Mac app, --retry in rewrite_eval.py). Same judge as training. Results are
+# run artifacts; nothing is published.
+
+on:
+  push:
+    branches: [rewrite-retry]
+    paths: ["tools/cleanup-train/**", ".github/workflows/rewrite-retry-eval.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rewrite-retry-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
+  MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r7/dictation-text-q4_k_m.gguf
+
+jobs:
+  write:
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        mode:
+          - { label: "round 7", flag: "" }
+          - { label: "round 7 with retry", flag: "--retry" }
+    name: ${{ matrix.mode.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install llama.cpp
+        run: brew install llama.cpp
+      - name: Download the model
+        run: curl -fL --retry 3 -o model.gguf "$MODEL_URL"
+      - name: Write the rewrites
+        run: tools/cleanup-train/rewrite_gguf.sh "${{ matrix.mode.label }}" model.gguf ${{ matrix.mode.flag }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retry-eval-${{ strategy.job-index }}
+          path: rewrites-out-*.json
+
+  judge:
+    needs: write
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MLX
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mlx"
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-qwen3-4b-instruct-2507-4bit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: retry-eval-*
+          merge-multiple: true
+      - name: Judge the rewrites
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER"'
+      - name: Summary
+        if: always()
+        run: python3 -I tools/cleanup-train/summarize_rewrites.py >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retry-eval
+          path: rewrites-out-*.json

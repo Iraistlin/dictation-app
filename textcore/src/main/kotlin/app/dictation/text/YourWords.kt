@@ -1,5 +1,7 @@
 package app.dictation.text
 
+import kotlin.math.abs
+
 /**
  * The user's own words ("Your words"): names and terms the speech model often
  * gets nearly right. Exact "heard = written" pairs are handled by the
@@ -59,7 +61,7 @@ object NameFixer {
             if (ln == lw) return if (joined) n + tail else null
             if (ln.first() != lw.first()) continue
             val allowed = if (ln.length >= 8) 2 else 1
-            if (kotlin.math.abs(ln.length - lw.length) > allowed) continue
+            if (abs(ln.length - lw.length) > allowed) continue
             val d = distance(lw, ln)
             if (d <= allowed && (best == null || d < best.second)) best = n to d
         }
@@ -143,8 +145,7 @@ object WordLearner {
             if (w.lowercase() in known) continue
             val nameLike = written.any { word ->
                 val l = word.lowercase()
-                (word.first().isUpperCase() && l !in CommonWords.set) ||
-                    (l.length >= 4 && l !in CommonWords.set && word.any { it.isUpperCase() })
+                l !in CommonWords.set && (word.first().isUpperCase() || (l.length >= 4 && word.any { it.isUpperCase() }))
             }
             if (!nameLike) continue
             val s = Suggestion(h, w)

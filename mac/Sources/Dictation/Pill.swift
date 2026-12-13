@@ -91,14 +91,14 @@ struct PillView: View {
                         .foregroundColor(.white.opacity(0.9))
                 }
                 if handsFree {
-                    Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
+                    separator
                     HStack(spacing: 5) {
                         KeyCap(label: Self.keySymbol(model.hotkeyName), dark: true)
                         Text("to finish").font(.system(size: 11, weight: .medium)).foregroundColor(.white.opacity(0.7))
                     }
                 }
                 if !model.liveText.isEmpty {
-                    Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
+                    separator
                     Text(model.liveText)
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(.white.opacity(0.85))
@@ -106,7 +106,7 @@ struct PillView: View {
                         .truncationMode(.head)
                         .frame(maxWidth: handsFree ? 170 : 230, alignment: .trailing)
                 } else if !handsFree && !model.micName.isEmpty {
-                    Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
+                    separator
                     Text(model.micName)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(.white.opacity(0.6))
@@ -130,6 +130,10 @@ struct PillView: View {
         // Fade the row as one layer, so overlapping parts don't show through.
         .compositingGroup()
         .transition(.opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 4)))
+    }
+
+    private var separator: some View {
+        Divider().frame(height: 14).overlay(Color.white.opacity(0.2))
     }
 
     static func clock(_ s: TimeInterval) -> String {
@@ -252,6 +256,8 @@ struct VisualEffect: NSViewRepresentable {
 final class PillPanel: NSPanel {
     let model = PillModel()
     private var hideWork: DispatchWorkItem?
+    /// Set while fadeOut() runs; a new show() clears it so the fade doesn't hide it.
+    private var fading = false
 
     init() {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 460, height: 72),
@@ -297,7 +303,6 @@ final class PillPanel: NSPanel {
     }
 
     /// Fades out showing the last state, then hides. A new show() during the fade wins.
-    private var fading = false
     private func fadeOut() {
         guard isVisible, model.phase != .hidden else {
             model.phase = .hidden

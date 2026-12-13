@@ -20,7 +20,7 @@ rewrites and spoken edits.
 | `testdata/compare/` | Dictations for comparing against other dictation apps. |
 | `tools/cleanup-train/` | Training the text model: example writing, LoRA training (MLX), merging, scoring. |
 | `graphify-out/` | A generated map of the code. Rebuild it with `graphify update .` after code changes. |
-| `docs/` | Notes on what the Mac reuses from the phone. |
+| `docs/` | `ARCHITECTURE.md` (layers, rules, where new code goes), notes on what the Mac reuses from the phone, and the Obsidian map. |
 
 ## How a dictation flows
 

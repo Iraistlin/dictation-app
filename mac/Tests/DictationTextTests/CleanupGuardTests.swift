@@ -28,6 +28,8 @@ final class CleanupGuardTests: XCTestCase {
         XCTAssertEqual(check("Send it to Mark.", "Send it to Mike."), "changed words")
         XCTAssertEqual(check("Dear Sam\nThanks for the update.", "Dear Sam, thanks for the update."), "dropped a line break")
         XCTAssertEqual(check("I need the report by Friday.", "   "), "empty")
+        XCTAssertEqual(check("As he argues (Rasmussen 2019, 40).", "As he argues Rasmussen 2019, 40."), "dropped a symbol")
+        XCTAssertNil(check("Um, see (Rasmussen 2019).", "See (Rasmussen 2019)."))
     }
 
     func testWords() {

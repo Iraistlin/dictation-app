@@ -1,0 +1,35 @@
+# HistoryToolsTests · swift
+
+`mac/Tests/DictationTextTests/HistoryToolsTests.swift` · Shared rules
+
+**Defines:** HistoryToolsTests
+
+Part of [[Shared rules]].
+
+## Connects to
+
+- [[HistoryStats · swift]]: calls ×4, uses ×3
+- [[CleanupGuardTests · swift]]: imported by ×2
+- [[DictationFormatterTests · swift]]: imported by ×2
+- [[LiveTextTests · swift]]: imported by ×2
+- [[ModelHostTests · swift]]: imported by ×2
+- [[RewriteCheckTests · swift]]: imported by ×2
+- [[SnippetsTests · swift]]: imported by ×2
+- [[StrayFilesTests · swift]]: imported by ×2
+- [[VoiceEditTests · swift]]: imported by ×2
+- [[YourWordsTests · swift]]: imported by ×2
+- [[DictateTab · swift]]: imported by
+- [[Dictator · swift]]: imported by
+- [[Engine · swift]]: imported by
+- [[History · swift]]: imported by
+- [[HistoryTab · swift]]: imported by
+- [[LLM · swift]]: imported by
+- [[LLMCheck · swift]]: imported by
+- [[Leftovers · swift]]: imported by
+- [[MainView · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
+- [[Settings · swift]]: imported by
+- [[SettingsTab · swift]]: imported by
+- [[SetupCard · swift]]: imported by
+- [[SnippetsTab · swift]]: imported by
+- [[WordsTab · swift]]: imported by

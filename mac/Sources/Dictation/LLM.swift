@@ -113,7 +113,9 @@ final class LLM {
     private var idleUnload: DispatchWorkItem?
     /// Shorter than the speech model's 15 minutes: rewrites are occasional.
     private let idleSeconds: Double = 5 * 60
-    private(set) var isLoaded = false
+    /// Whether the model is in memory now. Safe to read from any thread.
+    var isLoaded: Bool { loaded.value }
+    private let loaded = LockedFlag()
 
     /// The file lives with ModelStore.text, which downloads it.
     var modelURL: URL { ModelStore.text.modelURL }
@@ -146,10 +148,11 @@ final class LLM {
         let a = try library()
         if let h = handle { return (a, h) }
         guard hasModel else { throw LLMError.modelMissing }
+        ModelHost.shared.makeRoom(for: self)
         let gpu: Int32 = ProcessInfo.processInfo.environment["DICTATION_LLM_CPU"] == nil ? 1 : 0
         guard let h = modelURL.path.withCString({ a.open($0, 2048, gpu, 4) }) else { throw LLMError.openFailed }
         handle = h
-        isLoaded = true
+        loaded.value = true
         return (a, h)
     }
 
@@ -164,7 +167,7 @@ final class LLM {
     func unload() {
         if let a = api, let h = handle { a.close(h) }
         handle = nil
-        isLoaded = false
+        loaded.value = false
     }
 
     /// Starts loading in the background, e.g. when the user starts talking.
@@ -184,6 +187,7 @@ final class LLM {
     /// Runs one task. Blocking: call on `queue`.
     func run(_ task: Task, text: String, request: String? = nil, maxTokens: Int = 400) throws -> String {
         let (a, h) = try ensureLoaded()
+        ModelHost.shared.used(self)
         defer { scheduleUnload() }
         let user = request.map { "Request: \($0)\n\nText:\n\(text)" } ?? text
         let p = Self.prompt(system: task.instruction, user: user)
@@ -193,8 +197,20 @@ final class LLM {
     }
 
     /// An in-app rewrite of the Dictation window's text. Blocking: call on `queue`.
+    ///
+    /// When the first try is the wrong length or shape for its task, or drops
+    /// a number, it asks once more as an edit request that says what to fix,
+    /// and keeps the second try only if that one passes the same check. The
+    /// model is greedy, so asking the same way twice would give the same text.
     func rewrite(_ task: Task, text: String, request: String? = nil) throws -> String {
-        try run(task, text: text, request: request, maxTokens: task.budget(for: text))
+        let first = try run(task, text: text, request: request, maxTokens: task.budget(for: text))
+        guard task != .instruct,
+              RewriteCheck.problem(task: task.rawValue, source: text, output: first) != nil,
+              let ask = RewriteCheck.retryRequest(task: task.rawValue, source: text, output: first),
+              let second = try? run(.instruct, text: text, request: ask, maxTokens: task.budget(for: text)),
+              RewriteCheck.problem(task: task.rawValue, source: text, output: second) == nil
+        else { return first }
+        return second
     }
 
     /// Cleanup with the safety check: if the model changed or added a word,
@@ -214,4 +230,11 @@ final class LLM {
             return (rulesText, "smart cleanup off: \(error.localizedDescription)")
         }
     }
+}
+
+extension LLM: HostedModel {
+    var hostName: String { "text" }
+    var residentBytes: Int64 { ModelStore.text.fileSize }
+    var isLoadedNow: Bool { isLoaded }
+    func unloadSoon() { queue.async { [weak self] in self?.unload() } }
 }

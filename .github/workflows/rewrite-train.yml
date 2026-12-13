@@ -45,6 +45,10 @@ env:
   # The 2507 instruct version follows length goals; the first Qwen3 4B wrote
   # summaries 3 to 7 sentences long and long versions no longer than the text.
   TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
+  # A judge from another model family, so the score doesn't just reward
+  # sounding like the teacher. Its grades sit beside the teacher's, which stay
+  # the score that rounds are compared on until it has a few rounds of history.
+  SECOND_JUDGE: mlx-community/Phi-4-mini-instruct-4bit
 
 jobs:
   teacher:
@@ -146,6 +150,7 @@ jobs:
         with:
           pattern: extra-shard-*
           merge-multiple: true
+          path: extra1
           run-id: ${{ inputs.extra_run }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -153,6 +158,7 @@ jobs:
         with:
           pattern: extra-shard-*
           merge-multiple: true
+          path: extra2
           run-id: ${{ inputs.extra_run2 }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -172,8 +178,11 @@ jobs:
         run: |
           set -eux
           "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py cleanup-data --train 5000 --valid 200
-          cat rewrites-*.jsonl > rewrites.jsonl
-          wc -l rewrites-*.jsonl
+          # Each extra run downloads into its own folder, because every run
+          # names its files rewrites-extra-1..4.jsonl and they would overwrite.
+          find . -maxdepth 2 -name 'rewrites-*.jsonl' \( -path './rewrites-*' -o -path './extra[0-9]/*' \) | sort > parts.txt
+          xargs wc -l < parts.txt
+          xargs cat < parts.txt > rewrites.jsonl
           python3 -I tools/cleanup-train/mix.py cleanup-data rewrites.jsonl data --valid-notes 15
 
       - name: Train
@@ -202,6 +211,11 @@ jobs:
 
       - name: Judge the rewrites
         run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER"'
+
+      - name: Second opinion on the rewrites (judge outside the Qwen family)
+        continue-on-error: true
+        timeout-minutes: 30
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$SECOND_JUDGE" --field judge2'
 
       - name: Summary
         if: always()

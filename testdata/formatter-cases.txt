@@ -115,3 +115,63 @@ out: Let's meet at 4 p.m. at the cafe on Main St. by the park.
 name: capital after an ordinary full stop
 in: done. next one.
 out: Done. Next one.
+
+name: citation in parentheses
+in: as Rasmussen argues open parenthesis Rasmussen 2019 comma 40 close parenthesis period
+out: As Rasmussen argues (Rasmussen 2019, 40).
+
+name: plural parentheses and the model's own commas
+in: as he argues, open parentheses, Rasmussen 2019, 40, close parentheses.
+out: As he argues, (Rasmussen 2019, 40).
+
+name: bare parenthesis opens and closes
+in: see parenthesis Rasmussen 2019 parenthesis for more period
+out: See (Rasmussen 2019) for more.
+
+name: a lone parentheses with nothing to close stays a word
+in: put the year in parentheses period
+out: Put the year in parentheses.
+
+name: brackets and braces
+in: he wrote open bracket sic close bracket and open curly brace x close curly brace
+out: He wrote [sic] and {x}
+
+name: quote and unquote
+in: she called it quote progress unquote period
+out: She called it “progress”.
+
+name: quote with no unquote stays a word
+in: can you quote me a price period
+out: Can you quote me a price.
+
+name: dash between numbers and between words
+in: pages 40 dash 45 dash the rest is mine
+out: Pages 40–45 – the rest is mine
+
+name: hyphen and slash
+in: a well hyphen known and slash or problem
+out: A well-known and/or problem
+
+name: colon and semicolon
+in: three things colon red semicolon blue period
+out: Three things: red; blue.
+
+name: period and comma before and, to, that
+in: I was done period and then I left comma and that was it period
+out: I was done. And then I left, and that was it.
+
+name: period after a word the model capitalized
+in: we stopped there period Then we went home period
+out: We stopped there. Then we went home.
+
+name: period as a word after an era or kind of time
+in: the medieval period was long and the trial period lasted a month period
+out: The medieval period was long and the trial period lasted a month.
+
+name: period of time stays a word
+in: did it last for some period of time question mark
+out: Did it last for some period of time?
+
+name: close paren keeps the model's sentence end
+in: it is cited open paren Rasmussen 2019 close paren.
+out: It is cited (Rasmussen 2019).

@@ -8,6 +8,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         fileName: "cohere-transcribe-2-nano-q8_0.gguf",
         url: "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf",
         pathEnv: "DICTATION_MODEL_PATH",
+        oldFilesPrefix: "cohere-transcribe-",
         beforeReplace: { Engine.shared.unload() },
         whenReady: { Engine.shared.preload() })
 
@@ -51,11 +52,13 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         return Self.supportDir.appendingPathComponent(fileName)
     }
 
-    private var fileSize: Int64 {
+    var fileSize: Int64 {
         (try? FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value ?? 0
     }
 
     var hasModel: Bool { fileSize > 100_000_000 }
+
+    var isDownloading: Bool { task != nil }
 
     var modelSizeText: String { ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file) }
 
@@ -116,6 +119,15 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         }
     }
 
+    /// Run at launch: drops model files no build uses any more (an older
+    /// training round, a download that never finished), so space doesn't pile
+    /// up across builds. Leaves a file given by the self-check path alone.
+    func removeLeftovers() {
+        guard ProcessInfo.processInfo.environment[pathEnv] == nil, task == nil else { return }
+        removeOldFiles()
+        try? FileManager.default.removeItem(at: modelURL.appendingPathExtension("part"))
+    }
+
     // MARK: URLSessionDownloadDelegate
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
@@ -143,11 +155,13 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
             state = .failed("Couldn't save the model: \(error.localizedDescription)")
             return
         }
-        state = hasModel ? .ready : .failed("The downloaded file looks incomplete.")
-        if state == .ready {
-            removeOldFiles()
-            whenReady()
+        guard hasModel else {
+            state = .failed("The downloaded file looks incomplete.")
+            return
         }
+        state = .ready
+        removeOldFiles()
+        whenReady()
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

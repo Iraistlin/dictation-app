@@ -1,0 +1,48 @@
+{
+  "colorGroups": [
+    {
+      "query": "path:\"Phone app\"",
+      "color": {
+        "a": 1,
+        "rgb": 5020415
+      }
+    },
+    {
+      "query": "path:\"Mac app\"",
+      "color": {
+        "a": 1,
+        "rgb": 11566335
+      }
+    },
+    {
+      "query": "path:\"Shared rules\"",
+      "color": {
+        "a": 1,
+        "rgb": 3584894
+      }
+    },
+    {
+      "query": "path:\"Training\"",
+      "color": {
+        "a": 1,
+        "rgb": 16755456
+      }
+    },
+    {
+      "query": "path:\"Builds\"",
+      "color": {
+        "a": 1,
+        "rgb": 16733744
+      }
+    },
+    {
+      "query": "path:\"Docs\"",
+      "color": {
+        "a": 1,
+        "rgb": 9016228
+      }
+    }
+  ],
+  "showOrphans": false,
+  "showArrow": false
+}

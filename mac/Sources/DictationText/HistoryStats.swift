@@ -40,7 +40,7 @@ public enum HistoryTools {
     }
 
     public static func countWords(_ s: String) -> Int {
-        s.split(whereSeparator: { $0.isWhitespace || $0 == "\n" }).filter { w in w.contains(where: { $0.isLetter || $0.isNumber }) }.count
+        s.split(whereSeparator: { $0.isWhitespace }).filter { w in w.contains(where: { $0.isLetter || $0.isNumber }) }.count
     }
 
     public static func stats(_ items: [Item], now: Date = Date(), calendar: Calendar = .current) -> Stats {

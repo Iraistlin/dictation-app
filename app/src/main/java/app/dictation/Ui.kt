@@ -1,5 +1,6 @@
 package app.dictation
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -10,14 +11,17 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.Editable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.text.style.LeadingMarginSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsetsController
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -154,6 +158,23 @@ fun TextView.style(t: Type, color: Int? = null): TextView {
     setLineSpacing(0f, t.lineMult)
     if (color != null) setTextColor(color)
     return this
+}
+
+/** In light mode, dark icons on the status and navigation bars, so they stay readable. */
+fun Activity.matchSystemBars(p: Palette) {
+    if (p.dark) return
+    val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+    window.insetsController?.setSystemBarsAppearance(light, light)
+}
+
+/** Calls [action] after each change to the text. */
+fun TextView.afterTextChanged(action: (Editable?) -> Unit) {
+    addTextChangedListener(object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        override fun afterTextChanged(s: Editable?) = action(s)
+    })
 }
 
 fun Context.label(text: String, t: Type, color: Int): TextView =

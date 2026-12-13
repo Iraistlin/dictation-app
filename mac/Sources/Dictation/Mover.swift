@@ -1,0 +1,94 @@
+import AppKit
+
+/// Offers to move the app into the Applications folder when it is opened from
+/// somewhere else (usually Downloads), replacing an older copy there, then
+/// reopens it from Applications. Keeping one copy in one place also means
+/// macOS remembers the microphone and Accessibility permissions across builds.
+enum Mover {
+    private static let dontAskKey = "dontOfferMoveToApplications"
+
+    /// True when the app is moving and about to reopen from Applications.
+    @discardableResult
+    static func offerIfNeeded() -> Bool {
+        let here = Bundle.main.bundleURL
+        guard here.pathExtension == "app", !isInApplications(here),
+              ProcessInfo.processInfo.environment["CI"] == nil,
+              !UserDefaults.standard.bool(forKey: dontAskKey) else { return false }
+
+        let alert = NSAlert()
+        alert.messageText = "Move Dictation to your Applications folder?"
+        alert.informativeText = "It's running from \(folderName(here)). In Applications it stays in one place, "
+            + "replaces any older copy there, and keeps your microphone and Accessibility settings between updates."
+        alert.addButton(withTitle: "Move to Applications")
+        alert.addButton(withTitle: "Not Now")
+        alert.showsSuppressionButton = true
+        alert.suppressionButton?.title = "Don't ask again"
+        NSApp.activate(ignoringOtherApps: true)
+        let answer = alert.runModal()
+        if alert.suppressionButton?.state == .on { UserDefaults.standard.set(true, forKey: dontAskKey) }
+        guard answer == .alertFirstButtonReturn else { return false }
+
+        do {
+            try move(from: here)
+            return true
+        } catch {
+            let failed = NSAlert()
+            failed.messageText = "Couldn't move Dictation"
+            failed.informativeText = "\(error.localizedDescription)\n\nYou can drag Dictation into Applications in Finder instead."
+            failed.runModal()
+            return false
+        }
+    }
+
+    private static func isInApplications(_ url: URL) -> Bool {
+        let path = url.resolvingSymlinksInPath().path
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return path.hasPrefix("/Applications/") || path.hasPrefix(home + "/Applications/")
+    }
+
+    private static func folderName(_ url: URL) -> String {
+        let original = originalURL(of: url) ?? url
+        let folder = original.deletingLastPathComponent()
+        return folder.lastPathComponent.isEmpty ? folder.path : "the \(folder.lastPathComponent) folder"
+    }
+
+    private static func move(from here: URL) throws {
+        let fm = FileManager.default
+        let target = URL(fileURLWithPath: "/Applications").appendingPathComponent(here.lastPathComponent)
+        let staging = URL(fileURLWithPath: "/Applications").appendingPathComponent(".\(here.lastPathComponent).moving")
+        try? fm.removeItem(at: staging)
+        try fm.copyItem(at: here, to: staging)
+        if fm.fileExists(atPath: target.path) {
+            try fm.trashItem(at: target, resultingItemURL: nil)
+        }
+        try fm.moveItem(at: staging, to: target)
+
+        // The copy that was opened (in Downloads, say) goes to the Trash.
+        if let original = originalURL(of: here) ?? (fm.isWritableFile(atPath: here.path) ? here : nil) {
+            try? fm.trashItem(at: original, resultingItemURL: nil)
+        }
+
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: target, configuration: config) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+    }
+
+    /// macOS runs an app opened straight from a download from a hidden read-only
+    /// copy ("translocation"). This finds where the real one is.
+    private static func originalURL(of url: URL) -> URL? {
+        typealias IsTranslocated = @convention(c) (CFURL, UnsafeMutablePointer<Bool>, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Bool
+        typealias Original = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
+        guard let lib = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY) else { return nil }
+        defer { dlclose(lib) }
+        guard let isSym = dlsym(lib, "SecTranslocateIsTranslocatedURL"),
+              let origSym = dlsym(lib, "SecTranslocateCreateOriginalPathForURL") else { return nil }
+        let isTranslocated = unsafeBitCast(isSym, to: IsTranslocated.self)
+        let original = unsafeBitCast(origSym, to: Original.self)
+        var translocated = false
+        guard isTranslocated(url as CFURL, &translocated, nil), translocated,
+              let result = original(url as CFURL, nil) else { return nil }
+        return result.takeRetainedValue() as URL
+    }
+}

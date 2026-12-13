@@ -1,0 +1,13 @@
+# SwiftLint settings for the Mac app (run by .github/workflows/checks.yml).
+included:
+  - mac/Sources
+  - mac/Tests
+excluded:
+  - mac/.build
+line_length:
+  warning: 140
+  error: 200
+identifier_name:
+  min_length: 1
+type_name:
+  min_length: 2

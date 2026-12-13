@@ -1,0 +1,37 @@
+# Mac app
+
+The Mac app: the window, the hotkey pill, typing into other apps, and the engines.
+
+Back to [[Start here]].
+
+- [[Package · swift]]
+- [[README · md (mac)]]
+- [[AppDelegate · swift]]
+- [[Audio · swift]]
+- [[Components · swift]]
+- [[DictateTab · swift]]
+- [[Dictator · swift]]
+- [[Engine · swift]]
+- [[History · swift]]
+- [[HistoryTab · swift]]
+- [[Hotkey · swift]]
+- [[Inserter · swift]]
+- [[LLM · swift]]
+- [[LLMCheck · swift]]
+- [[Leftovers · swift]]
+- [[MainView · swift]]
+- [[ModelStore · swift]]
+- [[Mover · swift]]
+- [[Pill · swift]]
+- [[Screens · swift]]
+- [[SelfCheck · swift]]
+- [[Settings · swift]]
+- [[SettingsTab · swift]]
+- [[SetupCard · swift]]
+- [[SnippetsTab · swift]]
+- [[WordsTab · swift]]
+- [[main · swift]]
+- [[dictllm · c]]
+- [[build-engine · sh]]
+- [[build-llm · sh]]
+- [[bundle · sh]]

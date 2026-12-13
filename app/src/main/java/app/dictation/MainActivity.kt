@@ -13,13 +13,17 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
-import android.view.WindowInsetsController
+import android.widget.EditText
 import app.dictation.text.DictationFormatter
+import app.dictation.text.RewriteCheck
+import app.dictation.text.Snippets
+import app.dictation.text.TextTask
 import java.io.File
 
 class MainActivity : Activity(), DictationScreen.Actions {
 
     private lateinit var engine: Engine
+    private lateinit var textModel: TextModel
     private lateinit var history: History
     private lateinit var recorder: Recorder
     private lateinit var screen: DictationScreen
@@ -31,6 +35,9 @@ class MainActivity : Activity(), DictationScreen.Actions {
     private var downloading = false
     private var player: MediaPlayer? = null
     private var mic: Mics.Mic? = null
+    private var rewriting = false
+    /** The text before the last rewrite, for Undo. */
+    private var beforeRewrite: String? = null
 
     private val tick = object : Runnable {
         override fun run() {
@@ -55,28 +62,28 @@ class MainActivity : Activity(), DictationScreen.Actions {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         engine = Engine(this)
+        textModel = TextModel(this)
         history = History(this)
         recorder = Recorder(this)
         screen = DictationScreen(this)
         screen.actions = this
         setContentView(screen.root)
-        if (!screen.p.dark) {
-            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(light, light)
-        }
+        matchSystemBars(screen.p)
         screen.text.setText(prefs.getString("draft", ""))
-        screen.text.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) = screen.refreshTextActions()
-        })
+        screen.text.afterTextChanged { screen.refreshTextActions() }
     }
 
     override fun onResume() {
         super.onResume()
         refreshMic()
         refreshModelState()
+        refreshRewrites()
+    }
+
+    override fun onStop() {
+        // Hand the text model's memory back while the app isn't on screen.
+        textModel.stop()
+        super.onStop()
     }
 
     override fun onPause() {
@@ -196,20 +203,24 @@ class MainActivity : Activity(), DictationScreen.Actions {
         screen.record.mode = RecordButton.Mode.STARTING
         screen.setStatus("Opening ${m.label}…", DictationScreen.Tone.LIVE)
         recorder.start(m, prefs.getString("source", "voice") ?: "voice", object : Recorder.Listener {
-            override fun onStarted(micName: String) = main.post {
-                if (screen.record.mode != RecordButton.Mode.STARTING) return@post
-                mic = m.copy(label = micName)
-                screen.record.mode = RecordButton.Mode.LISTENING
-                screen.meter.active = true
-                main.post(tick)
-            }.let { }
+            override fun onStarted(micName: String) {
+                main.post {
+                    if (screen.record.mode != RecordButton.Mode.STARTING) return@post
+                    mic = m.copy(label = micName)
+                    screen.record.mode = RecordButton.Mode.LISTENING
+                    screen.meter.active = true
+                    main.post(tick)
+                }
+            }
 
-            override fun onFailed(message: String) = main.post {
-                screen.record.mode = RecordButton.Mode.IDLE
-                screen.meter.active = false
-                screen.setStatus("")
-                screen.showProblem(message)
-            }.let { }
+            override fun onFailed(message: String) {
+                main.post {
+                    screen.record.mode = RecordButton.Mode.IDLE
+                    screen.meter.active = false
+                    screen.setStatus("")
+                    screen.showProblem(message)
+                }
+            }
         })
     }
 
@@ -256,6 +267,8 @@ class MainActivity : Activity(), DictationScreen.Actions {
         val clean = prefs.getBoolean("clean", true)
         val commands = prefs.getBoolean("voice", true)
         val wordList = (prefs.getString("words", "") ?: "").split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val snippets = Snippets.parse(prefs.getString("snippets", "") ?: "")
+        val smart = prefs.getBoolean("smart", true) && textModel.ready
         Thread {
             try {
                 val r = engine.transcribe(takeFile, take.seconds, clean = clean, hotwords = wordList)
@@ -263,11 +276,18 @@ class MainActivity : Activity(), DictationScreen.Actions {
                     DictationFormatter.Config(
                         voiceCommands = commands,
                         replacements = wordList.associateBy { it.lowercase() },
+                        names = wordList,
                     )
                 )
-                val text = formatter.format(r.text)
-                saveDetails(take, r)
-                main.post { deliver(text, r, take) }
+                // Rules first (voice commands, your words), then a snippet or the text model.
+                val typed = formatter.format(r.text)
+                val (text, note) = snippets.expand(typed)?.let { it to "snippet" }
+                    ?: if (smart) {
+                        main.post { screen.setStatus("Tidying up…") }
+                        textModel.cleanup(typed)
+                    } else typed to ""
+                saveDetails(take, r, note = note)
+                main.post { deliver(text, r, take, note) }
             } catch (e: Exception) {
                 saveDetails(take, null, e.message)
                 main.post {
@@ -280,7 +300,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
         }.start()
     }
 
-    private fun deliver(text: String, r: Engine.Result, take: Recorder.Take) {
+    private fun deliver(text: String, r: Engine.Result, take: Recorder.Take, note: String = "") {
         busy = false
         refreshModelState()
         if (text.isBlank()) {
@@ -293,7 +313,12 @@ class MainActivity : Activity(), DictationScreen.Actions {
             return
         }
         val speed = if (r.elapsedMs > 0) r.audioSeconds * 1000 / r.elapsedMs else 0.0
-        screen.setStatus("%.1f s of speech in %.1f s · %.0fx real time".format(r.audioSeconds, r.elapsedMs / 1000.0, speed))
+        val extra = when {
+            note.startsWith("smart cleanup ") && !note.contains("skipped") && !note.contains("off") -> " · tidied"
+            note == "snippet" -> " · snippet"
+            else -> ""
+        }
+        screen.setStatus("%.1f s of speech in %.1f s · %.0fx real time".format(r.audioSeconds, r.elapsedMs / 1000.0, speed) + extra)
         if (take.veryQuiet) screen.showProblem("${take.micName} sounded very quiet, so some words may be missing.")
         val current = screen.text.text.toString()
         val joined = when {
@@ -303,7 +328,9 @@ class MainActivity : Activity(), DictationScreen.Actions {
         }
         screen.text.setText(joined)
         screen.text.setSelection(joined.length)
-        history.add(text)
+        history.add(text, r.audioSeconds)
+        beforeRewrite = null
+        refreshRewrites()
         if (prefs.getBoolean("autocopy", true)) {
             copy(joined, quiet = true)
             screen.flashCopied()
@@ -311,7 +338,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
     }
 
     /** Keeps what the last take and the engine did, for Settings > Last transcription. */
-    private fun saveDetails(take: Recorder.Take, r: Engine.Result?, error: String? = null) {
+    private fun saveDetails(take: Recorder.Take, r: Engine.Result?, error: String? = null, note: String = "") {
         val sb = StringBuilder()
         sb.appendLine("Mic: ${take.micName}")
         sb.appendLine("Length: %.1f s".format(take.seconds))
@@ -321,6 +348,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
         if (r != null) {
             sb.appendLine("Engine time: ${r.elapsedMs} ms")
             sb.appendLine("Model text: ${r.text.ifBlank { "(none)" }}")
+            if (note.isNotEmpty()) sb.appendLine("Text model: $note")
             sb.appendLine()
             sb.appendLine(r.log)
         }
@@ -367,6 +395,8 @@ class MainActivity : Activity(), DictationScreen.Actions {
     }
 
     override fun onClear() {
+        beforeRewrite = null
+        refreshRewrites()
         screen.text.setText("")
         screen.showProblem(null)
         screen.setStatus("")
@@ -377,6 +407,86 @@ class MainActivity : Activity(), DictationScreen.Actions {
         val cm = getSystemService(ClipboardManager::class.java)
         cm.setPrimaryClip(ClipData.newPlainText("Dictation", text))
         if (!quiet) screen.flashCopied()
+    }
+
+    // ---------- rewrites (in this app only) ----------
+
+    private val askLabel = "Ask for an edit"
+    private val undoLabel = "Undo"
+
+    /** Shows the rewrite row when the text model is downloaded. */
+    private fun refreshRewrites() {
+        if (!textModel.ready) {
+            screen.setRewrites(emptyList()) {}
+            return
+        }
+        val labels = (if (beforeRewrite != null) listOf(undoLabel) else emptyList()) +
+            TextTask.rewrites.map { it.label } + askLabel
+        screen.setRewrites(labels) { onRewrite(it) }
+    }
+
+    private fun onRewrite(label: String) {
+        if (rewriting || busy || recorder.isRecording) return
+        when (label) {
+            undoLabel -> {
+                val before = beforeRewrite ?: return
+                beforeRewrite = null
+                screen.text.setText(before)
+                screen.text.setSelection(before.length)
+                screen.showProblem(null)
+                screen.setStatus("Back to your text")
+                refreshRewrites()
+            }
+            askLabel -> {
+                val box = EditText(this).apply { hint = "Like: turn this into an email to Sam" }
+                AlertDialog.Builder(this)
+                    .setTitle("What should change?")
+                    .setView(box)
+                    .setPositiveButton("Rewrite") { _, _ ->
+                        val ask = box.text.toString().trim()
+                        if (ask.isNotEmpty()) rewrite(TextTask.INSTRUCT, ask)
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+            else -> TextTask.rewrites.firstOrNull { it.label == label }?.let { rewrite(it, null) }
+        }
+    }
+
+    private fun rewrite(task: TextTask, request: String?) {
+        val source = screen.text.text.toString().trim()
+        if (source.isEmpty()) {
+            screen.setStatus("Dictate something first, then pick a rewrite")
+            return
+        }
+        rewriting = true
+        screen.showProblem(null)
+        screen.setStatus("${task.label}…", DictationScreen.Tone.LIVE)
+        Thread {
+            val result = runCatching { textModel.rewrite(task, source, request) }
+            main.post {
+                rewriting = false
+                result.onSuccess { out ->
+                    if (out.isBlank()) {
+                        screen.setStatus("The text model gave back nothing. Try again.", DictationScreen.Tone.WARN)
+                        return@onSuccess
+                    }
+                    beforeRewrite = source
+                    screen.text.setText(out)
+                    screen.text.setSelection(out.length)
+                    screen.setStatus("${task.label} done. Undo brings your text back.", DictationScreen.Tone.GOOD)
+                    val missing = RewriteCheck.missingNumbers(source, out)
+                    if (missing.isNotEmpty()) {
+                        screen.showProblem("Not in the new version: ${missing.joinToString(", ")}. Check it, or Undo.")
+                    }
+                    if (prefs.getBoolean("autocopy", true)) copy(out, quiet = true)
+                    refreshRewrites()
+                }.onFailure { e ->
+                    screen.setStatus("")
+                    screen.showProblem("The rewrite didn't work: ${e.message}")
+                }
+            }
+        }.start()
     }
 
     override fun onHistory() = startActivity(Intent(this, HistoryActivity::class.java))

@@ -3,10 +3,12 @@ package app.dictation
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
-import android.text.Editable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
 import android.text.InputType
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -15,10 +17,12 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import kotlin.math.max
 
 /** A screen with a back arrow, a title and scrolling content, shared by Settings and History. */
 class Page(context: Context, title: String, onBack: () -> Unit) {
@@ -67,10 +71,10 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
         setPadding(0, content.dp(6), 0, content.dp(6))
         // A thin line between rows, inset from the edges.
         showDividers = if (dividers) LinearLayout.SHOW_DIVIDER_MIDDLE else LinearLayout.SHOW_DIVIDER_NONE
-        dividerDrawable = android.graphics.drawable.InsetDrawable(
-            android.graphics.drawable.GradientDrawable().apply {
+        dividerDrawable = InsetDrawable(
+            GradientDrawable().apply {
                 setColor(p.outlineVariant)
-                setSize(1, kotlin.math.max(1, content.dp(1) / 2))
+                setSize(1, max(1, content.dp(1) / 2))
             },
             content.dp(16), 0, content.dp(16), 0,
         )
@@ -104,6 +108,7 @@ class SettingsScreen(
         fun onTestToggle()
         fun onTestPlay()
         fun onCopyDetails()
+        fun onTextModel()
     }
 
     var testActions: TestActions? = null
@@ -113,6 +118,9 @@ class SettingsScreen(
     val testStatus: TextView
     val testButton: TextView
     val details: TextView
+    val textModelStatus: TextView
+    val textModelBar: ProgressBar
+    val textModelButton: TextView
 
     init {
         val c = context
@@ -184,7 +192,28 @@ class SettingsScreen(
         val clean = page.card()
         clean.addView(switchRow(c, "Voice commands", "\"New line\", \"new paragraph\", \"period\", \"scratch that\"", "voice", true))
         clean.addView(switchRow(c, "Clean mode", "Drops ums, ahs and repeated words", "clean", true))
+        clean.addView(switchRow(c, "Smart cleanup", "The text model takes out fillers like \"um\" and filler \"like\" and fixes punctuation, and never changes your words", "smart", true))
         clean.addView(switchRow(c, "Copy automatically", "Each transcript goes to the clipboard", "autocopy", true))
+
+        page.section("Text model")
+        val tm = page.card(dividers = false)
+        tm.setPadding(c.dp(16), c.dp(16), c.dp(16), c.dp(16))
+        tm.addView(page.rowText("Smart cleanup and rewrites",
+            "A small model trained for this app. It runs on the phone, about 690 MB to download, and only uses memory while you use it."))
+        textModelStatus = TextView(c).apply {
+            textSize = 13f
+            setTextColor(p.textMuted)
+            setPadding(0, c.dp(10), 0, 0)
+        }
+        tm.addView(textModelStatus)
+        textModelBar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            progressTintList = ColorStateList.valueOf(p.primary)
+            visibility = View.GONE
+        }
+        tm.addView(textModelBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = c.dp(8) })
+        textModelButton = c.pill(p, "Download", kind = ButtonKind.TONAL) { testActions?.onTextModel() }
+        tm.addView(textModelButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(10) })
 
         page.section("Your words")
         val wordsCard = page.card(dividers = false)
@@ -196,13 +225,24 @@ class SettingsScreen(
             backgroundTintList = ColorStateList.valueOf(p.divider)
             setText(prefs.getString("words", ""))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    prefs.edit().putString("words", s?.toString() ?: "").apply()
-                }
-            })
+            afterTextChanged { prefs.edit().putString("words", it?.toString() ?: "").apply() }
+        })
+
+        page.section("Snippets")
+        val snipCard = page.card(dividers = false)
+        snipCard.setPadding(c.dp(16), c.dp(8), c.dp(16), c.dp(8))
+        snipCard.addView(c.label("Say the cue on its own and the full text comes back. One per line, like: my address = 12 Main Street", Type.BODY_SMALL, p.onSurfaceVariant).apply {
+            setPadding(0, c.dp(8), 0, 0)
+        })
+        snipCard.addView(EditText(c).apply {
+            hint = "cue = text"
+            setHintTextColor(p.textFaint)
+            setTextColor(p.text)
+            backgroundTintList = ColorStateList.valueOf(p.divider)
+            setText(prefs.getString("snippets", ""))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 2
+            afterTextChanged { prefs.edit().putString("snippets", it?.toString() ?: "").apply() }
         })
 
         page.section("Last transcription")
@@ -233,7 +273,7 @@ class SettingsScreen(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(c.dp(16), c.dp(14), c.dp(8), c.dp(14))
-            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(android.graphics.Color.WHITE, 0f))
+            background = RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(radio)
             isClickable = true
@@ -262,7 +302,7 @@ class SettingsScreen(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(14))
-            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(android.graphics.Color.WHITE, 0f))
+            background = RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = c.dp(12) })
             addView(sw)
             setOnClickListener { sw.toggle() }

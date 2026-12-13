@@ -32,15 +32,18 @@ enum Screens {
             SetupCard.hideForPreview = true
             for (i, page) in MainView.Page.allCases.enumerated() {
                 let view = MainView(page: page, draft: page == .dictate ? draft : "")
-                failed = !shoot(view, dictator: dictator, dark: dark,
-                                to: out.appendingPathComponent("\(i + 1)-\(page.rawValue.lowercased().replacingOccurrences(of: " ", with: "-"))-\(mode).png")) || failed
+                let name = page.rawValue.lowercased().replacingOccurrences(of: " ", with: "-")
+                if !shoot(view, dictator: dictator, dark: dark, to: out.appendingPathComponent("\(i + 1)-\(name)-\(mode).png")) {
+                    failed = true
+                }
             }
             SetupCard.hideForPreview = false
-            failed = !shoot(MainView(), dictator: dictator, dark: dark,
-                            to: out.appendingPathComponent("0-first-run-\(mode).png")) || failed
+            if !shoot(MainView(), dictator: dictator, dark: dark, to: out.appendingPathComponent("0-first-run-\(mode).png")) {
+                failed = true
+            }
         }
 
-        failed = !shootPill(to: out.appendingPathComponent("5-pill.png")) || failed
+        if !shootPill(to: out.appendingPathComponent("5-pill.png")) { failed = true }
         return failed ? 1 : 0
     }
 
