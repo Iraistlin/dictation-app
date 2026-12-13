@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Pill · swift]]: calls ×6, imports, uses ×3
+- [[Pill · swift]]: calls ×6, uses ×3
 - [[Audio · swift]]: calls ×6
 - [[Engine · swift]]: calls ×4, uses ×2
 - [[AppDelegate · swift]]: called by ×3, used by
@@ -18,11 +18,12 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by, used by
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
+- [[Snippets · swift]]: calls ×2
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[Screens · swift]]: used by
-- [[SelfCheck · swift]]: imports
+- [[main · swift]]: imports
 - [[LiveText · swift]]: calls
-- [[Snippets · swift]]: calls
+- [[YourWordsTests · swift]]: imports

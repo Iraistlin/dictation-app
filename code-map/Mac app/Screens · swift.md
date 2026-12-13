@@ -8,9 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Pill · swift]]: calls, imports ×2
 - [[History · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[Dictator · swift]]: uses
 - [[MainView · swift]]: calls
+- [[Pill · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[main · swift]]: imports
 - [[StrayFiles · swift]]: calls

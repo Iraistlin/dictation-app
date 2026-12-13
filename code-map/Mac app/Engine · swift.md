@@ -9,6 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×4, used by ×2
-- [[SelfCheck · swift]]: called by ×3, imports, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
-- [[ModelStore · swift]]: called by ×2, imports
+- [[SelfCheck · swift]]: called by ×3, used by
+- [[ModelStore · swift]]: called by ×2
+- [[YourWords · swift]]: imports
+- [[YourWordsTests · swift]]: imports

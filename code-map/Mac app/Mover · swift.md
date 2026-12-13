@@ -10,4 +10,4 @@ Part of [[Mac app]].
 
 - [[Leftovers · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[Pill · swift]]: imports
+- [[main · swift]]: imports
