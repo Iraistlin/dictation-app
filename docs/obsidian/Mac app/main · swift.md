@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: imported by
 - [[Leftovers · swift]]: imported by
 - [[Mover · swift]]: imported by
+- [[OtherCopies · swift]]: imported by
 - [[Pill · swift]]: imported by
 - [[Screens · swift]]: imported by
 - [[Settings · swift]]: imported by

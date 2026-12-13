@@ -23,6 +23,7 @@ Back to [[Start here]].
 - [[MainView · swift]]
 - [[ModelStore · swift]]
 - [[Mover · swift]]
+- [[OtherCopies · swift]]
 - [[Pill · swift]]
 - [[Screens · swift]]
 - [[SelfCheck · swift]]
