@@ -8,8 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: imports, uses
+- [[Pill · swift]]: calls, imports ×2
 - [[History · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
+- [[Dictator · swift]]: uses
 - [[MainView · swift]]: calls
-- [[Pill · swift]]: calls

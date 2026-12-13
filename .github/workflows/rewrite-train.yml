@@ -45,6 +45,10 @@ env:
   # The 2507 instruct version follows length goals; the first Qwen3 4B wrote
   # summaries 3 to 7 sentences long and long versions no longer than the text.
   TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
+  # A judge from another model family, so the score doesn't just reward
+  # sounding like the teacher. Its grades sit beside the teacher's, which stay
+  # the score that rounds are compared on until it has a few rounds of history.
+  SECOND_JUDGE: mlx-community/Phi-4-mini-instruct-4bit
 
 jobs:
   teacher:
@@ -207,6 +211,11 @@ jobs:
 
       - name: Judge the rewrites
         run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER"'
+
+      - name: Second opinion on the rewrites (judge outside the Qwen family)
+        continue-on-error: true
+        timeout-minutes: 30
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$SECOND_JUDGE" --field judge2'
 
       - name: Summary
         if: always()

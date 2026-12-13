@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[VoiceEdit · swift]]: calls ×4
 - [[Dictator · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[ModelHostTests · swift]]: imports

@@ -6,9 +6,12 @@ rephrase) on the held-out dictations in testdata/rewrite-eval.
       --retry does what the app does: when a rewrite is the wrong length or
       shape or drops a number, ask once more as an edit request (retry.json)
       and keep that answer if it passes
-  rewrite_eval.py judge out.json [...] --judge REPO
+  rewrite_eval.py judge out.json [...] --judge REPO [--field NAME]
       has a larger model (MLX) rate whether each rewrite keeps the meaning and
       does the task, then prints a RESULT line per model
+      --field stores a second opinion beside the first (row[NAME],
+      summary_NAME) instead of replacing it: training uses this for a judge
+      from another model family than the teacher that wrote the examples
 
 A rewrite passes when it adds no name or number, loses none (a summary may
 leave some out), has the right shape for its task, and the judge gives it
@@ -166,6 +169,8 @@ def cmd_judge(a):
     from mlx_lm.sample_utils import make_sampler
 
     model, tok = load(a.judge)
+    main_judge = a.field == "judge"
+    ok_key = "ok" if main_judge else f"{a.field}_ok"
     greedy = make_sampler(temp=0.0)
     for path in a.outputs:
         r = json.load(open(path))
@@ -179,31 +184,33 @@ def cmd_judge(a):
             )
             g = generate(model, tok, p, max_tokens=8, sampler=greedy)
             m = re.search(r"[1-5]", re.sub(r"<think>.*?</think>", "", g, flags=re.S))
-            row["judge"] = int(m.group()) if m else 0
-            row["ok"] = not row["facts"] and not row["shape"] and row["judge"] >= 4
+            row[a.field] = int(m.group()) if m else 0
+            row[ok_key] = not row["facts"] and not row["shape"] and row[a.field] >= 4
         by = {}
         for t in ALL:
             rs = [x for x in r["rows"] if x["task"] == t]
             if rs:
-                by[t] = f"{sum(x['ok'] for x in rs)}/{len(rs)}"
+                by[t] = f"{sum(x[ok_key] for x in rs)}/{len(rs)}"
         s = {
             "label": r["label"],
-            "score": f"{sum(x['ok'] for x in r['rows'])}/{len(r['rows'])}",
+            "judge": a.judge,
+            "score": f"{sum(x[ok_key] for x in r['rows'])}/{len(r['rows'])}",
             "by_task": by,
             "facts_added": sum(any(p.startswith("new") for p in x["facts"]) for x in r["rows"]),
             "facts_lost": sum(any(p.startswith("lost") for p in x["facts"]) for x in r["rows"]),
             "wrong_shape": sum(bool(x["shape"]) for x in r["rows"]),
-            "judge_mean": round(statistics.mean(x["judge"] for x in r["rows"]), 2),
+            "judge_mean": round(statistics.mean(x[a.field] for x in r["rows"]), 2),
             "median_ms": statistics.median(x["ms"] for x in r["rows"]),
         }
-        r["summary"] = s
+        r["summary" if main_judge else f"summary_{a.field}"] = s
         json.dump(r, open(path, "w"), indent=1)
         for x in r["rows"]:
-            if not x["ok"]:
+            if not x[ok_key]:
                 print(
-                    f"miss [{x['task']}] {x['name']}: judge {x['judge']} {x['facts']} {x['shape'] or ''}\n  {x['out'][:240]!r}"
+                    f"miss [{x['task']}] {x['name']}: {a.field} {x[a.field]} {x['facts']} {x['shape'] or ''}\n"
+                    f"  {x['out'][:240]!r}"
                 )
-        print("RESULT", json.dumps(s), flush=True)
+        print("RESULT" if main_judge else f"RESULT[{a.field}]", json.dumps(s), flush=True)
 
 
 def main():
@@ -218,6 +225,7 @@ def main():
     j = sp.add_parser("judge")
     j.add_argument("outputs", nargs="+")
     j.add_argument("--judge", default="mlx-community/Qwen3-8B-4bit")
+    j.add_argument("--field", default="judge", help="where to store the grades; anything but judge is a second opinion")
     a = ap.parse_args()
     if a.cmd == "run":
         cmd_run(a)

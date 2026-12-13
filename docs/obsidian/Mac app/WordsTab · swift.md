@@ -9,7 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Components · swift]]: calls ×3
-- [[AppDelegate · swift]]: imports ×2
+- [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
+- [[Pill · swift]]: imports
 - [[Settings · swift]]: uses

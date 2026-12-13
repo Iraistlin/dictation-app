@@ -11,10 +11,5 @@ Part of [[Shared rules]].
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
 - [[Dictator · swift]]: imports
-- [[CleanupGuardTests · swift]]: imported by
-- [[DictationFormatterTests · swift]]: imported by
-- [[HistoryToolsTests · swift]]: imported by
-- [[LiveTextTests · swift]]: imported by
-- [[RewriteCheckTests · swift]]: imported by
-- [[SnippetsTests · swift]]: imported by
-- [[VoiceEditTests · swift]]: imported by
+- [[ModelHost · swift]]: called by
+- [[ModelHostTests · swift]]: imports

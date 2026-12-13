@@ -22,6 +22,7 @@ Part of [[Shared rules]].
 - [[CleanupGuard · swift]]: imported by
 - [[HistoryStats · swift]]: imported by
 - [[LiveText · swift]]: imported by
+- [[ModelHost · swift]]: imported by
 - [[RewriteCheck · swift]]: imported by
 - [[Snippets · swift]]: imported by
 - [[VoiceEdit · swift]]: imported by

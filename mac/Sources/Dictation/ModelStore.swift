@@ -51,7 +51,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         return Self.supportDir.appendingPathComponent(fileName)
     }
 
-    private var fileSize: Int64 {
+    var fileSize: Int64 {
         (try? FileManager.default.attributesOfItem(atPath: modelURL.path)[.size] as? NSNumber)?.int64Value ?? 0
     }
 

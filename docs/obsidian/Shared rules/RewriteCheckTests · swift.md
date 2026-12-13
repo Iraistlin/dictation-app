@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[RewriteCheck · swift]]: calls ×5
 - [[Dictator · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[ModelHostTests · swift]]: imports

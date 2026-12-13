@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: called by ×3, used by
 - [[SetupCard · swift]]: called by ×2, used by
 - [[Engine · swift]]: calls ×2
+- [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: called by
 - [[Dictator · swift]]: used by
 - [[History · swift]]: used by

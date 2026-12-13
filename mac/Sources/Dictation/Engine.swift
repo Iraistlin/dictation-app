@@ -1,4 +1,5 @@
 import Foundation
+import DictationText
 
 /// Runs Cohere Transcribe 2 Nano through CrispASR, inside the app.
 ///
@@ -67,8 +68,9 @@ final class Engine {
     private var idleUnload: DispatchWorkItem?
     private let idleSeconds: Double = 15 * 60
 
-    /// Whether the model is in memory now. Read on the engine queue.
-    private(set) var isLoaded = false
+    /// Whether the model is in memory now. Safe to read from any thread.
+    var isLoaded: Bool { loaded.value }
+    private let loaded = LockedFlag()
 
     private func library() throws -> API {
         if let api = api { return api }
@@ -109,6 +111,7 @@ final class Engine {
         guard ModelStore.shared.hasModel else { throw EngineError.modelMissing }
         let api = try library()
         unloadNow()
+        ModelHost.shared.makeRoom(for: self)
         let start = Date()
         api.setGPU("metal")
         // Metal does the heavy work; a few CPU threads cover the rest.
@@ -117,7 +120,7 @@ final class Engine {
         _ = api.setWordTimestamps(s, 0) // not needed, and about 15% faster without
         session = s
         loadedPath = path
-        isLoaded = true
+        loaded.value = true
         return Int(Date().timeIntervalSince(start) * 1000)
     }
 
@@ -126,6 +129,7 @@ final class Engine {
         cancelIdleUnload()
         defer { scheduleIdleUnload() }
         let loadMs = try loadIfNeeded()
+        ModelHost.shared.used(self)
         guard let api = api, let s = session else { throw EngineError.openFailed }
         _ = api.setMode(s, clean ? "clean" : "verbatim")
         let hw = hotwords.map { $0.replacingOccurrences(of: ",", with: " ") }.joined(separator: ",")
@@ -173,7 +177,7 @@ final class Engine {
         if let s = session { api?.close(s) }
         session = nil
         loadedPath = nil
-        isLoaded = false
+        loaded.value = false
     }
 
     private func cancelIdleUnload() {
@@ -187,4 +191,11 @@ final class Engine {
         idleUnload = item
         queue.asyncAfter(deadline: .now() + idleSeconds, execute: item)
     }
+}
+
+extension Engine: HostedModel {
+    var hostName: String { "speech" }
+    var residentBytes: Int64 { ModelStore.shared.fileSize }
+    var isLoadedNow: Bool { isLoaded }
+    func unloadSoon() { unload() }
 }

@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: imports
+- [[Pill · swift]]: imports

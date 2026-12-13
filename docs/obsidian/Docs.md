@@ -8,5 +8,6 @@ Back to [[Start here]].
 - [[CLAUDE · md]]
 - [[README · md (root)]]
 - [[build·gradle · kts (root)]]
+- [[ARCHITECTURE · md]]
 - [[mac-reuse · md]]
 - [[settings·gradle · kts]]
