@@ -127,9 +127,14 @@ struct FlowLayout: Layout {
     private func rows(_ maxW: CGFloat, _ subviews: Subviews) -> [Row] {
         var rows = [Row()]
         for (i, s) in subviews.enumerated() {
-            // Proposing the width lets long text wrap inside it.
-            var size = s.sizeThatFits(ProposedViewSize(width: maxW, height: nil))
-            size.width = min(size.width, maxW)
+            // Each item takes its natural size; only one wider than the row is
+            // asked to wrap inside it. (Proposing the row width to every item
+            // makes text report odd sizes when SwiftUI probes with a width of 0.)
+            var size = s.sizeThatFits(.unspecified)
+            if size.width > maxW {
+                size = s.sizeThatFits(ProposedViewSize(width: maxW, height: nil))
+                size.width = min(size.width, maxW)
+            }
             let x = rows[rows.count - 1].width
             if !rows[rows.count - 1].items.isEmpty && x + spacing + size.width > maxW {
                 rows.append(Row())
@@ -144,7 +149,11 @@ struct FlowLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxW = proposal.width.map { $0.isFinite ? $0 : .greatestFiniteMagnitude } ?? .greatestFiniteMagnitude
+        // SwiftUI asks for the smallest and the ideal size by proposing a width of
+        // 0 or none. Answer both with one row, so a parent never thinks this needs
+        // a column of one-word rows and pushes the rest of the page off screen.
+        let maxW: CGFloat
+        if let w = proposal.width, w.isFinite, w > 0 { maxW = w } else { maxW = .greatestFiniteMagnitude }
         let rs = rows(maxW, subviews)
         let h = rs.reduce(0) { $0 + $1.height } + lineSpacing * CGFloat(max(0, rs.count - 1))
         let w = rs.map(\.width).max() ?? 0
