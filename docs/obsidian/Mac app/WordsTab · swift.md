@@ -8,10 +8,19 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Components · swift]]: calls ×3
-- [[Design · swift]]: calls ×2, implements
-- [[AppDelegate · swift]]: imports ×2
+- [[Components · swift]]: calls ×3, imported by
+- [[Design · swift]]: calls ×2, implements, imported by
+- [[MainView · swift]]: called by, imported by ×2
+- [[AppDelegate · swift]]: imported by ×2
+- [[DictateTab · swift]]: imported by ×2
+- [[HistoryTab · swift]]: imported by ×2
+- [[SettingsTab · swift]]: imported by ×2
+- [[SetupCard · swift]]: imported by ×2
+- [[SnippetsTab · swift]]: imported by ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Dictator · swift]]: imports
-- [[MainView · swift]]: called by
+- [[Audio · swift]]: imported by
+- [[Pill · swift]]: imported by
+- [[Screens · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

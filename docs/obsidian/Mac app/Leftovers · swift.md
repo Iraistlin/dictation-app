@@ -9,5 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by ×2
-- [[Dictator · swift]]: imports ×2
 - [[Mover · swift]]: uses
+- [[main · swift]]: imports
+- [[YourWordsTests · swift]]: imports

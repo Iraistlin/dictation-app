@@ -14,10 +14,9 @@ Part of [[Mac app]].
 - [[Pill · swift]]: called by, implemented by ×5
 - [[SettingsTab · swift]]: called by ×2, implemented by ×2
 - [[SetupCard · swift]]: called by ×2, implemented by ×2
+- [[WordsTab · swift]]: called by ×2, implemented by, imports
 - [[Components · swift]]: implemented by ×3
 - [[SnippetsTab · swift]]: called by ×2, implemented by
-- [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[AppDelegate · swift]]: imports
-- [[Dictator · swift]]: imports
 - [[Screens · swift]]: called by
+- [[main · swift]]: imports

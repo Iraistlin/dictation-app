@@ -8,43 +8,22 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Pill · swift]]: calls ×6, imported by, uses ×3
+- [[Pill · swift]]: calls ×6, uses ×3
 - [[Audio · swift]]: calls ×6
-- [[Engine · swift]]: calls ×3, imported by, uses ×2
-- [[AppDelegate · swift]]: called by ×3, imported by, used by
-- [[Hotkey · swift]]: calls ×3, imported by
-- [[LLM · swift]]: calls ×3, imported by
-- [[DictateTab · swift]]: called by, imported by, used by
-- [[History · swift]]: calls ×2, imported by
-- [[Inserter · swift]]: calls ×2, imported by
+- [[Engine · swift]]: calls ×3, uses ×2
+- [[AppDelegate · swift]]: called by ×3, used by
+- [[Hotkey · swift]]: calls ×3
+- [[LLM · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×3
-- [[Leftovers · swift]]: imported by ×2
-- [[MainView · swift]]: imported by, used by
-- [[Screens · swift]]: imported by, used by
-- [[Settings · swift]]: imported by ×2
+- [[DictateTab · swift]]: called by, used by
+- [[History · swift]]: calls ×2
+- [[Inserter · swift]]: calls ×2
+- [[Snippets · swift]]: calls ×2
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
-- [[Design · swift]]: imported by
-- [[HistoryTab · swift]]: imported by
-- [[LLMCheck · swift]]: imported by
+- [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
-- [[Mover · swift]]: imported by
-- [[OtherCopies · swift]]: imported by
-- [[SelfCheck · swift]]: imported by
-- [[SettingsTab · swift]]: imported by
-- [[SetupCard · swift]]: imported by
-- [[SnippetsTab · swift]]: imported by
-- [[WordsTab · swift]]: imported by
-- [[main · swift]]: imported by
+- [[Screens · swift]]: used by
+- [[main · swift]]: imports
 - [[LiveText · swift]]: calls
-- [[Snippets · swift]]: calls
-- [[CleanupGuardTests · swift]]: imported by
-- [[DictationFormatterTests · swift]]: imported by
-- [[HistoryToolsTests · swift]]: imported by
-- [[LiveTextTests · swift]]: imported by
-- [[ModelHostTests · swift]]: imported by
-- [[RewriteCheckTests · swift]]: imported by
-- [[SnippetsTests · swift]]: imported by
-- [[StrayFilesTests · swift]]: imported by
-- [[VoiceEditTests · swift]]: imported by
-- [[YourWordsTests · swift]]: imported by
+- [[YourWordsTests · swift]]: imports

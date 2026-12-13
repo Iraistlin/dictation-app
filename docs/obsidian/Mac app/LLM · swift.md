@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[DictateTab · swift]]: called by, used by ×3
-- [[Dictator · swift]]: called by ×3, imports
+- [[Dictator · swift]]: called by ×3
 - [[LLMCheck · swift]]: called by ×2, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
@@ -18,3 +18,4 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by
 - [[CleanupGuard · swift]]: calls
 - [[YourWords · swift]]: imports
+- [[YourWordsTests · swift]]: imports
