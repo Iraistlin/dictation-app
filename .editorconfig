@@ -1,0 +1,4 @@
+# Kotlin style for ktlint (run by .github/workflows/checks.yml).
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+max_line_length = 140

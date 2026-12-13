@@ -1,0 +1,105 @@
+name: Checks
+
+# Lint, format and tests for both apps and the training tools, on every push to
+# any branch and on pull requests. Quick next to the full builds (build.yml,
+# mac.yml), which still run the device checks and make the test builds.
+#
+# Kotlin (ktlint) and Swift (SwiftLint) lint against a baseline: problems that
+# were already there are listed in the baseline file and don't fail the check,
+# new ones do. When a baseline file is missing, the job writes one, uploads it
+# as an artifact to commit, and passes.
+
+on:
+  push:
+    paths-ignore: ["graphify-out/**", "docs/obsidian/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUFF_VERSION: "0.16.9"
+  KTLINT_VERSION: "1.5.0"
+  KTLINT_SHA256: a16be01dcc480aab2f55f444b620142152f66e31564b3b9376506d624c28a2ad
+
+jobs:
+  python:
+    name: Python tools (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "ruff==${RUFF_VERSION}"
+      - name: Lint
+        run: ruff check tools llm-cli
+      - name: Format
+        run: ruff format --check tools llm-cli
+      - name: Every script compiles
+        run: python -m compileall -q tools llm-cli
+
+  kotlin:
+    name: Phone and shared rules (ktlint, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Get ktlint
+        run: |
+          curl -sSL -o ktlint "https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint"
+          echo "${KTLINT_SHA256}  ktlint" | sha256sum -c -
+          chmod +x ktlint
+      - name: Lint
+        run: |
+          FILES=("app/src/**/*.kt" "textcore/src/**/*.kt" "**/*.gradle.kts")
+          if [ -f ktlint-baseline.xml ]; then
+            ./ktlint --relative --baseline=ktlint-baseline.xml "${FILES[@]}"
+          else
+            ./ktlint --relative --baseline=ktlint-baseline.xml "${FILES[@]}" || true
+            echo "::warning::No ktlint baseline yet; wrote one (artifact ktlint-baseline). Commit it to make this check strict."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('ktlint-baseline.xml') != ''
+        with:
+          name: ktlint-baseline
+          path: ktlint-baseline.xml
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Shared rules tests (same cases as the Mac)
+        run: gradle --no-daemon :textcore:test
+
+  swift:
+    name: Mac and shared rules (SwiftLint, tests)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get SwiftLint
+        run: command -v swiftlint || brew install swiftlint
+      - name: Lint
+        run: |
+          if [ -f .swiftlint-baseline.json ]; then
+            swiftlint lint --quiet --baseline .swiftlint-baseline.json
+          else
+            swiftlint lint --quiet --write-baseline .swiftlint-baseline.json || true
+            echo "::warning::No SwiftLint baseline yet; wrote one (artifact swiftlint-baseline). Commit it to make this check strict."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('.swiftlint-baseline.json') != ''
+        with:
+          name: swiftlint-baseline
+          path: .swiftlint-baseline.json
+      - name: Shared rules tests (same cases as the phone)
+        run: swift test --package-path mac

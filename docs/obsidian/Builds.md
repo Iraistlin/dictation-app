@@ -6,6 +6,7 @@ Back to [[Start here]].
 
 - [[copilot-instructions · md]]
 - [[build · yml]]
+- [[checks · yml]]
 - [[graph · yml]]
 - [[mac · yml]]
 - [[publish-text-model · yml]]
