@@ -1,4 +1,4 @@
-name: Write extra Long examples
+name: Write extra rewrite examples
 
 # Writes extra summary and key point examples with Qwen3 4B Instruct 2507 (the
 # two the model learns worst) while a round trains. The training workflow adds
@@ -24,7 +24,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - {shard: 1, tasks: "short,summary"}
+          - {shard: 2, tasks: "rephrase,formal"}
+          - {shard: 3, tasks: "friendly,casual"}
+          - {shard: 4, tasks: "short,summary"}
     name: teacher ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v4
@@ -37,9 +41,9 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-qwen3-4b-instruct-2507-4bit
       - name: Write rewrite examples
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-long-${{ matrix.shard }}.jsonl" --notes 300 --tasks long --minutes 85 --batch 8 --seed ${{ matrix.shard }}9 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-extra-${{ matrix.shard }}.jsonl" --notes 300 --tasks ${{ matrix.tasks }} --minutes 85 --batch 8 --seed ${{ matrix.shard }}7 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: extra-shard-${{ matrix.shard }}
-          path: rewrites-long-${{ matrix.shard }}.jsonl
+          path: rewrites-extra-${{ matrix.shard }}.jsonl
