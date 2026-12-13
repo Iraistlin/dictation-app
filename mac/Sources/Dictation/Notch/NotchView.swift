@@ -62,9 +62,10 @@ private struct ClosedNotch: View {
         VStack(spacing: 0) {
             if model.showsEars {
                 HStack(spacing: 0) {
-                    leftEar.frame(width: NotchModel.ear, alignment: .center)
+                    // Both ears hold their content against the outer edge, so every state starts in the same place.
+                    leftEar.padding(.leading, 14).frame(width: NotchModel.ear, alignment: .leading)
                     Color.clear.frame(width: n.width)
-                    rightEar.frame(width: NotchModel.ear, alignment: .center)
+                    rightEar.padding(.trailing, 14).frame(width: NotchModel.ear, alignment: .trailing)
                 }
                 .frame(height: n.height)
                 .transition(.opacity)
@@ -200,7 +201,7 @@ private struct OpenNotch: View {
                     HStack(spacing: 12) { ClockLabel(); BatteryLabel() }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .frame(height: max(n.height, 30))
 
             Group {
@@ -226,7 +227,7 @@ private struct OpenNotch: View {
                         Image(systemName: t.icon).font(.system(size: 12, weight: .semibold))
                         if on { Text(t.rawValue).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize() }
                     }
-                    .padding(.horizontal, on ? 10 : 8)
+                    .padding(.horizontal, 10)
                     .frame(height: 24)
                     .foregroundColor(on ? .white : NotchStyle.secondary)
                     .background {

@@ -278,7 +278,7 @@ final class MenuReader: ObservableObject {
         var v: CFTypeRef?
         guard AXUIElementCopyAttributeValue(el, attr as CFString, &v) == .success, let v = v,
               CFGetTypeID(v) == AXUIElementGetTypeID() else { return nil }
-        return (v as! AXUIElement)
+        return unsafeBitCast(v, to: AXUIElement.self)
     }
 
     // MARK: Preview (pictures of the app)

@@ -8,13 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Design · swift]]: implements ×3, imports
 - [[NotchView · swift]]: called by ×2, calls ×2
-- [[Design · swift]]: implements ×3
 - [[NotchSettings · swift]]: calls ×2, uses
-- [[WordsTab · swift]]: calls, imports
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls
+- [[Inserter · swift]]: imports
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: calls

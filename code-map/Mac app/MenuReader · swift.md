@@ -8,8 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[MenusTab · swift]]: called by ×2, used by ×6
+- [[MenusTab · swift]]: called by ×2, used by ×7
 - [[NotchModel · swift]]: called by ×4, used by ×3
+- [[Inserter · swift]]: imports ×2
 - [[History · swift]]: calls
-- [[Inserter · swift]]: imported by
-- [[main · swift]]: imports

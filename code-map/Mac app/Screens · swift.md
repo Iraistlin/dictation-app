@@ -8,13 +8,12 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Design · swift]]: calls, imports
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
-- [[Design · swift]]: calls
+- [[Inserter · swift]]: imports
 - [[MainView · swift]]: calls
 - [[NotchGeometry · swift]]: calls
 - [[NotchView · swift]]: calls
 - [[Pill · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[main · swift]]: imports
 - [[StrayFiles · swift]]: calls

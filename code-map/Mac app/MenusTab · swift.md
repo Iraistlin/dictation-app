@@ -8,10 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[MenuReader · swift]]: calls ×2, uses ×6
+- [[MenuReader · swift]]: calls ×2, uses ×7
+- [[Design · swift]]: implements ×2, imports, uses
 - [[NotchModel · swift]]: calls ×3, uses
-- [[Design · swift]]: implements ×2, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[main · swift]]: imports
+- [[Inserter · swift]]: imports

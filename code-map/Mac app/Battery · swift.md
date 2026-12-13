@@ -8,5 +8,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[ModelStore · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[YourWords · swift]]: imports

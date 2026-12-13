@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchTabs · swift]]: called by ×2, used by
+- [[AppDelegate · swift]]: imports
+- [[Inserter · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[Settings · swift]]: imports
-- [[main · swift]]: imports

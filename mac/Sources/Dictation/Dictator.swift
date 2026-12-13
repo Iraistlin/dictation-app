@@ -145,7 +145,8 @@ final class Dictator: ObservableObject {
 
     private func begin(handsFree: Bool) {
         guard ModelStore.shared.hasModel else {
-            pill.show(.message(NotchSettings.shared.useNotch ? "Download the speech model first, on the Dictation tab" : "Download the speech model first, in the Dictation window", isError: true), autoHideAfter: 4)
+            let place = NotchSettings.shared.useNotch ? "on the Dictation tab" : "in the Dictation window"
+            pill.show(.message("Download the speech model first, \(place)", isError: true), autoHideAfter: 4)
             (NSApp.delegate as? AppDelegate)?.showMainWindow()
             return
         }

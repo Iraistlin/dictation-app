@@ -77,15 +77,17 @@ struct MenusTab: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 10)
                 }
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 1) {
                         ForEach(level.items) { item in
                             if item.isSeparator {
-                                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1).padding(.vertical, 4).padding(.horizontal, 8)
+                                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1).padding(.vertical, 4).padding(.horizontal, 10)
                             } else {
-                                MenuRow(item: item, showPath: false) { model.press(item) }
+                                MenuRow(item: item, showPath: false, checkColumn: level.items.contains(where: \.checked)) {
+                                    model.press(item)
+                                }
                             }
                         }
                     }
@@ -106,7 +108,7 @@ struct MenusTab: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 1) {
                     ForEach(menus.results) { item in
-                        MenuRow(item: item, showPath: true) { model.press(item) }
+                        MenuRow(item: item, showPath: true, checkColumn: menus.results.contains(where: \.checked)) { model.press(item) }
                     }
                 }
             }
@@ -131,16 +133,21 @@ struct MenusTab: View {
 private struct MenuRow: View {
     let item: MenuItem
     let showPath: Bool
+    /// Room for a check mark, only in a list where something is checked,
+    /// so titles line up with the menu chips above.
+    var checkColumn = false
     let action: () -> Void
     @State private var over = false
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 10, weight: .bold))
-                    .opacity(item.checked ? 1 : 0)
-                    .frame(width: 12)
+                if checkColumn {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 10, weight: .bold))
+                        .opacity(item.checked ? 1 : 0)
+                        .frame(width: 12)
+                }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.title)
                         .font(.system(size: 13, weight: .medium))
@@ -162,7 +169,7 @@ private struct MenuRow: View {
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundColor(NotchStyle.secondary)
                 }
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 10)
             .frame(height: showPath ? 38 : 28)
             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(over && item.enabled ? NotchStyle.rowHover : .clear))
             .opacity(item.enabled ? 1 : 0.45)

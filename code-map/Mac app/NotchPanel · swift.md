@@ -9,10 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchModel · swift]]: calls ×6, uses ×2
+- [[AppDelegate · swift]]: called by, imports, used by ×2
 - [[NotchGeometry · swift]]: calls ×4
-- [[AppDelegate · swift]]: called by, used by ×2
+- [[Design · swift]]: imports
 - [[Dictator · swift]]: uses
+- [[Inserter · swift]]: imports
 - [[NotchView · swift]]: calls
-- [[Settings · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[main · swift]]: imports

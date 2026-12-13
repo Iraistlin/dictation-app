@@ -9,14 +9,13 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Pill · swift]]: calls ×6, uses ×3
-- [[Design · swift]]: calls, implements ×6
+- [[Design · swift]]: calls, implements ×6, imports
 - [[NotchModel · swift]]: calls ×2, uses ×4
 - [[NotchTabs · swift]]: called by ×2, calls ×2
 - [[MenusTab · swift]]: called by, calls
+- [[Inserter · swift]]: imports
 - [[Battery · swift]]: calls
 - [[NotchGeometry · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: uses
 - [[Screens · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[main · swift]]: imports

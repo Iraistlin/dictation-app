@@ -8,17 +8,16 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Design · swift]]: calls ×3, implements ×2, uses
+- [[Design · swift]]: calls ×3, implements ×2, imports, uses
 - [[LLM · swift]]: calls, uses ×3
 - [[Components · swift]]: calls ×3
+- [[Dictator · swift]]: calls, imports, uses
 - [[Settings · swift]]: calls ×2, uses
-- [[Dictator · swift]]: calls, uses
 - [[Pill · swift]]: calls ×2
-- [[WordsTab · swift]]: imports ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[RewriteCheck · swift]]: calls
-- [[YourWordsTests · swift]]: imports
