@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[HistoryStats · swift]]: calls ×4, uses ×3
 - [[Dictator · swift]]: imports
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

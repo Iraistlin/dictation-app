@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[RewriteCheck · swift]]: calls ×5
 - [[Dictator · swift]]: imports
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

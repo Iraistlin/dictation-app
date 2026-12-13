@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×5, imports
 - [[SettingsTab · swift]]: called by ×6
 - [[AppDelegate · swift]]: called by ×3, imports
-- [[ModelStore · swift]]: imports
+- [[StrayFiles · swift]]: imports

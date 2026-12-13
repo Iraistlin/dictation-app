@@ -10,5 +10,6 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: imports, uses
 - [[History · swift]]: calls ×2
-- [[Pill · swift]]: calls, imports
+- [[AppDelegate · swift]]: imports
 - [[MainView · swift]]: calls
+- [[Pill · swift]]: calls

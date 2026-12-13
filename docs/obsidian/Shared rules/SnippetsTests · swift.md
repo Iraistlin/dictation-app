@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[Snippets · swift]]: calls ×5, uses
 - [[Dictator · swift]]: imports
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

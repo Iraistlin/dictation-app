@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: imports
 - [[LLM · swift]]: calls
-- [[ModelStore · swift]]: imports
 - [[DictationFormatter · swift]]: calls
+- [[StrayFiles · swift]]: imports

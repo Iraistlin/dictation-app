@@ -18,6 +18,7 @@ Part of [[Mac app]].
 - [[History · swift]]: calls ×2, imported by
 - [[Inserter · swift]]: calls ×2, imported by
 - [[DictationFormatter · swift]]: calls ×3
+- [[Leftovers · swift]]: imported by ×2
 - [[MainView · swift]]: imported by, used by
 - [[Screens · swift]]: imported by, used by
 - [[Settings · swift]]: imported by ×2
@@ -42,5 +43,6 @@ Part of [[Mac app]].
 - [[ModelHostTests · swift]]: imported by
 - [[RewriteCheckTests · swift]]: imported by
 - [[SnippetsTests · swift]]: imported by
+- [[StrayFilesTests · swift]]: imported by
 - [[VoiceEditTests · swift]]: imported by
 - [[YourWordsTests · swift]]: imported by

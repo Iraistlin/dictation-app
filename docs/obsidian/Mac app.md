@@ -18,6 +18,7 @@ Back to [[Start here]].
 - [[Inserter · swift]]
 - [[LLM · swift]]
 - [[LLMCheck · swift]]
+- [[Leftovers · swift]]
 - [[MainView · swift]]
 - [[ModelStore · swift]]
 - [[Mover · swift]]

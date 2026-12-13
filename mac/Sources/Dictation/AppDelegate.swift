@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Mover.offerIfNeeded() { return } // reopening from Applications
         ModelStore.shared.removeLeftovers()
         ModelStore.text.removeLeftovers()
+        Leftovers.offerOncePerBuild()
         MicWatcher.start()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         setIcon(recording: false)

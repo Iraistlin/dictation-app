@@ -11,4 +11,4 @@ Part of [[Shared rules]].
 - [[DictationFormatter · swift]]: calls ×2
 - [[Dictator · swift]]: imports
 - [[MainView · swift]]: calls
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

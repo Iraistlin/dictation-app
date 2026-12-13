@@ -12,4 +12,4 @@ Part of [[Shared rules]].
 - [[DictationFormatter · swift]]: calls ×2
 - [[Dictator · swift]]: imports
 - [[ModelHost · swift]]: called by
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

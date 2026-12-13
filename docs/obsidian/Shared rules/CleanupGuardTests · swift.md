@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[CleanupGuard · swift]]: calls ×3
 - [[Dictator · swift]]: imports
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

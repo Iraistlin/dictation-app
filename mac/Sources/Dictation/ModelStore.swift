@@ -58,6 +58,8 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
 
     var hasModel: Bool { fileSize > 100_000_000 }
 
+    var isDownloading: Bool { task != nil }
+
     var modelSizeText: String { ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file) }
 
     var progress: Double? {

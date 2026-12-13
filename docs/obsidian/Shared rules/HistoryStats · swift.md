@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[HistoryToolsTests · swift]]: called by ×4, used by ×3
 - [[History · swift]]: called by ×2, used by
-- [[ModelStore · swift]]: imports
+- [[StrayFiles · swift]]: imports

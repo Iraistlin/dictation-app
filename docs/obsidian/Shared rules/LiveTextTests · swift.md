@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[Dictator · swift]]: imports
 - [[LiveText · swift]]: calls
-- [[ModelHostTests · swift]]: imports
+- [[StrayFilesTests · swift]]: imports
