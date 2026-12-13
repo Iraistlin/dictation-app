@@ -18,6 +18,10 @@ concurrency:
 env:
   # CrispASR (MIT) runs Cohere Transcribe 2 Nano. Pinned so builds repeat.
   CRISPASR_SHA: 54f973f9df62128a8363cc9e386e20f76be90320
+  # llama.cpp (MIT) runs the trained text model. Same tag as the Mac app.
+  LLAMA_TAG: b13190
+  # The text model the helper is checked with (same file the app downloads).
+  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r7/dictation-text-q4_k_m.gguf
   ENGINE_FLAGS: >-
     -DANDROID_ABI=arm64-v8a
     -DANDROID_PLATFORM=android-30
@@ -79,30 +83,45 @@ jobs:
           mkdir -p engine
           "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o engine/libcrispasr.so "$BIN"
 
-      - name: Check speech engine
+      - name: Cache text model helper
+        id: helper-cache
+        uses: actions/cache@v4
+        with:
+          path: engine/libdictllm.so
+          key: dictllm-${{ env.LLAMA_TAG }}-${{ hashFiles('llm-cli/**', 'mac/llm/**') }}
+
+      - name: Build text model helper for arm64
+        if: steps.helper-cache.outputs.cache-hit != 'true'
+        run: |
+          set -eux
+          git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp llama.cpp
+          bash llm-cli/build-android.sh llama.cpp "$ANDROID_NDK_LATEST_HOME" engine/libdictllm.so
+
+      - name: Check both programs
         shell: bash
         run: |
           set -euo pipefail
           NDK="$ANDROID_NDK_LATEST_HOME"
-          ls -la engine/libcrispasr.so
-          file engine/libcrispasr.so || true
-          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d engine/libcrispasr.so > dynamic.txt
-          grep NEEDED dynamic.txt > needed.txt || true
-          echo "Libraries it needs:"
-          cat needed.txt
-          # The engine always needs libc, so an empty list means the check broke.
-          if ! grep -q '\[libc\.so\]' needed.txt; then
-            echo "::error::Couldn't read the engine's library list"
-            exit 1
-          fi
-          # Android only provides these system libraries to apps. Anything else
-          # (libomp.so, libc++_shared.so) would stop the engine from starting.
-          if grep -v -E '\[(libc|libm|libdl|liblog|libandroid)\.so\]' needed.txt; then
-            echo "::error::The engine needs a library that phones don't have"
-            exit 1
-          fi
           mkdir -p app/src/main/jniLibs/arm64-v8a
-          cp engine/libcrispasr.so app/src/main/jniLibs/arm64-v8a/libcrispasr.so
+          for f in libcrispasr.so libdictllm.so; do
+            ls -la "engine/$f"
+            "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "engine/$f" > dynamic.txt
+            grep NEEDED dynamic.txt > needed.txt || true
+            echo "Libraries $f needs:"
+            cat needed.txt
+            # Each program always needs libc, so an empty list means the check broke.
+            if ! grep -q '\[libc\.so\]' needed.txt; then
+              echo "::error::Couldn't read the library list of $f"
+              exit 1
+            fi
+            # Android only provides these system libraries to apps. Anything else
+            # (libomp.so, libc++_shared.so) would stop the program from starting.
+            if grep -v -E '\[(libc|libm|libdl|liblog|libandroid)\.so\]' needed.txt; then
+              echo "::error::$f needs a library that phones don't have"
+              exit 1
+            fi
+            cp "engine/$f" "app/src/main/jniLibs/arm64-v8a/$f"
+          done
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -135,10 +154,50 @@ jobs:
           name: dictation-${{ github.run_number }}
           path: out/*.apk
 
+  text-helper:
+    # Runs the text model helper (built for this computer) with the real model,
+    # the same way the app talks to it, so a broken helper never ships.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache llama.cpp build
+        id: host-cache
+        uses: actions/cache@v4
+        with:
+          path: host-llama
+          key: host-llama-${{ env.LLAMA_TAG }}
+
+      - name: Build llama.cpp for this computer
+        if: steps.host-cache.outputs.cache-hit != 'true'
+        run: |
+          set -eux
+          git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp llama.cpp
+          cmake -S llama.cpp -B host-llama -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF \
+            -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_CURL=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF
+          cmake --build host-llama --target llama -j"$(nproc)"
+          mkdir -p host-llama/include
+          cp llama.cpp/include/*.h llama.cpp/ggml/include/*.h host-llama/include/
+
+      - name: Build the helper
+        run: |
+          set -eux
+          LIBS=$(find host-llama \( -name 'libllama.a' -o -name 'libggml*.a' \) | sort)
+          cc -O2 -std=gnu11 -c -I host-llama/include -I mac/llm llm-cli/dictllm_cli.c -o dictllm_cli.o
+          c++ -o dictllm dictllm_cli.o -Wl,--start-group $LIBS -Wl,--end-group -lpthread -lm -ldl
+
+      - name: Download the text model
+        run: curl -fsSL --retry 3 -o model.gguf "$TEXT_MODEL_URL" && ls -la model.gguf
+
+      - name: Check the helper
+        run: python3 llm-cli/test_helper.py ./dictllm model.gguf
+
   publish:
     # Only this job can write to the repo, and it never runs for pull requests.
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, text-helper]
     runs-on: ubuntu-latest
     permissions:
       contents: write

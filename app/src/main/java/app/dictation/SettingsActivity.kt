@@ -23,6 +23,7 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
     private val testFile by lazy { File(cacheDir, "mic-test.wav") }
     private var player: MediaPlayer? = null
     private var testing = false
+    private lateinit var textModel: TextModel
 
     private val tick = object : Runnable {
         override fun run() {
@@ -37,6 +38,7 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         recorder = Recorder(this)
+        textModel = TextModel(this)
         val mics = runCatching { Mics.available(this) }.getOrDefault(emptyList())
         screen = SettingsScreen(this, prefs, mics) { finish() }
         screen.testActions = this
@@ -48,6 +50,73 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
         }
         val last = File(filesDir, "last-run.txt")
         if (last.exists()) screen.details.text = last.readText().trim()
+        refreshTextModel()
+    }
+
+    // ---------- text model ----------
+
+    private fun refreshTextModel() {
+        val s = screen
+        when {
+            TextModel.downloading -> {
+                val (done, total) = TextModel.progress
+                showTextProgress(done, total)
+                s.textModelButton.visibility = android.view.View.GONE
+            }
+            !textModel.hasBinary() -> {
+                s.textModelStatus.text = "The text model's engine is missing from this build."
+                s.textModelBar.visibility = android.view.View.GONE
+                s.textModelButton.visibility = android.view.View.GONE
+            }
+            textModel.hasModel() -> {
+                s.textModelStatus.text = "Ready · %d MB on this phone. Rewrites show under your text.".format(textModel.file.length() / 1_000_000)
+                s.textModelBar.visibility = android.view.View.GONE
+                s.textModelButton.text = "Delete"
+                s.textModelButton.visibility = android.view.View.VISIBLE
+            }
+            else -> {
+                val part = File(textModel.file.path + ".part")
+                s.textModelStatus.text = if (part.exists()) "Partly downloaded (%d MB). Tap to pick up where it left off.".format(part.length() / 1_000_000)
+                    else "Not downloaded. Speech still works without it."
+                s.textModelBar.visibility = android.view.View.GONE
+                s.textModelButton.text = if (part.exists()) "Resume download" else "Download"
+                s.textModelButton.visibility = android.view.View.VISIBLE
+            }
+        }
+    }
+
+    private fun showTextProgress(done: Long, total: Long) {
+        val t = if (total > 0) total else TextModel.APPROX_BYTES
+        screen.textModelStatus.text = "Downloading · %d of %d MB".format(done / 1_000_000, t / 1_000_000)
+        screen.textModelBar.visibility = android.view.View.VISIBLE
+        screen.textModelBar.progress = (done * 1000 / t).toInt()
+    }
+
+    override fun onTextModel() {
+        if (TextModel.downloading) return
+        if (textModel.hasModel()) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Delete the text model?")
+                .setMessage("Smart cleanup and rewrites turn off until you download it again.")
+                .setPositiveButton("Delete") { _, _ ->
+                    textModel.delete()
+                    refreshTextModel()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+            return
+        }
+        screen.textModelButton.visibility = android.view.View.GONE
+        showTextProgress(0, TextModel.APPROX_BYTES)
+        Thread {
+            val r = runCatching { textModel.download { d, t -> main.post { showTextProgress(d, t) } } }
+            main.post {
+                refreshTextModel()
+                r.exceptionOrNull()?.let {
+                    screen.textModelStatus.text = "The download stopped (${it.message}). Tap to pick up where it left off."
+                }
+            }
+        }.start()
     }
 
     override fun onTestToggle() {

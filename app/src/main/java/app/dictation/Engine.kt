@@ -2,10 +2,6 @@ package app.dictation
 
 import android.content.Context
 import java.io.File
-import java.io.FileOutputStream
-import java.io.RandomAccessFile
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.TimeUnit
 
 /**
@@ -31,7 +27,6 @@ class Engine(private val context: Context) {
     )
 
     val modelFile: File get() = File(context.filesDir, MODEL_NAME)
-    private val partFile: File get() = File(context.filesDir, "$MODEL_NAME.part")
     private val binary: File get() = File(context.applicationInfo.nativeLibraryDir, "libcrispasr.so")
 
     fun hasModel(): Boolean = modelFile.exists() && modelFile.length() > 100_000_000
@@ -39,61 +34,7 @@ class Engine(private val context: Context) {
     fun hasBinary(): Boolean = binary.exists()
 
     /** Downloads the model, resuming a partial download. Calls [progress] with (bytesDone, bytesTotal or -1). */
-    fun downloadModel(progress: (Long, Long) -> Unit) {
-        var url = URL(MODEL_URL)
-        var done = if (partFile.exists()) partFile.length() else 0L
-        var conn: HttpURLConnection
-        var redirects = 0
-        while (true) {
-            conn = url.openConnection() as HttpURLConnection
-            conn.instanceFollowRedirects = false
-            conn.connectTimeout = 20_000
-            conn.readTimeout = 60_000
-            conn.setRequestProperty("User-Agent", "dictation-app")
-            if (done > 0) conn.setRequestProperty("Range", "bytes=$done-")
-            val code = conn.responseCode
-            if (code in 300..399) {
-                val loc = conn.getHeaderField("Location") ?: throw IllegalStateException("Redirect without a location")
-                url = URL(url, loc)
-                conn.disconnect()
-                if (++redirects > 8) throw IllegalStateException("Too many redirects")
-                continue
-            }
-            if (code == 416) {
-                // Already complete.
-                conn.disconnect()
-                partFile.renameTo(modelFile)
-                return
-            }
-            if (code != 200 && code != 206) throw IllegalStateException("Download failed: HTTP $code")
-            if (code == 200) done = 0
-            break
-        }
-        val len = conn.contentLengthLong
-        val total = if (len > 0) done + len else -1L
-        conn.inputStream.use { input ->
-            RandomAccessFile(partFile, "rw").use { out ->
-                out.setLength(done)
-                out.seek(done)
-                val buf = ByteArray(1 shl 16)
-                var lastReport = 0L
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    done += n
-                    if (done - lastReport > 2_000_000) {
-                        lastReport = done
-                        progress(done, total)
-                    }
-                }
-            }
-        }
-        conn.disconnect()
-        if (total > 0 && done < total) throw IllegalStateException("Download stopped early")
-        if (!partFile.renameTo(modelFile)) throw IllegalStateException("Could not save the model")
-        progress(done, total)
-    }
+    fun downloadModel(progress: (Long, Long) -> Unit) = Download.file(MODEL_URL, modelFile, progress)
 
     /**
      * Transcribes a 16 kHz mono WAV file.

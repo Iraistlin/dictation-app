@@ -20,6 +20,7 @@ import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.widget.Toast
+import app.dictation.text.HistoryTools
 
 /** Past transcripts. Tap one to copy it, long-press to delete it. */
 class HistoryActivity : Activity() {
@@ -64,8 +65,10 @@ class HistoryActivity : Activity() {
     private fun render() {
         val p = page.p
         list.removeAllViews()
-        val q = search.text.toString().trim().lowercase()
-        val items = history.all().filter { q.isEmpty() || it.text.lowercase().contains(q) }
+        val q = search.text.toString().trim()
+        val all = history.all()
+        val items = all.filter { q.isEmpty() || HistoryTools.matches(HistoryTools.Item(it.time, it.text), q) }
+        if (q.isEmpty() && all.isNotEmpty()) list.addView(statsCard(all))
         if (items.isEmpty()) {
             list.addView(label(
                 if (q.isEmpty()) "Your transcripts will show up here. They stay on this phone." else "No matches.",
@@ -123,6 +126,29 @@ class HistoryActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(16), 0, 0)
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    /** Totals across your dictations, like the Mac app's History page. */
+    private fun statsCard(all: List<History.Entry>): LinearLayout {
+        val p = page.p
+        val st = HistoryTools.stats(all.map { HistoryTools.Item(it.time, it.text, it.seconds) })
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = rounded(p.surfaceContainer, dp(20).toFloat())
+            setPadding(dp(8), dp(14), dp(8), dp(14))
+        }
+        fun cell(value: String, name: String) {
+            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+            c.addView(label(value, Type.TITLE, p.onSurface).apply { gravity = Gravity.CENTER })
+            c.addView(label(name, Type.CAPTION, p.textFaint).apply { gravity = Gravity.CENTER })
+            card.addView(c, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+        cell("%,d".format(st.words), "words")
+        cell("%,d".format(st.wordsThisWeek), "this week")
+        if (st.wordsPerMinute > 0) cell("${st.wordsPerMinute}", "words a minute")
+        cell(if (st.streakDays == 1) "1 day" else "${st.streakDays} days", "streak")
+        card.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) }
+        return card
     }
 
     private fun copy(e: History.Entry) {

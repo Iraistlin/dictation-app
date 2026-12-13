@@ -15,6 +15,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.ScrollView
 import android.widget.Switch
@@ -101,6 +102,7 @@ class SettingsScreen(
         fun onTestToggle()
         fun onTestPlay()
         fun onCopyDetails()
+        fun onTextModel()
     }
 
     var testActions: TestActions? = null
@@ -110,6 +112,9 @@ class SettingsScreen(
     val testStatus: TextView
     val testButton: TextView
     val details: TextView
+    val textModelStatus: TextView
+    val textModelBar: ProgressBar
+    val textModelButton: TextView
 
     init {
         val c = context
@@ -181,7 +186,28 @@ class SettingsScreen(
         val clean = page.card()
         clean.addView(switchRow(c, "Voice commands", "\"New line\", \"new paragraph\", \"period\", \"scratch that\"", "voice", true))
         clean.addView(switchRow(c, "Clean mode", "Drops ums, ahs and repeated words", "clean", true))
+        clean.addView(switchRow(c, "Smart cleanup", "The text model takes out fillers like \"um\" and filler \"like\" and fixes punctuation, and never changes your words", "smart", true))
         clean.addView(switchRow(c, "Copy automatically", "Each transcript goes to the clipboard", "autocopy", true))
+
+        page.section("Text model")
+        val tm = page.card(dividers = false)
+        tm.setPadding(c.dp(16), c.dp(16), c.dp(16), c.dp(16))
+        tm.addView(page.rowText("Smart cleanup and rewrites",
+            "A small model trained for this app. It runs on the phone, about 690 MB to download, and only uses memory while you use it."))
+        textModelStatus = TextView(c).apply {
+            textSize = 13f
+            setTextColor(p.textMuted)
+            setPadding(0, c.dp(10), 0, 0)
+        }
+        tm.addView(textModelStatus)
+        textModelBar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            progressTintList = ColorStateList.valueOf(p.primary)
+            visibility = View.GONE
+        }
+        tm.addView(textModelBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = c.dp(8) })
+        textModelButton = c.pill(p, "Download", kind = ButtonKind.TONAL) { testActions?.onTextModel() }
+        tm.addView(textModelButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(10) })
 
         page.section("Your words")
         val wordsCard = page.card(dividers = false)
@@ -198,6 +224,29 @@ class SettingsScreen(
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun afterTextChanged(s: Editable?) {
                     prefs.edit().putString("words", s?.toString() ?: "").apply()
+                }
+            })
+        })
+
+        page.section("Snippets")
+        val snipCard = page.card(dividers = false)
+        snipCard.setPadding(c.dp(16), c.dp(8), c.dp(16), c.dp(8))
+        snipCard.addView(c.label("Say the cue on its own and the full text comes back. One per line, like: my address = 12 Main Street", Type.BODY_SMALL, p.onSurfaceVariant).apply {
+            setPadding(0, c.dp(8), 0, 0)
+        })
+        snipCard.addView(EditText(c).apply {
+            hint = "cue = text"
+            setHintTextColor(p.textFaint)
+            setTextColor(p.text)
+            backgroundTintList = ColorStateList.valueOf(p.divider)
+            setText(prefs.getString("snippets", ""))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 2
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    prefs.edit().putString("snippets", s?.toString() ?: "").apply()
                 }
             })
         })
