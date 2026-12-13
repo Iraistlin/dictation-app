@@ -9,5 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[HistoryToolsTests · swift]]: called by ×4, used by ×3
-- [[History · swift]]: called by ×2, used by
-- [[LLMCheck · swift]]: imports
+- [[History · swift]]: called by ×2, imports, used by

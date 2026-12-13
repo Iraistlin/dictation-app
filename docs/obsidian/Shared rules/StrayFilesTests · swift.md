@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFiles · swift]]: calls ×3
-- [[HistoryToolsTests · swift]]: imports ×2
+- [[Settings · swift]]: imports
+- [[HistoryToolsTests · swift]]: imports

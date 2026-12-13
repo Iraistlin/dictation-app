@@ -49,6 +49,34 @@ Where the code lives:
 36. **Be upfront about worries.** Say the download size before it starts, the time left while it runs, and that recordings stay on the device.
 37. **Specific numbers.** "481 MB", "about 2 min left", "12x real time", not "large" or "a while".
 
+## One component system, every state
+
+Both apps use the same small set of parts, each drawn the platform's way. When you add a screen, build it from these, and check each part in every state below.
+
+| Part | Phone | Mac |
+|---|---|---|
+| Record control | Big round button at the bottom (`RecordButton`), the largest thing on screen | Filled "Dictate here" button, the only filled button on the page; the pill when dictating into other apps |
+| Primary button | `pill(filled = true)` | `.borderedProminent` |
+| Secondary button | `pill` tonal, outlined or text | `.bordered` or `.borderless` |
+| Chip | `pill` in a `FlowRow` | `Token` in a `FlowLayout` |
+| Card | rounded surface a step lighter than the page | `Panel` |
+| Level meter | `LevelMeter` | pill `Waveform` |
+
+States to check in the screenshots for each change:
+
+- **Idle**: empty, with the tips and "You can say" words.
+- **Recording**: the record control turns red, the level meter moves.
+- **Processing**: the control shows it's working and can't be pressed twice.
+- **Error**: says what went wrong in words, with the fix as a button.
+- **Long transcript**: the text scrolls inside its card and the record control stays where it was (phone `4b-long-transcript`, Mac `6-long-narrow` at the narrowest window, where the action row drops to icons).
+
+38. **The record control dominates.** It's the biggest, highest-contrast control on the main screen. Nothing else is filled in the same color.
+39. **One grid and one margin per platform.** Phone text sits 24 dp in from the card edge; the Mac uses `DS.page` (28 pt) for every page. Every gap and padding is a multiple of 4 (icons keep their own sizes).
+40. **A soft palette.** Colors come from the system (Material You on the phone, the accent color on the Mac), with tints at low opacity for hover and selection. Red only for recording and danger.
+41. **Drop labels the context already makes clear.** If the tips under a title explain the page, the title needs no subtitle. Icons that everyone knows (copy, share, history, settings) still keep a tooltip or content description.
+42. **One-tap presets over settings.** When there's a real choice (like model size or language), offer it as two or three named chips with the usual one pre-selected, not a form. Today there's one speech model (Nano, English), so there's nothing to choose yet.
+43. **Borrow proven patterns.** Hold-to-talk with a floating pill (like Wispr Flow and macOS Dictation), a round record button at the thumb (like Voice Memos and Recorder), history grouped by day with search. Don't invent a new gesture where a known one works.
+
 ## How UI work is done
 
 See [dictation-flow.md](dictation-flow.md): start from how Zach actually dictates, sketch layout and navigation before visuals, then ship a test build for him to try and change it from his feedback before anything merges.

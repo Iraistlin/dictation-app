@@ -43,18 +43,26 @@ enum Screens {
             }
         }
 
+        // A long dictation in the narrowest window: the action row drops to icons
+        // and the text scrolls inside its panel.
+        SetupCard.hideForPreview = true
+        let long = Array(repeating: draft, count: 8).joined(separator: "\n\n")
+        if !shoot(MainView(page: .dictate, draft: long), dictator: dictator, dark: true, width: 760,
+                  to: out.appendingPathComponent("6-long-narrow-dark.png")) { failed = true }
+        SetupCard.hideForPreview = false
+
         if !shootPill(to: out.appendingPathComponent("5-pill.png")) { failed = true }
         return failed ? 1 : 0
     }
 
     /// Puts the view in a real window, lets it lay out, and saves what it drew.
-    private static func shoot<V: View>(_ view: V, dictator: Dictator, dark: Bool, to url: URL) -> Bool {
+    private static func shoot<V: View>(_ view: V, dictator: Dictator, dark: Bool, width: CGFloat = 860, to url: URL) -> Bool {
         let root = view
             .environmentObject(dictator)
             .environmentObject(AppSettings.shared)
             .environmentObject(ModelStore.shared)
             .environmentObject(History.shared)
-        let w = ActiveWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
+        let w = ActiveWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
         w.title = "Dictation"

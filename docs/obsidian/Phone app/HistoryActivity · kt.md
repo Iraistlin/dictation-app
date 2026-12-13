@@ -9,6 +9,6 @@ Part of [[Phone app]].
 ## Connects to
 
 - [[Ui · kt]]: calls ×12, uses
-- [[History · kt]]: calls ×2, uses ×3
+- [[History · kt]]: calls ×2
 - [[HistoryTools · kt]]: calls, imports
 - [[SettingsScreen · kt]]: uses

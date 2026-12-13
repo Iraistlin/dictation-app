@@ -45,8 +45,11 @@ class ScreenshotTest {
     private fun save(view: View, name: String, heightDp: Int? = 915) {
         val d = view.resources.displayMetrics.density
         val w = (412 * d).toInt()
-        val hSpec = if (heightDp == null) MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        else MeasureSpec.makeMeasureSpec((heightDp * d).toInt(), MeasureSpec.EXACTLY)
+        val hSpec = if (heightDp == null) {
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        } else {
+            MeasureSpec.makeMeasureSpec((heightDp * d).toInt(), MeasureSpec.EXACTLY)
+        }
         view.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), hSpec)
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         val bmp = Bitmap.createBitmap(view.measuredWidth, view.measuredHeight, Bitmap.Config.ARGB_8888)
@@ -101,9 +104,18 @@ class ScreenshotTest {
             setStatus("")
             showProblem(
                 "Galaxy Buds3 Pro sent pure silence. If you're on a headset, try picking it by name, " +
-                    "or switch to the phone mic. Also check that Mic access is on in Quick settings."
+                    "or switch to the phone mic. Also check that Mic access is on in Quick settings.",
             )
             save(root, "4-mic-problem-dark")
+        }
+
+        // A long transcript: the text scrolls and the record button stays put.
+        main(a).apply {
+            setMic("Phone mic", Mics.Kind.PHONE)
+            text.setText(List(6) { sampleText }.joinToString("\n\n"))
+            refreshTextActions()
+            setStatus("48.0 s of speech in 3.6 s · 13x real time")
+            save(root, "4b-long-transcript-dark")
         }
 
         main(a).apply {

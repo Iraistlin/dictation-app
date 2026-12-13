@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[HistoryToolsTests · swift]]: imports ×2
+- [[Settings · swift]]: imports
+- [[HistoryToolsTests · swift]]: imports

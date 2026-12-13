@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5, imported by
 - [[Engine · swift]]: calls, uses
+- [[History · swift]]: imports
 - [[LLM · swift]]: calls
-- [[LLMCheck · swift]]: imports
+- [[Settings · swift]]: imports
 - [[WordsTab · swift]]: imports
 - [[DictationFormatter · swift]]: calls
-- [[HistoryToolsTests · swift]]: imports

@@ -10,4 +10,5 @@ Back to [[Start here]].
 - [[build·gradle · kts (root)]]
 - [[ARCHITECTURE · md]]
 - [[mac-reuse · md]]
+- [[ui-checklist · md]]
 - [[settings·gradle · kts]]

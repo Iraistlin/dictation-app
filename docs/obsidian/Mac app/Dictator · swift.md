@@ -18,12 +18,11 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by, used by
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
+- [[Settings · swift]]: imports ×2
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[Screens · swift]]: used by
-- [[Settings · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls
-- [[HistoryToolsTests · swift]]: imports

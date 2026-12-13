@@ -31,10 +31,11 @@ struct DictateTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageHeader("Dictate", "Talk in any app. The text lands where your cursor is.")
+            // The tips under the title already say how it works, so no subtitle.
+            PageHeader("Dictate", "")
 
             // How it works, at a glance.
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Tip(keys: [keySymbol], title: "Hold to talk", detail: "Let go to paste")
                 Tip(keys: [keySymbol, keySymbol], title: "Hands-free", detail: "Double-tap to start")
                 Tip(keys: ["esc"], title: "Cancel", detail: "Nothing is pasted")
@@ -103,7 +104,7 @@ struct DictateTab: View {
                     }
                 }
                 .padding(.horizontal, DS.page)
-                .padding(.bottom, 14)
+                .padding(.bottom, 16)
             }
         }
         .onChange(of: text) { new in
@@ -113,7 +114,7 @@ struct DictateTab: View {
     }
 
     private func actionRow(compact: Bool) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Button(action: {
                 dictator.toggleIntoWindow { t in
                     text = text.isEmpty ? t : text + "\n" + t
@@ -125,9 +126,10 @@ struct DictateTab: View {
             }) {
                 Label(recording ? "Stop" : (dictator.phase == .working ? "Writing…" : "Dictate here"),
                       systemImage: recording ? "stop.fill" : "mic.fill")
+                    .font(.system(size: 14, weight: .semibold))
                     .lineLimit(1)
                     .fixedSize()
-                    .frame(minWidth: 118)
+                    .frame(minWidth: 132)
             }
             .buttonStyle(.borderedProminent)
             .tint(recording ? .red : .accentColor)
@@ -227,7 +229,7 @@ struct DictateTab: View {
                     .disabled(request.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
-        .padding(14)
+        .padding(16)
     }
 
     private func ask() {
@@ -279,7 +281,7 @@ private struct Tip: View {
     let title: String
     let detail: String
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             HStack(spacing: 3) { ForEach(keys.indices, id: \.self) { KeyCap(label: keys[$0]) } }
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.system(size: 12.5, weight: .semibold))
@@ -288,7 +290,7 @@ private struct Tip: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.045)))
     }

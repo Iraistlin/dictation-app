@@ -8,7 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Settings · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
-- [[Settings · swift]]: imports
 - [[StrayFiles · swift]]: calls
-- [[HistoryToolsTests · swift]]: imports

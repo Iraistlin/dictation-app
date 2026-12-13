@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: imported by ×2
 - [[DictateTab · swift]]: imported by ×2
 - [[HistoryTab · swift]]: imported by ×2
+- [[Settings · swift]]: imports, uses
 - [[SettingsTab · swift]]: imported by ×2
 - [[SetupCard · swift]]: imported by ×2
 - [[SnippetsTab · swift]]: imported by ×2
@@ -21,5 +22,3 @@ Part of [[Mac app]].
 - [[Pill · swift]]: imported by
 - [[Screens · swift]]: imported by
 - [[SelfCheck · swift]]: imported by
-- [[Settings · swift]]: uses
-- [[HistoryToolsTests · swift]]: imports

@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheck · swift]]: calls ×5
-- [[HistoryToolsTests · swift]]: imports ×2
+- [[Settings · swift]]: imports
+- [[HistoryToolsTests · swift]]: imports

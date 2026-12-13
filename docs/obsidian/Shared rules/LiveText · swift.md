@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Dictator · swift]]: called by
-- [[LLMCheck · swift]]: imports
+- [[History · swift]]: imports
 - [[LiveTextTests · swift]]: called by

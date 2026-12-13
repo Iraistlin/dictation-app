@@ -59,16 +59,18 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
     }
 
     fun section(title: String) {
-        content.addView(content.context.label(title, Type.LABEL, p.primary).apply {
-            setPadding(content.dp(16), content.dp(28), 0, content.dp(10))
-        })
+        content.addView(
+            content.context.label(title, Type.LABEL, p.primary).apply {
+                setPadding(content.dp(16), content.dp(28), 0, content.dp(12))
+            },
+        )
     }
 
     /** A rounded group that rows go into. */
     fun card(dividers: Boolean = true): LinearLayout = LinearLayout(content.context).apply {
         orientation = LinearLayout.VERTICAL
         background = rounded(p.surfaceContainer, content.dp(24).toFloat())
-        setPadding(0, content.dp(6), 0, content.dp(6))
+        setPadding(0, content.dp(8), 0, content.dp(8))
         // A thin line between rows, inset from the edges.
         showDividers = if (dividers) LinearLayout.SHOW_DIVIDER_MIDDLE else LinearLayout.SHOW_DIVIDER_NONE
         dividerDrawable = InsetDrawable(
@@ -76,7 +78,10 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
                 setColor(p.outlineVariant)
                 setSize(1, max(1, content.dp(1) / 2))
             },
-            content.dp(16), 0, content.dp(16), 0,
+            content.dp(16),
+            0,
+            content.dp(16),
+            0,
         )
         content.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
@@ -86,10 +91,14 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
         return LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             addView(c.label(title, Type.BODY, p.onSurface))
-            if (detail != null) addView(c.label(detail, Type.BODY_SMALL, p.onSurfaceVariant).apply {
-                setPadding(0, c.dp(2), 0, 0)
-                hangQuote(detail)
-            })
+            if (detail != null) {
+                addView(
+                    c.label(detail, Type.BODY_SMALL, p.onSurfaceVariant).apply {
+                        setPadding(0, c.dp(2), 0, 0)
+                        hangQuote(detail)
+                    },
+                )
+            }
         }
     }
 }
@@ -98,12 +107,7 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
  * Settings: which mic, a mic test, cleanup switches, the word list and the
  * details of the last transcription, for when something goes wrong.
  */
-class SettingsScreen(
-    context: Context,
-    private val prefs: SharedPreferences,
-    mics: List<Mics.Mic>,
-    onBack: () -> Unit,
-) {
+class SettingsScreen(context: Context, private val prefs: SharedPreferences, mics: List<Mics.Mic>, onBack: () -> Unit) {
     interface TestActions {
         fun onTestToggle()
         fun onTestPlay()
@@ -136,15 +140,18 @@ class SettingsScreen(
             micCard.addView(row.first)
         }
         micRow(Mics.AUTO, "Automatic", "Uses a headset when one is connected, otherwise the phone")
-        for (m in mics) micRow(
-            m.id, m.label,
-            when (m.kind) {
-                Mics.Kind.PHONE -> "The phone's own microphones"
-                Mics.Kind.BLUETOOTH -> "Bluetooth headset. Its mic switches on like a call."
-                Mics.Kind.WIRED -> "Plugged-in headset"
-                Mics.Kind.USB -> "USB-C headset or mic"
-            }
-        )
+        for (m in mics) {
+            micRow(
+                m.id,
+                m.label,
+                when (m.kind) {
+                    Mics.Kind.PHONE -> "The phone's own microphones"
+                    Mics.Kind.BLUETOOTH -> "Bluetooth headset. Its mic switches on like a call."
+                    Mics.Kind.WIRED -> "Plugged-in headset"
+                    Mics.Kind.USB -> "USB-C headset or mic"
+                },
+            )
+        }
         linkRadios(micRadios)
 
         // Mic test: talk and watch the bars, then play it back.
@@ -166,8 +173,10 @@ class SettingsScreen(
         }
         testButton = c.pill(p, "Start test", R.drawable.ic_mic, filled = true) { testActions?.onTestToggle() }
         testRow.addView(testButton)
-        testRow.addView(c.pill(p, "Play it back", R.drawable.ic_play, kind = ButtonKind.TONAL) { testActions?.onTestPlay() },
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = c.dp(8) })
+        testRow.addView(
+            c.pill(p, "Play it back", R.drawable.ic_play, kind = ButtonKind.TONAL) { testActions?.onTestPlay() },
+            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = c.dp(8) },
+        )
         test.addView(testRow)
         (test.layoutParams as ViewGroup.MarginLayoutParams).topMargin = c.dp(12)
 
@@ -192,18 +201,30 @@ class SettingsScreen(
         val clean = page.card()
         clean.addView(switchRow(c, "Voice commands", "\"New line\", \"new paragraph\", \"period\", \"scratch that\"", "voice", true))
         clean.addView(switchRow(c, "Clean mode", "Drops ums, ahs and repeated words", "clean", true))
-        clean.addView(switchRow(c, "Smart cleanup", "The text model takes out fillers like \"um\" and filler \"like\" and fixes punctuation, and never changes your words", "smart", true))
+        clean.addView(
+            switchRow(
+                c,
+                "Smart cleanup",
+                "The text model takes out fillers like \"um\" and filler \"like\" and fixes punctuation, and never changes your words",
+                "smart",
+                true,
+            ),
+        )
         clean.addView(switchRow(c, "Copy automatically", "Each transcript goes to the clipboard", "autocopy", true))
 
         page.section("Text model")
         val tm = page.card(dividers = false)
         tm.setPadding(c.dp(16), c.dp(16), c.dp(16), c.dp(16))
-        tm.addView(page.rowText("Smart cleanup and rewrites",
-            "A small model trained for this app. It runs on the phone, about 690 MB to download, and only uses memory while you use it."))
+        tm.addView(
+            page.rowText(
+                "Smart cleanup and rewrites",
+                "A small model trained for this app. It runs on the phone, about 690 MB to download, and only uses memory while you use it.",
+            ),
+        )
         textModelStatus = TextView(c).apply {
             textSize = 13f
             setTextColor(p.textMuted)
-            setPadding(0, c.dp(10), 0, 0)
+            setPadding(0, c.dp(12), 0, 0)
         }
         tm.addView(textModelStatus)
         textModelBar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -213,37 +234,47 @@ class SettingsScreen(
         }
         tm.addView(textModelBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = c.dp(8) })
         textModelButton = c.pill(p, "Download", kind = ButtonKind.TONAL) { testActions?.onTextModel() }
-        tm.addView(textModelButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(10) })
+        tm.addView(textModelButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(12) })
 
         page.section("Your words")
         val wordsCard = page.card(dividers = false)
         wordsCard.setPadding(c.dp(16), c.dp(8), c.dp(16), c.dp(8))
-        wordsCard.addView(EditText(c).apply {
-            hint = "Names and terms, separated by commas"
-            setHintTextColor(p.textFaint)
-            setTextColor(p.text)
-            backgroundTintList = ColorStateList.valueOf(p.divider)
-            setText(prefs.getString("words", ""))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            afterTextChanged { prefs.edit().putString("words", it?.toString() ?: "").apply() }
-        })
+        wordsCard.addView(
+            EditText(c).apply {
+                hint = "Names and terms, separated by commas"
+                setHintTextColor(p.textFaint)
+                setTextColor(p.text)
+                backgroundTintList = ColorStateList.valueOf(p.divider)
+                setText(prefs.getString("words", ""))
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                afterTextChanged { prefs.edit().putString("words", it?.toString() ?: "").apply() }
+            },
+        )
 
         page.section("Snippets")
         val snipCard = page.card(dividers = false)
         snipCard.setPadding(c.dp(16), c.dp(8), c.dp(16), c.dp(8))
-        snipCard.addView(c.label("Say the cue on its own and the full text comes back. One per line, like: my address = 12 Main Street", Type.BODY_SMALL, p.onSurfaceVariant).apply {
-            setPadding(0, c.dp(8), 0, 0)
-        })
-        snipCard.addView(EditText(c).apply {
-            hint = "cue = text"
-            setHintTextColor(p.textFaint)
-            setTextColor(p.text)
-            backgroundTintList = ColorStateList.valueOf(p.divider)
-            setText(prefs.getString("snippets", ""))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            minLines = 2
-            afterTextChanged { prefs.edit().putString("snippets", it?.toString() ?: "").apply() }
-        })
+        snipCard.addView(
+            c.label(
+                "Say the cue on its own and the full text comes back. One per line, like: my address = 12 Main Street",
+                Type.BODY_SMALL,
+                p.onSurfaceVariant,
+            ).apply {
+                setPadding(0, c.dp(8), 0, 0)
+            },
+        )
+        snipCard.addView(
+            EditText(c).apply {
+                hint = "cue = text"
+                setHintTextColor(p.textFaint)
+                setTextColor(p.text)
+                backgroundTintList = ColorStateList.valueOf(p.divider)
+                setText(prefs.getString("snippets", ""))
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                minLines = 2
+                afterTextChanged { prefs.edit().putString("snippets", it?.toString() ?: "").apply() }
+            },
+        )
 
         page.section("Last transcription")
         val det = page.card(dividers = false)
@@ -258,8 +289,10 @@ class SettingsScreen(
             text = "Nothing recorded yet."
         }
         det.addView(details)
-        det.addView(c.pill(p, "Copy details", R.drawable.ic_copy, kind = ButtonKind.TONAL) { testActions?.onCopyDetails() },
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(8) })
+        det.addView(
+            c.pill(p, "Copy details", R.drawable.ic_copy, kind = ButtonKind.TONAL) { testActions?.onCopyDetails() },
+            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(8) },
+        )
     }
 
     private fun radioRow(c: Context, title: String, detail: String?, checked: Boolean, onPick: () -> Unit): Pair<View, RadioButton> {
@@ -272,7 +305,7 @@ class SettingsScreen(
         val row = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(c.dp(16), c.dp(14), c.dp(8), c.dp(14))
+            setPadding(c.dp(16), c.dp(16), c.dp(8), c.dp(16))
             background = RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(radio)
@@ -301,7 +334,7 @@ class SettingsScreen(
         return LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(14))
+            setPadding(c.dp(16), c.dp(16), c.dp(16), c.dp(16))
             background = RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = c.dp(12) })
             addView(sw)

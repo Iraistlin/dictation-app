@@ -8,6 +8,7 @@ Part of [[Phone app]].
 
 ## Connects to
 
+- [[ui-checklist · md]]: used by ×14
 - [[HistoryActivity · kt]]: called by ×12, used by
 - [[DictationScreen · kt]]: called by ×6, used by ×3
 - [[SettingsScreen · kt]]: called by ×5, used by

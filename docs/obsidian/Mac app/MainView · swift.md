@@ -8,8 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Settings · swift]]: imports, uses ×2
 - [[WordsTab · swift]]: calls, imports ×2
-- [[Settings · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
@@ -21,4 +21,3 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by
-- [[HistoryToolsTests · swift]]: imports

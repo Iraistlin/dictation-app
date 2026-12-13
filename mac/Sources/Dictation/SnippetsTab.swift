@@ -19,7 +19,7 @@ struct SnippetsTab: View {
             .font(.callout)
             .foregroundColor(.secondary)
             .padding(.horizontal, DS.page)
-            .padding(.bottom, 14)
+            .padding(.bottom, 16)
             Panel(focused: focused) {
                 ZStack(alignment: .topLeading) {
                     TextEditor(text: $settings.snippets)

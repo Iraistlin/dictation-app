@@ -16,7 +16,9 @@ struct PageHeader<Trailing: View>: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.system(size: 24, weight: .bold)).tracking(-0.5)
-                Text(subtitle).font(.callout).foregroundColor(.secondary)
+                if !subtitle.isEmpty {
+                    Text(subtitle).font(.callout).foregroundColor(.secondary)
+                }
             }
             Spacer()
             trailing()

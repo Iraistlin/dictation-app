@@ -10,5 +10,6 @@ Part of [[Shared rules]].
 
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
-- [[HistoryToolsTests · swift]]: imports ×2
+- [[Settings · swift]]: imports
 - [[ModelHost · swift]]: called by
+- [[HistoryToolsTests · swift]]: imports

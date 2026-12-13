@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[Components · swift]]: calls
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[HistoryToolsTests · swift]]: imports
+- [[Settings · swift]]: imports

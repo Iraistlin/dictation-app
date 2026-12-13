@@ -54,12 +54,12 @@ struct HistoryTab: View {
                 Image(systemName: "magnifyingglass").foregroundColor(.secondary)
                 TextField("Search", text: $query).textFieldStyle(.plain).focused($searchFocused)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
             .focusRing(searchFocused, radius: 8)
             .padding(.horizontal, DS.page)
-            .padding(.bottom, 10)
+            .padding(.bottom, 12)
 
             if filtered.isEmpty {
                 VStack(spacing: 8) {
@@ -76,7 +76,7 @@ struct HistoryTab: View {
                             Text(group.0)
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundColor(.secondary)
-                                .padding(.top, 10)
+                                .padding(.top, 12)
                             ForEach(group.1) { e in
                                 HistoryRow(entry: e, copied: copied == e.id, query: query,
                                            time: Self.time.string(from: e.date),
@@ -183,7 +183,7 @@ private struct StatsRow: View {
     let stats: HistoryTools.Stats
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             tile("\(stats.words)", "words dictated")
             tile(stats.minutesSaved >= 60 ? String(format: "%.1f h", Double(stats.minutesSaved) / 60) : "\(stats.minutesSaved) min",
                  "saved vs typing")

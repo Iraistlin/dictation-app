@@ -10,9 +10,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.os.Bundle
-import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.widget.EditText
 import app.dictation.text.DictationFormatter
 import app.dictation.text.RewriteCheck
@@ -20,7 +20,9 @@ import app.dictation.text.Snippets
 import app.dictation.text.TextTask
 import java.io.File
 
-class MainActivity : Activity(), DictationScreen.Actions {
+class MainActivity :
+    Activity(),
+    DictationScreen.Actions {
 
     private lateinit var engine: Engine
     private lateinit var textModel: TextModel
@@ -36,6 +38,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
     private var player: MediaPlayer? = null
     private var mic: Mics.Mic? = null
     private var rewriting = false
+
     /** The text before the last rewrite, for Undo. */
     private var beforeRewrite: String? = null
 
@@ -130,8 +133,13 @@ class MainActivity : Activity(), DictationScreen.Actions {
                     main.post {
                         val mb = "%d of %d MB".format(done / 1_000_000, total / 1_000_000)
                         val left = timeLeft(done, total, SystemClock.elapsedRealtime() - started)
-                        if (total > 0) screen.setDownload("Downloading the speech model. $mb$left", done.toFloat() / total, "Downloading…", false)
-                        else screen.setDownload("Downloading the speech model. ${done / 1_000_000} MB", null, "Downloading…", false)
+                        if (total >
+                            0
+                        ) {
+                            screen.setDownload("Downloading the speech model. $mb$left", done.toFloat() / total, "Downloading…", false)
+                        } else {
+                            screen.setDownload("Downloading the speech model. ${done / 1_000_000} MB", null, "Downloading…", false)
+                        }
                     }
                 }
                 main.post {
@@ -142,7 +150,12 @@ class MainActivity : Activity(), DictationScreen.Actions {
             } catch (e: Exception) {
                 main.post {
                     downloading = false
-                    screen.setDownload("The download stopped (${e.message}). Tap to pick up where it left off.", null, "Resume download", true)
+                    screen.setDownload(
+                        "The download stopped (${e.message}). Tap to pick up where it left off.",
+                        null,
+                        "Resume download",
+                        true,
+                    )
                 }
             }
         }.start()
@@ -202,32 +215,39 @@ class MainActivity : Activity(), DictationScreen.Actions {
         screen.showProblem(null)
         screen.record.mode = RecordButton.Mode.STARTING
         screen.setStatus("Opening ${m.label}…", DictationScreen.Tone.LIVE)
-        recorder.start(m, prefs.getString("source", "voice") ?: "voice", object : Recorder.Listener {
-            override fun onStarted(micName: String) {
-                main.post {
-                    if (screen.record.mode != RecordButton.Mode.STARTING) return@post
-                    mic = m.copy(label = micName)
-                    screen.record.mode = RecordButton.Mode.LISTENING
-                    screen.meter.active = true
-                    main.post(tick)
+        recorder.start(
+            m,
+            prefs.getString("source", "voice") ?: "voice",
+            object : Recorder.Listener {
+                override fun onStarted(micName: String) {
+                    main.post {
+                        if (screen.record.mode != RecordButton.Mode.STARTING) return@post
+                        mic = m.copy(label = micName)
+                        screen.record.mode = RecordButton.Mode.LISTENING
+                        screen.meter.active = true
+                        main.post(tick)
+                    }
                 }
-            }
 
-            override fun onFailed(message: String) {
-                main.post {
-                    screen.record.mode = RecordButton.Mode.IDLE
-                    screen.meter.active = false
-                    screen.setStatus("")
-                    screen.showProblem(message)
+                override fun onFailed(message: String) {
+                    main.post {
+                        screen.record.mode = RecordButton.Mode.IDLE
+                        screen.meter.active = false
+                        screen.setStatus("")
+                        screen.showProblem(message)
+                    }
                 }
-            }
-        })
+            },
+        )
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, perms, results)
-        if (code == 1 && results.firstOrNull() == PackageManager.PERMISSION_GRANTED) startRecording()
-        else screen.showProblem("Dictation needs the microphone. You can allow it in the app's settings under Permissions.")
+        if (code == 1 && results.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            startRecording()
+        } else {
+            screen.showProblem("Dictation needs the microphone. You can allow it in the app's settings under Permissions.")
+        }
     }
 
     private fun stopAndTranscribe() {
@@ -246,7 +266,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
                 screen.setStatus("")
                 screen.showProblem(
                     "Another app had the mic while you talked, like a call or a voice assistant, " +
-                        "so Android gave this app silence. Close that app and try again."
+                        "so Android gave this app silence. Close that app and try again.",
                 )
                 return
             }
@@ -255,7 +275,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
                 screen.setStatus("")
                 screen.showProblem(
                     "${take.micName} sent pure silence. If you're on a headset, try picking it by name, " +
-                        "or switch to the phone mic. Also check that Mic access is on in Quick settings."
+                        "or switch to the phone mic. Also check that Mic access is on in Quick settings.",
                 )
                 return
             }
@@ -277,7 +297,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
                         voiceCommands = commands,
                         replacements = wordList.associateBy { it.lowercase() },
                         names = wordList,
-                    )
+                    ),
                 )
                 // Rules first (voice commands, your words), then a snippet or the text model.
                 val typed = formatter.format(r.text)
@@ -285,7 +305,9 @@ class MainActivity : Activity(), DictationScreen.Actions {
                     ?: if (smart) {
                         main.post { screen.setStatus("Tidying up…") }
                         textModel.cleanup(typed)
-                    } else typed to ""
+                    } else {
+                        typed to ""
+                    }
                 saveDetails(take, r, note = note)
                 main.post { deliver(text, r, take, note) }
             } catch (e: Exception) {
@@ -294,7 +316,9 @@ class MainActivity : Activity(), DictationScreen.Actions {
                     busy = false
                     refreshModelState()
                     screen.setStatus("")
-                    screen.showProblem("The speech engine hit a problem: ${e.message?.lineSequence()?.firstOrNull()}. Details are in Settings.")
+                    screen.showProblem(
+                        "The speech engine hit a problem: ${e.message?.lineSequence()?.firstOrNull()}. Details are in Settings.",
+                    )
                 }
             }
         }.start()
@@ -308,7 +332,7 @@ class MainActivity : Activity(), DictationScreen.Actions {
             val loudness = if (take.veryQuiet) "very quiet" else "loud enough"
             screen.showProblem(
                 "No words came back. ${take.micName} was $loudness (loudest moment %.0f dB). ".format(take.peakDb) +
-                    "Play the recording to hear what the mic caught."
+                    "Play the recording to hear what the mic caught.",
             )
             return
         }
@@ -388,10 +412,15 @@ class MainActivity : Activity(), DictationScreen.Actions {
     override fun onShare() {
         val text = screen.text.text.toString()
         if (text.isBlank()) return
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
-        }, "Share"))
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                },
+                "Share",
+            ),
+        )
     }
 
     override fun onClear() {

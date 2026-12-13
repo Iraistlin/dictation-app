@@ -10,8 +10,7 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: calls ×3
 - [[ModelStore · swift]]: calls ×2, uses
+- [[Settings · swift]]: imports, uses
 - [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[MainView · swift]]: called by
-- [[Settings · swift]]: uses
-- [[HistoryToolsTests · swift]]: imports

@@ -44,8 +44,7 @@ class Palette(context: Context) {
         Configuration.UI_MODE_NIGHT_YES
 
     private val ctx = context
-    private fun sys(id: Int, fallback: Long): Int =
-        runCatching { ctx.getColor(id) }.getOrNull()?.takeIf { it != 0 } ?: fallback.toInt()
+    private fun sys(id: Int, fallback: Long): Int = runCatching { ctx.getColor(id) }.getOrNull()?.takeIf { it != 0 } ?: fallback.toInt()
 
     // Tonal palettes from the system (lower number = lighter).
     private val a1_100 = sys(android.R.color.system_accent1_100, 0xFFDCE1FF)
@@ -98,6 +97,7 @@ class Palette(context: Context) {
     val surfaceHigh get() = surfaceContainerHigh
     val text get() = onSurface
     val textMuted get() = onSurfaceVariant
+
     /** Hints and small captions. Still readable: never fainter than outline. */
     val textFaint get() = if (dark) n2_400 else n2_500
     val accent get() = primary
@@ -111,8 +111,7 @@ class Palette(context: Context) {
             (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt(),
         )
 
-        fun withAlpha(color: Int, alpha: Float): Int =
-            (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
+        fun withAlpha(color: Int, alpha: Float): Int = (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
         /** A shadow for something drawn in [color]: a darker shade of that color, not grey. */
         fun shadowOf(color: Int, alpha: Float = 0.3f): Int = withAlpha(blend(color, Color.BLACK, 0.45f), alpha)
@@ -125,11 +124,9 @@ class Palette(context: Context) {
     }
 }
 
-fun View.dp(v: Number): Int =
-    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+fun View.dp(v: Number): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
-fun Context.dp(v: Number): Int =
-    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+fun Context.dp(v: Number): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
 /** The type scale: one place for sizes and weights, so screens stay consistent. */
 enum class Type(val sp: Float, val weight: Int, val tracking: Float = 0f, val lineMult: Float = 1.2f) {
@@ -177,11 +174,10 @@ fun TextView.afterTextChanged(action: (Editable?) -> Unit) {
     })
 }
 
-fun Context.label(text: String, t: Type, color: Int): TextView =
-    TextView(this).apply {
-        this.text = text
-        style(t, color)
-    }
+fun Context.label(text: String, t: Type, color: Int): TextView = TextView(this).apply {
+    this.text = text
+    style(t, color)
+}
 
 /**
  * Sets text that may start with a quote mark: straight quotes become curly
@@ -291,13 +287,7 @@ fun View.slideIn(dy: Float = 0f, dx: Float = 0f, delay: Long = 0) {
 }
 
 /** A round icon button. Tonal ones sit on a filled circle. */
-fun Context.iconButton(
-    p: Palette,
-    icon: Int,
-    description: String,
-    tonal: Boolean = false,
-    onClick: () -> Unit,
-) = ImageView(this).apply {
+fun Context.iconButton(p: Palette, icon: Int, description: String, tonal: Boolean = false, onClick: () -> Unit) = ImageView(this).apply {
     setImageResource(icon)
     imageTintList = ColorStateList.valueOf(if (tonal) p.onSecondaryContainer else p.onSurfaceVariant)
     contentDescription = description
@@ -514,6 +504,7 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
  */
 class LevelMeter(context: Context, private val p: Palette) : View(context) {
     private val slots = 40
+
     /** One more bar than slots: the newest slides in from the right edge. */
     private val bars = FloatArray(slots + 1)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -560,8 +551,11 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
         val cy = height / 2f
         val minH = dp(4).toFloat()
         // How far the bars have slid since the last level came in, 0 to 1.
-        val slide = if (active && pushedAt != 0L)
-            ((System.nanoTime() - pushedAt).toFloat() / interval).coerceIn(0f, 1f) else 1f
+        val slide = if (active && pushedAt != 0L) {
+            ((System.nanoTime() - pushedAt).toFloat() / interval).coerceIn(0f, 1f)
+        } else {
+            1f
+        }
         for ((i, v) in bars.withIndex()) {
             val pos = i - slide // 0 = left edge, n - 1 = right edge
             if (pos < -1f || pos > n - 1f) continue
@@ -570,8 +564,11 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
             // Recent bars are stronger; the oldest fade out on an eased curve.
             val age = Palette.ease(pos / (n - 1))
             val edge = Palette.ease((pos + 1f) / 3f)
-            paint.color = if (active && v > 0.03f) Palette.withAlpha(p.record, (0.3f + 0.7f * age) * edge)
-            else Palette.withAlpha(p.outline, (0.3f + 0.3f * age) * edge)
+            paint.color = if (active && v > 0.03f) {
+                Palette.withAlpha(p.record, (0.3f + 0.7f * age) * edge)
+            } else {
+                Palette.withAlpha(p.outline, (0.3f + 0.3f * age) * edge)
+            }
             val x = left + pos * step
             rect.set(x, cy - h / 2, x + barW, cy + h / 2)
             c.drawRoundRect(rect, barW / 2, barW / 2, paint)
@@ -585,12 +582,7 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
  * the left edge when [center] is false). Use it instead of a sideways
  * scrolling row.
  */
-class FlowRow(
-    context: Context,
-    private val hGap: Int,
-    private val vGap: Int,
-    private val center: Boolean = true,
-) : ViewGroup(context) {
+class FlowRow(context: Context, private val hGap: Int, private val vGap: Int, private val center: Boolean = true) : ViewGroup(context) {
     private fun rows(maxW: Int): List<List<View>> {
         val rows = mutableListOf<MutableList<View>>(mutableListOf())
         var x = 0

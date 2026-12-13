@@ -14,4 +14,3 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls
 - [[Settings · swift]]: imports
 - [[WordsTab · swift]]: imports
-- [[StrayFiles · swift]]: calls

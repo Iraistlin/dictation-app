@@ -92,7 +92,7 @@ class DictationScreen(private val context: Context) {
             style(Type.LABEL, p.onSurface)
             gravity = Gravity.CENTER_VERTICAL
             minHeight = c.dp(40)
-            setPadding(c.dp(12), 0, c.dp(10), 0)
+            setPadding(c.dp(12), 0, c.dp(12), 0)
             compoundDrawablePadding = c.dp(8)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
@@ -108,10 +108,14 @@ class DictationScreen(private val context: Context) {
         }
         bar.addView(micChip)
         bar.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
-        bar.addView(c.iconButton(p, R.drawable.ic_history, "History") { actions?.onHistory() },
-            LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
-        bar.addView(c.iconButton(p, R.drawable.ic_settings, "Settings") { actions?.onSettings() },
-            LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
+        bar.addView(
+            c.iconButton(p, R.drawable.ic_history, "History") { actions?.onHistory() },
+            LinearLayout.LayoutParams(c.dp(48), c.dp(48)),
+        )
+        bar.addView(
+            c.iconButton(p, R.drawable.ic_settings, "Settings") { actions?.onSettings() },
+            LinearLayout.LayoutParams(c.dp(48), c.dp(48)),
+        )
         col.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         // ---- The card that holds the text.
@@ -125,7 +129,7 @@ class DictationScreen(private val context: Context) {
             style(Type.TRANSCRIPT, p.onSurface)
             gravity = Gravity.TOP or Gravity.START
             background = null
-            setPadding(c.dp(24), c.dp(22), c.dp(24), c.dp(16))
+            setPadding(c.dp(24), c.dp(24), c.dp(24), c.dp(16))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
                 InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             isVerticalScrollBarEnabled = true
@@ -140,22 +144,28 @@ class DictationScreen(private val context: Context) {
             setPadding(c.dp(28), 0, c.dp(28), 0)
         }
         empty.addView(c.label("Tap the mic and talk", Type.HEADLINE, p.onSurface).apply { gravity = Gravity.CENTER })
-        empty.addView(c.label(
-            "Your words show up here, punctuated and cleaned up. Nothing leaves your phone.",
-            Type.BODY_SMALL, p.onSurfaceVariant,
-        ).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, c.dp(10), 0, c.dp(28))
-        })
-        empty.addView(c.label("YOU CAN SAY", Type.CAPTION, p.textFaint).apply { setPadding(0, 0, 0, c.dp(10)) })
-        val commands = FlowRow(c, c.dp(6), c.dp(6))
+        empty.addView(
+            c.label(
+                "Your words show up here, punctuated and cleaned up. Nothing leaves your phone.",
+                Type.BODY_SMALL,
+                p.onSurfaceVariant,
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, c.dp(12), 0, c.dp(28))
+            },
+        )
+        empty.addView(c.label("YOU CAN SAY", Type.CAPTION, p.textFaint).apply { setPadding(0, 0, 0, c.dp(12)) })
+        val commands = FlowRow(c, c.dp(8), c.dp(8))
         listOf("new line", "new paragraph", "period", "comma", "question mark", "scratch that")
             .forEach { commands.addView(c.tag(p, it)) }
         empty.addView(commands, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         // Shape it early: names and terms it should know are one tap away.
-        empty.addView(c.pill(p, "Teach it names and terms", R.drawable.ic_settings, kind = ButtonKind.TEXT) {
-            actions?.onSettings()
-        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(20) })
+        empty.addView(
+            c.pill(p, "Teach it names and terms", R.drawable.ic_settings, kind = ButtonKind.TEXT) {
+                actions?.onSettings()
+            },
+            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(20) },
+        )
         area.addView(empty, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
 
         // First run: download the model.
@@ -164,16 +174,20 @@ class DictationScreen(private val context: Context) {
             setPadding(c.dp(28), 0, c.dp(28), 0)
             visibility = View.GONE
         }
-        setup.addView(ImageView(c).apply {
-            setImageResource(R.drawable.ic_mic)
-            imageTintList = ColorStateList.valueOf(p.onPrimaryContainer)
-            background = oval(p.primaryContainer)
-            scaleType = ImageView.ScaleType.CENTER
-        }, LinearLayout.LayoutParams(c.dp(56), c.dp(56)).apply { bottomMargin = c.dp(20) })
+        setup.addView(
+            ImageView(c).apply {
+                setImageResource(R.drawable.ic_mic)
+                imageTintList = ColorStateList.valueOf(p.onPrimaryContainer)
+                background = oval(p.primaryContainer)
+                scaleType = ImageView.ScaleType.CENTER
+            },
+            LinearLayout.LayoutParams(c.dp(56), c.dp(56)).apply { bottomMargin = c.dp(20) },
+        )
         setup.addView(c.label("One-time setup", Type.HEADLINE, p.onSurface))
         setupStatus = c.label(
             "Download the speech model once (481 MB, Wi-Fi is best). After that, everything runs on your phone, even offline, and your recordings never leave it.",
-            Type.BODY, p.onSurfaceVariant,
+            Type.BODY,
+            p.onSurfaceVariant,
         ).apply { setPadding(0, c.dp(8), 0, c.dp(20)) }
         setup.addView(setupStatus)
         setupBar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -208,13 +222,18 @@ class DictationScreen(private val context: Context) {
         }
         footerSpacer = View(c)
         footer.addView(footerSpacer, LinearLayout.LayoutParams(0, 1, 1f))
-        footer.addView(c.iconButton(p, R.drawable.ic_close, "Clear text") { actions?.onClear() },
-            LinearLayout.LayoutParams(c.dp(44), c.dp(44)))
+        footer.addView(
+            c.iconButton(p, R.drawable.ic_close, "Clear text") { actions?.onClear() },
+            LinearLayout.LayoutParams(c.dp(44), c.dp(44)),
+        )
         card.addView(rewriteRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         card.addView(footer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        col.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply {
-            setMargins(c.dp(12), c.dp(4), c.dp(12), 0)
-        })
+        col.addView(
+            card,
+            LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply {
+                setMargins(c.dp(12), c.dp(4), c.dp(12), 0)
+            },
+        )
 
         // ---- What went wrong, in plain words, with what to try.
         problem = LinearLayout(c).apply {
@@ -232,15 +251,18 @@ class DictationScreen(private val context: Context) {
         problemRow.addView(c.pill(p, "Play recording", R.drawable.ic_play, kind = ButtonKind.TONAL) { actions?.onPlayLast() })
         problemRow.addView(c.pill(p, "Change mic", R.drawable.ic_headset, kind = ButtonKind.TONAL) { actions?.onPickMic() })
         problem.addView(problemRow)
-        col.addView(problem, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            setMargins(c.dp(12), c.dp(8), c.dp(12), 0)
-        })
+        col.addView(
+            problem,
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                setMargins(c.dp(12), c.dp(8), c.dp(12), 0)
+            },
+        )
 
         // ---- The dock: what's happening, the voice, and the buttons.
         status = c.label("", Type.LABEL, p.onSurfaceVariant).apply {
             gravity = Gravity.CENTER
             maxLines = 2
-            setPadding(c.dp(24), c.dp(14), c.dp(24), 0)
+            setPadding(c.dp(24), c.dp(16), c.dp(24), 0)
         }
         col.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         meter = LevelMeter(c, p)
@@ -314,7 +336,7 @@ class DictationScreen(private val context: Context) {
                 Tone.LIVE -> p.record
                 Tone.WARN -> p.warn
                 Tone.GOOD -> p.good
-            }
+            },
         )
     }
 
@@ -353,7 +375,9 @@ class DictationScreen(private val context: Context) {
             copyButton.setImageResource(R.drawable.ic_copy)
             copyButton.imageTintList = ColorStateList.valueOf(p.onSecondaryContainer)
             copyButton.background = RippleDrawable(
-                ColorStateList.valueOf(p.ripple), oval(p.secondaryContainer), oval(Color.WHITE),
+                ColorStateList.valueOf(p.ripple),
+                oval(p.secondaryContainer),
+                oval(Color.WHITE),
             )
             copyLabel.text = "Copy"
             copyLabel.setTextColor(p.onSurfaceVariant)

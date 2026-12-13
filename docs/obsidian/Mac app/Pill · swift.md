@@ -10,6 +10,7 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: called by ×6, used by ×3
 - [[DictateTab · swift]]: called by ×2
+- [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Screens · swift]]: called by
 - [[Settings · swift]]: imports

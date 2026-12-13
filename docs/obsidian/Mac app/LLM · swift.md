@@ -10,11 +10,12 @@ Part of [[Mac app]].
 
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[DictateTab · swift]]: called by, used by ×3
-- [[LLMCheck · swift]]: called by ×2, imports, used by
 - [[Dictator · swift]]: called by ×3
+- [[LLMCheck · swift]]: called by ×2, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
+- [[History · swift]]: imports
 - [[ModelStore · swift]]: called by
 - [[SelfCheck · swift]]: called by
+- [[Settings · swift]]: imports
 - [[CleanupGuard · swift]]: calls
-- [[HistoryToolsTests · swift]]: imports

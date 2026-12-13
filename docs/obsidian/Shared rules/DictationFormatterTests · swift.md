@@ -9,5 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[DictationFormatter · swift]]: calls ×2
-- [[HistoryToolsTests · swift]]: imports ×2
 - [[MainView · swift]]: calls
+- [[Settings · swift]]: imports
+- [[HistoryToolsTests · swift]]: imports
