@@ -10,10 +10,11 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: calls ×3, uses
 - [[Audio · swift]]: calls ×3
-- [[Inserter · swift]]: calls ×2, imports
 - [[SetupCard · swift]]: called by ×3
+- [[Inserter · swift]]: calls ×2
 - [[WordsTab · swift]]: imports ×2
 - [[Engine · swift]]: calls
 - [[MainView · swift]]: calls
-- [[Settings · swift]]: imported by
+- [[Settings · swift]]: imports
 - [[SettingsTab · swift]]: called by
+- [[main · swift]]: imports

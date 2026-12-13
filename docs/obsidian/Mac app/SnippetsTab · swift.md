@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[WordsTab · swift]]: imports ×2
-- [[History · swift]]: imports
 - [[MainView · swift]]: called by
 - [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

@@ -9,6 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[SnippetsTests · swift]]: called by ×5, used by
-- [[Dictator · swift]]: called by
+- [[Dictator · swift]]: called by ×2
 - [[MainView · swift]]: calls
-- [[ModelStore · swift]]: imports
+- [[YourWords · swift]]: imports

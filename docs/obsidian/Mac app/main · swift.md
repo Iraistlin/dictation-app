@@ -6,4 +6,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Inserter · swift]]: imports
+- [[AppDelegate · swift]]: imported by
+- [[Dictator · swift]]: imported by
+- [[Hotkey · swift]]: imported by
+- [[Inserter · swift]]: imported by
+- [[Pill · swift]]: imported by
+- [[Screens · swift]]: imported by
+- [[Settings · swift]]: imported by

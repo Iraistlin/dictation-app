@@ -11,3 +11,4 @@ Part of [[Phone app]].
 - [[MainActivity · kt]]: called by ×27, calls ×9, implemented by, used by
 - [[ScreenshotTest · kt]]: called by ×12, used by
 - [[Ui · kt]]: calls ×7, uses ×2
+- [[Mics · kt]]: uses

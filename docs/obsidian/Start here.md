@@ -9,4 +9,4 @@ to see it all, colored by area. It is rebuilt from the code after every change o
 - [[Shared rules]]: Voice commands, cleanup and your words, written once for the phone and once for the Mac. (28 files)
 - [[Training]]: Making examples, training the text model and grading it. (18 files)
 - [[Builds]]: GitHub Actions workflows that build, test and release both apps. (7 files)
-- [[Docs]]: Notes and guides in the repo. (112 files)
+- [[Docs]]: Notes and guides in the repo. (5 files)

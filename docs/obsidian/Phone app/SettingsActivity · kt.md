@@ -10,6 +10,6 @@ Part of [[Phone app]].
 
 - [[SettingsScreen · kt]]: called by ×4, implements, uses
 - [[TextModel · kt]]: calls ×4, uses
-- [[Recorder · kt]]: calls ×3
+- [[Recorder · kt]]: calls ×2, uses
 - [[Mics · kt]]: calls ×2
 - [[Ui · kt]]: calls

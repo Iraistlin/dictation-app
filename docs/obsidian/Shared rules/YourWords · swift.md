@@ -9,7 +9,19 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[YourWordsTests · swift]]: called by ×10
-- [[Settings · swift]]: called by, used by ×2
 - [[DictateTab · swift]]: called by, used by
-- [[ModelStore · swift]]: imports
-- [[DictationFormatter · swift]]: called by
+- [[Settings · swift]]: called by, used by
+- [[DictationFormatter · swift]]: called by, imported by
+- [[Audio · swift]]: imported by
+- [[Engine · swift]]: imported by
+- [[History · swift]]: imported by
+- [[LLM · swift]]: imported by
+- [[LLMCheck · swift]]: imported by
+- [[ModelStore · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
+- [[CleanupGuard · swift]]: imported by
+- [[HistoryStats · swift]]: imported by
+- [[LiveText · swift]]: imported by
+- [[RewriteCheck · swift]]: imported by
+- [[Snippets · swift]]: imported by
+- [[VoiceEdit · swift]]: imported by

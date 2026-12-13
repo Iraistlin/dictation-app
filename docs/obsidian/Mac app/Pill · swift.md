@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×6, used by ×3
 - [[DictateTab · swift]]: called by ×2
 - [[Components · swift]]: called by
-- [[Inserter · swift]]: imports
 - [[Screens · swift]]: called by
 - [[WordsTab · swift]]: imports
+- [[main · swift]]: imports

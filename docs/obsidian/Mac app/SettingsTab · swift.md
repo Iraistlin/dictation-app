@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[WordsTab · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
-- [[History · swift]]: imports
 - [[MainView · swift]]: called by
 - [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

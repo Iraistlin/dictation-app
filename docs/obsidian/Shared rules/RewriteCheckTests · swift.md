@@ -9,5 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheck · swift]]: calls ×5
-- [[History · swift]]: imports
-- [[CleanupGuardTests · swift]]: imports
+- [[YourWordsTests · swift]]: imports ×2

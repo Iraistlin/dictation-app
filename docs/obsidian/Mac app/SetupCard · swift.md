@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: calls ×3
 - [[ModelStore · swift]]: calls ×2, uses
 - [[WordsTab · swift]]: imports ×2
-- [[History · swift]]: imports
 - [[MainView · swift]]: called by
 - [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

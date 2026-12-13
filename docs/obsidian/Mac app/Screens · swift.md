@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[History · swift]]: calls ×2
 - [[Dictator · swift]]: uses
-- [[Inserter · swift]]: imports
 - [[MainView · swift]]: calls
 - [[Pill · swift]]: calls
 - [[WordsTab · swift]]: imports
+- [[main · swift]]: imports

@@ -13,7 +13,6 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
-- [[History · swift]]: imports
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
 - [[Screens · swift]]: called by
@@ -22,3 +21,4 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by
+- [[YourWordsTests · swift]]: imports

@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×2
 - [[WordsTab · swift]]: imports ×2
 - [[YourWords · swift]]: calls, uses
-- [[History · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[RewriteCheck · swift]]: calls
+- [[YourWordsTests · swift]]: imports
