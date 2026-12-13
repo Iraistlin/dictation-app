@@ -50,6 +50,8 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
             insets
         }
         root = col
+        // The page's content slides up a little while it fades in.
+        content.post { content.slideIn(dy = c.dp(16).toFloat()) }
     }
 
     fun section(title: String) {

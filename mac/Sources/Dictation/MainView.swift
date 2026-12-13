@@ -39,14 +39,20 @@ struct MainView: View {
         } detail: {
             VStack(spacing: 0) {
                 SetupCard()
-                switch page ?? .dictate {
-                case .dictate: DictateTab(text: draft)
-                case .history: HistoryTab()
-                case .words: WordsTab()
-                case .snippets: SnippetsTab()
-                case .settings: SettingsTab()
+                // A new page slides up a few points while it fades in.
+                Group {
+                    switch page ?? .dictate {
+                    case .dictate: DictateTab(text: draft)
+                    case .history: HistoryTab()
+                    case .words: WordsTab()
+                    case .snippets: SnippetsTab()
+                    case .settings: SettingsTab()
+                    }
                 }
+                .id(page)
+                .transition(.asymmetric(insertion: .offset(y: 8).combined(with: .opacity), removal: .opacity))
             }
+            .animation(.easeOut(duration: 0.22), value: page)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color(nsColor: .windowBackgroundColor))
         }
@@ -103,15 +109,16 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 24, weight: .bold))
+                // Big header: tight letter spacing (about -2%) and line height.
+                Text(title).font(.system(size: 24, weight: .bold)).tracking(-0.5)
                 Text(subtitle).font(.callout).foregroundColor(.secondary)
             }
             Spacer()
             trailing()
         }
         .padding(.horizontal, DS.page)
-        .padding(.top, 6)
-        .padding(.bottom, 14)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
     }
 }
 
@@ -155,6 +162,7 @@ struct SetupCard: View {
     @EnvironmentObject var model: ModelStore
     @State private var mic = Permissions.micStatus
     @State private var trusted = Inserter.hasAccessibility
+    @State private var timeLeft = TimeLeft()
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     /// For pictures of the app: leaves the card out.
@@ -225,12 +233,12 @@ struct SetupCard: View {
 
     private var modelDetail: String {
         switch model.state {
-        case .missing: return "Cohere Transcribe 2 Nano, about 500 MB. Once, then it works offline."
+        case .missing: return "Cohere Transcribe 2 Nano, about 500 MB. Once, then it works offline and your voice stays on this Mac."
         case .downloading(let done, let total):
             let d = ByteCountFormatter.string(fromByteCount: done, countStyle: .file)
             if total > 0 {
                 let t = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
-                return "Downloading \(d) of \(t)"
+                return "Downloading \(d) of \(t)" + timeLeft.text(done: done, total: total)
             }
             return "Downloading \(d)"
         case .ready: return "Ready"
@@ -285,6 +293,9 @@ struct DictateTab: View {
     @State private var dictated = ""
     @State private var suggestions: [WordLearner.Suggestion] = []
     @FocusState private var editorFocused: Bool
+    /// The rewrite used last, so one click repeats it.
+    @AppStorage("lastRewrite") private var lastRewrite = LLM.Task.keypoints.rawValue
+    private var usualRewrite: LLM.Task { LLM.Task(rawValue: lastRewrite) ?? .keypoints }
 
     var recording: Bool { if case .recording = dictator.phase { return true }; return false }
 
@@ -397,7 +408,8 @@ struct DictateTab: View {
             .tint(recording ? .red : .accentColor)
             .controlSize(.large)
             // The main action casts a shadow in its own color.
-            .shadow(color: DS.shadow(recording ? .red : .accentColor), radius: 6, y: 2)
+            .shadow(color: DS.shadow(recording ? .red : .accentColor), radius: 10, y: 3)
+            .hoverGrow(1.03)
             .disabled(dictator.phase == .working)
 
             Group {
@@ -421,6 +433,7 @@ struct DictateTab: View {
                     .help("Clear the text")
                     .disabled(text.isEmpty)
 
+                // Clicking repeats the rewrite used last; the arrow opens the others.
                 Menu {
                     ForEach(LLM.Task.rewrites, id: \.self) { t in
                         Button { rewrite(t) } label: { Label(t.label, systemImage: t.symbol) }
@@ -428,7 +441,9 @@ struct DictateTab: View {
                     Divider()
                     Button { asking = true } label: { Label("Ask for an edit…", systemImage: "text.bubble") }
                 } label: {
-                    Label(rewriting == nil ? "Rewrite" : "Rewriting…", systemImage: "wand.and.stars")
+                    Label(rewriting == nil ? usualRewrite.label : "Rewriting…", systemImage: "wand.and.stars")
+                } primaryAction: {
+                    rewrite(usualRewrite)
                 }
                 .fixedSize()
                 .disabled(text.isEmpty || rewriting != nil || !textModel.hasModel)
@@ -463,6 +478,7 @@ struct DictateTab: View {
             Button { play() } label: { Image(systemName: "play.fill") }
                 .help("Play the last recording")
                 .controlSize(.large)
+                .hoverGrow(1.1)
                 .disabled(!FileManager.default.fileExists(atPath: Dictator.lastRecordingURL.path))
         }
     }
@@ -501,6 +517,7 @@ struct DictateTab: View {
         let source = text
         guard !source.isEmpty, rewriting == nil else { return }
         rewriting = task
+        if LLM.Task.rewrites.contains(task) { lastRewrite = task.rawValue }
         note = ""
         LLM.shared.queue.async {
             let result = Swift.Result { try LLM.shared.rewrite(task, text: source, request: request) }
@@ -607,7 +624,7 @@ struct HistoryTab: View {
                 TextField("Search", text: $query).textFieldStyle(.plain).focused($searchFocused)
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 7)
+            .padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
             .focusRing(searchFocused, radius: 8)
             .padding(.horizontal, DS.page)
@@ -687,15 +704,21 @@ private struct HistoryRow: View {
                 .opacity(hover || copied ? 1 : 0.7)
             }
         }
-        .padding(14)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: DS.rowRadius, style: .continuous)
                 .fill(Color(nsColor: .textBackgroundColor))
         )
+        // A distinct hover state: a soft tint and a stronger edge.
+        .background(
+            RoundedRectangle(cornerRadius: DS.rowRadius, style: .continuous)
+                .fill(Color.accentColor.opacity(hover ? 0.05 : 0))
+        )
         .overlay(
             RoundedRectangle(cornerRadius: DS.rowRadius, style: .continuous)
-                .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
+                .strokeBorder(hover ? Color.accentColor.opacity(0.35) : Color(nsColor: .separatorColor), lineWidth: hover ? 1 : 0.5)
         )
+        .animation(.easeOut(duration: 0.15), value: hover)
         .onHover { hover = $0 }
     }
 
@@ -789,8 +812,8 @@ private struct StatsRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: DS.rowRadius).fill(Color.primary.opacity(0.05)))
     }
 }
 
@@ -849,6 +872,7 @@ struct SettingsTab: View {
     @State private var testLevel: Float = 0
     @State private var tester = Recorder()
     @ObservedObject private var textModel = ModelStore.text
+    @State private var textLeft = TimeLeft()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -968,7 +992,8 @@ struct SettingsTab: View {
         switch textModel.state {
         case .missing: return "Trained MiniCPM5 1B, about 690 MB. Runs on this Mac and unloads when idle."
         case .downloading(let done, let total):
-            return total > 0 ? "Downloading, \(Int(Double(done) / Double(total) * 100))%" : "Starting the download"
+            return total > 0 ? "Downloading, \(Int(Double(done) / Double(total) * 100))%" + textLeft.text(done: done, total: total)
+                             : "Starting the download"
         case .ready: return "\(textModel.modelSizeText) on disk, round 7"
         case .failed(let why): return why
         }

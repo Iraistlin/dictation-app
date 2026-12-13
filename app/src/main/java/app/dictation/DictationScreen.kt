@@ -152,6 +152,10 @@ class DictationScreen(private val context: Context) {
         listOf("new line", "new paragraph", "period", "comma", "question mark", "scratch that")
             .forEach { commands.addView(c.tag(p, it)) }
         empty.addView(commands, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        // Shape it early: names and terms it should know are one tap away.
+        empty.addView(c.pill(p, "Teach it names and terms", R.drawable.ic_settings, kind = ButtonKind.TEXT) {
+            actions?.onSettings()
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = c.dp(20) })
         area.addView(empty, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
 
         // First run: download the model.
@@ -168,7 +172,7 @@ class DictationScreen(private val context: Context) {
         }, LinearLayout.LayoutParams(c.dp(56), c.dp(56)).apply { bottomMargin = c.dp(20) })
         setup.addView(c.label("One-time setup", Type.HEADLINE, p.onSurface))
         setupStatus = c.label(
-            "Download the speech model once. After that, everything runs on your phone, even offline.",
+            "Download the speech model once (481 MB, Wi-Fi is best). After that, everything runs on your phone, even offline, and your recordings never leave it.",
             Type.BODY, p.onSurfaceVariant,
         ).apply { setPadding(0, c.dp(8), 0, c.dp(20)) }
         setup.addView(setupStatus)
@@ -179,7 +183,7 @@ class DictationScreen(private val context: Context) {
             visibility = View.GONE
         }
         setup.addView(setupBar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = c.dp(16) })
-        setupButton = c.pill(p, "Download speech model · 481 MB", filled = true) { actions?.onDownload() }
+        setupButton = c.pill(p, "Start download · 481 MB", filled = true) { actions?.onDownload() }
         setupButton.gravity = Gravity.CENTER
         setupButton.minHeight = c.dp(52)
         setup.addView(setupButton, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
@@ -196,15 +200,17 @@ class DictationScreen(private val context: Context) {
         wordCount = c.label("", Type.CAPTION, p.textFaint)
         footer.addView(wordCount)
         // Rewrite buttons wrap onto a second line rather than scroll sideways.
-        rewriteRow = FlowRow(c, c.dp(6), c.dp(6), center = false).apply {
-            setPadding(0, c.dp(8), 0, c.dp(4))
+        // Rewrite chips get their own full-width row right under the text they
+        // change, and wrap rather than scroll sideways.
+        rewriteRow = FlowRow(c, c.dp(8), c.dp(8), center = false).apply {
+            setPadding(c.dp(24), c.dp(4), c.dp(24), c.dp(4))
             visibility = View.GONE
         }
-        footer.addView(rewriteRow, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = c.dp(12) })
         footerSpacer = View(c)
         footer.addView(footerSpacer, LinearLayout.LayoutParams(0, 1, 1f))
         footer.addView(c.iconButton(p, R.drawable.ic_close, "Clear text") { actions?.onClear() },
             LinearLayout.LayoutParams(c.dp(44), c.dp(44)))
+        card.addView(rewriteRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         card.addView(footer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         col.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply {
             setMargins(c.dp(12), c.dp(4), c.dp(12), 0)
@@ -214,7 +220,7 @@ class DictationScreen(private val context: Context) {
         problem = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(p.warnContainer, c.dp(20).toFloat())
-            setPadding(c.dp(18), c.dp(16), c.dp(18), c.dp(12))
+            setPadding(c.dp(20), c.dp(16), c.dp(20), c.dp(12))
             visibility = View.GONE
         }
         problemText = c.label("", Type.BODY_SMALL, p.onSurface)
@@ -252,8 +258,11 @@ class DictationScreen(private val context: Context) {
             }
             val b = c.iconButton(p, icon, label, tonal = true) { f() }
             box.addView(b, LinearLayout.LayoutParams(c.dp(56), c.dp(56)))
-            val t = c.label(label, Type.CAPTION, p.onSurfaceVariant).apply { setPadding(0, c.dp(6), 0, 0) }
-            box.addView(t)
+            val t = c.label(label, Type.CAPTION, p.onSurfaceVariant).apply {
+                setPadding(0, c.dp(8), 0, 0)
+                gravity = Gravity.CENTER
+            }
+            box.addView(t, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             return Triple(box, b, t)
         }
         val share = side(R.drawable.ic_share, "Share") { actions?.onShare() }
@@ -310,8 +319,11 @@ class DictationScreen(private val context: Context) {
     }
 
     fun showProblem(message: String?) {
+        val wasShown = problem.visibility == View.VISIBLE
         problem.visibility = if (message == null) View.GONE else View.VISIBLE
         problemText.text = message ?: ""
+        // Slides up into place while it fades in, so the change is noticed.
+        if (message != null && !wasShown && problem.isAttachedToWindow) problem.slideIn(dy = problem.dp(12).toFloat())
     }
 
     /** The footer, word count, Share and Copy only come alive when there's text. */
@@ -355,12 +367,14 @@ class DictationScreen(private val context: Context) {
     fun setRewrites(labels: List<String>, onPick: (String) -> Unit) {
         rewriteRow.removeAllViews()
         for (l in labels) {
-            rewriteRow.addView(context.pill(p, l, kind = ButtonKind.OUTLINED) { onPick(l) }.apply {
+            val chip = context.pill(p, l, kind = ButtonKind.OUTLINED) { onPick(l) }.apply {
                 minHeight = context.dp(36)
-            })
+            }
+            rewriteRow.addView(chip)
+            // The chips slide in one after another.
+            if (isAttachedToWindow) chip.slideIn(dx = context.dp(12).toFloat(), delay = 40L * rewriteRow.childCount)
         }
         rewriteRow.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
-        footerSpacer.visibility = if (labels.isEmpty()) View.VISIBLE else View.GONE
     }
 
     /** Shows or hides the first-run download card. */

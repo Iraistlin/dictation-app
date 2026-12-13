@@ -26,6 +26,33 @@ Where the code lives:
 16. **Tint shadows on color.** A shadow under a colored element is a darker version of that color, not black or grey. The record button and the Mac's Dictate button cast shadows in their own color.
 17. **Hang the quote marks.** Text that starts with a quote mark uses curly quotes and hangs the opening mark in the margin, so the words line up with the text above. Phone: `hangQuote()`. Mac: `HangingQuote`.
 
+## More rules (from the design videos Zach watched)
+
+18. **Signifiers.** Something tappable looks tappable without a label: a container, an outline or a fill, plus a visible pressed, hover and active state.
+19. **Hierarchy by size, position and contrast.** The most important thing on a screen is the biggest, boldest or highest-contrast thing and sits where the eye or thumb goes first. Secondary things are smaller and quieter.
+20. **White space over lines.** Group with spacing first. Use a divider or a border only where spacing alone doesn't separate things.
+21. **One sans-serif.** The system font (Roboto Flex on the phone, SF Pro on the Mac), at a few sizes and weights from the type scale. No second display font.
+22. **Big headers are tight.** Headers at 20 pt and up use -2% to -3% letter spacing and 110% to 120% line height. Body text keeps normal spacing.
+23. **4-point grid.** Paddings, gaps and sizes are multiples of 4 (2 is allowed for hairline details).
+24. **One primary color, used by meaning.** The theme accent means "do this". Red means recording or danger, amber means a warning, green means done. Never use a meaning color for decoration.
+25. **Depth in dark mode.** Cards are a step lighter than the background, with a soft border if needed, instead of a heavy shadow.
+26. **Quiet shadows.** Low opacity, large blur. A shadow should never be the first thing you notice.
+27. **Icons match the text.** An icon next to text is about the text's line height (18 on a 14 pt label).
+28. **Ghost buttons for secondary actions.** Only the main action on a screen is filled. Others are outlined, tonal or text. A labeled button is about twice as wide as it is tall.
+29. **Feedback for every action.** Something visible happens on every tap: a pressed state, then loading, success ("Copied") or an error in words.
+30. **Subtle motion with easing.** Chips and panels slide a few points while they fade in, on an ease-out curve, in 150 to 300 ms. Nothing moves linearly except progress.
+31. **Grow on press and hover.** Buttons grow slightly when pressed (phone) or pointed at (Mac). About 1.1x for small round buttons, less (1.03x to 1.05x) for wide ones so they don't bump their neighbors.
+32. **Sizes scale with the screen.** Use dp and sp on the phone and points on the Mac, never raw pixels. Text follows the system text size.
+33. **Gradient overlays over images.** If text ever sits on a picture, put an eased gradient under the text, not a flat dark box. (No screens have images today.)
+34. **One easy question per element.** Each element answers one thing: "What is it hearing?", "How do I stop?", "Where did my text go?". If an element tries to answer two, split it.
+35. **Words that feel like a beginning.** "Start", "Try it", "Download", not heavy commitment words like "Submit" or "Confirm".
+36. **Be upfront about worries.** Say the download size before it starts, the time left while it runs, and that recordings stay on the device.
+37. **Specific numbers.** "481 MB", "about 2 min left", "12x real time", not "large" or "a while".
+
+## How UI work is done
+
+See [dictation-flow.md](dictation-flow.md): start from how Zach actually dictates, sketch layout and navigation before visuals, then ship a test build for him to try and change it from his feedback before anything merges.
+
 ## Before you ship a UI change
 
 - Look at the screenshots the CI builds attach to each release (phone `screens-N.zip`, Mac `screens-mac-N.zip`) in light and dark.

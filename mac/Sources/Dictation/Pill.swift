@@ -70,7 +70,7 @@ struct PillView: View {
                 .clipShape(Capsule())
             )
             .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
-            .shadow(color: .black.opacity(0.3), radius: 10, y: 4)
+            .shadow(color: .black.opacity(0.22), radius: 16, y: 6)
             .fixedSize()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .environment(\.colorScheme, .dark)
@@ -129,7 +129,7 @@ struct PillView: View {
         }
         // Fade the row as one layer, so overlapping parts don't show through.
         .compositingGroup()
-        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+        .transition(.opacity.combined(with: .scale(scale: 0.96)).combined(with: .offset(y: 4)))
     }
 
     static func clock(_ s: TimeInterval) -> String {

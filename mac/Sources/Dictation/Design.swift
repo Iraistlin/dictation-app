@@ -21,7 +21,7 @@ enum DS {
     }
 
     /// A shadow for something drawn in `color`: that color, deeper, not grey.
-    static func shadow(_ color: Color) -> Color { color.opacity(0.38) }
+    static func shadow(_ color: Color) -> Color { color.opacity(0.25) }
 
     /// Monospaced text with slashed zeros, so 0 never reads as O.
     static func mono(size: CGFloat) -> Font {
@@ -59,6 +59,41 @@ enum DS {
         if let f = c.first, "\u{201C}\u{2018}".contains(f) { return (String(f), String(c.dropFirst())) }
         return (nil, c)
     }
+}
+
+/// Time left on a download, from how fast it has gone so far.
+final class TimeLeft {
+    private var start: Date?
+    private var startDone: Int64 = 0
+
+    /// ", about 2 min left", or "" until there's enough to judge the speed.
+    func text(done: Int64, total: Int64) -> String {
+        guard total > 0, done < total else { start = nil; return "" }
+        if start == nil || done < startDone { start = Date(); startDone = done; return "" }
+        let secs = Date().timeIntervalSince(start!)
+        let got = Double(done - startDone)
+        guard secs >= 2, got >= 2_000_000 else { return "" }
+        let left = Double(total - done) / (got / secs)
+        if left < 60 { return ", about \(max(5, Int((left + 4) / 5) * 5)) s left" }
+        return ", about \(Int((left + 30) / 60)) min left"
+    }
+}
+
+/// Grows a little when the pointer is over it, on an ease-out curve, so it's
+/// clear what you're about to press.
+struct HoverGrow: ViewModifier {
+    var scale: CGFloat
+    @State private var over = false
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(over ? scale : 1)
+            .animation(.easeOut(duration: 0.15), value: over)
+            .onHover { over = $0 }
+    }
+}
+
+extension View {
+    func hoverGrow(_ scale: CGFloat = 1.04) -> some View { modifier(HoverGrow(scale: scale)) }
 }
 
 /// Text whose opening quote mark hangs in the margin, so the words line up

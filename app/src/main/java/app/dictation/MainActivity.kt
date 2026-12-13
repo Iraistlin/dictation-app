@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowInsetsController
@@ -101,16 +102,28 @@ class MainActivity : Activity(), DictationScreen.Actions {
         }
     }
 
+    /** ", about 2 min left", once there's enough to judge the speed. */
+    private fun timeLeft(done: Long, total: Long, elapsedMs: Long): String {
+        if (total <= 0 || done < 2_000_000 || elapsedMs < 2000) return ""
+        val secs = ((total - done) / (done.toDouble() / elapsedMs) / 1000).toLong()
+        return when {
+            secs < 60 -> ", about ${maxOf(5, (secs + 4) / 5 * 5)} s left"
+            else -> ", about ${(secs + 30) / 60} min left"
+        }
+    }
+
     override fun onDownload() {
         if (downloading) return
         downloading = true
         screen.setDownload("Starting the download…", 0f, "Downloading…", false)
+        val started = SystemClock.elapsedRealtime()
         Thread {
             try {
                 engine.downloadModel { done, total ->
                     main.post {
                         val mb = "%d of %d MB".format(done / 1_000_000, total / 1_000_000)
-                        if (total > 0) screen.setDownload("Downloading the speech model. $mb", done.toFloat() / total, "Downloading…", false)
+                        val left = timeLeft(done, total, SystemClock.elapsedRealtime() - started)
+                        if (total > 0) screen.setDownload("Downloading the speech model. $mb$left", done.toFloat() / total, "Downloading…", false)
                         else screen.setDownload("Downloading the speech model. ${done / 1_000_000} MB", null, "Downloading…", false)
                     }
                 }

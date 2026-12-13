@@ -87,7 +87,7 @@ class HistoryActivity : Activity() {
                 lastDay = day
                 list.addView(label(day, Type.LABEL, p.primary).apply {
                     // Lines up with the text inside the cards below.
-                    setPadding(dp(18), dp(24), 0, dp(8))
+                    setPadding(dp(20), dp(24), 0, dp(8))
                 })
             }
             val card = LinearLayout(this).apply {
@@ -97,7 +97,7 @@ class HistoryActivity : Activity() {
                     rounded(p.surfaceContainer, dp(20).toFloat()),
                     rounded(Color.WHITE, dp(20).toFloat()),
                 )
-                setPadding(dp(18), dp(14), dp(6), dp(4))
+                setPadding(dp(20), dp(16), dp(8), dp(4))
             }
             card.addView(label("", Type.BODY, p.onSurface).apply {
                 hangQuote(e.text.trim())

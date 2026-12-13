@@ -111,7 +111,7 @@ class Palette(context: Context) {
             (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
         /** A shadow for something drawn in [color]: a darker shade of that color, not grey. */
-        fun shadowOf(color: Int, alpha: Float = 0.45f): Int = withAlpha(blend(color, Color.BLACK, 0.45f), alpha)
+        fun shadowOf(color: Int, alpha: Float = 0.3f): Int = withAlpha(blend(color, Color.BLACK, 0.45f), alpha)
 
         /** Smoothstep: an eased 0 to 1 ramp, for fades without a hard edge. */
         fun ease(t: Float): Float {
@@ -129,9 +129,10 @@ fun Context.dp(v: Number): Int =
 
 /** The type scale: one place for sizes and weights, so screens stay consistent. */
 enum class Type(val sp: Float, val weight: Int, val tracking: Float = 0f, val lineMult: Float = 1.2f) {
-    DISPLAY(30f, 400, -0.01f, 1.15f),
-    HEADLINE(26f, 500, -0.01f, 1.2f),
-    TITLE(20f, 500, 0f, 1.25f),
+    // Big headers: tighter letter spacing (-2% to -3%) and 110-120% line height.
+    DISPLAY(30f, 400, -0.025f, 1.12f),
+    HEADLINE(26f, 500, -0.02f, 1.15f),
+    TITLE(20f, 500, -0.02f, 1.2f),
     TITLE_SMALL(16f, 500, 0.005f, 1.3f),
     TRANSCRIPT(20f, 400, 0f, 1.45f),
     BODY(16f, 400, 0.01f, 1.4f),
@@ -220,7 +221,7 @@ fun Context.pill(
     isSingleLine = true
     ellipsize = TextUtils.TruncateAt.END
     minHeight = dp(40)
-    setPadding(dp(if (icon != null) 14 else 18), 0, dp(18), 0)
+    setPadding(dp(if (icon != null) 16 else 20), 0, dp(20), 0)
     if (icon != null) {
         val d = getDrawable(icon)!!.mutate()
         d.setTint(fg)
@@ -238,6 +239,35 @@ fun Context.pill(
     background = RippleDrawable(ColorStateList.valueOf(p.ripple), bg, rounded(Color.WHITE, r))
     isClickable = true
     setOnClickListener { onClick() }
+    pressGrow(1.04f)
+}
+
+/**
+ * Grows the view a little while a finger is on it, then settles back, so
+ * every tap feels answered. Wide buttons grow less than small round ones.
+ */
+@android.annotation.SuppressLint("ClickableViewAccessibility")
+fun View.pressGrow(scale: Float) {
+    setOnTouchListener { v, e ->
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN ->
+                v.animate().scaleX(scale).scaleY(scale).setDuration(120)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL ->
+                v.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        }
+        false
+    }
+}
+
+/** Slides a view a few dp and fades it in, on an ease-out curve. */
+fun View.slideIn(dy: Float = 0f, dx: Float = 0f, delay: Long = 0) {
+    alpha = 0f
+    translationX = dx
+    translationY = dy
+    animate().alpha(1f).translationX(0f).translationY(0f).setStartDelay(delay).setDuration(220)
+        .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
 }
 
 /** A round icon button. Tonal ones sit on a filled circle. */
@@ -260,6 +290,7 @@ fun Context.iconButton(
     )
     isClickable = true
     setOnClickListener { onClick() }
+    pressGrow(1.1f)
 }
 
 /** A thin rule between rows in a card. */
@@ -400,7 +431,7 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
                     c.drawRoundRect(cx - hr, cy - hr, cx + hr, cy + hr, hcr, hcr, fill)
                 }
                 fill.color = if (live) p.record else Palette.withAlpha(p.record, 0.55f)
-                if (live) fill.setShadowLayer(dp(12).toFloat(), 0f, dp(4).toFloat(), Palette.shadowOf(p.record))
+                if (live) fill.setShadowLayer(dp(16).toFloat(), 0f, dp(6).toFloat(), Palette.shadowOf(p.record))
                 c.drawRoundRect(box, cr, cr, fill)
                 fill.clearShadowLayer()
                 val icon = if (live) stop else mic
@@ -424,7 +455,7 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
                 val on = mode == Mode.IDLE
                 fill.color = if (on) p.primary else p.surfaceContainerHigh
                 // The shadow is a deeper shade of the button's own color.
-                if (on) fill.setShadowLayer(dp(12).toFloat(), 0f, dp(4).toFloat(), Palette.shadowOf(p.primary))
+                if (on) fill.setShadowLayer(dp(16).toFloat(), 0f, dp(6).toFloat(), Palette.shadowOf(p.primary))
                 c.drawRoundRect(box, cr, cr, fill)
                 fill.clearShadowLayer()
                 mic.setTint(if (on) p.onPrimary else p.textFaint)
