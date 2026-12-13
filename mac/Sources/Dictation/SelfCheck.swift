@@ -8,7 +8,7 @@ enum SelfCheck {
         do {
             return try report(readMono16k(URL(fileURLWithPath: file)))
         } catch {
-            FileHandle.standardError.write("check failed: \(error.localizedDescription)\n".data(using: .utf8)!)
+            printError("check failed: \(error.localizedDescription)")
             return 2
         }
     }
@@ -19,7 +19,7 @@ enum SelfCheck {
     static func runMic(name: String, seconds: Double, rate: Double?) -> Int32 {
         guard let mic = Mics.all().first(where: { $0.name.localizedCaseInsensitiveContains(name) }) else {
             print("mics: \(Mics.all().map(\.name))")
-            FileHandle.standardError.write("no mic named \(name)\n".data(using: .utf8)!)
+            printError("no mic named \(name)")
             return 3
         }
         if let rate { setRate(mic.id, rate) }
@@ -37,7 +37,7 @@ enum SelfCheck {
         do {
             try rec.start(micUID: mic.uid)
         } catch {
-            FileHandle.standardError.write("recorder failed: \(error.localizedDescription)\n".data(using: .utf8)!)
+            printError("recorder failed: \(error.localizedDescription)")
             return 4
         }
         Thread.sleep(forTimeInterval: seconds)
@@ -45,13 +45,18 @@ enum SelfCheck {
         print(String(format: "recorded: %.2f s, peak %.3f", Double(pcm.count) / 16_000, rec.peakLevel))
         try? Wav.write(pcm, to: URL(fileURLWithPath: "mic-check.wav"))
         guard rec.peakLevel > 0.003 else {
-            FileHandle.standardError.write("the mic heard nothing\n".data(using: .utf8)!)
+            printError("the mic heard nothing")
             return 5
         }
         do { return try report(pcm) } catch {
-            FileHandle.standardError.write("check failed: \(error.localizedDescription)\n".data(using: .utf8)!)
+            printError("check failed: \(error.localizedDescription)")
             return 2
         }
+    }
+
+    /// Writes one line to standard error.
+    private static func printError(_ line: String) {
+        FileHandle.standardError.write("\(line)\n".data(using: .utf8)!)
     }
 
     private static func report(_ pcm: [Float]) throws -> Int32 {

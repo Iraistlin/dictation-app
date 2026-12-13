@@ -77,12 +77,13 @@ def rules(text):
         cmd = None
         for phrase, kind in COMMANDS:
             n = len(phrase)
-            if tuple(key(x) for x in ws[i:i + n]) == phrase and all(not ws[i + j][-1:].isalpha() is False or True for j in range(n)):
-                inner_punct = any(re.search(r"[^\w']$", x) for x in ws[i:i + n - 1])
-                if inner_punct:
-                    continue
-                cmd = (phrase, kind)
-                break
+            if tuple(key(x) for x in ws[i:i + n]) != phrase:
+                continue
+            # "new, line" is two words, not a command.
+            if any(re.search(r"[^\w']$", x) for x in ws[i:i + n - 1]):
+                continue
+            cmd = (phrase, kind)
+            break
         if cmd:
             phrase, kind = cmd
             n = len(phrase)
@@ -162,10 +163,7 @@ def norm_numbers(ws):
                 flush()
             cur += v; have = True; last_small = v
         elif w in SCALE and have:
-            if SCALE[w] == 100:
-                cur = cur * 100
-            else:
-                cur = cur * SCALE[w]
+            cur *= SCALE[w]
             last_small = None
         elif w in ORD:
             flush(); out.append(str(ORD[w]))
@@ -301,7 +299,6 @@ def main():
     by = lambda f: {k: f"{sum(r['ok'] for r in scored if r[f] == k)}/{sum(1 for r in scored if r[f] == k)}"
                     for k in sorted({r[f] for r in scored})}
     keep_changed = sum(1 for r in scored if r["kind"] == "keep" and not r["ok"])
-    rules_lost = 0
     lost = sum(1 for r in scored if r["lost"])
     med = statistics.median(times) if times else 0
     summary = {"label": a.label or a.mode, "score": f"{total}/{len(scored)}", "by_kind": by("kind"),

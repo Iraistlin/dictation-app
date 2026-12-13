@@ -218,10 +218,9 @@ public struct DictationFormatter {
             let t = tokens[i]
 
             // "literal period" writes the word itself.
-            if config.voiceCommands && t.key == "literal" && i + 1 < tokens.count,
-               let cmd = commandAt(tokens, i + 1) {
-                for k in 0..<cmd.phrase.count { emitWord(&out, tokens[i + 1 + k]) }
-                i += 1 + cmd.phrase.count
+            if config.voiceCommands && t.key == "literal", let literal = commandAt(tokens, i + 1) {
+                for k in literal.phrase.indices { emitWord(&out, tokens[i + 1 + k]) }
+                i += 1 + literal.phrase.count
                 continue
             }
 
@@ -263,11 +262,10 @@ public struct DictationFormatter {
     }
 
     private func isCommand(_ tokens: [Token], _ at: Int, _ cmd: Command) -> Bool {
-        let before: Token? = at - 1 >= 0 ? tokens[at - 1] : nil
+        let before: Token? = at > 0 ? tokens[at - 1] : nil
         let afterIndex = at + cmd.phrase.count
         let after: Token? = afterIndex < tokens.count ? tokens[afterIndex] : nil
-        let last = tokens[at + cmd.phrase.count - 1]
-        let prevIsPlainWord = before != nil && before!.suffix.isEmpty
+        let last = tokens[afterIndex - 1]
 
         if cmd.kind == .scratch {
             // "scratch that itch" is not a command; "scratch that." / end of input / new sentence / a pause is.
@@ -280,7 +278,7 @@ public struct DictationFormatter {
 
         // A command word that ends the dictation is almost always meant as a command.
         guard let after = after else { return true }
-        if prevIsPlainWord && Self.literalBefore.contains(before!.key) { return false }
+        if let before = before, before.suffix.isEmpty, Self.literalBefore.contains(before.key) { return false }
         if cmd.phrase.count == 1 && last.suffix.isEmpty && Self.literalAfter.contains(after.key) { return false }
         return true
     }

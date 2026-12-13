@@ -14,6 +14,7 @@ when to leave those alone ("this is like that" stays).
 Usage: gen_data.py OUT_DIR [--train N] [--valid N] [--seed S]
 """
 import argparse, json, os, random, re, urllib.request
+from collections import Counter
 
 SYSTEM = ("Clean up this dictation. Remove filler words, repeated words, false starts and words "
           "the speaker corrected. Fix punctuation and capitals, write money, times, dates and "
@@ -88,7 +89,7 @@ def low_first(s):
 def ins_filler(ws, rnd):
     f = rnd.choice(FILLERS)
     if rnd.random() < 0.35:
-        ws[0] = low_first(ws[0]) if len(ws[0]) > 1 or ws[0] != "I" else ws[0]
+        ws[0] = low_first(ws[0])
         ws.insert(0, f.capitalize() + ("," if rnd.random() < 0.7 else ""))
     else:
         i = rnd.randrange(1, len(ws))
@@ -180,7 +181,7 @@ def ins_repeat(ws, rnd):
 def wrong(tok, rnd):
     core = tok.strip(",.?!")
     for group in (DAYS, MONTHS, NUMS, NAMES):
-        if core in group or core.lower() in [g.lower() for g in group]:
+        if core.lower() in [g.lower() for g in group]:
             return rnd.choice([g for g in group if g.lower() != core.lower()])
     if re.fullmatch(r"\d+", core):
         v = int(core)
@@ -334,8 +335,7 @@ def say_ord(n):
     if n in ORDS:
         return ORDS[n]
     if n < 20:
-        w = ONES[n]
-        return w + "th"
+        return ONES[n] + "th"
     if n % 10 == 0:
         return TENS[n // 10][:-1] + "ieth"
     return TENS[n // 10] + " " + say_ord(n % 10)
@@ -359,7 +359,6 @@ NUM_TEMPLATES = [
     ("I have {small} kids and {small} dog.", "small"), ("Give me {small} minutes.", "small"),
     ("Room {room} is on the {floor} floor.", "room"), ("The meeting is in {year}.", "year"),
 ]
-DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
 def number_example(rnd):
@@ -386,7 +385,8 @@ def number_example(rnd):
         w_ap = {"am": " AM", "pm": " PM", "AM": " AM", "PM": " PM", "": ""}[ap]
         w_val = (f"{h}:{m:02d}" if m else (f"{h}" if ap else f"{h} o'clock")) + w_ap
         sub("time", s_val, w_val)
-        d = rnd.choice(DAYS_); said = said.replace("{day}", d); written = written.replace("{day}", d)
+        d = rnd.choice(DAYS)
+        sub("day", d, d)
     elif kind == "date":
         mo = rnd.choice(MONTHS); d = rnd.randint(1, 30)
         sub("month", mo, mo)
@@ -466,16 +466,16 @@ def multiline_example(utts, rnd):
 
 
 def build(utts, n, rnd):
-    out, kinds = [], {}
+    out, kinds = [], Counter()
     short = [u for u in utts if len(u.split()) < 18]
     for _ in range(int(n * 0.07)):
-        out.append(number_example(rnd)); kinds["numbers"] = kinds.get("numbers", 0) + 1
+        out.append(number_example(rnd)); kinds["numbers"] += 1
     for _ in range(int(n * 0.04)):
-        out.append(list_example(rnd)); kinds["list"] = kinds.get("list", 0) + 1
+        out.append(list_example(rnd)); kinds["list"] += 1
     for _ in range(int(n * 0.05)):
-        out.append(multiline_example(short, rnd)); kinds["line-breaks"] = kinds.get("line-breaks", 0) + 1
+        out.append(multiline_example(short, rnd)); kinds["line-breaks"] += 1
     for _ in range(int(n * 0.03)):
-        out.append(keep_example(rnd)); kinds["keep-template"] = kinds.get("keep-template", 0) + 1
+        out.append(keep_example(rnd)); kinds["keep-template"] += 1
     for u in utts:
         if len(out) >= n:
             break
@@ -485,16 +485,16 @@ def build(utts, n, rnd):
         if r < 0.03 and u.endswith((".", "!")) and len(u.split()) < 14:
             # a reported quote: "was like," stays
             src = rnd.choice(QUOTE_LEADS) + " " + low_first(u)
-            out.append((src, src)); kinds["quote-keep"] = kinds.get("quote-keep", 0) + 1
+            out.append((src, src)); kinds["quote-keep"] += 1
             continue
         if r < (0.45 if has_real else 0.2):
-            out.append((u, u)); kinds["keep" + ("-real" if has_real else "")] = kinds.get("keep" + ("-real" if has_real else ""), 0) + 1
+            out.append((u, u)); kinds["keep-real" if has_real else "keep"] += 1
             continue
         if r < (0.55 if has_real else 0.32):
             # punctuation and capitals only, words untouched
             src, kind = damage(u, rnd)
             if src and src != u:
-                out.append((src, u)); kinds[kind] = kinds.get(kind, 0) + 1
+                out.append((src, u)); kinds[kind] += 1
             continue
         src, done = noisy(u, rnd, rnd.choices([1, 2, 3], [5, 3, 1])[0])
         if not done:
@@ -504,9 +504,9 @@ def build(utts, n, rnd):
             if d:
                 src = d; done.append(kind)
         for d in done:
-            kinds[d] = kinds.get(d, 0) + 1
+            kinds[d] += 1
         if has_real:
-            kinds["mixed-real"] = kinds.get("mixed-real", 0) + 1
+            kinds["mixed-real"] += 1
         out.append((src, u))
     return out, kinds
 

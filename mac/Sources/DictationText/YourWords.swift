@@ -135,7 +135,8 @@ public enum WordLearner {
             guard !known.contains(w.lowercased()) else { continue }
             let nameLike = written.contains { word in
                 let l = word.lowercased()
-                return (word.first?.isUppercase ?? false && !CommonWords.set.contains(l)) || (l.count >= 4 && !CommonWords.set.contains(l) && word.contains { $0.isUppercase })
+                let capitalized = word.first?.isUppercase ?? false
+                return !CommonWords.set.contains(l) && (capitalized || (l.count >= 4 && word.contains(where: { $0.isUppercase })))
             }
             guard nameLike else { continue }
             let s = Suggestion(heard: h, written: w)

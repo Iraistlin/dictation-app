@@ -42,6 +42,8 @@ class TextModel(private val context: Context) {
     class Failed(message: String) : Exception(message)
 
     val file: File get() = File(context.filesDir, FILE_NAME)
+    /** Where a download in progress is kept until it's complete. */
+    val partFile: File get() = File(file.path + ".part")
     private val binary: File get() = File(context.applicationInfo.nativeLibraryDir, "libdictllm.so")
 
     fun hasModel(): Boolean = file.exists() && file.length() > 300_000_000
@@ -68,7 +70,7 @@ class TextModel(private val context: Context) {
     fun delete() {
         stop()
         file.delete()
-        File(file.path + ".part").delete()
+        partFile.delete()
     }
 
     private fun removeOldVersions() {
@@ -131,17 +133,19 @@ class TextModel(private val context: Context) {
         for (attempt in 0..1) {
             if (proc?.isAlive != true) { proc?.destroy(); start() }
             try {
+                val out = output!!
+                val ins = input!!
                 val bytes = prompt.toByteArray(Charsets.UTF_8)
-                output!!.write("GEN $maxTokens ${bytes.size}\n".toByteArray())
-                output!!.write(bytes)
-                output!!.flush()
-                val head = readLine(input!!)
+                out.write("GEN $maxTokens ${bytes.size}\n".toByteArray())
+                out.write(bytes)
+                out.flush()
+                val head = readLine(ins)
                 if (head.startsWith("ERR")) throw Failed(head.removePrefix("ERR ").trim())
                 val n = head.removePrefix("OK ").trim().toInt()
                 val buf = ByteArray(n)
                 var got = 0
                 while (got < n) {
-                    val k = input!!.read(buf, got, n - got)
+                    val k = ins.read(buf, got, n - got)
                     if (k < 0) throw Failed("The text model stopped")
                     got += k
                 }

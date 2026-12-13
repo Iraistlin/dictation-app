@@ -3,10 +3,12 @@ package app.dictation
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
-import android.text.Editable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
 import android.text.InputType
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +22,7 @@ import android.widget.RadioButton
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import kotlin.math.max
 
 /** A screen with a back arrow, a title and scrolling content, shared by Settings and History. */
 class Page(context: Context, title: String, onBack: () -> Unit) {
@@ -66,10 +69,10 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
         setPadding(0, content.dp(6), 0, content.dp(6))
         // A thin line between rows, inset from the edges.
         showDividers = if (dividers) LinearLayout.SHOW_DIVIDER_MIDDLE else LinearLayout.SHOW_DIVIDER_NONE
-        dividerDrawable = android.graphics.drawable.InsetDrawable(
-            android.graphics.drawable.GradientDrawable().apply {
+        dividerDrawable = InsetDrawable(
+            GradientDrawable().apply {
                 setColor(p.outlineVariant)
-                setSize(1, kotlin.math.max(1, content.dp(1) / 2))
+                setSize(1, max(1, content.dp(1) / 2))
             },
             content.dp(16), 0, content.dp(16), 0,
         )
@@ -219,13 +222,7 @@ class SettingsScreen(
             backgroundTintList = ColorStateList.valueOf(p.divider)
             setText(prefs.getString("words", ""))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    prefs.edit().putString("words", s?.toString() ?: "").apply()
-                }
-            })
+            afterTextChanged { prefs.edit().putString("words", it?.toString() ?: "").apply() }
         })
 
         page.section("Snippets")
@@ -242,13 +239,7 @@ class SettingsScreen(
             setText(prefs.getString("snippets", ""))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             minLines = 2
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    prefs.edit().putString("snippets", s?.toString() ?: "").apply()
-                }
-            })
+            afterTextChanged { prefs.edit().putString("snippets", it?.toString() ?: "").apply() }
         })
 
         page.section("Last transcription")
@@ -277,7 +268,7 @@ class SettingsScreen(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(c.dp(16), c.dp(14), c.dp(8), c.dp(14))
-            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(android.graphics.Color.WHITE, 0f))
+            background = RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(radio)
             isClickable = true
@@ -306,7 +297,7 @@ class SettingsScreen(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(c.dp(16), c.dp(14), c.dp(16), c.dp(14))
-            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(android.graphics.Color.WHITE, 0f))
+            background = RippleDrawable(ColorStateList.valueOf(p.ripple), null, rounded(Color.WHITE, 0f))
             addView(page.rowText(title, detail), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = c.dp(12) })
             addView(sw)
             setOnClickListener { sw.toggle() }

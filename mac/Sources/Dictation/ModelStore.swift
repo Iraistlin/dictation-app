@@ -143,11 +143,13 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
             state = .failed("Couldn't save the model: \(error.localizedDescription)")
             return
         }
-        state = hasModel ? .ready : .failed("The downloaded file looks incomplete.")
-        if state == .ready {
-            removeOldFiles()
-            whenReady()
+        guard hasModel else {
+            state = .failed("The downloaded file looks incomplete.")
+            return
         }
+        state = .ready
+        removeOldFiles()
+        whenReady()
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

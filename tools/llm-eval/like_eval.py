@@ -11,6 +11,7 @@ Standard library only.
 """
 import argparse
 import json
+import math
 import re
 import statistics
 import sys
@@ -87,7 +88,6 @@ def ask_filler(server, marked):
         top = data["choices"][0]["logprobs"]["content"][0]["top_logprobs"]
     except (KeyError, IndexError, TypeError):
         top = []
-    import math
     for t in top:
         tok = t["token"].strip().lower()
         if tok == "yes":
@@ -187,8 +187,7 @@ def ask(server, text):
     ms = (time.perf_counter() - t0) * 1000
     reply = data["choices"][0]["message"].get("content") or ""
     thought = "<think>" in reply or bool(data["choices"][0]["message"].get("reasoning_content"))
-    reply = re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip()
-    reply = reply.strip().strip('"').strip()
+    reply = re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip().strip('"').strip()
     return reply, ms, data.get("timings", {}), thought
 
 

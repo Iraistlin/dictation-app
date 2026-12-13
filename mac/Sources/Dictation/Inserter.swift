@@ -15,6 +15,9 @@ enum Inserter {
         case copied
     }
 
+    /// Every item on the clipboard, as each of its types and that type's data.
+    private typealias ClipboardContents = [[(NSPasteboard.PasteboardType, Data)]]
+
     static var hasAccessibility: Bool { AXIsProcessTrusted() }
 
     /// Asks macOS to show its Accessibility prompt (only shows once per app).
@@ -121,13 +124,13 @@ enum Inserter {
         return Character(ns.substring(with: r))
     }
 
-    private static func snapshot(_ pb: NSPasteboard) -> [[(NSPasteboard.PasteboardType, Data)]] {
+    private static func snapshot(_ pb: NSPasteboard) -> ClipboardContents {
         (pb.pasteboardItems ?? []).map { item in
             item.types.compactMap { t in item.data(forType: t).map { (t, $0) } }
         }
     }
 
-    private static func restore(_ items: [[(NSPasteboard.PasteboardType, Data)]], to pb: NSPasteboard) {
+    private static func restore(_ items: ClipboardContents, to pb: NSPasteboard) {
         pb.clearContents()
         guard !items.isEmpty else { return }
         let objs: [NSPasteboardItem] = items.map { pairs in

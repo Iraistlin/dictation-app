@@ -1,9 +1,6 @@
 """Turns result-*.json files into a markdown table for the run summary."""
 import glob, json, sys
-rows = []
-for p in sorted(glob.glob(sys.argv[1] if len(sys.argv) > 1 else "result-*.json")):
-    r = json.load(open(p))
-    rows.append(r)
+rows = [json.load(open(p)) for p in sorted(glob.glob(sys.argv[1] if len(sys.argv) > 1 else "result-*.json"))]
 cols = ["score", "by_kind", "keep_changed", "content_lost", "guard", "median_ms", "file_mb", "peak_footprint_mb", "load_s"]
 out = ["| model | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
 for r in rows:

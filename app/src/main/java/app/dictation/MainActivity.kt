@@ -12,7 +12,6 @@ import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.WindowInsetsController
 import android.widget.EditText
 import app.dictation.text.DictationFormatter
 import app.dictation.text.RewriteCheck
@@ -68,17 +67,9 @@ class MainActivity : Activity(), DictationScreen.Actions {
         screen = DictationScreen(this)
         screen.actions = this
         setContentView(screen.root)
-        if (!screen.p.dark) {
-            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(light, light)
-        }
+        matchSystemBars(screen.p)
         screen.text.setText(prefs.getString("draft", ""))
-        screen.text.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) = screen.refreshTextActions()
-        })
+        screen.text.afterTextChanged { screen.refreshTextActions() }
     }
 
     override fun onResume() {
@@ -125,9 +116,12 @@ class MainActivity : Activity(), DictationScreen.Actions {
             try {
                 engine.downloadModel { done, total ->
                     main.post {
-                        val mb = "%d of %d MB".format(done / 1_000_000, total / 1_000_000)
-                        if (total > 0) screen.setDownload("Downloading the speech model. $mb", done.toFloat() / total, "Downloading…", false)
-                        else screen.setDownload("Downloading the speech model. ${done / 1_000_000} MB", null, "Downloading…", false)
+                        if (total > 0) {
+                            val mb = "%d of %d MB".format(done / 1_000_000, total / 1_000_000)
+                            screen.setDownload("Downloading the speech model. $mb", done.toFloat() / total, "Downloading…", false)
+                        } else {
+                            screen.setDownload("Downloading the speech model. ${done / 1_000_000} MB", null, "Downloading…", false)
+                        }
                     }
                 }
                 main.post {
@@ -199,20 +193,24 @@ class MainActivity : Activity(), DictationScreen.Actions {
         screen.record.mode = RecordButton.Mode.STARTING
         screen.setStatus("Opening ${m.label}…", DictationScreen.Tone.LIVE)
         recorder.start(m, prefs.getString("source", "voice") ?: "voice", object : Recorder.Listener {
-            override fun onStarted(micName: String) = main.post {
-                if (screen.record.mode != RecordButton.Mode.STARTING) return@post
-                mic = m.copy(label = micName)
-                screen.record.mode = RecordButton.Mode.LISTENING
-                screen.meter.active = true
-                main.post(tick)
-            }.let { }
+            override fun onStarted(micName: String) {
+                main.post {
+                    if (screen.record.mode != RecordButton.Mode.STARTING) return@post
+                    mic = m.copy(label = micName)
+                    screen.record.mode = RecordButton.Mode.LISTENING
+                    screen.meter.active = true
+                    main.post(tick)
+                }
+            }
 
-            override fun onFailed(message: String) = main.post {
-                screen.record.mode = RecordButton.Mode.IDLE
-                screen.meter.active = false
-                screen.setStatus("")
-                screen.showProblem(message)
-            }.let { }
+            override fun onFailed(message: String) {
+                main.post {
+                    screen.record.mode = RecordButton.Mode.IDLE
+                    screen.meter.active = false
+                    screen.setStatus("")
+                    screen.showProblem(message)
+                }
+            }
         })
     }
 
@@ -305,7 +303,11 @@ class MainActivity : Activity(), DictationScreen.Actions {
             return
         }
         val speed = if (r.elapsedMs > 0) r.audioSeconds * 1000 / r.elapsedMs else 0.0
-        val extra = if (note.startsWith("smart cleanup ") && !note.contains("skipped") && !note.contains("off")) " · tidied" else if (note == "snippet") " · snippet" else ""
+        val extra = when {
+            note.startsWith("smart cleanup ") && !note.contains("skipped") && !note.contains("off") -> " · tidied"
+            note == "snippet" -> " · snippet"
+            else -> ""
+        }
         screen.setStatus("%.1f s of speech in %.1f s · %.0fx real time".format(r.audioSeconds, r.elapsedMs / 1000.0, speed) + extra)
         if (take.veryQuiet) screen.showProblem("${take.micName} sounded very quiet, so some words may be missing.")
         val current = screen.text.text.toString()

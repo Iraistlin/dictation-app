@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.async { self?.dictator.startHotkey() }
         }.store(in: &bag)
         dictator.$phase.sink { [weak self] p in
-            if case .recording = p { self?.setIcon(recording: true) } else { self?.setIcon(recording: false) }
+            self?.setIcon(recording: p.isRecording)
         }.store(in: &bag)
 
         // Key monitors only start working once Accessibility is on; restart them when it flips.
@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let s = AppSettings.shared
-        let recording: Bool = { if case .recording = dictator.phase { return true }; return false }()
+        let recording = dictator.phase.isRecording
         let hint = NSMenuItem(title: "Hold \(s.hotkey.shortLabel) to dictate", action: nil, keyEquivalent: "")
         hint.isEnabled = false
         menu.addItem(hint)
@@ -76,18 +76,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         let micMenu = NSMenu()
-        let def = NSMenuItem(title: "System default" + (Mics.defaultInput().map { " (\($0.name))" } ?? ""),
-                             action: #selector(pickMic(_:)), keyEquivalent: "")
-        def.target = self
-        def.representedObject = ""
-        def.state = s.micUID.isEmpty ? .on : .off
-        micMenu.addItem(def)
+        // An empty UID stands for the system default.
+        micMenu.addItem(makeMicItem("System default" + (Mics.defaultInput().map { " (\($0.name))" } ?? ""), uid: ""))
         for m in Mics.all() {
-            let item = NSMenuItem(title: m.name, action: #selector(pickMic(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = m.uid
-            item.state = s.micUID == m.uid ? .on : .off
-            micMenu.addItem(item)
+            micMenu.addItem(makeMicItem(m.name, uid: m.uid))
         }
         let micItem = NSMenuItem(title: "Microphone", action: nil, keyEquivalent: "")
         micItem.submenu = micMenu
@@ -102,6 +94,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(withTitle: "Open Dictation…", action: #selector(openWindow), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Quit Dictation", action: #selector(quit), keyEquivalent: "q").target = self
+    }
+
+    private func makeMicItem(_ title: String, uid: String) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(pickMic(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = uid
+        item.state = AppSettings.shared.micUID == uid ? .on : .off
+        return item
     }
 
     @objc private func toggleDictation() { dictator.toggleFromMenu() }

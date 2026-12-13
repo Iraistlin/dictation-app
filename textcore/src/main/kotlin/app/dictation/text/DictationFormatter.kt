@@ -159,10 +159,10 @@ class DictationFormatter(private val config: Config = Config()) {
             val t = tokens[i]
 
             // "literal period" writes the word itself.
-            if (config.voiceCommands && t.key == "literal" && i + 1 < tokens.size && commandAt(tokens, i + 1) != null) {
-                val cmd = commandAt(tokens, i + 1)!!
-                for (k in 0 until cmd.phrase.size) emitWord(out, tokens[i + 1 + k])
-                i += 1 + cmd.phrase.size
+            val literal = if (config.voiceCommands && t.key == "literal") commandAt(tokens, i + 1) else null
+            if (literal != null) {
+                for (k in literal.phrase.indices) emitWord(out, tokens[i + 1 + k])
+                i += 1 + literal.phrase.size
                 continue
             }
 
@@ -209,7 +209,6 @@ class DictationFormatter(private val config: Config = Config()) {
         val before = tokens.getOrNull(at - 1)
         val after = tokens.getOrNull(at + cmd.phrase.size)
         val last = tokens[at + cmd.phrase.size - 1]
-        val prevIsPlainWord = before != null && before.suffix.isEmpty()
 
         if (cmd.kind == Kind.SCRATCH) {
             // "scratch that itch" is not a command; "scratch that." / end of input / new sentence / a pause is.
@@ -222,8 +221,8 @@ class DictationFormatter(private val config: Config = Config()) {
 
         // A command word that ends the dictation is almost always meant as a command.
         if (after == null) return true
-        if (prevIsPlainWord && before!!.key in literalBefore) return false
-        if (cmd.phrase.size == 1 && after != null && last.suffix.isEmpty() && after.key in literalAfter) return false
+        if (before != null && before.suffix.isEmpty() && before.key in literalBefore) return false
+        if (cmd.phrase.size == 1 && last.suffix.isEmpty() && after.key in literalAfter) return false
         return true
     }
 

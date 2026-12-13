@@ -147,9 +147,8 @@ def cmd_judge(a):
         by = {}
         for t in ALL:
             rs = [x for x in r["rows"] if x["task"] == t]
-            if not rs:
-                continue
-            by[t] = f"{sum(x['ok'] for x in rs)}/{len(rs)}"
+            if rs:
+                by[t] = f"{sum(x['ok'] for x in rs)}/{len(rs)}"
         s = {"label": r["label"], "score": f"{sum(x['ok'] for x in r['rows'])}/{len(r['rows'])}", "by_task": by,
              "facts_added": sum(any(p.startswith("new") for p in x["facts"]) for x in r["rows"]),
              "facts_lost": sum(any(p.startswith("lost") for p in x["facts"]) for x in r["rows"]),
@@ -172,7 +171,10 @@ def main():
     r.add_argument("--retry", action="store_true")
     j = sp.add_parser("judge"); j.add_argument("outputs", nargs="+"); j.add_argument("--judge", default="mlx-community/Qwen3-8B-4bit")
     a = ap.parse_args()
-    cmd_run(a) if a.cmd == "run" else cmd_judge(a)
+    if a.cmd == "run":
+        cmd_run(a)
+    else:
+        cmd_judge(a)
 
 
 if __name__ == "__main__":

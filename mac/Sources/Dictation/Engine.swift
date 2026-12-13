@@ -138,14 +138,10 @@ final class Engine {
         guard let r = result else { throw EngineError.transcribeFailed }
         defer { api.freeResult(r) }
         var parts: [String] = []
-        let n = api.nSegments(r)
-        if n > 0 {
-            for i in 0..<n {
-                if let c = api.segmentText(r, i) {
-                    let t = String(cString: c).trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !t.isEmpty { parts.append(t) }
-                }
-            }
+        for i in 0..<max(api.nSegments(r), 0) {
+            guard let c = api.segmentText(r, i) else { continue }
+            let t = String(cString: c).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !t.isEmpty { parts.append(t) }
         }
         return Result(
             text: parts.joined(separator: " "),

@@ -2,6 +2,7 @@ package app.dictation
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,7 +11,7 @@ import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.WindowInsetsController
+import android.view.View
 import android.widget.Toast
 import java.io.File
 
@@ -43,11 +44,7 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
         screen = SettingsScreen(this, prefs, mics) { finish() }
         screen.testActions = this
         setContentView(screen.page.root)
-        if (!screen.page.p.dark) {
-            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(light, light)
-        }
+        matchSystemBars(screen.page.p)
         val last = File(filesDir, "last-run.txt")
         if (last.exists()) screen.details.text = last.readText().trim()
         refreshTextModel()
@@ -61,26 +58,30 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
             TextModel.downloading -> {
                 val (done, total) = TextModel.progress
                 showTextProgress(done, total)
-                s.textModelButton.visibility = android.view.View.GONE
+                s.textModelButton.visibility = View.GONE
             }
             !textModel.hasBinary() -> {
                 s.textModelStatus.text = "The text model's engine is missing from this build."
-                s.textModelBar.visibility = android.view.View.GONE
-                s.textModelButton.visibility = android.view.View.GONE
+                s.textModelBar.visibility = View.GONE
+                s.textModelButton.visibility = View.GONE
             }
             textModel.hasModel() -> {
                 s.textModelStatus.text = "Ready · %d MB on this phone. Rewrites show under your text.".format(textModel.file.length() / 1_000_000)
-                s.textModelBar.visibility = android.view.View.GONE
+                s.textModelBar.visibility = View.GONE
                 s.textModelButton.text = "Delete"
-                s.textModelButton.visibility = android.view.View.VISIBLE
+                s.textModelButton.visibility = View.VISIBLE
             }
             else -> {
-                val part = File(textModel.file.path + ".part")
-                s.textModelStatus.text = if (part.exists()) "Partly downloaded (%d MB). Tap to pick up where it left off.".format(part.length() / 1_000_000)
-                    else "Not downloaded. Speech still works without it."
-                s.textModelBar.visibility = android.view.View.GONE
-                s.textModelButton.text = if (part.exists()) "Resume download" else "Download"
-                s.textModelButton.visibility = android.view.View.VISIBLE
+                val part = textModel.partFile
+                if (part.exists()) {
+                    s.textModelStatus.text = "Partly downloaded (%d MB). Tap to pick up where it left off.".format(part.length() / 1_000_000)
+                    s.textModelButton.text = "Resume download"
+                } else {
+                    s.textModelStatus.text = "Not downloaded. Speech still works without it."
+                    s.textModelButton.text = "Download"
+                }
+                s.textModelBar.visibility = View.GONE
+                s.textModelButton.visibility = View.VISIBLE
             }
         }
     }
@@ -88,14 +89,14 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
     private fun showTextProgress(done: Long, total: Long) {
         val t = if (total > 0) total else TextModel.APPROX_BYTES
         screen.textModelStatus.text = "Downloading · %d of %d MB".format(done / 1_000_000, t / 1_000_000)
-        screen.textModelBar.visibility = android.view.View.VISIBLE
+        screen.textModelBar.visibility = View.VISIBLE
         screen.textModelBar.progress = (done * 1000 / t).toInt()
     }
 
     override fun onTextModel() {
         if (TextModel.downloading) return
         if (textModel.hasModel()) {
-            android.app.AlertDialog.Builder(this)
+            AlertDialog.Builder(this)
                 .setTitle("Delete the text model?")
                 .setMessage("Smart cleanup and rewrites turn off until you download it again.")
                 .setPositiveButton("Delete") { _, _ ->
@@ -106,7 +107,7 @@ class SettingsActivity : Activity(), SettingsScreen.TestActions {
                 .show()
             return
         }
-        screen.textModelButton.visibility = android.view.View.GONE
+        screen.textModelButton.visibility = View.GONE
         showTextProgress(0, TextModel.APPROX_BYTES)
         Thread {
             val r = runCatching { textModel.download { d, t -> main.post { showTextProgress(d, t) } } }

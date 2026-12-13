@@ -12,10 +12,7 @@ struct Mic: Identifiable, Hashable {
 
 enum Mics {
     static func all() -> [Mic] {
-        var addr = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDevices,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)
+        var addr = address(kAudioHardwarePropertyDevices)
         var size: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size) == noErr else { return [] }
         var ids = [AudioDeviceID](repeating: 0, count: Int(size) / MemoryLayout<AudioDeviceID>.size)
@@ -28,10 +25,7 @@ enum Mics {
     }
 
     static func defaultInput() -> Mic? {
-        var addr = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDefaultInputDevice,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)
+        var addr = address(kAudioHardwarePropertyDefaultInputDevice)
         var id: AudioDeviceID = 0
         var size = UInt32(MemoryLayout<AudioDeviceID>.size)
         guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size, &id) == noErr,
@@ -45,11 +39,13 @@ enum Mics {
         return defaultInput()
     }
 
+    private static func address(_ selector: AudioObjectPropertySelector,
+                                scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+    }
+
     private static func inputChannels(_ id: AudioDeviceID) -> Int {
-        var addr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyStreamConfiguration,
-            mScope: kAudioDevicePropertyScopeInput,
-            mElement: kAudioObjectPropertyElementMain)
+        var addr = address(kAudioDevicePropertyStreamConfiguration, scope: kAudioDevicePropertyScopeInput)
         var size: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(id, &addr, 0, nil, &size) == noErr, size > 0 else { return 0 }
         let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: MemoryLayout<AudioBufferList>.alignment)
@@ -60,10 +56,7 @@ enum Mics {
     }
 
     private static func string(_ id: AudioDeviceID, _ selector: AudioObjectPropertySelector) -> String? {
-        var addr = AudioObjectPropertyAddress(
-            mSelector: selector,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)
+        var addr = address(selector)
         var value: Unmanaged<CFString>?
         var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
         guard AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &value) == noErr,
@@ -147,17 +140,21 @@ final class Recorder {
         let link = Unmanaged.passRetained(Link(self))
         Self.audio.async { [weak self] in
             let r = Self.open(mic, link)
-            var keep = false
-            if case .success(let q) = r, let self {
-                self.lock.lock()
-                if self.generation == gen {
-                    self.queue = q
-                    keep = true
+            switch r {
+            case .success(let q):
+                var keep = false
+                if let self {
+                    self.lock.lock()
+                    if self.generation == gen {
+                        self.queue = q
+                        keep = true
+                    }
+                    self.lock.unlock()
                 }
-                self.lock.unlock()
+                if !keep { Self.disposeNow(q) }
+            case .failure:
+                link.release()
             }
-            if !keep, case .success(let q) = r { Self.disposeNow(q) }
-            if case .failure = r { link.release() }
             outcome = r
             done.signal()
         }
@@ -170,7 +167,6 @@ final class Recorder {
         if case .failure(let e) = outcome { throw e }
     }
 
-    /// Stops and returns everything recorded. Never waits on the audio system.
     /// A copy of the last `seconds` of audio so far, for live text while recording.
     func snapshot(lastSeconds seconds: Double) -> [Float] {
         lock.lock(); defer { lock.unlock() }
@@ -178,6 +174,7 @@ final class Recorder {
         return samples.count > n ? Array(samples.suffix(n)) : samples
     }
 
+    /// Stops and returns everything recorded. Never waits on the audio system.
     func stop() -> [Float] {
         stopQueue()
         lock.lock(); defer { lock.unlock() }
@@ -349,10 +346,11 @@ enum Wav {
         let bytes = UInt32(samples.count * 2)
         func u32(_ v: UInt32) { var x = v.littleEndian; data.append(Data(bytes: &x, count: 4)) }
         func u16(_ v: UInt16) { var x = v.littleEndian; data.append(Data(bytes: &x, count: 2)) }
-        data.append("RIFF".data(using: .ascii)!); u32(36 + bytes)
-        data.append("WAVE".data(using: .ascii)!)
-        data.append("fmt ".data(using: .ascii)!); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16)
-        data.append("data".data(using: .ascii)!); u32(bytes)
+        func tag(_ s: String) { data.append(Data(s.utf8)) }
+        tag("RIFF"); u32(36 + bytes)
+        tag("WAVE")
+        tag("fmt "); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16)
+        tag("data"); u32(bytes)
         var pcm = [Int16](repeating: 0, count: samples.count)
         for (i, v) in samples.enumerated() { pcm[i] = Int16(max(-1, min(1, v)) * 32767) }
         pcm.withUnsafeBytes { data.append(contentsOf: $0) }

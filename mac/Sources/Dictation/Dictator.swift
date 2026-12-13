@@ -12,6 +12,11 @@ final class Dictator: ObservableObject {
         case idle
         case recording(handsFree: Bool)
         case working
+
+        var isRecording: Bool {
+            if case .recording = self { return true }
+            return false
+        }
     }
 
     @Published private(set) var phase: Phase = .idle

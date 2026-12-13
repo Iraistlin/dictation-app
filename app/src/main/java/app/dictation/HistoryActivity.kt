@@ -3,26 +3,22 @@ package app.dictation
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.os.Bundle
-import android.text.Editable
-import android.text.InputType
-import android.text.TextWatcher
-import android.text.format.DateUtils
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.WindowInsetsController
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.RippleDrawable
+import android.os.Bundle
+import android.text.InputType
 import android.text.TextUtils
+import android.text.format.DateUtils
 import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import app.dictation.text.HistoryTools
 
-/** Past transcripts. Tap one to copy it, long-press to delete it. */
+/** Past transcripts. Tap one to copy it; its close button deletes it. */
 class HistoryActivity : Activity() {
 
     private lateinit var history: History
@@ -37,28 +33,18 @@ class HistoryActivity : Activity() {
         val p = page.p
         search = EditText(this).apply {
             hint = "Search your transcripts"
-            setHintTextColor(p.textFaint)
-            setTextColor(p.text)
             style(Type.BODY, p.onSurface)
             setHintTextColor(p.textFaint)
             background = rounded(p.surfaceContainerHigh, dp(28).toFloat())
             setPadding(dp(20), dp(14), dp(20), dp(14))
             inputType = InputType.TYPE_CLASS_TEXT
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) = render()
-            })
+            afterTextChanged { render() }
         }
         page.content.addView(search, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.content.addView(list)
         setContentView(page.root)
-        if (!p.dark) {
-            val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(light, light)
-        }
+        matchSystemBars(p)
         render()
     }
 
