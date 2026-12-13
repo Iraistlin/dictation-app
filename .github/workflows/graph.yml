@@ -50,3 +50,15 @@ jobs:
             git pull -q --rebase origin main
           done
           exit 1
+      - name: Put the vault on the Code map release as a zip (unzip it, then open the folder in Obsidian)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf "/tmp/Dictation code map"
+          cp -R docs/obsidian "/tmp/Dictation code map"
+          (cd /tmp && zip -qr dictation-code-map.zip "Dictation code map")
+          if ! gh release view code-map >/dev/null 2>&1; then
+            gh release create code-map --title "Code map for Obsidian" --latest=false \
+              --notes "The Graphify map of the app's code as an Obsidian vault. Download dictation-code-map.zip, unzip it, and in Obsidian choose Open folder as vault. This file is replaced after every change to main."
+          fi
+          gh release upload code-map /tmp/dictation-code-map.zip --clobber
