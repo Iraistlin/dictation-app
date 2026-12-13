@@ -16,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Mover.offerIfNeeded() { return } // reopening from Applications
         ModelStore.shared.removeLeftovers()
         ModelStore.text.removeLeftovers()
-        Leftovers.offerOncePerBuild()
+        // Quit any other running copy first, so an old one in Downloads can go in the Trash.
+        OtherCopies.offerToQuit { Leftovers.offerOncePerBuild() }
+        LoginItem.pointAtThisCopy()
         MicWatcher.start()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         setIcon(recording: false)
@@ -61,6 +63,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Menu
 
+    @objc private func findOldFiles() {
+        Leftovers.checkNow()
+    }
+
     /// Quit always works: if anything holds up a normal quit for more than a
     /// moment (a stuck mic, a model still loading), exit anyway.
     @objc func quit() {
@@ -97,6 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "Open Dictation…", action: #selector(openWindow), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "Find Old Dictation Files…", action: #selector(findOldFiles), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Quit Dictation", action: #selector(quit), keyEquivalent: "q").target = self
     }
 
@@ -173,5 +180,18 @@ enum LoginItem {
 
     static func set(_ on: Bool) throws {
         if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+    }
+
+    /// If opening at login is on, register again from this copy the first time
+    /// it runs from a new place in Applications, so macOS doesn't keep opening
+    /// an older copy elsewhere. Only on a change, since macOS shows a notice.
+    static func pointAtThisCopy() {
+        let here = Bundle.main.bundleURL.path
+        let key = "loginItemRegisteredPath"
+        guard isOn, here.contains("/Applications/"),
+              UserDefaults.standard.string(forKey: key) != here else { return }
+        try? SMAppService.mainApp.unregister()
+        try? SMAppService.mainApp.register()
+        UserDefaults.standard.set(here, forKey: key)
     }
 }

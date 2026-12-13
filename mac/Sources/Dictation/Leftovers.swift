@@ -7,7 +7,8 @@ import DictationText
 /// unfinished downloads in the app's temporary folder. Shows them with sizes
 /// and moves them to the Trash only if you say so.
 ///
-/// It runs once per build, from Applications. It can't see inside the Trash
+/// It runs once per build, from Applications, and any time from the menu bar
+/// (Find Old Dictation Files). It can't see inside the Trash
 /// (macOS keeps that private); files there still use space until the Trash is
 /// emptied.
 enum Leftovers {
@@ -18,35 +19,74 @@ enum Leftovers {
         let bytes: Int64
     }
 
+    /// What a scan found, and whether macOS let it read the Downloads folder.
+    struct Scan {
+        var items: [Item] = []
+        var downloadsReadable = true
+    }
+
     static func offerOncePerBuild() {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         guard ProcessInfo.processInfo.environment["CI"] == nil,
               Bundle.main.bundleURL.path.contains("/Applications/"),
               UserDefaults.standard.string(forKey: checkedKey) != build else { return }
         DispatchQueue.global(qos: .utility).async {
-            let found = find()
+            let scan = find()
             DispatchQueue.main.async {
                 UserDefaults.standard.set(build, forKey: checkedKey)
-                if !found.isEmpty { offer(found) }
+                if !scan.items.isEmpty { offer(scan.items) }
             }
         }
     }
 
-    static func find() -> [Item] {
+    /// From the menu bar: always says what it found, including nothing.
+    static func checkNow() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let scan = find()
+            DispatchQueue.main.async {
+                if !scan.items.isEmpty {
+                    offer(scan.items)
+                } else if !scan.downloadsReadable {
+                    askForDownloadsAccess()
+                } else {
+                    let alert = NSAlert()
+                    alert.messageText = "No old Dictation files found"
+                    alert.informativeText = "Dictation looked in Downloads (and folders there named Dictation or "
+                        + "dictation-mac) for older copies of the app, download zips and model files, and in its "
+                        + "temporary folder for unfinished downloads. Files already in the Trash don't count; "
+                        + "empty the Trash to free that space."
+                    NSApp.activate(ignoringOtherApps: true)
+                    alert.runModal()
+                }
+            }
+        }
+    }
+
+    static func find() -> Scan {
         let fm = FileManager.default
+        var scan = Scan()
         var urls: [URL] = []
-        if let downloads = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first,
-           let names = try? fm.contentsOfDirectory(atPath: downloads.path) {
-            for name in names {
-                let url = downloads.appendingPathComponent(name)
+        let me = Bundle.main.bundleURL.resolvingSymlinksInPath().path
+        func look(in folder: URL, depth: Int) throws {
+            for name in try fm.contentsOfDirectory(atPath: folder.path) {
+                let url = folder.appendingPathComponent(name)
                 if url.pathExtension == "app" {
-                    if name.hasPrefix("Dictation"), Bundle(url: url)?.bundleIdentifier == Bundle.main.bundleIdentifier {
+                    if name.lowercased().hasPrefix("dictation"),
+                       url.resolvingSymlinksInPath().path != me,
+                       Bundle(url: url)?.bundleIdentifier == Bundle.main.bundleIdentifier {
                         urls.append(url)
                     }
                 } else if StrayFiles.kind(of: name) != nil {
                     urls.append(url)
+                } else if depth == 0, isFolder(url),
+                          name.lowercased().hasPrefix("dictation") {
+                    // An unzipped release can land in its own folder (dictation-mac-31, say).
+                    try? look(in: url, depth: 1)
                 }
             }
+        }
+        if let downloads = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first {
+            do { try look(in: downloads, depth: 0) } catch { scan.downloadsReadable = false }
         }
         // Unfinished model downloads that macOS didn't clear (only when no download is running).
         let tmp = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -54,10 +94,31 @@ enum Leftovers {
            let names = try? fm.contentsOfDirectory(atPath: tmp.path) {
             urls += names.filter { $0.hasPrefix("CFNetworkDownload_") }.map { tmp.appendingPathComponent($0) }
         }
-        return urls
+        scan.items = urls
             .map { Item(url: $0, bytes: size(of: $0)) }
             .filter { $0.url.pathExtension != "tmp" || $0.bytes > 50_000_000 }
             .sorted { $0.bytes > $1.bytes }
+        return scan
+    }
+
+    private static func isFolder(_ url: URL) -> Bool {
+        var dir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &dir) && dir.boolValue
+    }
+
+    private static func askForDownloadsAccess() {
+        let alert = NSAlert()
+        alert.messageText = "Dictation can't see your Downloads folder"
+        alert.informativeText = "macOS is keeping it private. To let Dictation look for old copies there, open "
+            + "Privacy & Security > Files and Folders, turn on Downloads Folder under Dictation, "
+            + "then choose Find Old Dictation Files again."
+        alert.addButton(withTitle: "Open Settings")
+        alert.addButton(withTitle: "Not Now")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn,
+              let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")
+        else { return }
+        NSWorkspace.shared.open(url)
     }
 
     private static func offer(_ items: [Item]) {
