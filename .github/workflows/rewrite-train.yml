@@ -26,10 +26,18 @@ on:
         description: "Optional second run id whose extra-shard-* artifacts are added"
         required: false
         default: ""
+      extra_run3:
+        description: "Optional third run id whose extra-shard-* artifacts are added"
+        required: false
+        default: ""
       resume_run:
         description: "Run id whose rewrite-train artifact holds an adapter to keep training from"
         required: false
         default: ""
+      lr:
+        description: "Learning rate (lower when resuming, so earlier gains aren't trained away)"
+        required: false
+        default: "2e-4"
 
 permissions:
   contents: read
@@ -156,6 +164,13 @@ jobs:
           run-id: ${{ inputs.extra_run2 }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.extra_run3 != '' }}
+        with:
+          pattern: extra-shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.extra_run3 }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
         with:
           pattern: rewrites-baseline-*
           merge-multiple: true
@@ -179,9 +194,10 @@ jobs:
       - name: Train
         env:
           RESUME: ${{ (github.event_name == 'workflow_dispatch' && inputs.resume_run != '') && '--resume prev/adapter' || '' }}
+          LR: ${{ github.event_name == 'workflow_dispatch' && inputs.lr || '2e-4' }}
         # About 19 s a step on the free 3-core machine, so 480 steps fit the
         # time budget and the learning rate schedule runs to its end.
-        run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 480 --batch 8 --batch-tokens 1600 --max-len 700 --lr 2e-4 --minutes 170 $RESUME'
+        run: '"$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/train.py openbmb/MiniCPM5-1B data adapter --iters 480 --batch 8 --batch-tokens 1600 --max-len 700 --lr "$LR" --minutes 170 $RESUME'
 
       - name: Fold the adapter into the model and make GGUF files
         run: |
