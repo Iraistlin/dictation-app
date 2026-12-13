@@ -2,7 +2,8 @@ import AppKit
 import DictationText
 
 /// Finds what older builds and model downloads left outside the app's own
-/// folder: older copies of the app and release zips in Downloads, copies of
+/// folder: other copies of the app in Applications (any name), older copies of
+/// the app and release zips in Downloads, copies of
 /// the speech or text model there (whole or half downloaded), and big
 /// unfinished downloads in the app's temporary folder. Shows them with sizes
 /// and moves them to the Trash only if you say so.
@@ -88,6 +89,8 @@ enum Leftovers {
         if let downloads = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first {
             do { try look(in: downloads, depth: 0) } catch { scan.downloadsReadable = false }
         }
+        // Other copies of the app in Applications under another name ("Dictation 2.app").
+        urls += Mover.otherCopiesInApplications(besides: Mover.realBundleURL)
         // Unfinished model downloads that macOS didn't clear (only when no download is running).
         let tmp = URL(fileURLWithPath: NSTemporaryDirectory())
         if !ModelStore.shared.isDownloading, !ModelStore.text.isDownloading,

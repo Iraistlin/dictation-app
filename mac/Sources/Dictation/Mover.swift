@@ -67,14 +67,19 @@ enum Mover {
 
     private static func move(from here: URL) throws {
         let fm = FileManager.default
-        let target = URL(fileURLWithPath: "/Applications").appendingPathComponent(here.lastPathComponent)
-        let staging = URL(fileURLWithPath: "/Applications").appendingPathComponent(".\(here.lastPathComponent).moving")
+        // Always Dictation.app, even when the download was unzipped as "Dictation 2.app".
+        let target = URL(fileURLWithPath: "/Applications").appendingPathComponent("Dictation.app")
+        let staging = URL(fileURLWithPath: "/Applications").appendingPathComponent(".Dictation.app.moving")
         try? fm.removeItem(at: staging)
         try fm.copyItem(at: here, to: staging)
         if fm.fileExists(atPath: target.path) {
             try fm.trashItem(at: target, resultingItemURL: nil)
         }
         try fm.moveItem(at: staging, to: target)
+        // Older copies under other names ("Dictation 2.app", "Dictation-2.app") go too.
+        for other in otherCopiesInApplications(besides: target) {
+            try? fm.trashItem(at: other, resultingItemURL: nil)
+        }
         // The copy keeps the download's quarantine mark, and with it macOS would
         // run it from a hidden copy again and ask to move it on every launch.
         clearQuarantine(target)
@@ -88,6 +93,21 @@ enum Mover {
         config.createsNewApplicationInstance = true
         NSWorkspace.shared.openApplication(at: target, configuration: config) { _, _ in
             DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+    }
+
+    /// Copies of this app (same bundle id, any name) in /Applications and
+    /// ~/Applications, other than the one given.
+    static func otherCopiesInApplications(besides keep: URL) -> [URL] {
+        let fm = FileManager.default
+        let folders = [URL(fileURLWithPath: "/Applications"), fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+        let keepPath = keep.resolvingSymlinksInPath().path
+        return folders.flatMap { folder -> [URL] in
+            let names = (try? fm.contentsOfDirectory(atPath: folder.path)) ?? []
+            return names.filter { $0.hasSuffix(".app") && !$0.hasPrefix(".") }.map { folder.appendingPathComponent($0) }
+        }.filter {
+            $0.resolvingSymlinksInPath().path != keepPath
+                && Bundle(url: $0)?.bundleIdentifier == Bundle.main.bundleIdentifier
         }
     }
 
