@@ -372,7 +372,7 @@ class DictationScreen(private val context: Context) {
             }
             rewriteRow.addView(chip)
             // The chips slide in one after another.
-            if (isAttachedToWindow) chip.slideIn(dx = context.dp(12).toFloat(), delay = 40L * rewriteRow.childCount)
+            if (rewriteRow.isAttachedToWindow) chip.slideIn(dx = context.dp(12).toFloat(), delay = 40L * rewriteRow.childCount)
         }
         rewriteRow.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
     }
