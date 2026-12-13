@@ -10,8 +10,9 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2, implements
-- [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
+- [[Audio · swift]]: imports
 - [[MainView · swift]]: called by
+- [[Pill · swift]]: imports
+- [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses
-- [[YourWordsTests · swift]]: imports

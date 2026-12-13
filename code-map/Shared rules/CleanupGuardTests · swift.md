@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[CleanupGuard · swift]]: calls ×3
-- [[YourWordsTests · swift]]: imports ×2
+- [[SelfCheck · swift]]: imports
+- [[YourWordsTests · swift]]: imports

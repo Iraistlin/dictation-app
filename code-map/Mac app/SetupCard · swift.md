@@ -11,8 +11,9 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2, implements ×2
 - [[AppDelegate · swift]]: calls ×3
 - [[ModelStore · swift]]: calls ×2, uses
-- [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
+- [[Audio · swift]]: imports
 - [[MainView · swift]]: called by
+- [[Pill · swift]]: imports
+- [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses
-- [[YourWordsTests · swift]]: imports

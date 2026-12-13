@@ -12,6 +12,6 @@ Part of [[Shared rules]].
 - [[ARCHITECTURE · md]]: used by ×5
 - [[Engine · swift]]: called by ×3, calls, implemented by
 - [[LLM · swift]]: called by ×3, calls, implemented by
-- [[YourWords · swift]]: imports
+- [[ModelStore · swift]]: imports
 - [[DictationFormatterTests · swift]]: called by
 - [[YourWordsTests · swift]]: calls

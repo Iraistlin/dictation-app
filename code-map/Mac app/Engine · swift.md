@@ -8,10 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: called by ×3, used by ×2
+- [[Dictator · swift]]: called by ×4, used by ×2
+- [[SelfCheck · swift]]: called by ×3, imports, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
-- [[ModelStore · swift]]: called by ×2
-- [[SelfCheck · swift]]: called by, used by
-- [[AppDelegate · swift]]: called by
-- [[YourWords · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[ModelStore · swift]]: called by ×2, imports

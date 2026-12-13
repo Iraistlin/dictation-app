@@ -8,5 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[YourWordsTests · swift]]: imports ×2
+- [[SelfCheck · swift]]: imports
 - [[LiveText · swift]]: calls
+- [[YourWordsTests · swift]]: imports

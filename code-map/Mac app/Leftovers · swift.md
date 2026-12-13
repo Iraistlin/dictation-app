@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[main · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[Pill · swift]]: imports
+- [[SelfCheck · swift]]: imports
