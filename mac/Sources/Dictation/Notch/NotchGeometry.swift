@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Where the notch is and how big, on the screen the panel lives on.
 struct NotchGeometry: Equatable {

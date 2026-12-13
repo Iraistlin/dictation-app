@@ -17,12 +17,13 @@ struct MenuItem: Identifiable {
 }
 
 /// One menu in the app's menu bar, like File or Edit.
-struct TopMenu: Identifiable, Equatable {
+struct TopMenu: Identifiable, Hashable {
     let id: Int
     let title: String
     let element: AXUIElement?
 
     static func == (a: TopMenu, b: TopMenu) -> Bool { a.id == b.id && a.title == b.title }
+    func hash(into h: inout Hasher) { h.combine(id); h.combine(title) }
 }
 
 /// Reads the menus of the app in front, so the notch can show them and press
