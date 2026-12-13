@@ -82,6 +82,7 @@ class Page(context: Context, title: String, onBack: () -> Unit) {
             addView(c.label(title, Type.BODY, p.onSurface))
             if (detail != null) addView(c.label(detail, Type.BODY_SMALL, p.onSurfaceVariant).apply {
                 setPadding(0, c.dp(2), 0, 0)
+                hangQuote(detail)
             })
         }
     }
@@ -208,6 +209,8 @@ class SettingsScreen(
         details = TextView(c).apply {
             textSize = 12f
             typeface = Typeface.MONOSPACE
+            // Slashed zeros, so 0 never reads as O.
+            fontFeatureSettings = "zero"
             setTextColor(p.textMuted)
             setTextIsSelectable(true)
             text = "Nothing recorded yet."

@@ -17,7 +17,11 @@ import android.widget.TextView
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.RippleDrawable
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.widget.Toast
 
@@ -82,7 +86,8 @@ class HistoryActivity : Activity() {
             if (day != lastDay) {
                 lastDay = day
                 list.addView(label(day, Type.LABEL, p.primary).apply {
-                    setPadding(dp(16), dp(24), 0, dp(8))
+                    // Lines up with the text inside the cards below.
+                    setPadding(dp(18), dp(24), 0, dp(8))
                 })
             }
             val card = LinearLayout(this).apply {
@@ -94,7 +99,9 @@ class HistoryActivity : Activity() {
                 )
                 setPadding(dp(18), dp(14), dp(6), dp(4))
             }
-            card.addView(label(e.text.trim(), Type.BODY, p.onSurface).apply {
+            card.addView(label("", Type.BODY, p.onSurface).apply {
+                hangQuote(e.text.trim())
+                if (q.isNotEmpty()) text = highlight(text, q, p)
                 maxLines = 8
                 ellipsize = TextUtils.TruncateAt.END
                 setPadding(0, 0, dp(12), 0)
@@ -123,6 +130,19 @@ class HistoryActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(16), 0, 0)
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    /** Marks every match of [q] so it stands out in the result. */
+    private fun highlight(t: CharSequence, q: String, p: Palette): CharSequence {
+        val sp = SpannableString(t)
+        val lower = t.toString().lowercase()
+        var i = lower.indexOf(q)
+        while (i >= 0) {
+            sp.setSpan(BackgroundColorSpan(p.primaryContainer), i, i + q.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sp.setSpan(ForegroundColorSpan(p.onPrimaryContainer), i, i + q.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            i = lower.indexOf(q, i + q.length)
+        }
+        return sp
     }
 
     private fun copy(e: History.Entry) {

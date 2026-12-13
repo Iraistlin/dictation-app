@@ -17,7 +17,12 @@ final class PillModel: ObservableObject {
         }
     }
     @Published var level: Float = 0
-    @Published var levels: [Float] = Array(repeating: 0, count: 22)
+    /// 22 bars on show, plus one more sliding in from the right.
+    @Published var levels: [Float] = Array(repeating: 0, count: 23)
+    /// When the newest level came in. Nil when the bars are still.
+    @Published var pushedAt: Date?
+    /// About how often levels arrive, so the bars glide between them.
+    var interval: TimeInterval = 0.1
     @Published var micName = ""
     @Published var hotkeyName = "Right Option"
     /// When listening began, for the timer.
@@ -26,6 +31,11 @@ final class PillModel: ObservableObject {
     @Published var liveText = ""
 
     func push(_ level: Float) {
+        let now = Date()
+        if let last = pushedAt {
+            interval = interval * 0.75 + min(0.3, max(0.016, now.timeIntervalSince(last))) * 0.25
+        }
+        pushedAt = now
         self.level = level
         levels.removeFirst()
         levels.append(level)
@@ -33,6 +43,7 @@ final class PillModel: ObservableObject {
 
     func resetLevels() {
         level = 0
+        pushedAt = nil
         levels = Array(repeating: 0, count: levels.count)
     }
 }
@@ -73,7 +84,7 @@ struct PillView: View {
                 EmptyView()
             case .listening(let handsFree):
                 PulsingDot()
-                Waveform(levels: model.levels)
+                Waveform(levels: model.levels, pushedAt: model.pushedAt, interval: model.interval)
                 TimelineView(.periodic(from: model.startedAt, by: 1)) { ctx in
                     Text(Self.clock(ctx.date.timeIntervalSince(model.startedAt)))
                         .font(.system(size: 12, weight: .semibold).monospacedDigit())
@@ -116,6 +127,8 @@ struct PillView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // Fade the row as one layer, so overlapping parts don't show through.
+        .compositingGroup()
         .transition(.opacity.combined(with: .scale(scale: 0.96)))
     }
 
@@ -151,17 +164,36 @@ private struct PulsingDot: View {
 /// Bars mirrored around the middle, newest on the right, older ones fading out.
 private struct Waveform: View {
     let levels: [Float]
+    let pushedAt: Date?
+    let interval: TimeInterval
+    private let barW: CGFloat = 2.5
+    private let gap: CGFloat = 2
+
+    /// Levels arrive about ten times a second; the bars glide left between
+    /// them at the screen's frame rate instead of jumping a step each time.
     var body: some View {
-        HStack(alignment: .center, spacing: 2) {
-            ForEach(levels.indices, id: \.self) { i in
-                let v = CGFloat(sqrt(max(0, min(1, levels[i]))))
-                Capsule()
-                    .fill(Color.white.opacity(0.35 + 0.6 * Double(i) / Double(max(1, levels.count - 1))))
-                    .frame(width: 2.5, height: 3 + v * 17)
+        let slots = max(1, levels.count - 1)
+        TimelineView(.animation(minimumInterval: nil, paused: pushedAt == nil)) { ctx in
+            let slide: CGFloat = pushedAt.map {
+                CGFloat(min(1, max(0, ctx.date.timeIntervalSince($0) / max(0.016, interval))))
+            } ?? 1
+            Canvas { g, size in
+                let step = barW + gap
+                for (i, l) in levels.enumerated() {
+                    let pos = CGFloat(i) - slide // 0 = left edge, slots - 1 = right edge
+                    if pos < -1 || pos > CGFloat(slots - 1) { continue }
+                    let v = CGFloat(sqrt(max(0, min(1, l))))
+                    let h = 3 + v * 17
+                    // Newer bars are brighter; the oldest fade out on an eased curve.
+                    let age = DS.ease(pos / CGFloat(max(1, slots - 1)))
+                    let edge = DS.ease((pos + 1) / 3)
+                    let rect = CGRect(x: pos * step, y: (size.height - h) / 2, width: barW, height: h)
+                    g.fill(Path(roundedRect: rect, cornerRadius: barW / 2),
+                           with: .color(.white.opacity(Double((0.3 + 0.65 * age) * edge))))
+                }
             }
         }
-        .frame(height: 20)
-        .animation(.linear(duration: 0.06), value: levels)
+        .frame(width: CGFloat(slots) * (barW + gap) - gap, height: 20)
     }
 }
 

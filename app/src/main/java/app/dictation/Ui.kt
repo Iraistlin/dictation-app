@@ -10,6 +10,10 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextUtils
+import android.text.style.LeadingMarginSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -90,7 +94,8 @@ class Palette(context: Context) {
     val surfaceHigh get() = surfaceContainerHigh
     val text get() = onSurface
     val textMuted get() = onSurfaceVariant
-    val textFaint get() = if (dark) n2_600 else n2_400
+    /** Hints and small captions. Still readable: never fainter than outline. */
+    val textFaint get() = if (dark) n2_400 else n2_500
     val accent get() = primary
     val onAccent get() = onPrimary
     val divider get() = outlineVariant
@@ -104,6 +109,15 @@ class Palette(context: Context) {
 
         fun withAlpha(color: Int, alpha: Float): Int =
             (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
+
+        /** A shadow for something drawn in [color]: a darker shade of that color, not grey. */
+        fun shadowOf(color: Int, alpha: Float = 0.45f): Int = withAlpha(blend(color, Color.BLACK, 0.45f), alpha)
+
+        /** Smoothstep: an eased 0 to 1 ramp, for fades without a hard edge. */
+        fun ease(t: Float): Float {
+            val x = t.coerceIn(0f, 1f)
+            return x * x * (3f - 2f * x)
+        }
     }
 }
 
@@ -147,6 +161,28 @@ fun Context.label(text: String, t: Type, color: Int): TextView =
         style(t, color)
     }
 
+/**
+ * Sets text that may start with a quote mark: straight quotes become curly
+ * ones, and an opening quote hangs in the margin so the words line up with
+ * the text above.
+ */
+fun TextView.hangQuote(raw: String) {
+    val curly = raw.replace(Regex("\"([^\"]*)\"")) { "\u201C${it.groupValues[1]}\u201D" }
+        .replace(Regex("(\\w)'(\\w)")) { "${it.groupValues[1]}\u2019${it.groupValues[2]}" }
+    if (!curly.startsWith("\u201C")) {
+        text = curly
+        translationX = 0f
+        return
+    }
+    val w = paint.measureText("\u201C")
+    val sp = SpannableString(curly)
+    // Later lines start where the first line's words start, then the whole
+    // view shifts left by the quote's width so the mark sits in the margin.
+    sp.setSpan(LeadingMarginSpan.Standard(0, Math.round(w)), 0, sp.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+    text = sp
+    translationX = -w
+}
+
 fun rounded(color: Int, radius: Float, stroke: Int = 0, strokeColor: Int = 0) = GradientDrawable().apply {
     setColor(color)
     cornerRadius = radius
@@ -179,6 +215,10 @@ fun Context.pill(
         ButtonKind.TEXT -> p.primary
     }
     setTextColor(fg)
+    // Labels never wrap onto a second line.
+    maxLines = 1
+    isSingleLine = true
+    ellipsize = TextUtils.TruncateAt.END
     minHeight = dp(40)
     setPadding(dp(if (icon != null) 14 else 18), 0, dp(18), 0)
     if (icon != null) {
@@ -316,9 +356,12 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
     private val stop = context.getDrawable(R.drawable.ic_stop)!!.mutate()
     private val box = RectF()
     private val arc = RectF()
+    private val focusRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     init {
         isClickable = true
+        // Reachable by keyboard and switch access, with a visible focus ring.
+        isFocusable = true
         mode = Mode.IDLE
         settle()
     }
@@ -357,7 +400,9 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
                     c.drawRoundRect(cx - hr, cy - hr, cx + hr, cy + hr, hcr, hcr, fill)
                 }
                 fill.color = if (live) p.record else Palette.withAlpha(p.record, 0.55f)
+                if (live) fill.setShadowLayer(dp(12).toFloat(), 0f, dp(4).toFloat(), Palette.shadowOf(p.record))
                 c.drawRoundRect(box, cr, cr, fill)
+                fill.clearShadowLayer()
                 val icon = if (live) stop else mic
                 icon.setTint(p.onRecord)
                 drawIcon(c, icon, cx, cy, dp(30))
@@ -378,12 +423,27 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
             Mode.IDLE, Mode.DISABLED -> {
                 val on = mode == Mode.IDLE
                 fill.color = if (on) p.primary else p.surfaceContainerHigh
+                // The shadow is a deeper shade of the button's own color.
+                if (on) fill.setShadowLayer(dp(12).toFloat(), 0f, dp(4).toFloat(), Palette.shadowOf(p.primary))
                 c.drawRoundRect(box, cr, cr, fill)
+                fill.clearShadowLayer()
                 mic.setTint(if (on) p.onPrimary else p.textFaint)
                 drawIcon(c, mic, cx, cy, dp(32))
             }
         }
+        if (isFocused) {
+            focusRing.color = p.primary
+            focusRing.strokeWidth = dp(3).toFloat()
+            val fr = r + dp(14)
+            val fcr = fr * (1f - 0.5f * corner.value)
+            c.drawRoundRect(cx - fr, cy - fr, cx + fr, cy + fr, fcr, fcr, focusRing)
+        }
         if (moving || mode == Mode.LISTENING || mode == Mode.WORKING || mode == Mode.STARTING) postInvalidateOnAnimation()
+    }
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: android.graphics.Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        invalidate()
     }
 
     private fun drawIcon(c: Canvas, d: android.graphics.drawable.Drawable, cx: Float, cy: Float, size: Int) {
@@ -397,11 +457,18 @@ class RecordButton(context: Context, private val p: Palette) : View(context) {
  * The voice as a waveform: bars mirrored around the middle, newest on the
  * right, older ones fading toward the left. Flat bars while talking mean the
  * mic isn't hearing anything.
+ *
+ * Levels arrive about 16 times a second, but the bars glide left at the
+ * screen's own frame rate, so the motion stays smooth instead of stepping.
  */
 class LevelMeter(context: Context, private val p: Palette) : View(context) {
-    private val bars = FloatArray(40)
+    private val slots = 40
+    /** One more bar than slots: the newest slides in from the right edge. */
+    private val bars = FloatArray(slots + 1)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
+    private var pushedAt = 0L
+    private var interval = 60_000_000L
     var active = false
         set(v) {
             field = v
@@ -410,6 +477,12 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
         }
 
     fun push(level: Float) {
+        val now = System.nanoTime()
+        if (pushedAt != 0L) {
+            val gap = (now - pushedAt).coerceIn(16_000_000L, 200_000_000L)
+            interval = (interval * 3 + gap) / 4
+        }
+        pushedAt = now
         System.arraycopy(bars, 1, bars, 0, bars.size - 1)
         bars[bars.size - 1] = level
         invalidate()
@@ -418,6 +491,7 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
     /** Fills the meter with sample levels, for previews. */
     fun preview(levels: FloatArray) {
         for (i in bars.indices) bars[i] = levels[i % levels.size]
+        pushedAt = 0L
         invalidate()
     }
 
@@ -426,28 +500,46 @@ class LevelMeter(context: Context, private val p: Palette) : View(context) {
     }
 
     override fun onDraw(c: Canvas) {
-        val n = bars.size
+        val n = slots
         val gap = dp(3).toFloat()
         val barW = max(dp(2).toFloat(), min(dp(3.5f).toFloat(), (width - gap * (n - 1)) / n))
+        val step = barW + gap
         val total = n * barW + (n - 1) * gap
-        var x = (width - total) / 2
+        val left = (width - total) / 2
         val cy = height / 2f
         val minH = dp(4).toFloat()
+        // How far the bars have slid since the last level came in, 0 to 1.
+        val slide = if (active && pushedAt != 0L)
+            ((System.nanoTime() - pushedAt).toFloat() / interval).coerceIn(0f, 1f) else 1f
         for ((i, v) in bars.withIndex()) {
+            val pos = i - slide // 0 = left edge, n - 1 = right edge
+            if (pos < -1f || pos > n - 1f) continue
             // Eased so quiet speech still shows and loud speech doesn't clip.
             val h = minH + (height - minH) * sqrt(v.coerceIn(0f, 1f))
-            val age = i.toFloat() / (n - 1)
-            paint.color = if (active && v > 0.03f) Palette.withAlpha(p.record, 0.35f + 0.65f * age)
-            else Palette.withAlpha(p.outline, 0.3f + 0.3f * age)
+            // Recent bars are stronger; the oldest fade out on an eased curve.
+            val age = Palette.ease(pos / (n - 1))
+            val edge = Palette.ease((pos + 1f) / 3f)
+            paint.color = if (active && v > 0.03f) Palette.withAlpha(p.record, (0.3f + 0.7f * age) * edge)
+            else Palette.withAlpha(p.outline, (0.3f + 0.3f * age) * edge)
+            val x = left + pos * step
             rect.set(x, cy - h / 2, x + barW, cy + h / 2)
             c.drawRoundRect(rect, barW / 2, barW / 2, paint)
-            x += barW + gap
         }
+        if (active) postInvalidateOnAnimation()
     }
 }
 
-/** Lays its children out in rows that wrap, each row centered. */
-class FlowRow(context: Context, private val hGap: Int, private val vGap: Int) : ViewGroup(context) {
+/**
+ * Lays its children out in rows that wrap, each row centered (or starting at
+ * the left edge when [center] is false). Use it instead of a sideways
+ * scrolling row.
+ */
+class FlowRow(
+    context: Context,
+    private val hGap: Int,
+    private val vGap: Int,
+    private val center: Boolean = true,
+) : ViewGroup(context) {
     private fun rows(maxW: Int): List<List<View>> {
         val rows = mutableListOf<MutableList<View>>(mutableListOf())
         var x = 0
@@ -483,7 +575,7 @@ class FlowRow(context: Context, private val hGap: Int, private val vGap: Int) : 
         var y = paddingTop
         for (row in rows(maxW).filter { it.isNotEmpty() }) {
             val w = row.sumOf { it.measuredWidth } + hGap * (row.size - 1)
-            var x = paddingLeft + (maxW - w) / 2
+            var x = paddingLeft + if (center) (maxW - w) / 2 else 0
             for (ch in row) {
                 ch.layout(x, y, x + ch.measuredWidth, y + ch.measuredHeight)
                 x += ch.measuredWidth + hGap

@@ -17,7 +17,6 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -63,8 +62,7 @@ class DictationScreen(private val context: Context) {
     private val empty: LinearLayout
     private val footer: LinearLayout
     private val wordCount: TextView
-    private val rewriteScroll: HorizontalScrollView
-    private val rewriteRow: LinearLayout
+    private val rewriteRow: FlowRow
     private val footerSpacer: View
     private val problem: LinearLayout
     private val problemText: TextView
@@ -197,13 +195,12 @@ class DictationScreen(private val context: Context) {
         }
         wordCount = c.label("", Type.CAPTION, p.textFaint)
         footer.addView(wordCount)
-        rewriteRow = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL }
-        rewriteScroll = HorizontalScrollView(c).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(rewriteRow)
+        // Rewrite buttons wrap onto a second line rather than scroll sideways.
+        rewriteRow = FlowRow(c, c.dp(6), c.dp(6), center = false).apply {
+            setPadding(0, c.dp(8), 0, c.dp(4))
             visibility = View.GONE
         }
-        footer.addView(rewriteScroll, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = c.dp(12) })
+        footer.addView(rewriteRow, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = c.dp(12) })
         footerSpacer = View(c)
         footer.addView(footerSpacer, LinearLayout.LayoutParams(0, 1, 1f))
         footer.addView(c.iconButton(p, R.drawable.ic_close, "Clear text") { actions?.onClear() },
@@ -222,13 +219,12 @@ class DictationScreen(private val context: Context) {
         }
         problemText = c.label("", Type.BODY_SMALL, p.onSurface)
         problem.addView(problemText)
-        val problemRow = LinearLayout(c).apply {
-            orientation = LinearLayout.HORIZONTAL
+        // Wraps on a narrow screen instead of squeezing a label onto two lines.
+        val problemRow = FlowRow(c, c.dp(8), c.dp(8), center = false).apply {
             setPadding(0, c.dp(12), 0, 0)
         }
         problemRow.addView(c.pill(p, "Play recording", R.drawable.ic_play, kind = ButtonKind.TONAL) { actions?.onPlayLast() })
-        problemRow.addView(c.pill(p, "Change mic", R.drawable.ic_headset, kind = ButtonKind.TONAL) { actions?.onPickMic() },
-            LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = c.dp(8) })
+        problemRow.addView(c.pill(p, "Change mic", R.drawable.ic_headset, kind = ButtonKind.TONAL) { actions?.onPickMic() })
         problem.addView(problemRow)
         col.addView(problem, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             setMargins(c.dp(12), c.dp(8), c.dp(12), 0)
@@ -359,10 +355,11 @@ class DictationScreen(private val context: Context) {
     fun setRewrites(labels: List<String>, onPick: (String) -> Unit) {
         rewriteRow.removeAllViews()
         for (l in labels) {
-            rewriteRow.addView(context.pill(p, l, kind = ButtonKind.OUTLINED) { onPick(l) },
-                LinearLayout.LayoutParams(WRAP_CONTENT, context.dp(36)).apply { marginEnd = context.dp(6) })
+            rewriteRow.addView(context.pill(p, l, kind = ButtonKind.OUTLINED) { onPick(l) }.apply {
+                minHeight = context.dp(36)
+            })
         }
-        rewriteScroll.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
+        rewriteRow.visibility = if (labels.isEmpty()) View.GONE else View.VISIBLE
         footerSpacer.visibility = if (labels.isEmpty()) View.VISIBLE else View.GONE
     }
 

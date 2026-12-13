@@ -76,7 +76,7 @@ enum Screens {
             m.phase = phase
             m.micName = mic
             m.startedAt = Date().addingTimeInterval(-12)
-            m.levels = (0..<22).map { i in Float(0.15 + 0.6 * abs(sin(Double(i) * 0.7))) }
+            m.levels = (0..<23).map { i in Float(0.15 + 0.6 * abs(sin(Double(i) * 0.7))) }
             return m
         }
         let rows: [(String, PillModel)] = [

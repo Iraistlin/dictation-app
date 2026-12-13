@@ -109,7 +109,7 @@ struct PageHeader<Trailing: View>: View {
             Spacer()
             trailing()
         }
-        .padding(.horizontal, 28)
+        .padding(.horizontal, DS.page)
         .padding(.top, 6)
         .padding(.bottom, 14)
     }
@@ -117,17 +117,20 @@ struct PageHeader<Trailing: View>: View {
 
 /// A rounded panel the content sits on.
 struct Panel<Content: View>: View {
+    /// True while the field inside has keyboard focus: draws the focus ring.
+    var focused = false
     @ViewBuilder var content: () -> Content
     var body: some View {
         content()
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.radius, style: .continuous)
                     .fill(Color(nsColor: .textBackgroundColor))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.radius, style: .continuous)
                     .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
             )
+            .focusRing(focused, radius: DS.radius)
     }
 }
 
@@ -204,7 +207,8 @@ struct SetupCard: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.accentColor.opacity(0.25), lineWidth: 0.5)
                 )
-                .padding([.horizontal, .top], 20)
+                .padding(.horizontal, DS.page)
+                .padding(.top, 20)
             }
         }
         .onReceive(timer) { _ in
@@ -280,6 +284,7 @@ struct DictateTab: View {
     /// What dictation wrote, so the user's own fixes can teach "Your words".
     @State private var dictated = ""
     @State private var suggestions: [WordLearner.Suggestion] = []
+    @FocusState private var editorFocused: Bool
 
     var recording: Bool { if case .recording = dictator.phase { return true }; return false }
 
@@ -296,19 +301,21 @@ struct DictateTab: View {
                 Tip(keys: [keySymbol, keySymbol], title: "Hands-free", detail: "Double-tap to start")
                 Tip(keys: ["esc"], title: "Cancel", detail: "Nothing is pasted")
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
 
-            HStack(spacing: 6) {
+            // Wraps onto a second line in a narrow window instead of running off the side.
+            FlowLayout(spacing: 6, lineSpacing: 6) {
                 Text("You can say").font(.caption).foregroundColor(.secondary)
                 ForEach(["new line", "new paragraph", "period", "comma", "scratch that"], id: \.self) { Token(text: $0) }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
             .padding(.top, 12)
             .padding(.bottom, 16)
 
-            Panel {
+            Panel(focused: editorFocused) {
                 ZStack(alignment: .topLeading) {
                     TextEditor(text: $text)
+                        .focused($editorFocused)
                         .font(.system(size: 15))
                         .lineSpacing(3)
                         .scrollContentBackground(.hidden)
@@ -323,90 +330,16 @@ struct DictateTab: View {
                     }
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
 
-            // Actions.
-            HStack(spacing: 10) {
-                Button(action: {
-                    dictator.toggleIntoWindow { t in
-                        text = text.isEmpty ? t : text + "\n" + t
-                        dictated = text
-                        suggestions = []
-                        beforeRewrite = nil
-                        note = ""
-                    }
-                }) {
-                    Label(recording ? "Stop" : (dictator.phase == .working ? "Writing…" : "Dictate here"),
-                          systemImage: recording ? "stop.fill" : "mic.fill")
-                        .frame(minWidth: 118)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(recording ? .red : .accentColor)
-                .controlSize(.large)
-                .disabled(dictator.phase == .working)
-
-                Button {
-                    Inserter.setClipboard(text, transient: false)
-                    copied = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { copied = false }
-                } label: {
-                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
-                }
-                .controlSize(.large)
-                .disabled(text.isEmpty)
-
-                Button {
-                    text = ""
-                    dictated = ""
-                    suggestions = []
-                    beforeRewrite = nil
-                    note = ""
-                } label: { Label("Clear", systemImage: "xmark") }
-                    .controlSize(.large)
-                    .disabled(text.isEmpty)
-
-                Menu {
-                    ForEach(LLM.Task.rewrites, id: \.self) { t in
-                        Button { rewrite(t) } label: { Label(t.label, systemImage: t.symbol) }
-                    }
-                    Divider()
-                    Button { asking = true } label: { Label("Ask for an edit…", systemImage: "text.bubble") }
-                } label: {
-                    Label(rewriting == nil ? "Rewrite" : "Rewriting…", systemImage: "wand.and.stars")
-                }
-                .controlSize(.large)
-                .fixedSize()
-                .disabled(text.isEmpty || rewriting != nil || !textModel.hasModel)
-                .help(textModel.hasModel ? "Rewrite the text on this Mac with the text model"
-                                         : "Download the text model in Settings first")
-                .popover(isPresented: $asking, arrowEdge: .bottom) { askBox }
-
-                if beforeRewrite != nil {
-                    Button {
-                        if let b = beforeRewrite { text = b }
-                        beforeRewrite = nil
-                        note = ""
-                    } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
-                        .controlSize(.large)
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 2) {
-                    if !text.isEmpty {
-                        Text(wordCount == 1 ? "1 word" : "\(wordCount) words").font(.caption).foregroundColor(.secondary)
-                    }
-                    if !dictator.lastDetails.isEmpty {
-                        Text(dictator.lastDetails).font(.caption2).foregroundColor(.secondary)
-                    }
-                }
-
-                Button { play() } label: { Image(systemName: "play.fill") }
-                    .help("Play the last recording")
-                    .controlSize(.large)
-                    .disabled(!FileManager.default.fileExists(atPath: Dictator.lastRecordingURL.path))
+            // Actions. Labels never wrap: when the window is narrow, the
+            // secondary buttons drop their titles and keep their icons.
+            ViewThatFits(in: .horizontal) {
+                actionRow(compact: false)
+                actionRow(compact: true)
             }
-            .padding(.horizontal, 28)
+            .popover(isPresented: $asking, arrowEdge: .bottom) { askBox }
+            .padding(.horizontal, DS.page)
             .padding(.top, 16)
             .padding(.bottom, notesShown ? 6 : 16)
 
@@ -421,7 +354,7 @@ struct DictateTab: View {
                             .font(.caption).foregroundColor(.secondary)
                     }
                     if !suggestions.isEmpty {
-                        HStack(spacing: 6) {
+                        FlowLayout(spacing: 6, lineSpacing: 6) {
                             Text("Add to Your words:").font(.caption).foregroundColor(.secondary)
                             ForEach(suggestions.indices, id: \.self) { i in
                                 Button(suggestions[i].entry) {
@@ -433,13 +366,104 @@ struct DictateTab: View {
                         }
                     }
                 }
-                .padding(.horizontal, 28)
+                .padding(.horizontal, DS.page)
                 .padding(.bottom, 14)
             }
         }
         .onChange(of: text) { new in
             guard !dictated.isEmpty, new != dictated, new.count < 6000 else { return }
             suggestions = Array(settings.wordSuggestions(original: dictated, edited: new).prefix(4))
+        }
+    }
+
+    private func actionRow(compact: Bool) -> some View {
+        HStack(spacing: 10) {
+            Button(action: {
+                dictator.toggleIntoWindow { t in
+                    text = text.isEmpty ? t : text + "\n" + t
+                    dictated = text
+                    suggestions = []
+                    beforeRewrite = nil
+                    note = ""
+                }
+            }) {
+                Label(recording ? "Stop" : (dictator.phase == .working ? "Writing…" : "Dictate here"),
+                      systemImage: recording ? "stop.fill" : "mic.fill")
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: 118)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(recording ? .red : .accentColor)
+            .controlSize(.large)
+            // The main action casts a shadow in its own color.
+            .shadow(color: DS.shadow(recording ? .red : .accentColor), radius: 6, y: 2)
+            .disabled(dictator.phase == .working)
+
+            Group {
+                Button {
+                    Inserter.setClipboard(text, transient: false)
+                    copied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { copied = false }
+                } label: {
+                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                }
+                .help("Copy the text")
+                .disabled(text.isEmpty)
+
+                Button {
+                    text = ""
+                    dictated = ""
+                    suggestions = []
+                    beforeRewrite = nil
+                    note = ""
+                } label: { Label("Clear", systemImage: "xmark") }
+                    .help("Clear the text")
+                    .disabled(text.isEmpty)
+
+                Menu {
+                    ForEach(LLM.Task.rewrites, id: \.self) { t in
+                        Button { rewrite(t) } label: { Label(t.label, systemImage: t.symbol) }
+                    }
+                    Divider()
+                    Button { asking = true } label: { Label("Ask for an edit…", systemImage: "text.bubble") }
+                } label: {
+                    Label(rewriting == nil ? "Rewrite" : "Rewriting…", systemImage: "wand.and.stars")
+                }
+                .fixedSize()
+                .disabled(text.isEmpty || rewriting != nil || !textModel.hasModel)
+                .help(textModel.hasModel ? "Rewrite the text on this Mac with the text model"
+                                         : "Download the text model in Settings first")
+
+                if beforeRewrite != nil {
+                    Button {
+                        if let b = beforeRewrite { text = b }
+                        beforeRewrite = nil
+                        note = ""
+                    } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                        .help("Undo the rewrite")
+                }
+            }
+            .labelStyle(AdaptiveLabelStyle(iconOnly: compact))
+            .controlSize(.large)
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 2) {
+                if !text.isEmpty {
+                    Text(wordCount == 1 ? "1 word" : "\(wordCount) words").font(.caption).foregroundColor(.secondary)
+                }
+                if !compact && !dictator.lastDetails.isEmpty {
+                    Text(dictator.lastDetails).font(.caption).foregroundColor(.secondary)
+                }
+            }
+            .lineLimit(1)
+            .fixedSize()
+
+            Button { play() } label: { Image(systemName: "play.fill") }
+                .help("Play the last recording")
+                .controlSize(.large)
+                .disabled(!FileManager.default.fileExists(atPath: Dictator.lastRecordingURL.path))
         }
     }
 
@@ -535,6 +559,7 @@ struct HistoryTab: View {
     @State private var copied: UUID?
     @State private var query = ""
     @State private var confirmClear = false
+    @FocusState private var searchFocused: Bool
 
     private static let time: DateFormatter = {
         let f = DateFormatter()
@@ -573,18 +598,19 @@ struct HistoryTab: View {
 
             if !history.entries.isEmpty {
                 StatsRow(stats: history.stats)
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, DS.page)
                     .padding(.bottom, 12)
             }
 
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundColor(.secondary)
-                TextField("Search", text: $query).textFieldStyle(.plain)
+                TextField("Search", text: $query).textFieldStyle(.plain).focused($searchFocused)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
-            .padding(.horizontal, 28)
+            .focusRing(searchFocused, radius: 8)
+            .padding(.horizontal, DS.page)
             .padding(.bottom, 10)
 
             if filtered.isEmpty {
@@ -603,9 +629,8 @@ struct HistoryTab: View {
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundColor(.secondary)
                                 .padding(.top, 10)
-                                .padding(.leading, 4)
                             ForEach(group.1) { e in
-                                HistoryRow(entry: e, copied: copied == e.id,
+                                HistoryRow(entry: e, copied: copied == e.id, query: query,
                                            time: Self.time.string(from: e.date),
                                            onCopy: {
                                                Inserter.setClipboard(e.text, transient: false)
@@ -615,7 +640,7 @@ struct HistoryTab: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, DS.page)
                     .padding(.bottom, 20)
                 }
             }
@@ -631,6 +656,7 @@ struct HistoryTab: View {
 private struct HistoryRow: View {
     let entry: HistoryEntry
     let copied: Bool
+    var query = ""
     let time: String
     let onCopy: () -> Void
     let onDelete: () -> Void
@@ -638,7 +664,7 @@ private struct HistoryRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(entry.text)
+            HangingQuote(mark: split.mark, rest: Text(highlighted(split.rest)))
                 .font(.system(size: 13.5))
                 .lineSpacing(2)
                 .textSelection(.enabled)
@@ -646,27 +672,46 @@ private struct HistoryRow: View {
             HStack(spacing: 6) {
                 Text(meta).font(.caption).foregroundColor(.secondary)
                 Spacer()
-                Button(action: onCopy) {
-                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
-                }
-                .buttonStyle(.borderless)
-                .font(.caption)
-                Button(action: onDelete) { Image(systemName: "trash") }
+                // Only the buttons quiet down until you point at the row;
+                // the time and word count stay fully readable.
+                HStack(spacing: 6) {
+                    Button(action: onCopy) {
+                        Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    }
                     .buttonStyle(.borderless)
-                    .help("Delete")
+                    .font(.caption)
+                    Button(action: onDelete) { Image(systemName: "trash") }
+                        .buttonStyle(.borderless)
+                        .help("Delete")
+                }
+                .opacity(hover || copied ? 1 : 0.7)
             }
-            .opacity(hover || copied ? 1 : 0.55)
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.rowRadius, style: .continuous)
                 .fill(Color(nsColor: .textBackgroundColor))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.rowRadius, style: .continuous)
                 .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
         )
         .onHover { hover = $0 }
+    }
+
+    private var split: (mark: String?, rest: String) { DS.hangingSplit(entry.text) }
+
+    /// Marks each match of the search so it stands out.
+    private func highlighted(_ s: String) -> AttributedString {
+        var a = AttributedString(s)
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return a }
+        var from = a.startIndex
+        while from < a.endIndex, let r = a[from...].range(of: q, options: .caseInsensitive) {
+            a[r][AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] = Color.accentColor.opacity(0.3)
+            from = r.upperBound
+        }
+        return a
     }
 
     private var meta: String {
@@ -682,31 +727,33 @@ private struct HistoryRow: View {
 
 struct WordsTab: View {
     @EnvironmentObject var settings: AppSettings
+    @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageHeader("Your words", "Names and terms it should know, written the way you want them.")
             VStack(alignment: .leading, spacing: 6) {
                 Text("Put commas or new lines between them. It listens for them and writes them as you type them here.")
-                HStack(spacing: 6) {
+                FlowLayout(spacing: 6, lineSpacing: 6) {
                     Text("To fix something it keeps mishearing, write what it hears, =, then the fix:")
                     Token(text: "s t = ST")
                 }
             }
             .font(.callout)
             .foregroundColor(.secondary)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
             .padding(.bottom, 14)
-            Panel {
+            Panel(focused: focused) {
                 ZStack(alignment: .topLeading) {
                     TextEditor(text: $settings.words)
-                        .font(.system(size: 14, design: .monospaced))
+                        .focused($focused)
+                        .font(DS.mono(size: 14))
                         .lineSpacing(3)
                         .scrollContentBackground(.hidden)
                         .padding(12)
                     if settings.words.isEmpty {
                         Text("Maya Okafor\nKubernetes\nWispr\ns t = ST")
-                            .font(.system(size: 14, design: .monospaced))
+                            .font(DS.mono(size: 14))
                             .lineSpacing(3)
                             .foregroundColor(Color(nsColor: .placeholderTextColor))
                             .padding(.horizontal, 17)
@@ -715,7 +762,7 @@ struct WordsTab: View {
                     }
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
             .padding(.bottom, 24)
         }
     }
@@ -749,31 +796,33 @@ private struct StatsRow: View {
 
 struct SnippetsTab: View {
     @EnvironmentObject var settings: AppSettings
+    @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageHeader("Snippets", "Say a short cue, and it types the longer text for you.")
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
+                FlowLayout(spacing: 6, lineSpacing: 6) {
                     Text("One per line: the cue, =, then the text.")
                     Token(text: "my address = 12 Main St, Springfield")
                 }
-                Text("Say the cue on its own, or \"insert\" and the cue in the middle of a sentence. Write \\n for a new line.")
+                Text("Say the cue on its own, or \u{201C}insert\u{201D} and the cue in the middle of a sentence. Write \\n for a new line.")
             }
             .font(.callout)
             .foregroundColor(.secondary)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
             .padding(.bottom, 14)
-            Panel {
+            Panel(focused: focused) {
                 ZStack(alignment: .topLeading) {
                     TextEditor(text: $settings.snippets)
-                        .font(.system(size: 14, design: .monospaced))
+                        .focused($focused)
+                        .font(DS.mono(size: 14))
                         .lineSpacing(3)
                         .scrollContentBackground(.hidden)
                         .padding(12)
                     if settings.snippets.isEmpty {
                         Text("my address = 12 Main St, Springfield\nsign off = Thanks,\\nZach\nzoom link = https://zoom.us/j/123")
-                            .font(.system(size: 14, design: .monospaced))
+                            .font(DS.mono(size: 14))
                             .lineSpacing(3)
                             .foregroundColor(Color(nsColor: .placeholderTextColor))
                             .padding(.horizontal, 17)
@@ -782,7 +831,7 @@ struct SnippetsTab: View {
                     }
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, DS.page)
             .padding(.bottom, 24)
         }
     }
@@ -810,7 +859,7 @@ struct SettingsTab: View {
                         ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
                     }
                     if settings.hotkey == .fn {
-                        Text("If pressing Fn opens the emoji picker, set System Settings > Keyboard > \"Press 🌐 key to\" to Do Nothing.")
+                        Text("If pressing Fn opens the emoji picker, set System Settings > Keyboard > \u{201C}Press 🌐 key to\u{201D} to Do Nothing.")
                             .font(.caption).foregroundColor(.secondary)
                     }
                 }
@@ -833,7 +882,7 @@ struct SettingsTab: View {
                 Section("Cleanup") {
                     Toggle(isOn: $settings.voiceCommands) {
                         Text("Voice commands")
-                        Text("\"New line\", \"period\", \"scratch that\" and more")
+                        Text("Say \u{201C}new line\u{201D}, \u{201C}period\u{201D}, \u{201C}scratch that\u{201D} and more")
                     }
                     Toggle(isOn: $settings.cleanMode) {
                         Text("Clean mode")
@@ -871,7 +920,7 @@ struct SettingsTab: View {
                     .disabled(!textModel.hasModel)
                     Toggle(isOn: $settings.voiceEdits) {
                         Text("Voice edits")
-                        Text("Select text in any app, hold the key and say what to change, like \"make this friendlier\"")
+                        Text("Select text in any app, hold the key and say what to change, like \u{201C}make this friendlier\u{201D}")
                     }
                     .disabled(!textModel.hasModel)
                 }
