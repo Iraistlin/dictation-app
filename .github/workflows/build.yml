@@ -5,7 +5,7 @@ on:
     branches: [main]
     # The code map refresh, docs and the Mac app don't change the phone app, except
     # mac/llm, whose C code the phone's text helper builds from.
-    paths: ["**", "!graphify-out/**", "!**/*.md", "!.github/workflows/graph.yml", "!mac/**", "mac/llm/**"]
+    paths: ["**", "!graphify-out/**", "!docs/obsidian/**", "!**/*.md", "!.github/workflows/graph.yml", "!mac/**", "mac/llm/**"]
   pull_request:
   workflow_dispatch:
 

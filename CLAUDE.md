@@ -6,5 +6,7 @@ graphify-out/ holds a map of this repo's code built by Graphify (`pip install gr
 - It's a guide, not the truth. Some links are marked INFERRED, and the map can lag the code. Confirm anything you rely on in the source itself.
 - After changing code, run `graphify update .` and commit the updated `graphify-out/` with the change. The report names the commit it was built from, so you can tell when it's stale.
 - On main, the "Refresh the code map" workflow rebuilds the map after every push and commits it, so main's map is always current. On a branch, run `graphify update .` yourself.
+- Which tool when (Zach's rule): use grep for exact things (a string, a name, an error message) and Graphify for where things live and how they're structured (which file owns a feature, what calls what, how the parts connect).
 - Look things up in the map before opening whole files: it's cheaper and faster than reading code to find where something lives.
 - If graph.json conflicts in a merge, take either side and run `graphify update .`.
+- docs/obsidian/ is an Obsidian vault made from the map by `python3 tools/obsidian/make_vault.py` (one note per file, linked by what it calls and uses). Run it after `graphify update .` on a branch; on main the workflow does it.

@@ -1,7 +1,7 @@
 name: Refresh the code map
 
 # Keeps graphify-out/ (the Graphify map of both apps' code, see CLAUDE.md)
-# current: after every push to main it rebuilds the map from the source, with
+# current, with the Obsidian vault made from it (docs/obsidian): after every push to main it rebuilds the map from the source, with
 # no AI calls, and commits it if anything changed. Commits made with the
 # workflow's own token don't start other workflows, so this never triggers a
 # build or a release.
@@ -9,7 +9,7 @@ name: Refresh the code map
 on:
   push:
     branches: [main]
-    paths-ignore: ["graphify-out/**"]
+    paths-ignore: ["graphify-out/**", "docs/obsidian/**"]
   workflow_dispatch:
 
 permissions:
@@ -34,9 +34,11 @@ jobs:
         run: pip install -q graphifyy==0.9.129
       - name: Rebuild the map
         run: graphify update .
+      - name: Rebuild the Obsidian vault from the map (docs/obsidian, open it as a vault for Graph view)
+        run: python3 tools/obsidian/make_vault.py
       - name: Commit it if it changed
         run: |
-          git add graphify-out
+          git add graphify-out docs/obsidian
           if git diff --cached --quiet; then
             echo "The map was already current."
             exit 0

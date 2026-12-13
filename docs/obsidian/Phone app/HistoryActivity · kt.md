@@ -1,0 +1,14 @@
+# HistoryActivity · kt
+
+`app/src/main/java/app/dictation/HistoryActivity.kt` · Phone app
+
+**Defines:** HistoryActivity
+
+Part of [[Phone app]].
+
+## Connects to
+
+- [[Ui · kt]]: calls ×11
+- [[History · kt]]: calls ×2
+- [[HistoryTools · kt]]: calls, imports
+- [[SettingsScreen · kt]]: uses

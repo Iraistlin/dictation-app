@@ -1,0 +1,24 @@
+# WordsTab · swift
+
+`mac/Sources/Dictation/WordsTab.swift` · Mac app
+
+**Defines:** WordsTab
+
+Part of [[Mac app]].
+
+## Connects to
+
+- [[Components · swift]]: calls ×3, imported by
+- [[MainView · swift]]: called by, imported by ×2
+- [[AppDelegate · swift]]: imported by ×2
+- [[DictateTab · swift]]: imported by ×2
+- [[HistoryTab · swift]]: imported by ×2
+- [[SettingsTab · swift]]: imported by ×2
+- [[SetupCard · swift]]: imported by ×2
+- [[SnippetsTab · swift]]: imported by ×2
+- [[Audio · swift]]: imported by
+- [[History · swift]]: imports
+- [[Pill · swift]]: imported by
+- [[Screens · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
+- [[Settings · swift]]: uses

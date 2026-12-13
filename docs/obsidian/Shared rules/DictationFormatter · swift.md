@@ -1,0 +1,16 @@
+# DictationFormatter · swift
+
+`mac/Sources/DictationText/DictationFormatter.swift` · Shared rules
+
+**Defines:** Command, Config, DictationFormatter, Kind, Piece, Token, Word
+
+Part of [[Shared rules]].
+
+## Connects to
+
+- [[Dictator · swift]]: called by ×3
+- [[DictationFormatterTests · swift]]: called by ×2
+- [[YourWordsTests · swift]]: called by ×2
+- [[ModelStore · swift]]: imports
+- [[SelfCheck · swift]]: called by
+- [[YourWords · swift]]: calls

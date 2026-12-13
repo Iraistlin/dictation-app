@@ -1,0 +1,9 @@
+# main · swift
+
+`mac/Sources/Dictation/main.swift` · Mac app
+
+Part of [[Mac app]].
+
+## Connects to
+
+- [[Inserter · swift]]: imports
