@@ -218,7 +218,6 @@ fun Context.pill(
     setTextColor(fg)
     // Labels never wrap onto a second line.
     maxLines = 1
-    isSingleLine = true
     ellipsize = TextUtils.TruncateAt.END
     minHeight = dp(40)
     setPadding(dp(if (icon != null) 16 else 20), 0, dp(20), 0)
