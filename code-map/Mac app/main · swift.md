@@ -13,6 +13,14 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: imported by
 - [[Leftovers · swift]]: imported by
 - [[Mover · swift]]: imported by
+- [[MenuReader · swift]]: imported by
+- [[MenusTab · swift]]: imported by
+- [[NotchGeometry · swift]]: imported by
+- [[NotchModel · swift]]: imported by
+- [[NotchPanel · swift]]: imported by
+- [[NotchSettings · swift]]: imported by
+- [[NotchTabs · swift]]: imported by
+- [[NotchView · swift]]: imported by
 - [[OtherCopies · swift]]: imported by
 - [[Pill · swift]]: imported by
 - [[Screens · swift]]: imported by

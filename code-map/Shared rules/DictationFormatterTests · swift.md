@@ -11,4 +11,3 @@ Part of [[Shared rules]].
 - [[DictationFormatter · swift]]: calls ×2
 - [[YourWordsTests · swift]]: imports ×2
 - [[MainView · swift]]: calls
-- [[ModelHost · swift]]: calls

@@ -151,7 +151,7 @@ struct PillView: View {
 }
 
 /// A red dot that gently breathes while the mic is open.
-private struct PulsingDot: View {
+struct PulsingDot: View {
     @State private var on = false
     var body: some View {
         ZStack {
@@ -166,7 +166,7 @@ private struct PulsingDot: View {
 }
 
 /// Bars mirrored around the middle, newest on the right, older ones fading out.
-private struct Waveform: View {
+struct Waveform: View {
     let levels: [Float]
     let pushedAt: Date?
     let interval: TimeInterval
@@ -202,7 +202,7 @@ private struct Waveform: View {
 }
 
 /// Three dots rising one after another.
-private struct ThinkingDots: View {
+struct ThinkingDots: View {
     var body: some View {
         TimelineView(.animation) { ctx in
             let t = ctx.date.timeIntervalSinceReferenceDate
@@ -279,6 +279,17 @@ final class PillPanel: NSPanel {
 
     func show(_ phase: PillModel.Phase, autoHideAfter seconds: Double? = nil) {
         hideWork?.cancel()
+        if NotchSettings.shared.useNotch && NotchSettings.shared.dictationInNotch {
+            // The notch shows dictation: keep the model current, never the window.
+            if isVisible { orderOut(nil) }
+            model.phase = phase
+            if let s = seconds, phase != .hidden {
+                let w = DispatchWorkItem { [weak self] in self?.show(.hidden) }
+                hideWork = w
+                DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: w)
+            }
+            return
+        }
         if phase == .hidden {
             fadeOut()
             return

@@ -3,7 +3,8 @@ name: Build Mac app
 on:
   push:
     # mac-app is the Mac app's working branch; its builds go up as test builds.
-    branches: [main, mac-app]
+    # notch is the notch app's working branch, with its own test builds.
+    branches: [main, mac-app, notch]
     paths: ["mac/**", "testdata/**", ".github/workflows/mac.yml"]
   pull_request:
     paths: ["mac/**", "testdata/**", ".github/workflows/mac.yml"]
@@ -259,6 +260,9 @@ jobs:
           if [ "$GITHUB_REF_NAME" != "main" ]; then
             EXTRA=(--prerelease)
             TITLE="Mac test build ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})"
+          fi
+          if [ "$GITHUB_REF_NAME" = "notch" ]; then
+            TITLE="Notch test build ${GITHUB_RUN_NUMBER}"
           fi
           gh release create "mac-build-${GITHUB_RUN_NUMBER}" out/*.zip \
             --target "$GITHUB_SHA" \

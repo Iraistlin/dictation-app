@@ -19,5 +19,6 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchTabs · swift]]: called by
 - [[RewriteCheck · swift]]: calls
 - [[YourWordsTests · swift]]: imports

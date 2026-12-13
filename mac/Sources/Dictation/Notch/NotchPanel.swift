@@ -1,0 +1,155 @@
+import AppKit
+import Combine
+import SwiftUI
+
+/// The window that holds the notch. It sits at the top of the built-in display,
+/// above the menu bar, and never makes Dictation the active app, so the app
+/// you're working in keeps its menus and focus.
+///
+/// The window is larger than the notch so it can grow; everywhere outside the
+/// black shape lets clicks through to whatever is underneath.
+final class NotchPanel: NSPanel {
+    let model: NotchModel
+    private var monitors: [Any] = []
+    private var bag = Set<AnyCancellable>()
+    private var hoverWork: DispatchWorkItem?
+    private var leaveWork: DispatchWorkItem?
+    private static let canvas = CGSize(width: 820, height: 560)
+
+    init(dictator: Dictator) {
+        let screen = NotchGeometry.preferredScreen()
+        model = NotchModel(pill: dictator.pill.model,
+                           geometry: screen.map(NotchGeometry.of) ?? .preview)
+        super.init(contentRect: NSRect(origin: .zero, size: Self.canvas),
+                   styleMask: [.borderless, .nonactivatingPanel],
+                   backing: .buffered, defer: false)
+        isFloatingPanel = true
+        // Above the menu bar, so the notch covers it as it grows.
+        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = false
+        hidesOnDeactivate = false
+        isMovable = false
+        becomesKeyOnlyIfNeeded = true
+        ignoresMouseEvents = true
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        contentView = FirstClickHostingView(rootView: NotchRoot(model: model)
+            .environmentObject(dictator)
+            .environmentObject(AppSettings.shared)
+            .environmentObject(ModelStore.shared)
+            .environmentObject(History.shared)
+            .environmentObject(NotchSettings.shared)
+            .environment(\.colorScheme, .dark))
+        place()
+
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screensChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        model.$isOpen.removeDuplicates().sink { [weak self] open in
+            DispatchQueue.main.async { self?.openChanged(open) }
+        }.store(in: &bag)
+        startMonitors()
+    }
+
+    override var canBecomeKey: Bool { model.isOpen }
+    override var canBecomeMain: Bool { false }
+
+    func show() { orderFrontRegardless() }
+
+    // MARK: Placement
+
+    @objc private func screensChanged() { place() }
+
+    private func place() {
+        guard let screen = NotchGeometry.preferredScreen() else { return }
+        let g = NotchGeometry.of(screen)
+        if g != model.geometry { model.geometry = g }
+        let f = screen.frame
+        setFrame(NSRect(x: f.midX - Self.canvas.width / 2, y: f.maxY - Self.canvas.height,
+                        width: Self.canvas.width, height: Self.canvas.height), display: true)
+    }
+
+    private var screenFrame: NSRect { NotchGeometry.preferredScreen()?.frame ?? frame }
+
+    // MARK: Pointer
+
+    private func startMonitors() {
+        let moves: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: moves, handler: { [weak self] _ in self?.pointerMoved() }) {
+            monitors.append(m)
+        }
+        if let m = NSEvent.addLocalMonitorForEvents(matching: moves, handler: { [weak self] e in self?.pointerMoved(); return e }) {
+            monitors.append(m)
+        }
+        // A click anywhere else closes it.
+        if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
+            guard let self = self, self.model.isOpen else { return }
+            if !self.model.hitRect(in: self.screenFrame).contains(NSEvent.mouseLocation) { self.model.close() }
+        }) { monitors.append(m) }
+        // Esc closes it while it has the keyboard.
+        if let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] e in
+            guard let self = self, e.keyCode == 53, self.isKeyWindow, self.model.isOpen else { return e }
+            if !self.model.menus.query.isEmpty { self.model.menus.query = ""; return nil }
+            self.model.close()
+            return nil
+        }) { monitors.append(m) }
+    }
+
+    private func pointerMoved() {
+        let inside = model.hitRect(in: screenFrame).contains(NSEvent.mouseLocation)
+        if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
+        guard inside != model.hovering else { return }
+        model.hovering = inside
+        if inside {
+            leaveWork?.cancel()
+            guard !model.isOpen, model.settings.openOnHover else { return }
+            // While dictating, hovering shows the live words instead of opening.
+            if case .listening = model.activity { return }
+            if model.activity == .working { return }
+            let w = DispatchWorkItem { [weak self] in
+                guard let self = self, self.model.hovering else { return }
+                self.model.open()
+            }
+            hoverWork = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
+        } else {
+            hoverWork?.cancel()
+            guard model.isOpen, !model.pinned else { return }
+            let w = DispatchWorkItem { [weak self] in
+                guard let self = self, !self.model.hovering, !self.model.pinned else { return }
+                self.model.close()
+            }
+            leaveWork = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: w)
+        }
+    }
+
+    /// Takes the keyboard when clicked into (to type a search), and gives it back on close.
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, model.isOpen {
+            model.pinned = true
+            if !isKeyWindow { makeKey() }
+        }
+        super.sendEvent(event)
+    }
+
+    private func openChanged(_ open: Bool) {
+        if !open && isKeyWindow {
+            // Hand the keyboard back to the app underneath without a flicker of the notch.
+            orderOut(nil)
+            orderFrontRegardless()
+        }
+        if !open { ignoresMouseEvents = !model.hitRect(in: screenFrame).contains(NSEvent.mouseLocation) }
+    }
+
+    deinit {
+        monitors.forEach { NSEvent.removeMonitor($0) }
+    }
+}
+
+/// Takes the first click even though Dictation isn't the active app, so one
+/// click on a tab or a menu item does it.
+final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}

@@ -13,5 +13,6 @@ Part of [[Mac app]].
 - [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[MainView · swift]]: called by
+- [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
 - [[YourWordsTests · swift]]: imports

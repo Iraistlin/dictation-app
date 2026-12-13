@@ -13,5 +13,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
 - [[ModelStore · swift]]: uses
+- [[MenuReader · swift]]: called by
 - [[YourWords · swift]]: imports
 - [[YourWordsTests · swift]]: imports

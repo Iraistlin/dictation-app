@@ -18,6 +18,7 @@ Part of [[Shared rules]].
 - [[LLM · swift]]: imported by
 - [[LLMCheck · swift]]: imported by
 - [[ModelStore · swift]]: imported by
+- [[Battery · swift]]: imported by
 - [[SelfCheck · swift]]: imported by
 - [[CleanupGuard · swift]]: imported by
 - [[HistoryStats · swift]]: imported by

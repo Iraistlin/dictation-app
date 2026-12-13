@@ -145,7 +145,7 @@ final class Dictator: ObservableObject {
 
     private func begin(handsFree: Bool) {
         guard ModelStore.shared.hasModel else {
-            pill.show(.message("Download the speech model first, in the Dictation window", isError: true), autoHideAfter: 4)
+            pill.show(.message(NotchSettings.shared.useNotch ? "Download the speech model first, on the Dictation tab" : "Download the speech model first, in the Dictation window", isError: true), autoHideAfter: 4)
             (NSApp.delegate as? AppDelegate)?.showMainWindow()
             return
         }
@@ -232,7 +232,9 @@ final class Dictator: ObservableObject {
         }
         if peak < 0.003 {
             phase = .idle
-            pill.show(.message("Heard nothing from \(recorder.micName). Pick another mic under the menu bar icon > Microphone.", isError: true), autoHideAfter: 5)
+            pill.show(.message("Heard nothing from \(recorder.micName). " + (NotchSettings.shared.useNotch
+                ? "Pick another mic in Settings, under Dictation." : "Pick another mic under the menu bar icon > Microphone."),
+                isError: true), autoHideAfter: 5)
             return
         }
 

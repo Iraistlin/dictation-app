@@ -7,6 +7,8 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let dictator = Dictator()
     private var statusItem: NSStatusItem!
+    /// The notch: the app's home. Nil in the old menu bar mode.
+    private(set) var notch: NotchPanel?
     private var window: NSWindow?
     private var bag = Set<AnyCancellable>()
     private var trustTimer: Timer?
@@ -20,11 +22,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         OtherCopies.offerToQuit { Leftovers.offerOncePerBuild() }
         LoginItem.pointAtThisCopy()
         MicWatcher.start()
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        setIcon(recording: false)
-        let menu = NSMenu()
-        menu.delegate = self
-        statusItem.menu = menu
+        if NotchSettings.shared.useNotch {
+            // The notch replaces the menu bar icon and the Dictation window.
+            notch = NotchPanel(dictator: dictator)
+            notch?.show()
+        } else {
+            statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            setIcon(recording: false)
+            let menu = NSMenu()
+            menu.delegate = self
+            statusItem.menu = menu
+        }
 
         dictator.startHotkey()
         AppSettings.shared.$hotkey.dropFirst().sink { [weak self] _ in
@@ -129,6 +137,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: Window
 
     func showMainWindow() {
+        if let notch = notch {
+            // Opens on the Dictation tab and stays open until you click elsewhere or press Esc.
+            notch.model.open(.dictation, pin: true)
+            return
+        }
         if window == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],

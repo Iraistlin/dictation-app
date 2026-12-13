@@ -15,4 +15,5 @@ Part of [[Mac app]].
 - [[Components · swift]]: calls
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchTabs · swift]]: called by
 - [[YourWordsTests · swift]]: imports

@@ -16,5 +16,6 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
 - [[YourWordsTests · swift]]: imports

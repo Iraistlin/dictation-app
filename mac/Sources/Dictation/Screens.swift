@@ -52,6 +52,7 @@ enum Screens {
         SetupCard.hideForPreview = false
 
         if !shootPill(to: out.appendingPathComponent("5-pill.png")) { failed = true }
+        if !shootNotch(dictator: dictator, to: out) { failed = true }
         return failed ? 1 : 0
     }
 
@@ -122,6 +123,72 @@ enum Screens {
         settle(0.8)
         defer { w.orderOut(nil) }
         return save(host, to: url)
+    }
+
+    /// The notch in each state, over a desktop with a menu bar and the camera housing.
+    private static func shootNotch(dictator: Dictator, to dir: URL) -> Bool {
+        func make(_ setup: (NotchModel, PillModel) -> Void) -> NotchModel {
+            let pill = PillModel()
+            pill.startedAt = Date().addingTimeInterval(-12)
+            pill.levels = (0..<23).map { i in Float(0.15 + 0.6 * abs(sin(Double(i) * 0.7))) }
+            pill.pushedAt = nil
+            pill.micName = "MacBook Air Microphone"
+            let m = NotchModel(pill: pill, menus: MenuReader.preview(), geometry: .preview)
+            setup(m, pill)
+            return m
+        }
+        let open = CGSize(width: 820, height: 560)
+        let closed = CGSize(width: 820, height: 130)
+        let shots: [(String, NotchModel, CGSize)] = [
+            ("notch-1-menus", make { m, _ in m.previewOpen(.menus) }, open),
+            ("notch-2-menu-search", make { m, _ in m.previewOpen(.menus); m.menus.previewSearch("find") }, open),
+            ("notch-3-dictation", make { m, _ in m.previewOpen(.dictation) }, open),
+            ("notch-4-settings", make { m, _ in m.previewOpen(.settings) }, open),
+            ("notch-5-listening", make { _, p in p.phase = .listening(handsFree: false) }, closed),
+            ("notch-6-listening-hover", make { m, p in
+                p.phase = .listening(handsFree: true)
+                p.liveText = "move the design review to Thursday afternoon"
+                m.hovering = true
+            }, closed),
+            ("notch-7-writing", make { _, p in p.phase = .working }, closed),
+            ("notch-8-pasted", make { m, _ in m.previewFlash() }, closed),
+            ("notch-9-problem", make { _, p in
+                p.phase = .message("Heard nothing from AirPods Pro. Pick another mic in Settings, under Dictation.", isError: true)
+            }, closed),
+        ]
+        var ok = true
+        SetupCard.hideForPreview = true
+        defer { SetupCard.hideForPreview = false }
+        for (name, model, size) in shots {
+            let view = ZStack(alignment: .top) {
+                LinearGradient(colors: [Color(red: 0.24, green: 0.32, blue: 0.62), Color(red: 0.55, green: 0.33, blue: 0.55)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                // The menu bar, and the camera housing the notch hides behind.
+                Rectangle().fill(Color.white.opacity(0.22)).frame(height: 32)
+                NotchShape(top: 6, bottom: 10).fill(Color.black).frame(width: 185 + 12, height: 32)
+                NotchRoot(model: model)
+            }
+            .frame(width: size.width, height: size.height)
+            .environmentObject(dictator)
+            .environmentObject(AppSettings.shared)
+            .environmentObject(ModelStore.shared)
+            .environmentObject(History.shared)
+            .environmentObject(NotchSettings.shared)
+            .environment(\.colorScheme, .dark)
+
+            let host = NSHostingView(rootView: view)
+            host.frame = NSRect(origin: .zero, size: size)
+            let w = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false
+            w.appearance = NSAppearance(named: .darkAqua)
+            w.contentView = host
+            w.setFrameOrigin(NSPoint(x: 40, y: 40))
+            w.orderFrontRegardless()
+            settle(1.0)
+            if !save(host, to: dir.appendingPathComponent("\(name).png")) { ok = false }
+            w.orderOut(nil)
+        }
+        return ok
     }
 
     private static func settle(_ seconds: TimeInterval) {
