@@ -6,6 +6,7 @@ that the helper quits by itself once idle, which is how it hands its memory back
 
 Usage: python3 test_helper.py HELPER MODEL.gguf
 """
+
 import json
 import os
 import subprocess
@@ -19,9 +20,11 @@ TASKS = json.load(open(os.path.join(HERE, "..", "tools", "cleanup-train", "tasks
 
 def prompt(task, text):
     # Same template as TextTask.prompt in textcore and LLM.swift on the Mac.
-    return (f"<s><|im_start|>system\n{TASKS[task]}<|im_end|>\n"
-            f"<|im_start|>user\n{text}<|im_end|>\n"
-            "<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    return (
+        f"<s><|im_start|>system\n{TASKS[task]}<|im_end|>\n"
+        f"<|im_start|>user\n{text}<|im_end|>\n"
+        "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    )
 
 
 def read_line(f):
@@ -51,8 +54,12 @@ assert first == "READY", first
 
 tests = [
     ("cleanup", "So um I think we should uh move the meeting to Friday.", 96),
-    ("short", "I wanted to let everyone know that the team offsite is moving from Thursday to Friday "
-              "because the venue had a booking problem, and lunch will still be at noon.", 96),
+    (
+        "short",
+        "I wanted to let everyone know that the team offsite is moving from Thursday to Friday "
+        "because the venue had a booking problem, and lunch will still be at noon.",
+        96,
+    ),
 ]
 for task, text, budget in tests:
     t = time.time()

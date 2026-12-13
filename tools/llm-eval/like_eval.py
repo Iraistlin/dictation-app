@@ -9,6 +9,7 @@ so the two can be compared.
 Usage: like_eval.py --server http://127.0.0.1:8080 --cases FILE --label NAME --out FILE.json
 Standard library only.
 """
+
 import argparse
 import json
 import math
@@ -19,8 +20,8 @@ import time
 import urllib.request
 
 SYSTEM = (
-    "You clean up dictated text. Remove the word \"like\" only where it is filler: "
-    "a verbal pause or hedge that adds no meaning. Keep \"like\" when it means to enjoy, "
+    'You clean up dictated text. Remove the word "like" only where it is filler: '
+    'a verbal pause or hedge that adds no meaning. Keep "like" when it means to enjoy, '
     "to want (would like), similar to, such as, as (like I said), or when it introduces "
     "what someone said (he was like, ...). Keep every other word exactly as it is. "
     "Do not fix grammar or spelling, do not rephrase, reorder or add anything. "
@@ -42,7 +43,7 @@ EXAMPLES = [
 # answers whether that one word is filler, and plain code deletes the words it
 # marks. The model can't add, change or invent words this way.
 CLASSIFY_SYSTEM = (
-    "You judge one word in dictated text. The word marked with [[ ]] is \"like\". "
+    'You judge one word in dictated text. The word marked with [[ ]] is "like". '
     "Answer Yes if it is filler: a verbal pause or hedge that can be deleted without "
     "changing the meaning. Answer No if it means to enjoy, to want (would like), similar to, "
     "such as, as (like I said), or if it introduces what someone said (he was like, ...). "
@@ -64,7 +65,7 @@ LIKE = re.compile(r"\blike\b", re.I)
 
 
 def mark(text, m):
-    return text[:m.start()] + "[[" + m.group(0) + "]]" + text[m.end():]
+    return text[: m.start()] + "[[" + m.group(0) + "]]" + text[m.end() :]
 
 
 def ask_filler(server, marked):
@@ -73,12 +74,17 @@ def ask_filler(server, marked):
         messages += [{"role": "user", "content": a}, {"role": "assistant", "content": b}]
     messages.append({"role": "user", "content": marked})
     body = {
-        "messages": messages, "temperature": 0, "max_tokens": 1, "cache_prompt": True,
-        "logprobs": True, "top_logprobs": 10,
+        "messages": messages,
+        "temperature": 0,
+        "max_tokens": 1,
+        "cache_prompt": True,
+        "logprobs": True,
+        "top_logprobs": 10,
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    req = urllib.request.Request(server + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        server + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
     t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=300) as r:
         data = json.load(r)
@@ -223,13 +229,22 @@ def main():
         ok = any(words(out) == words(w) for w in c["want"])
         safe = only_deletions(c["in"], out)
         outputs.append(out)
-        rows.append({
-            "name": c["name"], "kind": c["kind"], "in": c["in"], "out": out, "ok": ok,
-            "only_deletions": safe, "thought": thought, "ms": round(ms),
-            "prompt_tokens": t.get("prompt_n"), "out_tokens": t.get("predicted_n"),
-            "gen_tok_s": round(t.get("predicted_per_second") or 0, 1),
-            "filler_probs": probs,
-        })
+        rows.append(
+            {
+                "name": c["name"],
+                "kind": c["kind"],
+                "in": c["in"],
+                "out": out,
+                "ok": ok,
+                "only_deletions": safe,
+                "thought": thought,
+                "ms": round(ms),
+                "prompt_tokens": t.get("prompt_n"),
+                "out_tokens": t.get("predicted_n"),
+                "gen_tok_s": round(t.get("predicted_per_second") or 0, 1),
+                "filler_probs": probs,
+            }
+        )
         flag = "ok " if ok else ("?? " if c["kind"] == "unsure" else "BAD")
         print(f"{flag} {round(ms):5d} ms  [{c['kind']}] {c['name']}" + (f"  p={probs}" if probs else ""))
         if not ok:

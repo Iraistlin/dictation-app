@@ -10,18 +10,27 @@ output stands.
 Usage: cleanup_eval.py CASES [--server URL] [--mode rules|model]
        [--prompt trained|fewshot] [--label NAME] [--json OUT]
 """
-import argparse, json, re, statistics, sys, time, urllib.request
 
-TRAINED_SYSTEM = ("Clean up this dictation. Remove filler words, repeated words, false starts and words "
-                  "the speaker corrected. Fix punctuation and capitals, write money, times, dates and "
-                  "percentages in digits, and put spoken lists on separate lines. Keep every other word "
-                  "and every line break exactly as they are.")
+import argparse
+import json
+import re
+import statistics
+import time
+import urllib.request
+
+TRAINED_SYSTEM = (
+    "Clean up this dictation. Remove filler words, repeated words, false starts and words "
+    "the speaker corrected. Fix punctuation and capitals, write money, times, dates and "
+    "percentages in digits, and put spoken lists on separate lines. Keep every other word "
+    "and every line break exactly as they are."
+)
 
 FEWSHOT_SYSTEM = TRAINED_SYSTEM + (
-    " Remove \"like\", \"you know\" and \"I mean\" only when they are fillers; keep them when they "
-    "carry meaning (\"this is like that\", \"do you know\", \"I mean it\"). When the speaker "
-    "corrects themselves (\"Tuesday, no, Wednesday\"), keep only the correction. Reply with the "
-    "cleaned text only.")
+    ' Remove "like", "you know" and "I mean" only when they are fillers; keep them when they '
+    'carry meaning ("this is like that", "do you know", "I mean it"). When the speaker '
+    'corrects themselves ("Tuesday, no, Wednesday"), keep only the correction. Reply with the '
+    "cleaned text only."
+)
 
 FEWSHOT = [
     ("So we were, like, totally lost by then.", "So we were totally lost by then."),
@@ -43,15 +52,51 @@ def key(w):
     return re.sub(r"[^a-z0-9']", "", w.lower().replace("’", "'"))
 
 
-COMMANDS = sorted([
-    (("new", "paragraph"), "para"), (("next", "paragraph"), "para"), (("new", "line"), "line"),
-    (("newline",), "line"), (("next", "line"), "line"), (("scratch", "that"), "scratch"),
-    (("delete", "that"), "scratch"), (("full", "stop"), "."), (("period",), "."), (("comma",), ","),
-    (("question", "mark"), "?"), (("exclamation", "point"), "!"), (("exclamation", "mark"), "!"),
-    (("colon",), ":"), (("semicolon",), ";"),
-], key=lambda c: -len(c[0]))
-LITERAL_BEFORE = {"a", "an", "the", "this", "that", "these", "those", "each", "every", "one", "any", "no",
-                  "my", "your", "his", "her", "its", "our", "their", "per", "same", "first", "last"}
+COMMANDS = sorted(
+    [
+        (("new", "paragraph"), "para"),
+        (("next", "paragraph"), "para"),
+        (("new", "line"), "line"),
+        (("newline",), "line"),
+        (("next", "line"), "line"),
+        (("scratch", "that"), "scratch"),
+        (("delete", "that"), "scratch"),
+        (("full", "stop"), "."),
+        (("period",), "."),
+        (("comma",), ","),
+        (("question", "mark"), "?"),
+        (("exclamation", "point"), "!"),
+        (("exclamation", "mark"), "!"),
+        (("colon",), ":"),
+        (("semicolon",), ";"),
+    ],
+    key=lambda c: -len(c[0]),
+)
+LITERAL_BEFORE = {
+    "a",
+    "an",
+    "the",
+    "this",
+    "that",
+    "these",
+    "those",
+    "each",
+    "every",
+    "one",
+    "any",
+    "no",
+    "my",
+    "your",
+    "his",
+    "her",
+    "its",
+    "our",
+    "their",
+    "per",
+    "same",
+    "first",
+    "last",
+}
 LITERAL_AFTER = {"of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had"}
 
 
@@ -77,10 +122,10 @@ def rules(text):
         cmd = None
         for phrase, kind in COMMANDS:
             n = len(phrase)
-            if tuple(key(x) for x in ws[i:i + n]) != phrase:
+            if tuple(key(x) for x in ws[i : i + n]) != phrase:
                 continue
             # "new, line" is two words, not a command.
-            if any(re.search(r"[^\w']$", x) for x in ws[i:i + n - 1]):
+            if any(re.search(r"[^\w']$", x) for x in ws[i : i + n - 1]):
                 continue
             cmd = (phrase, kind)
             break
@@ -107,7 +152,7 @@ def rules(text):
                         j -= 1
                     while j >= 0 and out[j][-1:] not in ".?!" and out[j] not in ("\n", "\n\n"):
                         j -= 1
-                    del out[j + 1:]
+                    del out[j + 1 :]
                 elif kind in ("line", "para"):
                     if out and out[-1][-1:] in ",;":
                         out[-1] = out[-1][:-1]
@@ -140,37 +185,62 @@ def rules(text):
     return re.sub(r"^[,\s]+", "", s)
 
 
-NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
-                                  "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+NUM = {
+    w: i
+    for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+        "fourteen fifteen sixteen seventeen eighteen nineteen".split()
+    )
+}
 NUM.update({w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())})
-ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
-       "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "twentieth": 20, "thirtieth": 30}
+ORD = {
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
+    "tenth": 10,
+    "eleventh": 11,
+    "twelfth": 12,
+    "twentieth": 20,
+    "thirtieth": 30,
+}
 SCALE = {"hundred": 100, "thousand": 1000, "million": 1000000}
 
 
 def norm_numbers(ws):
     """Turns spoken numbers into digits so "twenty five dollars" and "$25" compare equal."""
     out, cur, have, last_small = [], 0, False, None
+
     def flush():
         nonlocal cur, have, last_small
         if have:
             out.append(str(cur))
         cur, have, last_small = 0, False, None
+
     for w in ws:
         if w in NUM:
             v = NUM[w]
             if have and (last_small is not None and (v >= 10 or last_small < 10 or last_small % 10)):
                 flush()
-            cur += v; have = True; last_small = v
+            cur += v
+            have = True
+            last_small = v
         elif w in SCALE and have:
             cur *= SCALE[w]
             last_small = None
         elif w in ORD:
-            flush(); out.append(str(ORD[w]))
+            flush()
+            out.append(str(ORD[w]))
         elif w == "and" and have:
             continue
         else:
-            flush(); out.append(w)
+            flush()
+            out.append(w)
     flush()
     return out
 
@@ -250,10 +320,16 @@ def ask(server, text, prompt):
         for a, b in FEWSHOT:
             messages += [{"role": "user", "content": a}, {"role": "assistant", "content": b}]
     messages.append({"role": "user", "content": text})
-    body = {"messages": messages, "temperature": 0, "max_tokens": 200, "cache_prompt": True,
-            "chat_template_kwargs": {"enable_thinking": False}}
-    req = urllib.request.Request(server + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+    body = {
+        "messages": messages,
+        "temperature": 0,
+        "max_tokens": 200,
+        "cache_prompt": True,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    req = urllib.request.Request(
+        server + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
     t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=300) as r:
         data = json.load(r)
@@ -290,20 +366,43 @@ def main():
         # content lost: a word every acceptable answer has is missing from the result
         need = set.intersection(*[set(words(w)) for w in c["want"]])
         lost = sorted(need - set(words(out)))
-        rows.append({"name": c["name"], "area": c["area"], "kind": c["kind"], "in": c["in"], "out": out,
-                     "raw": raw, "guard": why, "ok": ok, "lost": lost})
+        rows.append(
+            {
+                "name": c["name"],
+                "area": c["area"],
+                "kind": c["kind"],
+                "in": c["in"],
+                "out": out,
+                "raw": raw,
+                "guard": why,
+                "ok": ok,
+                "lost": lost,
+            }
+        )
         mark = "ok  " if ok else ("LOST" if lost else "miss")
-        print(f"{mark} [{c['area']}/{c['kind']}] {c['in']!r}\n     -> {out!r}" + (f"  (guard: {why}; model said {raw!r})" if why else ""))
+        print(
+            f"{mark} [{c['area']}/{c['kind']}] {c['in']!r}\n     -> {out!r}"
+            + (f"  (guard: {why}; model said {raw!r})" if why else "")
+        )
     scored = [r for r in rows if r["kind"] != "unsure"]
     total = sum(r["ok"] for r in scored)
-    by = lambda f: {k: f"{sum(r['ok'] for r in scored if r[f] == k)}/{sum(1 for r in scored if r[f] == k)}"
-                    for k in sorted({r[f] for r in scored})}
+    by = lambda f: {
+        k: f"{sum(r['ok'] for r in scored if r[f] == k)}/{sum(1 for r in scored if r[f] == k)}"
+        for k in sorted({r[f] for r in scored})
+    }
     keep_changed = sum(1 for r in scored if r["kind"] == "keep" and not r["ok"])
     lost = sum(1 for r in scored if r["lost"])
     med = statistics.median(times) if times else 0
-    summary = {"label": a.label or a.mode, "score": f"{total}/{len(scored)}", "by_kind": by("kind"),
-               "by_area": by("area"), "keep_changed": keep_changed, "content_lost": lost,
-               "guard": guard, "median_ms": round(med)}
+    summary = {
+        "label": a.label or a.mode,
+        "score": f"{total}/{len(scored)}",
+        "by_kind": by("kind"),
+        "by_area": by("area"),
+        "keep_changed": keep_changed,
+        "content_lost": lost,
+        "guard": guard,
+        "median_ms": round(med),
+    }
     print("RESULT " + json.dumps(summary))
     if a.json:
         json.dump({"summary": summary, "rows": rows}, open(a.json, "w"), indent=1)
