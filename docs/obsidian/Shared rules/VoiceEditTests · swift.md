@@ -9,5 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[VoiceEdit · swift]]: calls ×4
-- [[Settings · swift]]: imports
-- [[HistoryToolsTests · swift]]: imports
+- [[YourWordsTests · swift]]: imports ×2

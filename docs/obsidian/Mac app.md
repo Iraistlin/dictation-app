@@ -9,6 +9,7 @@ Back to [[Start here]].
 - [[AppDelegate · swift]]
 - [[Audio · swift]]
 - [[Components · swift]]
+- [[Design · swift]]
 - [[DictateTab · swift]]
 - [[Dictator · swift]]
 - [[Engine · swift]]

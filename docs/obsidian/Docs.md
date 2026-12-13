@@ -9,6 +9,7 @@ Back to [[Start here]].
 - [[README · md (root)]]
 - [[build·gradle · kts (root)]]
 - [[ARCHITECTURE · md]]
+- [[dictation-flow · md]]
 - [[mac-reuse · md]]
 - [[ui-checklist · md]]
 - [[settings·gradle · kts]]

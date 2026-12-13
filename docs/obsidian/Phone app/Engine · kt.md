@@ -8,5 +8,5 @@ Part of [[Phone app]].
 
 ## Connects to
 
-- [[MainActivity · kt]]: called by ×3
+- [[MainActivity · kt]]: called by ×3, used by ×3
 - [[Download · kt]]: calls

@@ -9,11 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Components · swift]]: calls ×3, imported by
+- [[Design · swift]]: calls ×2, implements, imported by
 - [[MainView · swift]]: called by, imported by ×2
 - [[AppDelegate · swift]]: imported by ×2
 - [[DictateTab · swift]]: imported by ×2
 - [[HistoryTab · swift]]: imported by ×2
-- [[Settings · swift]]: imports, uses
 - [[SettingsTab · swift]]: imported by ×2
 - [[SetupCard · swift]]: imported by ×2
 - [[SnippetsTab · swift]]: imported by ×2
@@ -22,3 +22,5 @@ Part of [[Mac app]].
 - [[Pill · swift]]: imported by
 - [[Screens · swift]]: imported by
 - [[SelfCheck · swift]]: imported by
+- [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

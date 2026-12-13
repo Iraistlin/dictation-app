@@ -8,6 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Settings · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
+- [[main · swift]]: imports
 - [[StrayFiles · swift]]: calls
+- [[YourWordsTests · swift]]: imports

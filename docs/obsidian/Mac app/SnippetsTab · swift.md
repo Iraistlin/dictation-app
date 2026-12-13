@@ -9,7 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Components · swift]]: calls ×3
-- [[Settings · swift]]: imports, uses
+- [[Design · swift]]: calls ×2, implements
 - [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[MainView · swift]]: called by
+- [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

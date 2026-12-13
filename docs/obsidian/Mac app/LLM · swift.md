@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[LLMCheck · swift]]: called by ×2, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[History · swift]]: imports
 - [[ModelStore · swift]]: called by
 - [[SelfCheck · swift]]: called by
-- [[Settings · swift]]: imports
 - [[CleanupGuard · swift]]: calls
+- [[YourWords · swift]]: imports
+- [[YourWordsTests · swift]]: imports

@@ -8,6 +8,5 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[Settings · swift]]: imports
+- [[YourWordsTests · swift]]: imports ×2
 - [[LiveText · swift]]: calls
-- [[HistoryToolsTests · swift]]: imports

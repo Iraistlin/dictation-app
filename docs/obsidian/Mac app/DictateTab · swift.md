@@ -8,9 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Design · swift]]: calls ×3, implements ×2, uses
 - [[LLM · swift]]: calls, uses ×3
-- [[Settings · swift]]: calls ×2, imports, uses
 - [[Components · swift]]: calls ×3
+- [[Settings · swift]]: calls ×2, uses
 - [[Dictator · swift]]: calls, uses
 - [[Pill · swift]]: calls ×2
 - [[WordsTab · swift]]: imports ×2
@@ -19,3 +20,4 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[RewriteCheck · swift]]: calls
+- [[YourWordsTests · swift]]: imports

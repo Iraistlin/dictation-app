@@ -9,8 +9,7 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×3
+- [[YourWords · swift]]: calls, imports
 - [[DictationFormatterTests · swift]]: called by ×2
 - [[YourWordsTests · swift]]: called by ×2
-- [[History · swift]]: imports
 - [[SelfCheck · swift]]: called by
-- [[YourWords · swift]]: calls

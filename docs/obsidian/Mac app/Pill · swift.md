@@ -9,9 +9,10 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×6, used by ×3
+- [[Design · swift]]: calls, implements ×5
 - [[DictateTab · swift]]: called by ×2
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Screens · swift]]: called by
-- [[Settings · swift]]: imports
 - [[WordsTab · swift]]: imports
+- [[main · swift]]: imports

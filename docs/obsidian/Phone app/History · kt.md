@@ -8,5 +8,5 @@ Part of [[Phone app]].
 
 ## Connects to
 
-- [[HistoryActivity · kt]]: called by ×2
-- [[MainActivity · kt]]: called by
+- [[HistoryActivity · kt]]: called by ×2, used by ×3
+- [[MainActivity · kt]]: called by, used by

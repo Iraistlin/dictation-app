@@ -9,10 +9,12 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Audio · swift]]: calls ×6
+- [[Design · swift]]: calls ×2, implements ×2
 - [[ModelStore · swift]]: calls ×3, uses
-- [[Settings · swift]]: imports, uses
 - [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
+- [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports
