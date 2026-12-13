@@ -8,10 +8,23 @@ enum Mover {
     private static let dontAskKey = "dontOfferMoveToApplications"
 
     /// True when the app is moving and about to reopen from Applications.
+    /// Where this copy of the app really is on disk, even when macOS runs it
+    /// from a hidden translocated copy.
+    static var realBundleURL: URL {
+        originalURL(of: Bundle.main.bundleURL) ?? Bundle.main.bundleURL
+    }
+
     @discardableResult
     static func offerIfNeeded() -> Bool {
         let here = Bundle.main.bundleURL
-        guard here.pathExtension == "app", !isInApplications(here),
+        let real = realBundleURL
+        if isInApplications(real) {
+            // Already in Applications but still quarantined, so macOS ran it from a
+            // hidden copy. Clear that so the next launch runs from Applications.
+            if real != here { clearQuarantine(real) }
+            return false
+        }
+        guard here.pathExtension == "app",
               ProcessInfo.processInfo.environment["CI"] == nil,
               !UserDefaults.standard.bool(forKey: dontAskKey) else { return false }
 
@@ -62,6 +75,9 @@ enum Mover {
             try fm.trashItem(at: target, resultingItemURL: nil)
         }
         try fm.moveItem(at: staging, to: target)
+        // The copy keeps the download's quarantine mark, and with it macOS would
+        // run it from a hidden copy again and ask to move it on every launch.
+        clearQuarantine(target)
 
         // The copy that was opened (in Downloads, say) goes to the Trash.
         if let original = originalURL(of: here) ?? (fm.isWritableFile(atPath: here.path) ? here : nil) {
@@ -73,6 +89,16 @@ enum Mover {
         NSWorkspace.shared.openApplication(at: target, configuration: config) { _, _ in
             DispatchQueue.main.async { NSApp.terminate(nil) }
         }
+    }
+
+    /// Removes the download quarantine mark from an app we put in Applications
+    /// (the same thing a drag in Finder does), so macOS opens it in place.
+    private static func clearQuarantine(_ app: URL) {
+        let xattr = Process()
+        xattr.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
+        xattr.arguments = ["-dr", "com.apple.quarantine", app.path]
+        try? xattr.run()
+        xattr.waitUntilExit()
     }
 
     /// macOS runs an app opened straight from a download from a hidden read-only

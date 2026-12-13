@@ -28,7 +28,7 @@ enum Leftovers {
     static func offerOncePerBuild() {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
         guard ProcessInfo.processInfo.environment["CI"] == nil,
-              Bundle.main.bundleURL.path.contains("/Applications/"),
+              Mover.realBundleURL.path.contains("/Applications/"),
               UserDefaults.standard.string(forKey: checkedKey) != build else { return }
         DispatchQueue.global(qos: .utility).async {
             let scan = find()
@@ -66,7 +66,7 @@ enum Leftovers {
         let fm = FileManager.default
         var scan = Scan()
         var urls: [URL] = []
-        let me = Bundle.main.bundleURL.resolvingSymlinksInPath().path
+        let me = Mover.realBundleURL.resolvingSymlinksInPath().path
         func look(in folder: URL, depth: Int) throws {
             for name in try fm.contentsOfDirectory(atPath: folder.path) {
                 let url = folder.appendingPathComponent(name)

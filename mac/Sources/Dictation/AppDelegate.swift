@@ -186,7 +186,7 @@ enum LoginItem {
     /// it runs from a new place in Applications, so macOS doesn't keep opening
     /// an older copy elsewhere. Only on a change, since macOS shows a notice.
     static func pointAtThisCopy() {
-        let here = Bundle.main.bundleURL.path
+        let here = Mover.realBundleURL.path
         let key = "loginItemRegisteredPath"
         guard isOn, here.contains("/Applications/"),
               UserDefaults.standard.string(forKey: key) != here else { return }
