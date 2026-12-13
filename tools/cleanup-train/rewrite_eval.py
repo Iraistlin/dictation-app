@@ -3,6 +3,9 @@ rephrase) on the held-out dictations in testdata/rewrite-eval.
 
   rewrite_eval.py run DICTATIONS --server URL --label L --out out.json
       asks a running llama-server for every rewrite and checks facts and shape
+      --retry does what the app does: when a rewrite is the wrong length or
+      shape or drops a number, ask once more as an edit request (retry.json)
+      and keep that answer if it passes
   rewrite_eval.py judge out.json [...] --judge REPO
       has a larger model (MLX) rate whether each rewrite keeps the meaning and
       does the task, then prints a RESULT line per model
@@ -25,6 +28,38 @@ WHAT = {"summary": "a one or two sentence summary", "keypoints": "a list of key 
         "formal": "a formal, professional version", "short": "a much shorter version",
         "long": "a fuller, well organized version", "rephrase": "a clearer, more natural version",
         "friendly": "a warmer, friendlier version", "casual": "a relaxed, casual version"}
+
+
+RETRY = json.load(open(os.path.join(HERE, "retry.json")))
+NUM = re.compile(r"\$?\d+(?:[.,:]\d+)*%?")
+
+
+def missing_numbers(src, out):
+    """Same as RewriteCheck.missingNumbers in the Mac app."""
+    have = {re.sub(r"\D", "", n) for n in NUM.findall(out)}
+    miss, seen = [], set()
+    for n in NUM.findall(src):
+        k = re.sub(r"\D", "", n)
+        if k not in have and k not in seen:
+            seen.add(k); miss.append(n)
+    return miss
+
+
+def app_problem(task, src, out):
+    """Same as RewriteCheck.problem in the Mac app: the check that starts a retry."""
+    bad = facts.shape(src, out, task)
+    if bad in ("unchanged", "padded copy", "repeats itself"):
+        bad = None
+    if bad:
+        return bad
+    if task != "summary" and missing_numbers(src, out):
+        return "lost numbers"
+    return None
+
+
+def retry_request(task, src, out):
+    miss = missing_numbers(src, out)
+    return RETRY[task] + (f" {RETRY['keep']} {', '.join(miss)}." if miss else "")
 
 
 def read_dictations(path):
@@ -58,10 +93,15 @@ def cmd_run(a):
             kind = req[1] if req else t
             t0 = time.time()
             out = ask(a.server, TASKS[t], spoken.user_text(req[0], text) if req else text)
+            retried = False
+            if a.retry and not req and app_problem(t, text, out):
+                again = ask(a.server, TASKS["instruct"], spoken.user_text(retry_request(t, text, out), text))
+                if not app_problem(t, text, again):
+                    out, retried = again, True
             ms = round((time.time() - t0) * 1000)
             probs, bad = facts.check(text, out, kind), facts.shape(text, out, kind)
             rows.append({"name": name, "task": t, "kind": kind, "request": req[0] if req else None,
-                         "in": text, "out": out, "ms": ms, "facts": probs, "shape": bad})
+                         "in": text, "out": out, "ms": ms, "retried": retried, "facts": probs, "shape": bad})
             flag = "" if not probs and not bad else "  <-- " + "; ".join(probs + ([bad] if bad else []))
             print(f"[{t}{' ' + req[0] if req else ''}] {name} ({ms} ms){flag}\n  {out[:300]!r}", flush=True)
     json.dump({"label": a.label, "rows": rows}, open(a.out, "w"), indent=1)
@@ -129,6 +169,7 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
     r = sp.add_parser("run"); r.add_argument("dictations"); r.add_argument("--server", default="http://127.0.0.1:8080")
     r.add_argument("--label", required=True); r.add_argument("--out", required=True)
+    r.add_argument("--retry", action="store_true")
     j = sp.add_parser("judge"); j.add_argument("outputs", nargs="+"); j.add_argument("--judge", default="mlx-community/Qwen3-8B-4bit")
     a = ap.parse_args()
     cmd_run(a) if a.cmd == "run" else cmd_judge(a)

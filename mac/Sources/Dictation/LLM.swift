@@ -193,8 +193,20 @@ final class LLM {
     }
 
     /// An in-app rewrite of the Dictation window's text. Blocking: call on `queue`.
+    ///
+    /// When the first try is the wrong length or shape for its task, or drops
+    /// a number, it asks once more as an edit request that says what to fix,
+    /// and keeps the second try only if that one passes the same check. The
+    /// model is greedy, so asking the same way twice would give the same text.
     func rewrite(_ task: Task, text: String, request: String? = nil) throws -> String {
-        try run(task, text: text, request: request, maxTokens: task.budget(for: text))
+        let first = try run(task, text: text, request: request, maxTokens: task.budget(for: text))
+        guard task != .instruct,
+              RewriteCheck.problem(task: task.rawValue, source: text, output: first) != nil,
+              let ask = RewriteCheck.retryRequest(task: task.rawValue, source: text, output: first),
+              let second = try? run(.instruct, text: text, request: ask, maxTokens: task.budget(for: text)),
+              RewriteCheck.problem(task: task.rawValue, source: text, output: second) == nil
+        else { return first }
+        return second
     }
 
     /// Cleanup with the safety check: if the model changed or added a word,

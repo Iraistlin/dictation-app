@@ -1,0 +1,11 @@
+{
+  "summary": "Summarize this in one or two short sentences.",
+  "keypoints": "Turn this into a short list of key points, one point per line, each line starting with \"- \".",
+  "short": "Make this much shorter, about half as long.",
+  "long": "Make this longer and fuller, in complete sentences, without adding new facts.",
+  "formal": "Rewrite this in a formal, professional tone, about the same length.",
+  "rephrase": "Rewrite this so it reads clearly and naturally, about the same length.",
+  "friendly": "Rewrite this in a warmer, friendlier tone, about the same length.",
+  "casual": "Rewrite this in a relaxed, casual tone, about the same length.",
+  "keep": "Keep these exactly:"
+}
