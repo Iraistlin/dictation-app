@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[LLM · swift]]: calls ×2, uses
 - [[Dictator · swift]]: imports
+- [[ModelStore · swift]]: imports
 - [[CleanupGuard · swift]]: calls
-- [[DictationFormatter · swift]]: imports

@@ -8,6 +8,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         fileName: "cohere-transcribe-2-nano-q8_0.gguf",
         url: "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf",
         pathEnv: "DICTATION_MODEL_PATH",
+        oldFilesPrefix: "cohere-transcribe-",
         beforeReplace: { Engine.shared.unload() },
         whenReady: { Engine.shared.preload() })
 

@@ -9,12 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DictateTab · swift]]: called by ×2, used by
+- [[Dictator · swift]]: imports ×2
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
 - [[AppDelegate · swift]]: imports
-- [[Dictator · swift]]: imports
-- [[Pill · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by

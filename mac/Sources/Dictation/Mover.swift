@@ -67,12 +67,62 @@ enum Mover {
         if let original = originalURL(of: here) ?? (fm.isWritableFile(atPath: here.path) ? here : nil) {
             try? fm.trashItem(at: original, resultingItemURL: nil)
         }
+        offerDownloadsCleanup()
 
         let config = NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance = true
         NSWorkspace.shared.openApplication(at: target, configuration: config) { _, _ in
             DispatchQueue.main.async { NSApp.terminate(nil) }
         }
+    }
+
+    /// Older builds pile up in Downloads (each app about 58 MB, each zip about
+    /// 22 MB). After a move, offers to put them in the Trash, where they can
+    /// still be got back. Only this app (same bundle id) and this app's release
+    /// zips are matched.
+    private static func offerDownloadsCleanup() {
+        let fm = FileManager.default
+        guard let downloads = fm.urls(for: .downloadsDirectory, in: .userDomainMask).first,
+              let names = try? fm.contentsOfDirectory(atPath: downloads.path) else { return }
+        let zip = try? NSRegularExpression(pattern: "^(Dictation-mac|screens-mac)-[0-9]+( \\([0-9]+\\))?\\.zip$")
+        let leftovers = names.compactMap { name -> URL? in
+            let url = downloads.appendingPathComponent(name)
+            if url.pathExtension == "app", name.hasPrefix("Dictation") {
+                return Bundle(url: url)?.bundleIdentifier == Bundle.main.bundleIdentifier ? url : nil
+            }
+            let range = NSRange(name.startIndex..., in: name)
+            return zip?.firstMatch(in: name, range: range) != nil ? url : nil
+        }
+        guard !leftovers.isEmpty else { return }
+        let bytes = leftovers.reduce(Int64(0)) { $0 + size(of: $1) }
+        let apps = leftovers.filter { $0.pathExtension == "app" }.count
+        let zips = leftovers.count - apps
+        var parts: [String] = []
+        if apps > 0 { parts.append(apps == 1 ? "1 older copy of the app" : "\(apps) older copies of the app") }
+        if zips > 0 { parts.append(zips == 1 ? "1 download zip" : "\(zips) download zips") }
+        let what = parts.joined(separator: " and ")
+
+        let alert = NSAlert()
+        alert.messageText = "Put old Dictation downloads in the Trash?"
+        alert.informativeText = "Your Downloads folder has \(what), about "
+            + "\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)). They're not needed now. "
+            + "In the Trash you can still get them back until you empty it."
+        alert.addButton(withTitle: "Move to Trash")
+        alert.addButton(withTitle: "Keep Them")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        for url in leftovers { try? fm.trashItem(at: url, resultingItemURL: nil) }
+    }
+
+    private static func size(of url: URL) -> Int64 {
+        let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey, .isRegularFileKey]
+        guard let items = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys) else {
+            return Int64((try? url.resourceValues(forKeys: [.totalFileAllocatedSizeKey]))?.totalFileAllocatedSize ?? 0)
+        }
+        var total = Int64((try? url.resourceValues(forKeys: [.totalFileAllocatedSizeKey]))?.totalFileAllocatedSize ?? 0)
+        for case let item as URL in items {
+            total += Int64((try? item.resourceValues(forKeys: Set(keys)))?.totalFileAllocatedSize ?? 0)
+        }
+        return total
     }
 
     /// macOS runs an app opened straight from a download from a hidden read-only

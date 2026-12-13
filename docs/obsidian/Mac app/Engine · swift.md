@@ -10,7 +10,6 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: called by ×3, imports, used by ×2
 - [[ModelHost · swift]]: called by, calls ×3, implements
-- [[ModelStore · swift]]: called by ×2
+- [[ModelStore · swift]]: called by ×2, imports
 - [[SelfCheck · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[DictationFormatter · swift]]: imports
