@@ -154,6 +154,7 @@ jobs:
         with:
           pattern: extra-shard-*
           merge-multiple: true
+          path: extra1
           run-id: ${{ inputs.extra_run }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -161,6 +162,7 @@ jobs:
         with:
           pattern: extra-shard-*
           merge-multiple: true
+          path: extra2
           run-id: ${{ inputs.extra_run2 }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -168,6 +170,7 @@ jobs:
         with:
           pattern: extra-shard-*
           merge-multiple: true
+          path: extra3
           run-id: ${{ inputs.extra_run3 }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -187,8 +190,11 @@ jobs:
         run: |
           set -eux
           "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py cleanup-data --train 5000 --valid 200
-          cat rewrites-*.jsonl > rewrites.jsonl
-          wc -l rewrites-*.jsonl
+          # Each extra run downloads into its own folder, because every run
+          # names its files rewrites-extra-1..4.jsonl and they would overwrite.
+          find . -maxdepth 2 -name 'rewrites-*.jsonl' \( -path './rewrites-*' -o -path './extra[0-9]/*' \) | sort > parts.txt
+          xargs wc -l < parts.txt
+          xargs cat < parts.txt > rewrites.jsonl
           python3 -I tools/cleanup-train/mix.py cleanup-data rewrites.jsonl data --valid-notes 15
 
       - name: Train
