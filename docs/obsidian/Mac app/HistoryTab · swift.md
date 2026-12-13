@@ -10,9 +10,9 @@ Part of [[Mac app]].
 
 - [[Design · swift]]: calls ×2, implements ×3, uses
 - [[History · swift]]: calls ×3, uses ×3
-- [[WordsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[Components · swift]]: calls
+- [[Dictator · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[YourWordsTests · swift]]: imports

@@ -9,4 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
-- [[main · swift]]: imports
+- [[Dictator · swift]]: imports
+- [[Leftovers · swift]]: used by

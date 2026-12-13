@@ -8,7 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: called by ×3
+- [[Dictator · swift]]: called by ×3, imports
 - [[Settings · swift]]: uses ×2
 - [[copilot-instructions · md]]: used by
-- [[main · swift]]: imports

@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
+- [[Dictator · swift]]: imports
 - [[CleanupGuard · swift]]: calls
 - [[YourWords · swift]]: imports
-- [[YourWordsTests · swift]]: imports
