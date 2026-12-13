@@ -5,7 +5,7 @@ import DictationText
 /// up dictation and does the in-app rewrites, run with llama.cpp.
 ///
 /// Memory: the model file is memory-mapped and only loaded when it's needed.
-/// It is unloaded after a few idle minutes, so the speech model and this one
+/// It is unloaded after 30 idle seconds, so the speech model and this one
 /// are both in memory only while you're dictating.
 ///
 /// Like the speech engine, llama.cpp is a set of dylibs (in Frameworks/llm,
@@ -111,8 +111,11 @@ final class LLM {
     private var api: API?
     private var handle: OpaquePointer?
     private var idleUnload: DispatchWorkItem?
-    /// Shorter than the speech model's 15 minutes: rewrites are occasional.
-    private let idleSeconds: Double = 5 * 60
+    /// True from the hotkey press to the end of the dictation. Touched only on `queue`.
+    private var held = false
+    /// Thirty seconds, like the speech model: it warms up when you press the
+    /// hotkey (with smart cleanup on) or pick a rewrite.
+    private let idleSeconds: Double = 30
     /// Whether the model is in memory now. Safe to read from any thread.
     var isLoaded: Bool { loaded.value }
     private let loaded = LockedFlag()
@@ -158,6 +161,7 @@ final class LLM {
 
     private func scheduleUnload() {
         idleUnload?.cancel()
+        if held { return } // a dictation is going on
         let work = DispatchWorkItem { [weak self] in self?.unload() }
         idleUnload = work
         queue.asyncAfter(deadline: .now() + idleSeconds, execute: work)
@@ -171,11 +175,21 @@ final class LLM {
     }
 
     /// Starts loading in the background, e.g. when the user starts talking.
-    func warmUp() {
+    func warmUp(hold: Bool = false) {
         guard hasModel else { return }
         queue.async { [weak self] in
             _ = try? self?.ensureLoaded()
+            if hold { self?.held = true }
             self?.scheduleUnload()
+        }
+    }
+
+    /// Starts the idle countdown once a dictation is over. Safe from any thread.
+    func releaseSoon() {
+        queue.async { [weak self] in
+            guard let self = self else { return }
+            self.held = false
+            if self.isLoaded { self.scheduleUnload() }
         }
     }
 

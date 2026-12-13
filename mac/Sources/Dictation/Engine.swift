@@ -6,8 +6,9 @@ import DictationText
 /// The engine is a set of dylibs in the app's Frameworks folder (built by
 /// .github/workflows/mac.yml with Metal on). They are loaded with dlopen at
 /// run time, so the Swift build doesn't depend on the C++ build. The model
-/// stays loaded between dictations and is unloaded after a stretch of no use,
-/// to give the memory back on an 8 GB Mac.
+/// loads when you start dictating (while you talk), stays loaded between
+/// dictations and is unloaded after 30 idle seconds, to give the memory
+/// back on an 8 GB Mac. It isn't loaded at launch.
 final class Engine {
     enum EngineError: LocalizedError {
         case libraryMissing(String)
@@ -66,7 +67,11 @@ final class Engine {
     private var session: OpaquePointer?
     private var loadedPath: String?
     private var idleUnload: DispatchWorkItem?
-    private let idleSeconds: Double = 15 * 60
+    /// True from the hotkey press to the end of the dictation. Touched only on `queue`.
+    private var held = false
+    /// Thirty seconds: loading again takes about a second and starts the moment
+    /// you press the hotkey, while you talk, so holding it longer only costs memory.
+    private let idleSeconds: Double = 30
 
     /// Whether the model is in memory now. Safe to read from any thread.
     var isLoaded: Bool { loaded.value }
@@ -155,16 +160,27 @@ final class Engine {
         )
     }
 
-    /// Warms the model up ahead of the first dictation, off the main thread.
-    func preload() {
+    /// Warms the model up ahead of a dictation, off the main thread. With `hold`,
+    /// it stays loaded until `releaseSoon()` (the dictation is over).
+    func preload(hold: Bool = false) {
         queue.async { [weak self] in
             guard let self = self else { return }
             do {
                 try self.loadIfNeeded()
+                if hold { self.held = true }
                 self.scheduleIdleUnload()
             } catch {
                 NSLog("Dictation: preload failed: \(error.localizedDescription)")
             }
+        }
+    }
+
+    /// Starts the idle countdown (after a dictation ends). Safe from any thread.
+    func releaseSoon() {
+        queue.async { [weak self] in
+            guard let self = self else { return }
+            self.held = false
+            if self.session != nil { self.scheduleIdleUnload() }
         }
     }
 
@@ -173,7 +189,8 @@ final class Engine {
         queue.async { [weak self] in self?.unloadNow() }
     }
 
-    private func unloadNow() {
+    /// Frees the model now. Call on `queue`.
+    func unloadNow() {
         if let s = session { api?.close(s) }
         session = nil
         loadedPath = nil
@@ -187,6 +204,7 @@ final class Engine {
 
     private func scheduleIdleUnload() {
         cancelIdleUnload()
+        if held { return } // a dictation is going on
         let item = DispatchWorkItem { [weak self] in self?.unloadNow() }
         idleUnload = item
         queue.asyncAfter(deadline: .now() + idleSeconds, execute: item)

@@ -19,7 +19,16 @@ final class Dictator: ObservableObject {
         }
     }
 
-    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var phase: Phase = .idle {
+        didSet {
+            // Models are held while you dictate and let go 30 s after, so a long
+            // dictation never loses its model halfway and an idle app stays small.
+            if case .idle = phase {
+                Engine.shared.releaseSoon()
+                LLM.shared.releaseSoon()
+            }
+        }
+    }
     /// The latest finished text, for the main window.
     @Published private(set) var lastText = ""
     @Published private(set) var lastDetails = ""
@@ -158,9 +167,9 @@ final class Dictator: ObservableObject {
         pill.model.hotkeyName = settings.hotkey.shortLabel
         pill.show(.listening(handsFree: handsFree))
         if settings.playSounds { NSSound(named: "Pop")?.play() }
-        // Load the model while the user talks, if it was unloaded.
-        Engine.shared.preload()
-        if settings.smartCleanup || selection != nil { LLM.shared.warmUp() }
+        // Load the models while the user talks, and hold them until the dictation ends.
+        Engine.shared.preload(hold: true)
+        if settings.smartCleanup || selection != nil { LLM.shared.warmUp(hold: true) }
         startLive()
     }
 

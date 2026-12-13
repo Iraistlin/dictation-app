@@ -46,7 +46,7 @@ GitHub Actions builds everything; there is nothing to install locally.
 
 ## Memory and disk
 
-Models load when needed and unload when idle (speech after 15 minutes, text after 5), both are quantized, and each Mac build reports its size and peak memory.
+Models load when needed and unload when idle (both after 30 seconds; they load when you press the hotkey, not at launch), both are quantized, and each Mac build reports its size and peak memory.
 
 ## Measured
 

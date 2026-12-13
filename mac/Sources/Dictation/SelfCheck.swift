@@ -67,6 +67,14 @@ enum SelfCheck {
             var warm = try engine.transcribe(pcm, clean: true, hotwords: [])
             warm.loadMs = first.loadMs
             print(String(format: "cold: %d ms (model load %d ms)", first.elapsedMs, first.loadMs))
+            // What idle costs: memory with the model held, after it's let go, and
+            // how long loading it again takes (the app does that while you talk).
+            let held = footprintMB()
+            engine.unloadNow()
+            let idle = footprintMB()
+            let reload = try engine.loadIfNeeded()
+            print(String(format: "memory: %d MB with the speech model loaded, %d MB after unloading it; "
+                + "loading it again: %d ms", held, idle, reload))
             return warm
         }
         let text = DictationFormatter().format(r.text)
@@ -82,6 +90,18 @@ enum SelfCheck {
             print("smart note: \(smart.note)")
         }
         return text.isEmpty ? 1 : 0
+    }
+
+    /// This process's memory as Activity Monitor counts it, in MB.
+    static func footprintMB() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
     }
 
     private static func rateAddress() -> AudioObjectPropertyAddress {

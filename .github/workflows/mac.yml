@@ -203,9 +203,9 @@ jobs:
 
       - name: Check the finished app runs its engine, and measure it
         run: |
-          set -eux
+          set -euxo pipefail
           DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
-            /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt
+            /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt | tee check.txt
           cat time.txt
           DICTATION_LLM_CPU=1 DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
             /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
@@ -215,6 +215,7 @@ jobs:
           APP=$(du -sk out/Dictation.app | awk '{printf "%.1f MB", $1/1024}')
           ZIP=$(ls -l out/Dictation-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
           printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
+          grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 
       - uses: actions/upload-artifact@v4

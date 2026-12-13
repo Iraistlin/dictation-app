@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.wasTrusted = now
         }
 
-        if ModelStore.shared.hasModel { Engine.shared.preload() }
+        // No speech model at launch: it loads when you start dictating, so the app idles small.
         if !AppSettings.shared.setupDone || !ModelStore.shared.hasModel || !Inserter.hasAccessibility {
             showMainWindow()
         }

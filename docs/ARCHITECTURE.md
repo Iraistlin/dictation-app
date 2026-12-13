@@ -33,8 +33,8 @@ Each layer only calls the one below it.
   `makeRoom(for:)` before it loads. The budget is a quarter of the Mac's memory
   (2 GB on 8 GB). Speech (about 0.5 GB) and text (about 0.7 GB) fit together;
   a bigger model added later pushes them out, least recently used first, and
-  they reload when next needed. Models also unload when idle (speech after
-  15 minutes, text after 5).
+  they reload when next needed. Models also unload when idle (both after
+  30 seconds; they load on the hotkey, not at launch).
 - **Disk has one copy of each model,** in `~/Library/Application Support/Dictation`
   on the Mac and app storage on the phone. A new text model round deletes the
   old one after it downloads, and the Mac app removes leftovers at launch.
