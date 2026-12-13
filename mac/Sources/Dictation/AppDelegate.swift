@@ -13,6 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var wasTrusted = Inserter.hasAccessibility
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if Mover.offerIfNeeded() { return } // reopening from Applications
+        ModelStore.shared.removeLeftovers()
+        ModelStore.text.removeLeftovers()
         MicWatcher.start()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         setIcon(recording: false)

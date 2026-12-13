@@ -8,12 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Dictator · swift]]: called by ×3, imports
 - [[DictateTab · swift]]: called by, used by ×2
-- [[Dictator · swift]]: called by ×3
 - [[LLMCheck · swift]]: called by ×2, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ModelStore · swift]]: called by
 - [[SelfCheck · swift]]: called by
 - [[CleanupGuard · swift]]: calls
-- [[YourWords · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[DictationFormatter · swift]]: imports

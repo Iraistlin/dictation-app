@@ -20,6 +20,7 @@ Back to [[Start here]].
 - [[LLMCheck · swift]]
 - [[MainView · swift]]
 - [[ModelStore · swift]]
+- [[Mover · swift]]
 - [[Pill · swift]]
 - [[Screens · swift]]
 - [[SelfCheck · swift]]

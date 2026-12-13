@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Dictator · swift]]: called by
-- [[YourWords · swift]]: imports
+- [[DictationFormatter · swift]]: imports
 - [[LiveTextTests · swift]]: called by

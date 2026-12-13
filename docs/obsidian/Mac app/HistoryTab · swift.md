@@ -9,8 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[History · swift]]: calls ×3, uses ×3
-- [[WordsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[Components · swift]]: calls
+- [[Dictator · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[YourWordsTests · swift]]: imports

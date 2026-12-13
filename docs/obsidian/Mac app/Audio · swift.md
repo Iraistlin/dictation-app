@@ -11,6 +11,5 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×6
 - [[SelfCheck · swift]]: called by ×5, imports
 - [[SettingsTab · swift]]: called by ×6
-- [[AppDelegate · swift]]: called by ×3
-- [[WordsTab · swift]]: imports
-- [[YourWords · swift]]: imports
+- [[AppDelegate · swift]]: called by ×3, imports
+- [[DictationFormatter · swift]]: imports

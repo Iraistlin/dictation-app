@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: calls ×3
+- [[AppDelegate · swift]]: calls ×3, imports ×2
 - [[ModelStore · swift]]: calls ×2, uses
-- [[WordsTab · swift]]: imports ×2
+- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[Settings · swift]]: uses
-- [[YourWordsTests · swift]]: imports

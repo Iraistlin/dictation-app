@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: called by ×2
 - [[SelfCheck · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[YourWords · swift]]: imports
+- [[DictationFormatter · swift]]: imports

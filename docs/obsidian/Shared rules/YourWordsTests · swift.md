@@ -10,23 +10,11 @@ Part of [[Shared rules]].
 
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
-- [[CleanupGuardTests · swift]]: imported by ×2
-- [[DictationFormatterTests · swift]]: imported by ×2
-- [[HistoryToolsTests · swift]]: imported by ×2
-- [[LiveTextTests · swift]]: imported by ×2
-- [[RewriteCheckTests · swift]]: imported by ×2
-- [[SnippetsTests · swift]]: imported by ×2
-- [[VoiceEditTests · swift]]: imported by ×2
-- [[DictateTab · swift]]: imported by
-- [[Dictator · swift]]: imported by
-- [[History · swift]]: imported by
-- [[HistoryTab · swift]]: imported by
-- [[LLM · swift]]: imported by
-- [[LLMCheck · swift]]: imported by
-- [[MainView · swift]]: imported by
-- [[SelfCheck · swift]]: imported by
-- [[Settings · swift]]: imported by
-- [[SettingsTab · swift]]: imported by
-- [[SetupCard · swift]]: imported by
-- [[SnippetsTab · swift]]: imported by
-- [[WordsTab · swift]]: imported by
+- [[Dictator · swift]]: imports
+- [[CleanupGuardTests · swift]]: imported by
+- [[DictationFormatterTests · swift]]: imported by
+- [[HistoryToolsTests · swift]]: imported by
+- [[LiveTextTests · swift]]: imported by
+- [[RewriteCheckTests · swift]]: imported by
+- [[SnippetsTests · swift]]: imported by
+- [[VoiceEditTests · swift]]: imported by

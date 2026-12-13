@@ -116,6 +116,15 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         }
     }
 
+    /// Run at launch: drops model files no build uses any more (an older
+    /// training round, a download that never finished), so space doesn't pile
+    /// up across builds. Leaves a file given by the self-check path alone.
+    func removeLeftovers() {
+        guard ProcessInfo.processInfo.environment[pathEnv] == nil, task == nil else { return }
+        removeOldFiles()
+        try? FileManager.default.removeItem(at: modelURL.appendingPathExtension("part"))
+    }
+
     // MARK: URLSessionDownloadDelegate
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
