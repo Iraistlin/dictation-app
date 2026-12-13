@@ -3,6 +3,8 @@ name: Build app
 on:
   push:
     branches: [main]
+    # The code map refresh and docs don't change the phone app.
+    paths-ignore: ["graphify-out/**", "**/*.md", ".github/workflows/graph.yml", "mac/**"]
   pull_request:
   workflow_dispatch:
 
