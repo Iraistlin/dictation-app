@@ -276,6 +276,10 @@ def only_deletions(src, out):
 CORRECTION_CUE = re.compile(r"\b(wait|no|sorry|actually|i mean|scratch that|rather|make that|i meant)\b", re.I)
 
 
+# Marks people say out loud ("open paren", "slash"); the model may not take them out or turn them into words.
+KEPT_SYMBOLS = ["(", ")", "[", "]", "{", "}", "/", '"“”']
+
+
 def guarded(src, reply):
     if not reply.strip():
         return src, "empty"
@@ -286,6 +290,8 @@ def guarded(src, reply):
         return src, "cut too much"
     if reply.count("\n") < src.count("\n"):
         return src, "dropped a line break"
+    if any(sum(c in g for c in reply) < sum(c in g for c in src) for g in KEPT_SYMBOLS):
+        return src, "dropped a symbol"
     return reply, None
 
 

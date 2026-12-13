@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-13)
 
 ## Corpus Check
-- 95 files · ~70,018 words
+- 102 files · ~72,198 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 23 file(s) not represented in the graph (top: .xml 17, (none) 3, .keystore 1)
+- Unclassified: 24 file(s) not represented in the graph (top: .xml 17, (none) 3, .keystore 1)
 
 ## Summary
-- 1696 nodes · 3152 edges · 117 communities (82 shown, 35 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 161 edges (avg confidence: 0.85)
+- 1730 nodes · 3211 edges · 106 communities (77 shown, 29 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 179 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5d90aca7`
+- Built from commit: `d7cd87b1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,7 +23,6 @@
 - steps
 - SettingsScreen.kt
 - Recorder.kt
-- MainActivity.kt
 - Ui.kt
 - Dictation
 - CLAUDE.md
@@ -32,7 +31,7 @@
 - steps
 - Dictator
 - LLM
-- String
+- Task
 - Test
 - .run
 - steps
@@ -40,110 +39,98 @@
 - TextTask
 - ModelStore
 - gen_data.py
-- VisualEffect
+- .missingNumbers
 - MainActivity
 - Recorder
 - Inserter
 - train.py
-- .render
+- SetupCard
 - dictllm.c
-- re
+- HotkeyChoice
 - Snippets
-- View
-- .isRequest
-- CleanupGuardTests
+- SidebarFooter
+- .entries
+- PageHeader
 - graph.yml
 - Phase
-- .stopAndTranscribe
-- .onCreate
+- publish-text-model.yml
 - Type
 - DictateTab
 - rewrite-retry-eval.yml
-- publish-text-model.yml
+- steps
 - SettingsActivity
-- DictationFormatterTests
+- tag
 - Test
 - gen_data.py
-- PillModel
+- Pill.swift
 - AppKit
 - train.py
 - Tone
-- HistoryEntry
+- HistoryTab
 - json
 - .write
 - Package.swift
-- PillPanel
-- SetupCard
+- TextWatcher
 - publish
 - on
 - cleanup_eval.py
-- TextModel
-- Phase
+- LLMError
+- Snippets
 - env
 - build
 - with
 - Side by side: our app vs Wispr Flow vs Eloquent
 - build-llm.sh script
 - View
-- .entries
 - DictationText
-- Hotkey
-- Foundation
-- History
+- publish
+- extra_run
+- HistoryEntry
 - Foundation
 - like_eval.py
-- SettingsTab
-- steps
+- with
 - inputs
 - Stats
 - rewrite-train.yml
 - gen_rewrites.py
 - re
 - XCTestCase
-- TextTasksTest
 - rewrite_eval.py
 - resume_run
 - with
 - build.yml
 - jobs
-- SettingsTab
+- .body
+- SettingsScreen.kt
 - publish
-- model
 - on
 - State
-- with
 - env
 - .copy
 - env
 - History
-- Mode
 - Bool
 - ButtonKind
-- teacher
-- train
-- Listener
-- baselines
-- teacher_run
 
 ## God Nodes (most connected - your core abstractions)
 1. `DictationScreen` - 39 edges
 2. `MainActivity` - 37 edges
-3. `Dictator` - 35 edges
-4. `ModelStore` - 35 edges
+3. `ModelStore` - 35 edges
+4. `Dictator` - 35 edges
 5. `AppSettings` - 32 edges
-6. `Recorder` - 29 edges
-7. `DictationFormatter` - 26 edges
-8. `DictationFormatter` - 25 edges
+6. `DictationFormatter` - 31 edges
+7. `Recorder` - 29 edges
+8. `DictationFormatter` - 28 edges
 9. `LLM` - 25 edges
-10. `Engine` - 21 edges
+10. `DictationText` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Notes for Copilot` --references--> `Inserter`  [INFERRED]
+  .github/copilot-instructions.md → mac/Sources/Dictation/Inserter.swift
 - `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
   .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
 - `Notes for Copilot` --references--> `Dictator`  [INFERRED]
   .github/copilot-instructions.md → mac/Sources/Dictation/Dictator.swift
-- `Notes for Copilot` --references--> `Inserter`  [INFERRED]
-  .github/copilot-instructions.md → mac/Sources/Dictation/Inserter.swift
 - `Notes for Copilot` --references--> `Hotkey`  [INFERRED]
   .github/copilot-instructions.md → mac/Sources/Dictation/Hotkey.swift
 - `main()` --calls--> `dictllm_close()`  [INFERRED]
@@ -152,26 +139,26 @@
 ## Import Cycles
 - None detected.
 
-## Communities (117 total, 35 thin omitted)
+## Communities (106 total, 29 thin omitted)
 
 ### Community 0 - ".fix"
 Cohesion: 0.13
 Nodes (8): .body, CommonWords, NameFixer, Piece, WordLearner, Suggestion, .entry, NameFixerTests
 
 ### Community 1 - "AppSettings"
-Cohesion: 0.12
-Nodes (16): AppSettings, .cleanMode, .hotkey, .liveText, .micUID, .playSounds, .restoreClipboard, .setupDone (+8 more)
+Cohesion: 0.13
+Nodes (14): AppSettings, .cleanMode, .hotkey, .liveText, .micUID, .playSounds, .restoreClipboard, .setupDone (+6 more)
 
 ### Community 3 - "Dictator"
-Cohesion: 0.10
-Nodes (18): DictationFormatter, Break, Command, Config, Kind, MARK, NEWLINE, OPEN (+10 more)
+Cohesion: 0.09
+Nodes (23): DictationFormatter, Break, Command, Config, Dash, Join, Kind, DASH (+15 more)
 
 ### Community 4 - "steps"
 Cohesion: 0.36
 Nodes (10): steps, steps, continue-on-error, id, if, name, run, shell (+2 more)
 
 ### Community 5 - "SettingsScreen.kt"
-Cohesion: 0.17
+Cohesion: 0.13
 Nodes (3): Page, SettingsScreen, TestActions
 
 ### Community 6 - "Recorder.kt"
@@ -180,7 +167,7 @@ Nodes (11): Mics, Kind, BLUETOOTH, PHONE, USB, WIRED, Mic, Recorder (+3 more)
 
 ### Community 8 - "Ui.kt"
 Cohesion: 0.10
-Nodes (7): afterTextChanged(), TextWatcher, divider(), face(), FlowRow, iconButton(), oval()
+Nodes (14): divider(), dp(), face(), FlowRow, iconButton(), label(), LevelMeter, matchSystemBars() (+6 more)
 
 ### Community 9 - "Dictation"
 Cohesion: 0.29
@@ -191,16 +178,20 @@ Cohesion: 0.33
 Nodes (5): Speech engine and model, Text cleanup and voice commands, Things learned on the phone, What doesn't carry over, What the Mac version can reuse
 
 ### Community 16 - "steps"
-Cohesion: 0.12
-Nodes (17): DictationFormatter, Command, Config, Kind, mark, newline, open, paragraph (+9 more)
+Cohesion: 0.10
+Nodes (22): DictationFormatter, Command, Config, Kind, dash, join, mark, newline (+14 more)
+
+### Community 17 - "Dictator"
+Cohesion: 0.06
+Nodes (17): Notes for Copilot, Dictator, Phase, idle, .isRecording, recording, working, Hotkey (+9 more)
 
 ### Community 18 - "LLM"
-Cohesion: 0.05
-Nodes (26): LLM, API, .hasModel, LLMError, .errorDescription, generateFailed, libraryMissing, modelMissing (+18 more)
+Cohesion: 0.14
+Nodes (4): LLM, API, .hasModel, .modelURL
 
-### Community 19 - "String"
-Cohesion: 0.24
-Nodes (6): CleanupGuard, Rejection, changedWords, cutTooMuch, droppedLineBreak, empty
+### Community 19 - "Task"
+Cohesion: 0.14
+Nodes (14): Task, casual, cleanup, formal, friendly, instruct, .instruction, keypoints (+6 more)
 
 ### Community 20 - "Test"
 Cohesion: 0.09
@@ -219,8 +210,8 @@ Cohesion: 0.09
 Nodes (10): Engine, API, EngineError, .errorDescription, libraryMissing, modelMissing, openFailed, symbolMissing (+2 more)
 
 ### Community 25 - "TextTask"
-Cohesion: 0.12
-Nodes (12): RewriteCheck, TextTask, CASUAL, CLEANUP, FORMAL, FRIENDLY, INSTRUCT, KEYPOINTS (+4 more)
+Cohesion: 0.05
+Nodes (18): Download, Engine, Result, TextModel, Failed, RewriteCheck, TextTask, CASUAL (+10 more)
 
 ### Community 26 - "ModelStore"
 Cohesion: 0.12
@@ -228,35 +219,43 @@ Nodes (8): .lastRecordingURL, ModelStore, .fileSize, .hasModel, .modelSizeText, 
 
 ### Community 30 - "Recorder"
 Cohesion: 0.05
-Nodes (12): Mic, Mics, Recorder, .isRecording, Link, .peakLevel, RecorderError, .errorDescription (+4 more)
+Nodes (14): AudioToolbox, Mic, Mics, Recorder, .isRecording, Link, .peakLevel, RecorderError (+6 more)
 
 ### Community 31 - "Inserter"
 Cohesion: 0.18
 Nodes (6): Inserter, .hasAccessibility, Outcome, copied, pasted, pastedAndCopied
 
 ### Community 32 - "train.py"
-Cohesion: 0.14
-Nodes (4): LevelMeter, Palette, RecordButton, Spring
+Cohesion: 0.15
+Nodes (8): RecordButton, Mode, DISABLED, IDLE, LISTENING, STARTING, WORKING, Spring
 
-### Community 33 - ".render"
-Cohesion: 0.31
-Nodes (7): HistoryActivity, dp(), label(), pill(), rounded(), style(), tag()
+### Community 33 - "SetupCard"
+Cohesion: 0.21
+Nodes (7): SetupCard, .allSet, .doneCount, .downloadFraction, .modelDetail, StepRow, .body
 
 ### Community 34 - "dictllm.c"
 Cohesion: 0.17
 Nodes (8): main(), read_all(), read_line(), dictllm_close(), dictllm_free_string(), dictllm_generate(), dictllm_open(), verbose()
 
-### Community 35 - "re"
-Cohesion: 0.09
-Nodes (18): Page, dictate, history, .icon, .id, settings, snippets, words (+10 more)
+### Community 35 - "HotkeyChoice"
+Cohesion: 0.06
+Nodes (28): Page, dictate, history, .icon, .id, settings, snippets, words (+20 more)
 
 ### Community 36 - "Snippets"
-Cohesion: 0.26
-Nodes (4): .line, Snippets, Entry, SnippetsTests
+Cohesion: 0.35
+Nodes (3): Snippets, Entry, SnippetsTests
 
-### Community 37 - "View"
-Cohesion: 0.19
-Nodes (13): .body, PageHeader, .body, Panel, SidebarFooter, .body, .dot, SnippetsTab (+5 more)
+### Community 37 - "SidebarFooter"
+Cohesion: 0.29
+Nodes (6): MainView, .body, SidebarFooter, .body, .dot, .line
+
+### Community 38 - ".entries"
+Cohesion: 0.08
+Nodes (7): VoiceEdit, DictationFormatterTests, Case, ParseError, VoiceEditTests, FormatterNamesTests, WordLearnerTests
+
+### Community 39 - "PageHeader"
+Cohesion: 0.29
+Nodes (8): PageHeader, .body, Panel, Token, .body, .body, WordsTab, .body
 
 ### Community 40 - "graph.yml"
 Cohesion: 0.09
@@ -266,41 +265,41 @@ Nodes (22): concurrency, cancel-in-progress, group, jobs, map, runs-on, steps, t
 Cohesion: 0.22
 Nodes (7): concurrency, cancel-in-progress, group, name, collect(), build-engine.sh script, bundle.sh script
 
-### Community 42 - ".stopAndTranscribe"
-Cohesion: 0.15
-Nodes (3): Download, Engine, Result
+### Community 42 - "publish-text-model.yml"
+Cohesion: 0.20
+Nodes (8): env, TAG, TRAIN_RUN, name, permissions, actions, contents, eval_gguf.sh script
 
 ### Community 44 - "Type"
 Cohesion: 0.20
 Nodes (10): Type, BODY, BODY_SMALL, CAPTION, DISPLAY, HEADLINE, LABEL, TITLE (+2 more)
 
 ### Community 45 - "DictateTab"
-Cohesion: 0.24
-Nodes (5): DictateTab, .askBox, .notesShown, .recording, .wordCount
+Cohesion: 0.17
+Nodes (6): DictateTab, .askBox, .notesShown, .recording, .wordCount, Tip
 
 ### Community 46 - "rewrite-retry-eval.yml"
 Cohesion: 0.05
-Nodes (41): concurrency, cancel-in-progress, group, env, MODEL_URL, TEACHER, jobs, judge (+33 more)
+Nodes (40): concurrency, cancel-in-progress, group, env, MODEL_URL, TEACHER, jobs, judge (+32 more)
 
-### Community 47 - "publish-text-model.yml"
-Cohesion: 0.06
-Nodes (33): env, GH_TOKEN, TAG, TRAIN_RUN, tag, train_run, jobs, publish (+25 more)
+### Community 47 - "steps"
+Cohesion: 0.17
+Nodes (12): GH_TOKEN, steps, env, name, run, uses, with, github-token (+4 more)
 
-### Community 49 - "DictationFormatterTests"
-Cohesion: 0.29
-Nodes (3): DictationFormatterTests, Case, ParseError
+### Community 49 - "tag"
+Cohesion: 0.22
+Nodes (9): tag, train_run, on, workflow_dispatch, description, required, description, required (+1 more)
 
 ### Community 50 - "Test"
 Cohesion: 0.08
-Nodes (11): CleanupGuard, Rejection, CHANGED_WORDS, CUT_TOO_MUCH, DROPPED_LINE_BREAK, EMPTY, HistoryTools, Item (+3 more)
+Nodes (12): CleanupGuard, Rejection, CHANGED_WORDS, CUT_TOO_MUCH, DROPPED_LINE_BREAK, DROPPED_SYMBOL, EMPTY, HistoryTools (+4 more)
 
 ### Community 51 - "gen_data.py"
 Cohesion: 0.12
 Nodes (23): build(), damage(), fetch_soda(), ins_correction(), ins_false_start(), ins_filler(), ins_i_mean(), ins_like() (+15 more)
 
-### Community 52 - "PillModel"
-Cohesion: 0.12
-Nodes (11): .keySymbol, PillModel, Phase, hidden, listening, message, working, PillView (+3 more)
+### Community 52 - "Pill.swift"
+Cohesion: 0.10
+Nodes (16): .body, .keySymbol, .body, KeyCap, .body, PillView, .body, .content (+8 more)
 
 ### Community 53 - "AppKit"
 Cohesion: 0.22
@@ -314,21 +313,13 @@ Nodes (7): answer_index(), batches(), encode(), loss_fn(), Picked, read(), val_l
 Cohesion: 0.40
 Nodes (5): Tone, GOOD, LIVE, NORMAL, WARN
 
-### Community 56 - "HistoryEntry"
-Cohesion: 0.13
-Nodes (7): HistoryEntry, HistoryRow, .body, .meta, HistoryTab, .filtered, .groups
+### Community 56 - "HistoryTab"
+Cohesion: 0.18
+Nodes (5): HistoryRow, .body, .meta, HistoryTab, .groups
 
 ### Community 57 - "json"
 Cohesion: 0.14
 Nodes (3): ask(), prompt(), read_line()
-
-### Community 60 - "PillPanel"
-Cohesion: 0.28
-Nodes (3): PillPanel, .canBecomeKey, .canBecomeMain
-
-### Community 61 - "SetupCard"
-Cohesion: 0.22
-Nodes (7): SetupCard, .allSet, .doneCount, .downloadFraction, .modelDetail, StepRow, .body
 
 ### Community 62 - "publish"
 Cohesion: 0.29
@@ -342,9 +333,9 @@ Nodes (7): on, pull_request, push, workflow_dispatch, paths, branches, paths
 Cohesion: 0.17
 Nodes (10): ask(), guarded(), key(), layout(), main(), norm_numbers(), only_deletions(), parse_cases() (+2 more)
 
-### Community 68 - "Phase"
+### Community 67 - "LLMError"
 Cohesion: 0.33
-Nodes (5): Phase, idle, .isRecording, recording, working
+Nodes (6): LLMError, .errorDescription, generateFailed, libraryMissing, modelMissing, openFailed
 
 ### Community 69 - "env"
 Cohesion: 0.40
@@ -363,40 +354,44 @@ Cohesion: 0.40
 Nodes (4): Cleanup, Rewrites (in-app only), Side by side: our app vs Wispr Flow vs Eloquent, What to note for each line
 
 ### Community 74 - "View"
-Cohesion: 0.18
-Nodes (12): .body, StatsRow, .body, Tip, .body, KeyCap, .body, .content (+4 more)
+Cohesion: 0.19
+Nodes (6): StatsRow, .body, LevelBar, .body, SettingsTab, .textModelStatus
 
-### Community 79 - "Foundation"
-Cohesion: 0.22
-Nodes (5): AudioToolbox, AVFoundation, CoreAudio, MicWatcher, Wav
+### Community 76 - "DictationText"
+Cohesion: 0.20
+Nodes (5): AVFoundation, CoreAudio, DictationText, SnippetsTab, XCTest
 
-### Community 80 - "History"
-Cohesion: 0.23
-Nodes (4): History, .stats, .url, .body
+### Community 77 - "publish"
+Cohesion: 0.50
+Nodes (4): jobs, publish, runs-on, timeout-minutes
+
+### Community 79 - "extra_run"
+Cohesion: 0.50
+Nodes (4): default, description, required, extra_run
+
+### Community 80 - "HistoryEntry"
+Cohesion: 0.15
+Nodes (6): History, .stats, .url, HistoryEntry, .body, .filtered
 
 ### Community 82 - "like_eval.py"
 Cohesion: 0.25
 Nodes (10): ask(), ask_filler(), classify_case(), delete_like(), main(), mark(), only_deletions(), parse_cases() (+2 more)
 
-### Community 83 - "SettingsTab"
-Cohesion: 0.22
-Nodes (6): LevelBar, .body, SettingsTab, .body, .textModelStatus, .body
-
-### Community 84 - "steps"
-Cohesion: 0.36
-Nodes (9): steps, RESUME, env, if, name, run, uses, steps (+1 more)
+### Community 84 - "with"
+Cohesion: 0.06
+Nodes (42): name, runs-on, steps, strategy, timeout-minutes, RESUME, jobs, baselines (+34 more)
 
 ### Community 85 - "inputs"
 Cohesion: 0.14
-Nodes (14): default, description, required, default, description, required, extra_run, extra_run2 (+6 more)
+Nodes (14): default, description, required, extra_run2, teacher_run, on, push, workflow_dispatch (+6 more)
 
 ### Community 86 - "Stats"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (6): .item, HistoryTools, Item, Stats, HistoryToolsTests, .cal
 
 ### Community 87 - "rewrite-train.yml"
-Cohesion: 0.18
-Nodes (10): concurrency, cancel-in-progress, group, env, TEACHER, jobs, name, permissions (+2 more)
+Cohesion: 0.17
+Nodes (10): concurrency, cancel-in-progress, group, env, TEACHER, name, permissions, actions (+2 more)
 
 ### Community 88 - "gen_rewrites.py"
 Cohesion: 0.23
@@ -405,10 +400,6 @@ Nodes (7): chat(), main(), note_prompt(), rewrite_prompt(), run(), target(), use
 ### Community 89 - "re"
 Cohesion: 0.27
 Nodes (7): check(), has(), names(), numbers(), shape(), spelled(), tokens()
-
-### Community 90 - "XCTestCase"
-Cohesion: 0.22
-Nodes (3): LiveText, LiveTextTests, FormatterNamesTests
 
 ### Community 92 - "rewrite_eval.py"
 Cohesion: 0.18
@@ -430,13 +421,13 @@ Nodes (5): concurrency, cancel-in-progress, group, name, build-android.sh script
 Cohesion: 0.29
 Nodes (7): runs-on, timeout-minutes, jobs, build, text-helper, runs-on, timeout-minutes
 
+### Community 97 - ".body"
+Cohesion: 0.19
+Nodes (4): Permissions, .micStatus, .body, .body
+
 ### Community 99 - "publish"
 Cohesion: 0.29
 Nodes (7): publish, permissions, contents, if, needs, permissions, runs-on
-
-### Community 100 - "model"
-Cohesion: 0.25
-Nodes (9): strategy, model, shard, name, quant, repo, fail-fast, matrix (+1 more)
 
 ### Community 101 - "on"
 Cohesion: 0.33
@@ -446,10 +437,6 @@ Nodes (6): on, pull_request, push, workflow_dispatch, branches, paths
 Cohesion: 0.33
 Nodes (5): State, downloading, failed, missing, ready
 
-### Community 103 - "with"
-Cohesion: 0.22
-Nodes (9): with, github-token, key, merge-multiple, name, path, pattern, retention-days (+1 more)
-
 ### Community 104 - "env"
 Cohesion: 0.40
 Nodes (5): env, CRISPASR_SHA, ENGINE_FLAGS, LLAMA_TAG, TEXT_MODEL_URL
@@ -458,49 +445,29 @@ Nodes (5): env, CRISPASR_SHA, ENGINE_FLAGS, LLAMA_TAG, TEXT_MODEL_URL
 Cohesion: 0.67
 Nodes (3): GH_REPO, GH_TOKEN, env
 
-### Community 109 - "Mode"
-Cohesion: 0.33
-Nodes (6): Mode, DISABLED, IDLE, LISTENING, STARTING, WORKING
-
 ### Community 111 - "ButtonKind"
 Cohesion: 0.40
 Nodes (5): ButtonKind, FILLED, OUTLINED, TEXT, TONAL
 
-### Community 112 - "teacher"
-Cohesion: 0.40
-Nodes (5): teacher, if, name, runs-on, timeout-minutes
-
-### Community 113 - "train"
-Cohesion: 0.40
-Nodes (5): train, if, needs, runs-on, timeout-minutes
-
-### Community 115 - "baselines"
-Cohesion: 0.50
-Nodes (4): name, runs-on, timeout-minutes, baselines
-
-### Community 116 - "teacher_run"
-Cohesion: 0.50
-Nodes (4): teacher_run, default, description, required
-
 ## Knowledge Gaps
-- **177 isolated node(s):** `DISPLAY`, `HEADLINE`, `TITLE`, `TITLE_SMALL`, `TRANSCRIPT` (+172 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 606 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **35 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **187 isolated node(s):** `.body`, `.body`, `.recording`, `.wordCount`, `.notesShown` (+182 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 621 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Dictator` connect `Dictator` to `Phase`, `View`, `.deliver`, `Hotkey`, `DictateTab`, `History`, `AppKit`, `.run`, `Engine`, `ModelStore`, `gen_data.py`, `PillPanel`, `Recorder`?**
-  _High betweenness centrality (0.160) - this node is a cross-community bridge._
+- **Why does `Dictator` connect `Dictator` to `SidebarFooter`, `DictateTab`, `AppKit`, `.run`, `Engine`, `ModelStore`, `gen_data.py`, `Recorder`?**
+  _High betweenness centrality (0.155) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `DictationScreen` (e.g. with `FlowRow` and `oval()`) actually correct?**
   _`DictationScreen` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `DISPLAY`, `HEADLINE`, `TITLE` to the rest of the system?**
-  _177 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `.body`, `.body`, `.recording` to the rest of the system?**
+  _187 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `.fix` be split into smaller, more focused modules?**
   _Cohesion score 0.1268939393939394 - nodes in this community are weakly interconnected._
-- **Why does `MainActivity` connect `MainActivity` to `DictationScreen`, `TextModel`, `MainActivity.kt`, `.copy`, `.onCreate`, `Hotkey`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+- **Why does `MainActivity` connect `MainActivity` to `DictationScreen`, `MainActivity.kt`, `.copy`, `.onDestroy`, `.onCreate`, `Dictator`, `TextTask`?**
+  _High betweenness centrality (0.141) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Dictator` (e.g. with `Notes for Copilot` and `AppDelegate`) actually correct?**
   _`Dictator` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AppSettings` be split into smaller, more focused modules?**
-  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._

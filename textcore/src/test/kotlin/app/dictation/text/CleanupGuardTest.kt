@@ -31,6 +31,8 @@ class CleanupGuardTest {
         assertEquals("changed words", check("Send it to Mark.", "Send it to Mike."))
         assertEquals("dropped a line break", check("Dear Sam\nThanks for the update.", "Dear Sam, thanks for the update."))
         assertEquals("empty", check("I need the report by Friday.", "   "))
+        assertEquals("dropped a symbol", check("As he argues (Rasmussen 2019, 40).", "As he argues Rasmussen 2019, 40."))
+        assertNull(check("Um, see (Rasmussen 2019).", "See (Rasmussen 2019)."))
     }
 
     @Test fun words() {

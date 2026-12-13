@@ -15,7 +15,11 @@ object CleanupGuard {
         CHANGED_WORDS("changed words"),
         CUT_TOO_MUCH("cut too much"),
         DROPPED_LINE_BREAK("dropped a line break"),
+        DROPPED_SYMBOL("dropped a symbol"),
     }
+
+    /** Marks people say out loud ("open paren", "slash"); the model may not take them out or turn them into words. */
+    private val keptSymbols = listOf("(", ")", "[", "]", "{", "}", "/", "\"“”")
 
     /** Null when [reply] is a safe cleanup of [source], otherwise why it isn't. */
     fun check(source: String, reply: String): Rejection? {
@@ -26,6 +30,7 @@ object CleanupGuard {
         val floor = if (hasCorrectionCue(source)) 0.3 else 0.5
         if (out.size < floor * src.size) return Rejection.CUT_TOO_MUCH
         if (reply.count { it == '\n' } < source.count { it == '\n' }) return Rejection.DROPPED_LINE_BREAK
+        if (keptSymbols.any { g -> reply.count { it in g } < source.count { it in g } }) return Rejection.DROPPED_SYMBOL
         return null
     }
 
