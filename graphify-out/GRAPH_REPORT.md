@@ -1,9 +1,9 @@
-# Graph Report - wt-main  (2026-12-13)
+# Graph Report - dictation-app  (2026-12-13)
 
 ## Corpus Check
 - 117 files · ~85,384 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 28 file(s) not represented in the graph (top: .xml 18, (none) 6, .keystore 1)
+- Unclassified: 27 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
 ## Summary
 - 1981 nodes · 3679 edges · 132 communities (92 shown, 40 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1e23d8bc`
+- Built from commit: `2d1f6983`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -66,13 +66,13 @@
 - CleanupGuard
 - .shootPill
 - train.py
-- Download.kt
+- Engine
 - SettingsTab
 - RewriteCheck
 - Dictation for Mac
 - Package.swift
-- Snippets
-- Palette
+- SwiftUI
+- RecordButton
 - publish
 - on
 - cleanup_eval.py
@@ -89,7 +89,7 @@
 - TextTasksTest
 - ModelHost
 - House UI checklist
-- TextTask
+- Pill.swift
 - Foundation
 - like_eval.py
 - publish-text-model.yml
@@ -117,7 +117,7 @@
 - State
 - VisualEffect
 - env
-- TextTasksTest
+- DS
 - XCTestCase
 - EngineError
 - LoginItem
@@ -134,11 +134,11 @@
 - Rejection
 
 ## God Nodes (most connected - your core abstractions)
-1. `MainActivity` - 38 edges
-2. `DictationScreen` - 38 edges
+1. `DictationScreen` - 38 edges
+2. `MainActivity` - 38 edges
 3. `ModelStore` - 38 edges
-4. `LLM` - 35 edges
-5. `Dictator` - 35 edges
+4. `Dictator` - 35 edges
+5. `LLM` - 35 edges
 6. `AppSettings` - 32 edges
 7. `DictationFormatter` - 31 edges
 8. `Engine` - 30 edges
@@ -148,14 +148,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Known gaps` --references--> `ModelHost`  [INFERRED]
   docs/ARCHITECTURE.md → mac/Sources/DictationText/ModelHost.swift
-- `House UI checklist` --references--> `DS`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
 - `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
   .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
+- `House UI checklist` --references--> `Palette`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 - `House UI checklist` --references--> `Type`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
-- `Adding things` --references--> `Task`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/LLM.swift
+- `House UI checklist` --references--> `pill()`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 
 ## Import Cycles
 - None detected.
@@ -330,7 +330,7 @@ Nodes (6): ActiveWindow, .canBecomeKey, .canBecomeMain, .isKeyWindow, .isMainWin
 Cohesion: 0.15
 Nodes (7): answer_index(), batches(), encode(), loss_fn(), Picked, read(), val_loss()
 
-### Community 55 - "Download.kt"
+### Community 55 - "Engine"
 Cohesion: 0.12
 Nodes (3): Download, Engine, Result
 
@@ -338,11 +338,11 @@ Nodes (3): Download, Engine, Result
 Cohesion: 0.20
 Nodes (6): TimeLeft, LevelBar, .body, SettingsTab, .textModelStatus, .modelDetail
 
-### Community 60 - "Snippets"
+### Community 60 - "SwiftUI"
 Cohesion: 0.27
 Nodes (4): AVFoundation, Combine, ServiceManagement, SwiftUI
 
-### Community 61 - "Palette"
+### Community 61 - "RecordButton"
 Cohesion: 0.16
 Nodes (8): RecordButton, Mode, DISABLED, IDLE, LISTENING, STARTING, WORKING, Spring
 
@@ -394,7 +394,7 @@ Nodes (5): Adding things, HostedModel, ModelHost, Entry, NSLock
 Cohesion: 0.25
 Nodes (7): FlowRow, hangQuote(), Before you ship a UI change, House UI checklist, How UI work is done, More rules (from the design videos Zach watched), The rules
 
-### Community 80 - "TextTask"
+### Community 80 - "Pill.swift"
 Cohesion: 0.15
 Nodes (11): .keySymbol, KeyCap, .body, PillView, .content, .separator, PulsingDot, .body (+3 more)
 
@@ -531,24 +531,24 @@ Cohesion: 0.33
 Nodes (6): Rejection, changedWords, cutTooMuch, droppedLineBreak, droppedSymbol, empty
 
 ## Knowledge Gaps
-- **195 isolated node(s):** `.entry`, `.cleanMode`, `.hotkey`, `.liveText`, `.micUID` (+190 more)
+- **195 isolated node(s):** `NORMAL`, `LIVE`, `WARN`, `GOOD`, `PHONE` (+190 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 708 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainActivity` connect `MainActivity` to `Recorder.kt`, `DictationScreen`, `.render`, `MainActivity.kt`, `TextModel`, `Dictator`, `Palette`, `Download.kt`?**
-  _High betweenness centrality (0.197) - this node is a cross-community bridge._
+- **Why does `MainActivity` connect `MainActivity` to `Recorder.kt`, `DictationScreen`, `.render`, `MainActivity.kt`, `TextModel`, `Dictator`, `Palette`, `Engine`?**
+  _High betweenness centrality (0.178) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `DictationScreen` (e.g. with `oval()` and `Palette`) actually correct?**
   _`DictationScreen` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.entry`, `.cleanMode`, `.hotkey` to the rest of the system?**
+- **What connects `NORMAL`, `LIVE`, `WARN` to the rest of the system?**
   _195 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `.fix` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
 - **Why does `Dictator` connect `Dictator` to `DictationText`, `AppDelegate`, `DictateTab`, `SetupCard`, `.shootPill`, `ModelStore`, `Recorder`?**
-  _High betweenness centrality (0.192) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `LLM` (e.g. with `LockedFlag` and `.run()`) actually correct?**
-  _`LLM` has 2 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.168) - this node is a cross-community bridge._
+- **Are the 6 inferred relationships involving `Dictator` (e.g. with `Notes for Copilot` and `AppDelegate`) actually correct?**
+  _`Dictator` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AppSettings` be split into smaller, more focused modules?**
   _Cohesion score 0.11695906432748537 - nodes in this community are weakly interconnected._

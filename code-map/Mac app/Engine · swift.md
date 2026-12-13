@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: called by ×2
 - [[SelfCheck · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[Leftovers · swift]]: imports
 - [[YourWords · swift]]: imports
+- [[YourWordsTests · swift]]: imports

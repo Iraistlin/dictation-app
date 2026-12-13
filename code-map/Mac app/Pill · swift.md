@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by ×2
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
-- [[Mover · swift]]: imports
 - [[Screens · swift]]: called by
 - [[WordsTab · swift]]: imports
+- [[main · swift]]: imports

@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[HistoryStats · swift]]: calls ×2, uses
 - [[Dictator · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
-- [[Leftovers · swift]]: imports
 - [[ModelStore · swift]]: uses
 - [[YourWords · swift]]: imports
+- [[YourWordsTests · swift]]: imports

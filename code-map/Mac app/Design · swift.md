@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[Components · swift]]: implemented by ×3
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[Mover · swift]]: imports
 - [[Screens · swift]]: called by
+- [[main · swift]]: imports

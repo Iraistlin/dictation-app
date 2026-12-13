@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
-- [[Mover · swift]]: imports
+- [[main · swift]]: imports

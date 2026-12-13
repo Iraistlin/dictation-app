@@ -18,6 +18,6 @@ Part of [[Mac app]].
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
 - [[Inserter · swift]]: calls
-- [[Leftovers · swift]]: imports
 - [[MainView · swift]]: called by
 - [[RewriteCheck · swift]]: calls
+- [[YourWordsTests · swift]]: imports

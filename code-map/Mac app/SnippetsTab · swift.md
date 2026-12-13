@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2, implements
 - [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Leftovers · swift]]: imports
 - [[MainView · swift]]: called by
 - [[Settings · swift]]: uses
+- [[YourWordsTests · swift]]: imports

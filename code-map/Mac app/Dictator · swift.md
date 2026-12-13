@@ -21,9 +21,9 @@ Part of [[Mac app]].
 - [[Snippets · swift]]: calls ×2
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
-- [[Leftovers · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
-- [[Mover · swift]]: imports
 - [[Screens · swift]]: used by
+- [[main · swift]]: imports
 - [[LiveText · swift]]: calls
+- [[YourWordsTests · swift]]: imports
