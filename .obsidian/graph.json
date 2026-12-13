@@ -1,0 +1,50 @@
+{
+  "colorGroups": [
+    {
+      "query": "path:\"code-map/Shared rules\" OR path:\"textcore/\" OR path:\"mac/Sources/DictationText/\" OR path:\"mac/Tests/\" OR path:\"testdata/\"",
+      "color": {
+        "a": 1,
+        "rgb": 3584894
+      }
+    },
+    {
+      "query": "path:\"code-map/Mac app\" OR path:\"mac/\"",
+      "color": {
+        "a": 1,
+        "rgb": 11566335
+      }
+    },
+    {
+      "query": "path:\"code-map/Phone app\" OR path:\"app/\"",
+      "color": {
+        "a": 1,
+        "rgb": 5020415
+      }
+    },
+    {
+      "query": "path:\"code-map/Training\" OR path:\"tools/\" OR path:\"llm-cli/\"",
+      "color": {
+        "a": 1,
+        "rgb": 16755456
+      }
+    },
+    {
+      "query": "path:\"code-map/Builds\"",
+      "color": {
+        "a": 1,
+        "rgb": 16733744
+      }
+    },
+    {
+      "query": "path:\"code-map/Docs\" OR path:\"docs/\"",
+      "color": {
+        "a": 1,
+        "rgb": 9016228
+      }
+    }
+  ],
+  "showAttachments": true,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "showArrow": false
+}

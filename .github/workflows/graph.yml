@@ -1,7 +1,7 @@
 name: Refresh the code map
 
 # Keeps graphify-out/ (the Graphify map of both apps' code, see CLAUDE.md)
-# current, with the Obsidian vault made from it (docs/obsidian): after every push to main it rebuilds the map from the source, with
+# current, with the Obsidian notes made from it (code-map/, open the repo as a vault): after every push to main it rebuilds the map from the source, with
 # no AI calls, and commits it if anything changed. Commits made with the
 # workflow's own token don't start other workflows, so this never triggers a
 # build or a release.
@@ -9,7 +9,7 @@ name: Refresh the code map
 on:
   push:
     branches: [main]
-    paths-ignore: ["graphify-out/**", "docs/obsidian/**"]
+    paths-ignore: ["graphify-out/**", "code-map/**", ".obsidian/**"]
   workflow_dispatch:
 
 permissions:
@@ -34,11 +34,11 @@ jobs:
         run: pip install -q graphifyy==0.9.129
       - name: Rebuild the map
         run: graphify update .
-      - name: Rebuild the Obsidian vault from the map (docs/obsidian, open it as a vault for Graph view)
+      - name: Rebuild the Obsidian notes from the map (code-map/ and .obsidian/; open the repo folder as a vault)
         run: python3 tools/obsidian/make_vault.py
       - name: Commit it if it changed
         run: |
-          git add graphify-out docs/obsidian
+          git add -A graphify-out code-map .obsidian
           if git diff --cached --quiet; then
             echo "The map was already current."
             exit 0
@@ -50,15 +50,3 @@ jobs:
             git pull -q --rebase origin main
           done
           exit 1
-      - name: Put the vault on the Code map release as a zip (unzip it, then open the folder in Obsidian)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          rm -rf "/tmp/Dictation code map"
-          cp -R docs/obsidian "/tmp/Dictation code map"
-          (cd /tmp && rm -f dictation-code-map.zip && python3 -m zipfile -c dictation-code-map.zip "Dictation code map")
-          if ! gh release view code-map >/dev/null 2>&1; then
-            gh release create code-map --title "Code map for Obsidian" --latest=false \
-              --notes "The Graphify map of the app's code as an Obsidian vault. Download dictation-code-map.zip, unzip it, and in Obsidian choose Open folder as vault. This file is replaced after every change to main."
-          fi
-          gh release upload code-map /tmp/dictation-code-map.zip --clobber

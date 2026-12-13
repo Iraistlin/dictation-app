@@ -1,0 +1,19 @@
+{
+  "showUnsupportedFiles": true,
+  "userIgnoreFilters": [
+    "build/",
+    ".gradle/",
+    ".kotlin/",
+    "mac/.build/",
+    "graphify-out/",
+    "app/src/main/jniLibs/",
+    "crispasr/",
+    "build-android/",
+    "engine-mac/",
+    "model/",
+    "out/",
+    "ktlint-baseline.xml",
+    "swiftlint-baseline.json"
+  ],
+  "alwaysUpdateLinks": false
+}

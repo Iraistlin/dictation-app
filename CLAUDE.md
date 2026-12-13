@@ -9,7 +9,7 @@ graphify-out/ holds a map of this repo's code built by Graphify (`pip install gr
 - Which tool when (Zach's rule): use grep for exact things (a string, a name, an error message) and Graphify for where things live and how they're structured (which file owns a feature, what calls what, how the parts connect).
 - Look things up in the map before opening whole files: it's cheaper and faster than reading code to find where something lives.
 - If graph.json conflicts in a merge, take either side and run `graphify update .`.
-- docs/obsidian/ is an Obsidian vault made from the map by `python3 tools/obsidian/make_vault.py` (one note per file, linked by what it calls and uses). Run it after `graphify update .` on a branch; on main the workflow does it.
+- The repo root is an Obsidian vault (.obsidian/ settings show code files and hide build output). code-map/ holds notes made from the map by `python3 tools/obsidian/make_vault.py`: one per source file, linking to the real file and to the files it calls and uses. Run it after `graphify update .` on a branch; on main the workflow does it. Don't hand-edit code-map/ or .obsidian/.
 
 ## UI
 

@@ -1,0 +1,14 @@
+# Leftovers · swift
+
+File: [[mac/Sources/Dictation/Leftovers.swift]] · Mac app
+
+**Defines:** Item, Leftovers, Scan
+
+Part of [[Mac app]].
+
+## Connects to
+
+- [[AppDelegate · swift]]: called by ×2
+- [[Mover · swift]]: uses
+- [[main · swift]]: imports
+- [[YourWordsTests · swift]]: imports

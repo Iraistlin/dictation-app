@@ -1,9 +1,0 @@
-# bundle · sh
-
-`mac/scripts/bundle.sh` · Mac app
-
-Part of [[Mac app]].
-
-## Connects to
-
-- [[mac · yml]]: called by

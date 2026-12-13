@@ -1,16 +1,19 @@
-"""Turns the Graphify code map into an Obsidian vault you can browse with Graph view.
+"""Makes the repo itself an Obsidian vault, with the Graphify code map as notes.
 
-Reads graphify-out/graph.json and writes docs/obsidian/: one note per source file,
-filed by area (phone app, Mac app, shared rules, training, builds, docs), each
-saying what the file is, what it defines and which files it connects to as
-[[links]]. Obsidian's Graph view then draws the whole app, colored by area.
+Open the repo folder as a vault: the file list shows the real folders and code
+(every file type is shown). This script reads graphify-out/graph.json and writes
+code-map/: one note per source file, filed by area (phone app, Mac app, shared
+rules, training, builds, docs), each linking to the real file it describes and
+to the files it connects to. It also writes the vault settings in .obsidian/
+(show code files, leave build output out, Graph view colors by area, real files
+shown as nodes). Graph view then draws the actual files and how they connect.
 
 Graphify's own Obsidian export makes a note for every function (about 1,800),
 which is too busy to read; this keeps it to files.
 
 Run from the repo root after `graphify update .`:
     python3 tools/obsidian/make_vault.py
-The "Refresh the code map" workflow runs it on main, so the vault stays current.
+The "Refresh the code map" workflow runs it on main, so pulling the repo updates it.
 """
 
 import json
@@ -19,7 +22,37 @@ import shutil
 from collections import Counter, defaultdict
 
 GRAPH = "graphify-out/graph.json"
-OUT = "docs/obsidian"
+OUT = "code-map"
+SETTINGS = ".obsidian"
+
+# Left out of search and Graph view: build output, caches and machine-made files.
+EXCLUDED = [
+    "build/",
+    ".gradle/",
+    ".kotlin/",
+    "mac/.build/",
+    "graphify-out/",
+    "app/src/main/jniLibs/",
+    "crispasr/",
+    "build-android/",
+    "engine-mac/",
+    "model/",
+    "out/",
+    "ktlint-baseline.xml",
+    "swiftlint-baseline.json",
+]
+
+# Real files by area, for Graph view colors (first match wins, so Mac comes before
+# the phone: "Mac app/" contains "app/").
+REAL_PATHS = {
+    "Shared rules": ["textcore/", "mac/Sources/DictationText/", "mac/Tests/", "testdata/"],
+    "Mac app": ["mac/"],
+    "Phone app": ["app/"],
+    "Training": ["tools/", "llm-cli/"],
+    "Builds": [],
+    "Docs": ["docs/"],
+}
+GRAPH_ORDER = ["Shared rules", "Mac app", "Phone app", "Training", "Builds", "Docs"]
 
 # Area folder, its color in Graph view, and a line for the start page.
 AREAS = [
@@ -125,17 +158,17 @@ def main():
             links[b][(a, REVERSED[rel])] += 1
 
     if os.path.isdir(OUT):
-        for entry in os.listdir(OUT):
-            if entry != ".obsidian":
-                p = os.path.join(OUT, entry)
-                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
-    os.makedirs(os.path.join(OUT, ".obsidian"), exist_ok=True)
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
+    os.makedirs(SETTINGS, exist_ok=True)
 
     per_area = defaultdict(list)
     for f in files:
         ar = area(f)
         per_area[ar].append(f)
-        lines = [f"# {names[f]}", "", f"`{f}` · {ar}", ""]
+        # Obsidian skips folders that start with a dot, so those files get no link.
+        real = f"[[{f}]]" if not any(part.startswith(".") for part in f.split("/")) else f"`{f}`"
+        lines = [f"# {names[f]}", "", f"File: {real} · {ar}", ""]
         if f in about:
             lines += [about[f], ""]
         if defines[f]:
@@ -166,24 +199,38 @@ def main():
     start = [
         "# Start here",
         "",
-        "A map of the dictation app, made from the Graphify code map. Each note is one file of the repo;",
-        "its links are the files it calls, uses or imports. Open Graph view (the graph icon on the left)",
-        "to see it all, colored by area. It is rebuilt from the code after every change on main.",
+        "A map of the dictation app, made from the Graphify code map. Each note is one file of the repo:",
+        "it links to the real file and to the files it calls, uses or imports. Open Graph view (Cmd+G)",
+        "to see the real files and how they connect, colored by area. The folders beside this one are",
+        "the app's actual code. The map is rebuilt from the code after every change on main.",
         "",
     ]
     start += [f"- [[{ar}]]: {blurb} ({len(per_area.get(ar, []))} files)" for ar, _, blurb in AREAS]
     with open(os.path.join(OUT, "Start here.md"), "w", encoding="utf-8") as out:
         out.write("\n".join(start) + "\n")
 
+    colors = dict((ar, color) for ar, color, _ in AREAS)
+    groups = []
+    for ar in GRAPH_ORDER:
+        query = " OR ".join([f'path:"{OUT}/{ar}"'] + [f'path:"{p}"' for p in REAL_PATHS[ar]])
+        groups.append({"query": query, "color": {"a": 1, "rgb": colors[ar]}})
     graph_settings = {
-        "colorGroups": [{"query": f'path:"{ar}"', "color": {"a": 1, "rgb": color}} for ar, color, _ in AREAS],
+        "colorGroups": groups,
+        "showAttachments": True,
+        "hideUnresolved": True,
         "showOrphans": False,
         "showArrow": False,
     }
-    with open(os.path.join(OUT, ".obsidian", "graph.json"), "w", encoding="utf-8") as out:
-        json.dump(graph_settings, out, indent=2)
-        out.write("\n")
-    print(f"Obsidian vault: {len(files)} file notes in {OUT}/")
+    app_settings = {
+        "showUnsupportedFiles": True,
+        "userIgnoreFilters": EXCLUDED,
+        "alwaysUpdateLinks": False,
+    }
+    for name, data in (("graph.json", graph_settings), ("app.json", app_settings)):
+        with open(os.path.join(SETTINGS, name), "w", encoding="utf-8") as out:
+            json.dump(data, out, indent=2)
+            out.write("\n")
+    print(f"Obsidian vault: the repo, with {len(files)} file notes in {OUT}/")
 
 
 if __name__ == "__main__":

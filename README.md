@@ -20,7 +20,8 @@ rewrites and spoken edits.
 | `testdata/compare/` | Dictations for comparing against other dictation apps. |
 | `tools/cleanup-train/` | Training the text model: example writing, LoRA training (MLX), merging, scoring. |
 | `graphify-out/` | A generated map of the code. Rebuild it with `graphify update .` after code changes. |
-| `docs/` | `ARCHITECTURE.md` (layers, rules, where new code goes), notes on what the Mac reuses from the phone, and the Obsidian map. |
+| `docs/` | `ARCHITECTURE.md` (layers, rules, where new code goes), notes on what the Mac reuses from the phone. |
+| `code-map/` | Obsidian notes made from the Graphify map, one per source file, linking to the real code. Open this whole folder as an Obsidian vault and press Cmd+G for Graph view. |
 
 ## How a dictation flows
 

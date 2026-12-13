@@ -20,3 +20,9 @@ mac/.build/
 /out/
 __pycache__/
 *.pyc
+
+# Obsidian: the repo is a vault. Keep the shared settings (app.json, graph.json), drop personal state.
+.obsidian/*
+!.obsidian/app.json
+!.obsidian/graph.json
+.trash/

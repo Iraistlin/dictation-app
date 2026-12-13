@@ -80,7 +80,7 @@ a LoRA on MiniCPM5 1B with MLX, merges, converts to GGUF, and scores:
 | `checks.yml` | every push | ruff on the Python tools, ktlint and the shared-rule tests on Kotlin, SwiftLint and the shared-rule tests on Swift. Lint runs against `ktlint-baseline.xml` and `swiftlint-baseline.json`: old problems are listed there, new ones fail. |
 | `build.yml` | pushes that touch anything but the Mac app and docs | Phone APK and its tests. |
 | `mac.yml` | main, or by hand | Mac app, with an end-to-end transcription check, and a release. |
-| `graph.yml` | main | Refreshes `graphify-out/` and the Obsidian vault in `docs/obsidian/`. |
+| `graph.yml` | main | Refreshes `graphify-out/` and the Obsidian notes in `code-map/` (the repo root is the vault). |
 
 ## Known gaps
 
