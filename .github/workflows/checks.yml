@@ -68,6 +68,7 @@ jobs:
           else
             ./ktlint --relative --baseline=ktlint-baseline.xml "${FILES[@]}" || true
             echo "::warning::No ktlint baseline yet; wrote one (artifact ktlint-baseline). Commit it to make this check strict."
+            echo "BASELINE-BEGIN"; base64 -w0 ktlint-baseline.xml; echo; echo "BASELINE-END"
           fi
       - uses: actions/upload-artifact@v4
         if: hashFiles('ktlint-baseline.xml') != ''
@@ -90,16 +91,17 @@ jobs:
         run: command -v swiftlint || brew install swiftlint
       - name: Lint
         run: |
-          if [ -f .swiftlint-baseline.json ]; then
-            swiftlint lint --quiet --baseline .swiftlint-baseline.json
+          if [ -f swiftlint-baseline.json ]; then
+            swiftlint lint --quiet --baseline swiftlint-baseline.json
           else
-            swiftlint lint --quiet --write-baseline .swiftlint-baseline.json || true
+            swiftlint lint --quiet --write-baseline swiftlint-baseline.json || true
             echo "::warning::No SwiftLint baseline yet; wrote one (artifact swiftlint-baseline). Commit it to make this check strict."
+            echo "BASELINE-BEGIN"; base64 -i swiftlint-baseline.json | tr -d '\n'; echo; echo "BASELINE-END"
           fi
       - uses: actions/upload-artifact@v4
-        if: hashFiles('.swiftlint-baseline.json') != ''
+        if: hashFiles('swiftlint-baseline.json') != ''
         with:
           name: swiftlint-baseline
-          path: .swiftlint-baseline.json
+          path: swiftlint-baseline.json
       - name: Shared rules tests (same cases as the phone)
         run: swift test --package-path mac
