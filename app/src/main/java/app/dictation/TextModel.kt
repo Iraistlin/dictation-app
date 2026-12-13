@@ -78,16 +78,21 @@ class TextModel(private val context: Context) {
     }
 
     private val lock = Any()
-    private var proc: Process? = null
+    // Set as soon as the helper starts, so stop() can reach it even while the model loads.
+    @Volatile private var proc: Process? = null
+    @Volatile private var stops = 0
     private var input: BufferedInputStream? = null
     private var output: OutputStream? = null
 
-    /** Quits the helper, which hands all of the model's memory back. */
-    fun stop() = synchronized(lock) {
+    /**
+     * Quits the helper, which hands all of the model's memory back. It doesn't take the lock: a
+     * running generate() holds it, and killing the helper is what ends that run (it then fails
+     * with "stopped"), so the screen never waits on the model.
+     */
+    fun stop() {
+        stops++
         proc?.destroy()
         proc = null
-        input = null
-        output = null
     }
 
     private fun readLine(ins: BufferedInputStream): String {
@@ -106,6 +111,7 @@ class TextModel(private val context: Context) {
         ).directory(context.cacheDir).redirectErrorStream(false)
         pb.environment()["TMPDIR"] = context.cacheDir.absolutePath
         val p = pb.start()
+        proc = p
         // Drain the helper's log so it can never block on a full pipe.
         Thread { runCatching { val b = ByteArray(4096); while (p.errorStream.read(b) >= 0) Unit } }.apply { isDaemon = true }.start()
         val ins = BufferedInputStream(p.inputStream)
@@ -114,7 +120,6 @@ class TextModel(private val context: Context) {
             p.destroy()
             throw Failed(first.removePrefix("ERR ").ifBlank { "The text model didn't start" })
         }
-        proc = p
         input = ins
         output = p.outputStream
     }
@@ -122,8 +127,9 @@ class TextModel(private val context: Context) {
     /** Runs one prompt through the model. Starts the helper if needed, and once more if it had quit. */
     private fun generate(prompt: String, maxTokens: Int): String = synchronized(lock) {
         if (!ready) throw Failed("The text model isn't downloaded")
+        val stopsAtStart = stops
         for (attempt in 0..1) {
-            if (proc?.isAlive != true) { stop(); start() }
+            if (proc?.isAlive != true) { proc?.destroy(); start() }
             try {
                 val bytes = prompt.toByteArray(Charsets.UTF_8)
                 output!!.write("GEN $maxTokens ${bytes.size}\n".toByteArray())
@@ -143,9 +149,10 @@ class TextModel(private val context: Context) {
             } catch (e: Failed) {
                 throw e
             } catch (e: Exception) {
-                // The helper quit after being idle, or was stopped: start it again once.
-                stop()
-                if (attempt == 1) throw Failed("The text model stopped: ${e.message}")
+                // The helper quit after being idle: start it again once. If stop() ended it, don't.
+                proc?.destroy()
+                proc = null
+                if (attempt == 1 || stops != stopsAtStart) throw Failed("The text model stopped: ${e.message}")
             }
         }
         throw Failed("The text model stopped")

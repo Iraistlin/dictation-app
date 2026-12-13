@@ -18,3 +18,5 @@ mac/.build/
 /engine-mac/
 /model/
 /out/
+__pycache__/
+*.pyc

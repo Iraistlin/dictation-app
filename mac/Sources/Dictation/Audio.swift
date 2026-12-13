@@ -162,7 +162,9 @@ final class Recorder {
             done.signal()
         }
         if done.wait(timeout: .now() + Self.startTimeout) == .timedOut {
-            lock.lock(); generation += 1; lock.unlock()
+            // The mic may have opened just as the wait ran out; close it so it can't
+            // keep recording with nothing on screen. A later open still backs out.
+            stopQueue()
             throw RecorderError.timedOut(mic.name)
         }
         if case .failure(let e) = outcome { throw e }
