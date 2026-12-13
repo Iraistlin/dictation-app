@@ -13,9 +13,9 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
 - [[AppDelegate · swift]]: imported by
+- [[Leftovers · swift]]: imports
+- [[Mover · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
 - [[WordsTab · swift]]: used by
-- [[main · swift]]: imports
-- [[YourWordsTests · swift]]: imports

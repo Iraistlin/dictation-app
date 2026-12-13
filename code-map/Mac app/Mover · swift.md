@@ -8,6 +8,14 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by
-- [[Leftovers · swift]]: used by
-- [[main · swift]]: imports
+- [[Leftovers · swift]]: called by, imported by, used by
+- [[AppDelegate · swift]]: called by, imported by
+- [[Design · swift]]: imported by
+- [[Dictator · swift]]: imported by
+- [[Hotkey · swift]]: imported by
+- [[Inserter · swift]]: imported by
+- [[OtherCopies · swift]]: imported by
+- [[Pill · swift]]: imported by
+- [[Screens · swift]]: imported by
+- [[Settings · swift]]: imported by
+- [[main · swift]]: imported by

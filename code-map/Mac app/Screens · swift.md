@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls
 - [[Dictator · swift]]: uses
 - [[MainView · swift]]: calls
+- [[Mover · swift]]: imports
 - [[Pill · swift]]: calls
 - [[WordsTab · swift]]: imports
-- [[main · swift]]: imports
 - [[StrayFiles · swift]]: calls

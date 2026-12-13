@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFiles · swift]]: calls ×3
-- [[YourWordsTests · swift]]: imports ×2
+- [[Leftovers · swift]]: imports
+- [[YourWordsTests · swift]]: imports

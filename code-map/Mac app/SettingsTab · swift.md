@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
+- [[Leftovers · swift]]: imports
 - [[MainView · swift]]: called by
 - [[Settings · swift]]: uses
-- [[YourWordsTests · swift]]: imports
