@@ -69,6 +69,13 @@ enum SelfCheck {
                      r.audioSeconds * 1000 / Double(max(r.elapsedMs, 1))))
         print("raw: \(r.text)")
         print("text: \(text)")
+        // With DICTATION_CHECK_SMART set, also run the text model's cleanup,
+        // with the same guard the app uses, so the build can show the full result.
+        if ProcessInfo.processInfo.environment["DICTATION_CHECK_SMART"] != nil {
+            let smart = LLM.shared.cleanup(text)
+            print("smart: \(smart.text)")
+            print("smart note: \(smart.note)")
+        }
         return text.isEmpty ? 1 : 0
     }
 

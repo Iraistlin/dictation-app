@@ -1,18 +1,18 @@
 # Graph Report - dictation-app  (2026-12-13)
 
 ## Corpus Check
-- 82 files · ~62,370 words
+- 82 files · ~62,470 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: .xml 17, (none) 3, .keystore 1)
 - WARNING: 23 of 111 files seen (21%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1487 nodes · 2749 edges · 104 communities (67 shown, 37 thin omitted)
+- 1487 nodes · 2750 edges · 104 communities (67 shown, 37 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 148 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1c2fc7df`
+- Built from commit: `7e7273e8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -113,15 +113,15 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `DictationScreen` - 39 edges
-2. `ModelStore` - 35 edges
-3. `Dictator` - 35 edges
+2. `Dictator` - 35 edges
+3. `ModelStore` - 35 edges
 4. `AppSettings` - 32 edges
 5. `MainActivity` - 32 edges
 6. `Recorder` - 29 edges
 7. `DictationFormatter` - 26 edges
 8. `DictationFormatter` - 25 edges
 9. `LLM` - 25 edges
-10. `HistoryEntry` - 21 edges
+10. `Engine` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Notes for Copilot` --references--> `Dictator`  [INFERRED]
@@ -132,8 +132,8 @@
   .github/copilot-instructions.md → mac/Sources/Dictation/Inserter.swift
 - `Notes for Copilot` --references--> `Hotkey`  [INFERRED]
   .github/copilot-instructions.md → mac/Sources/Dictation/Hotkey.swift
-- `.body` --calls--> `.content`  [INFERRED]
-  mac/Sources/Dictation/MainView.swift → mac/Sources/Dictation/Pill.swift
+- `Dictator` --calls--> `Recorder`  [INFERRED]
+  mac/Sources/Dictation/Dictator.swift → mac/Sources/Dictation/Audio.swift
 
 ## Import Cycles
 - None detected.
@@ -409,7 +409,7 @@ Cohesion: 0.50
 Nodes (4): teacher_run, default, description, required
 
 ## Knowledge Gaps
-- **161 isolated node(s):** `dictate`, `history`, `words`, `snippets`, `settings` (+156 more)
+- **161 isolated node(s):** `AudioToolbox`, `noMic`, `startFailed`, `timedOut`, `.errorDescription` (+156 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 547 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -417,15 +417,15 @@ Nodes (4): teacher_run, default, description, required
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `Phase`, `View`, `with`, `DictateTab`, `Hotkey`, `AppKit`, `.run`, `gen_rewrites.py`, `ModelStore`, `gen_data.py`, `PillPanel`, `Recorder`?**
-  _High betweenness centrality (0.226) - this node is a cross-community bridge._
+  _High betweenness centrality (0.202) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `DictationScreen` (e.g. with `FlowRow` and `oval()`) actually correct?**
   _`DictationScreen` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `dictate`, `history`, `words` to the rest of the system?**
+- **What connects `AudioToolbox`, `noMic`, `startFailed` to the rest of the system?**
   _161 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `.fix` be split into smaller, more focused modules?**
   _Cohesion score 0.1268939393939394 - nodes in this community are weakly interconnected._
 - **Why does `MainActivity` connect `MainActivity` to `DictationScreen`, `MainActivity.kt`, `.setMic`, `.stopAndTranscribe`, `Hotkey`, `.setStatus`, `TextWatcher`?**
-  _High betweenness centrality (0.173) - this node is a cross-community bridge._
+  _High betweenness centrality (0.167) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Dictator` (e.g. with `Notes for Copilot` and `AppDelegate`) actually correct?**
   _`Dictator` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AppSettings` be split into smaller, more focused modules?**

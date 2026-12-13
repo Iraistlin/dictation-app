@@ -109,10 +109,21 @@ jobs:
             "$BIN" --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | tee check.txt
           grep -qi "ask not what your country can do for you" check.txt
 
-      - name: Our side of the comparison set (spoken by the Mac's voice, rules only)
+      - name: Our side of the comparison set (spoken by the Mac's voice, rules then the trained text model)
         continue-on-error: true
+        timeout-minutes: 25
         run: |
           set -u
+          # The trained text model the app downloads (see ModelStore.text).
+          URL=$(sed -n 's/.*url: "\(https:[^"]*dictation-text[^"]*\)".*/\1/p' mac/Sources/Dictation/ModelStore.swift | head -1)
+          mkdir -p trained-model
+          [ -s trained-model/model.gguf ] || curl -fsSL --retry 3 -o trained-model/model.gguf "$URL" || true
+          ls -la trained-model
+          if [ -s trained-model/model.gguf ]; then
+            export DICTATION_CHECK_SMART=1 DICTATION_LLM_CPU=1
+            export DICTATION_LLM_DIR="$GITHUB_WORKSPACE/llm-mac"
+            export DICTATION_LLM_PATH="$GITHUB_WORKSPACE/trained-model/model.gguf"
+          fi
           n=0
           while IFS= read -r line; do
             n=$((n + 1))
@@ -120,7 +131,7 @@ jobs:
             echo "== $n: $line"
             DICTATION_ENGINE_DIR="$GITHUB_WORKSPACE/engine-mac" \
             DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
-              "$BIN" --check "cmp-$n.aiff" | grep -E "^(text|audio):"
+              "$BIN" --check "cmp-$n.aiff" | grep -E "^(raw|text|smart|smart note|audio):"
           done < testdata/compare/lines.txt
 
       - name: Cache text model
