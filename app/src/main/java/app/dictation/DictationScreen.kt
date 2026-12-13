@@ -154,7 +154,13 @@ class DictationScreen(private val context: Context) {
                 setPadding(0, c.dp(12), 0, c.dp(28))
             },
         )
-        empty.addView(c.label("YOU CAN SAY", Type.CAPTION, p.textFaint).apply { setPadding(0, 0, 0, c.dp(12)) })
+        empty.addView(
+            c.label("YOU CAN SAY", Type.CAPTION, p.textFaint).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, c.dp(12))
+            },
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
+        )
         val commands = FlowRow(c, c.dp(8), c.dp(8))
         listOf("new line", "new paragraph", "period", "comma", "question mark", "scratch that")
             .forEach { commands.addView(c.tag(p, it)) }
