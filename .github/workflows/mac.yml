@@ -219,6 +219,10 @@ jobs:
           cat time.txt
           DICTATION_LLM_CPU=1 DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
             /usr/bin/time -l out/Nook.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
+          # The updater must accept the zip this build ships, unpacked fresh.
+          rm -rf "$RUNNER_TEMP/update-test" && mkdir -p "$RUNNER_TEMP/update-test"
+          ditto -x -k out/Nook-mac-*.zip "$RUNNER_TEMP/update-test"
+          out/Nook.app/Contents/MacOS/Dictation --update-check "$RUNNER_TEMP/update-test/Nook.app" | tee update-check.txt
           PEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' time.txt)
           LLMPEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' llm-time.txt)
           LLMLIB=$(du -sk out/Nook.app/Contents/Frameworks/llm | awk '{printf "%.1f MB", $1/1024}')
@@ -262,6 +266,8 @@ jobs:
           2. Open it. The first time, macOS blocks it because it isn't from the App Store. Go to System Settings > Privacy & Security, scroll down, and click Open Anyway.
           3. Open the notch's Dictation tab: download the speech model, allow the microphone, and turn on Accessibility (listed as Nook).
           4. Hold Right Option and talk.
+
+          From here on, Nook checks for new builds itself and offers them with one click (notch Settings, Updates).
 
           $(cat out/stats.txt 2>/dev/null)
           EOF

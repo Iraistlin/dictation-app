@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheck · swift]]: calls ×5
-- [[StrayFilesTests · swift]]: imports ×2
+- [[Dictator · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

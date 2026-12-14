@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[ModelHost · swift]]: builds on, calls ×8, uses
-- [[StrayFilesTests · swift]]: imports ×2
+- [[Dictator · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

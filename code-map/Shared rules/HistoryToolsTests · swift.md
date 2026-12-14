@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[HistoryStats · swift]]: calls ×4, uses ×3
-- [[StrayFilesTests · swift]]: imports ×2
+- [[Dictator · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

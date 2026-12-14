@@ -9,6 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by ×2
+- [[Dictator · swift]]: imports ×2
 - [[Mover · swift]]: calls, uses
-- [[MenuReader · swift]]: imports
-- [[StrayFilesTests · swift]]: imports

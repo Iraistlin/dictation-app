@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
-- [[ModelStore · swift]]: imports
+- [[Dictator · swift]]: imports
+- [[UpdateCheck · swift]]: imports
 - [[CleanupGuard · swift]]: calls
-- [[StrayFilesTests · swift]]: imports

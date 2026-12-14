@@ -10,9 +10,9 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2, implements
-- [[SetupCard · swift]]: imports ×2
+- [[NotchTabs · swift]]: called by, imports
 - [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: imports
+- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
-- [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[StrayFilesTests · swift]]: imports

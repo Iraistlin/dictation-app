@@ -18,6 +18,13 @@ if CommandLine.arguments.contains("--llm-check") {
     exit(LLMCheck.run())
 }
 
+// `Dictation --update-check <unzipped Nook.app>` asks GitHub for the newest build
+// and checks that the given app passes the updater's signature test, so every
+// build proves the updater would accept the next one.
+if let i = CommandLine.arguments.firstIndex(of: "--update-check"), i + 1 < CommandLine.arguments.count {
+    exit(UpdateCheck.run(app: URL(fileURLWithPath: CommandLine.arguments[i + 1])))
+}
+
 // `Dictation --screens <dir>` draws the window and the pill to PNGs and exits,
 // so every build comes with pictures of how it looks.
 if let i = CommandLine.arguments.firstIndex(of: "--screens"), i + 1 < CommandLine.arguments.count {

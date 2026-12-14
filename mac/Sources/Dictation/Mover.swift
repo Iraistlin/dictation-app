@@ -114,7 +114,7 @@ enum Mover {
 
     /// Removes the download quarantine mark from an app we put in Applications
     /// (the same thing a drag in Finder does), so macOS opens it in place.
-    private static func clearQuarantine(_ app: URL) {
+    static func clearQuarantine(_ app: URL) {
         let xattr = Process()
         xattr.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
         xattr.arguments = ["-dr", "com.apple.quarantine", app.path]

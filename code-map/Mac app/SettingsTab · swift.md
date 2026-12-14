@@ -11,11 +11,10 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×6
 - [[Design · swift]]: calls ×2, implements ×2
 - [[ModelStore · swift]]: calls ×3, uses
-- [[SetupCard · swift]]: imports ×2
+- [[AppDelegate · swift]]: calls, imports
+- [[NotchTabs · swift]]: called by, imports
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
+- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
-- [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[StrayFilesTests · swift]]: imports

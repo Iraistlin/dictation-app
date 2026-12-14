@@ -2,21 +2,30 @@
 
 File: [[mac/Sources/Dictation/Notch/NotchTabs.swift]] · Mac app
 
-**Defines:** MemoryRow, NotchDictationTab, NotchOptions, NotchSettingsTab, Page
+**Defines:** MemoryRow, NotchDictationTab, NotchOptions, NotchSettingsTab, Page, UpdateRow
 
 Part of [[Mac app]].
 
 ## Connects to
 
-- [[Design · swift]]: implements ×4
-- [[NotchView · swift]]: called by ×2, calls ×2
+- [[Design · swift]]: implements ×5, imported by
+- [[NotchView · swift]]: called by ×2, calls ×2, imported by
+- [[Updater · swift]]: calls ×3, uses
 - [[NotchSettings · swift]]: calls ×2, uses
-- [[SetupCard · swift]]: calls, imports
-- [[DictateTab · swift]]: calls
-- [[HistoryTab · swift]]: calls
+- [[DictateTab · swift]]: calls, imported by
+- [[HistoryTab · swift]]: calls, imported by
+- [[SettingsTab · swift]]: calls, imported by
+- [[SetupCard · swift]]: calls, imported by
+- [[SnippetsTab · swift]]: calls, imported by
+- [[WordsTab · swift]]: calls, imported by
+- [[AppDelegate · swift]]: imported by
+- [[Components · swift]]: imported by
+- [[Dictator · swift]]: imports
+- [[MainView · swift]]: imported by
 - [[Battery · swift]]: calls
-- [[MenuReader · swift]]: imports
+- [[MenusTab · swift]]: imported by
+- [[NotchGeometry · swift]]: imported by
+- [[NotchPanel · swift]]: imported by
+- [[Pill · swift]]: imported by
+- [[Screens · swift]]: imported by
 - [[Settings · swift]]: uses
-- [[SettingsTab · swift]]: calls
-- [[SnippetsTab · swift]]: calls
-- [[WordsTab · swift]]: calls

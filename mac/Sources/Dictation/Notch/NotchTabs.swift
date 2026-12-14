@@ -67,6 +67,7 @@ struct NotchSettingsTab: View {
 private struct NotchOptions: View {
     @EnvironmentObject var notch: NotchSettings
     @EnvironmentObject var settings: AppSettings
+    @ObservedObject var updater = Updater.shared
 
     var body: some View {
         Form {
@@ -88,6 +89,13 @@ private struct NotchOptions: View {
                 Button("Open the same setting in System Settings") { MenuBarHider.openSystemSettings() }
                     .buttonStyle(.link)
             }
+            Section("Updates") {
+                Toggle(isOn: $updater.automatic) {
+                    Text("Check for new builds automatically")
+                    Text("Only asks GitHub which build is newest. Your audio and text never leave this Mac.")
+                }
+                UpdateRow(updater: updater)
+            }
             Section("Memory") {
                 Toggle(isOn: $settings.oneModelAtATime) {
                     Text("Lighter on memory")
@@ -108,6 +116,52 @@ private struct NotchOptions: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
+    }
+}
+
+/// Where updates stand, with the one button that fits.
+private struct UpdateRow: View {
+    @ObservedObject var updater: Updater
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let detail = detail {
+                    Text(detail).font(.caption).foregroundColor(.secondary)
+                }
+            }
+            Spacer()
+            switch updater.state {
+            case .checking, .installing:
+                ProgressView().controlSize(.small)
+            case .available(let build):
+                Button("Install and Restart") { updater.install(build) }
+                    .buttonStyle(.borderedProminent)
+            default:
+                Button("Check Now") { updater.check(userAsked: true) }
+            }
+        }
+    }
+
+    private var title: String {
+        switch updater.state {
+        case .idle: return "This is build \(Updater.currentBuild)"
+        case .checking: return "Checking GitHub…"
+        case .upToDate: return "Build \(Updater.currentBuild) is the newest"
+        case .available(let build): return "Build \(build.number) is ready"
+        case .installing: return "Installing…"
+        case .failed: return "Couldn't update"
+        }
+    }
+
+    private var detail: String? {
+        switch updater.state {
+        case .available(let build): return "\(Updater.size(build.bytes)) download. Nook restarts to finish."
+        case .installing: return "Nook reopens on its own in a moment."
+        case .failed(let why): return why
+        default: return nil
+        }
     }
 }
 

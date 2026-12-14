@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[NotchTabs · swift]]: called by ×2, used by
 - [[AppDelegate · swift]]: imports
-- [[MenuReader · swift]]: imports
+- [[Dictator · swift]]: imports
 - [[NotchView · swift]]: used by

@@ -8,8 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: called by ×4, used by ×2
+- [[Dictator · swift]]: called by ×4, imports, used by ×2
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[SelfCheck · swift]]: called by ×3, used by
-- [[ModelStore · swift]]: called by ×2, imports
-- [[StrayFilesTests · swift]]: imports
+- [[ModelStore · swift]]: called by ×2
+- [[UpdateCheck · swift]]: imports

@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[StrayFilesTests · swift]]: imports ×2
+- [[Dictator · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

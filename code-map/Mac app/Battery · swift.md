@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ModelStore · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[NotchView · swift]]: called by
+- [[UpdateCheck · swift]]: imports

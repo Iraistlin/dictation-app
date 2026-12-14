@@ -11,6 +11,5 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×6
 - [[SelfCheck · swift]]: called by ×5, imported by
 - [[SettingsTab · swift]]: called by ×6
-- [[AppDelegate · swift]]: called by ×3
-- [[ModelStore · swift]]: imports
-- [[SetupCard · swift]]: imports
+- [[AppDelegate · swift]]: called by ×3, imports
+- [[UpdateCheck · swift]]: imports

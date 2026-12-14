@@ -40,6 +40,8 @@ Back to [[Start here]].
 - [[SettingsTab · swift]]
 - [[SetupCard · swift]]
 - [[SnippetsTab · swift]]
+- [[UpdateCheck · swift]]
+- [[Updater · swift]]
 - [[WordsTab · swift]]
 - [[main · swift]]
 - [[dictllm · c]]

@@ -8,18 +8,18 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[SetupCard · swift]]: calls, imports ×2
+- [[AppDelegate · swift]]: called by, imports
 - [[Design · swift]]: implements ×2
+- [[Dictator · swift]]: imports, uses
 - [[Settings · swift]]: uses ×2
-- [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
-- [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
+- [[NotchTabs · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
+- [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
 - [[WordsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by
-- [[StrayFilesTests · swift]]: imports

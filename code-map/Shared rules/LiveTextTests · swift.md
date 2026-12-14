@@ -8,5 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[StrayFilesTests · swift]]: imports ×2
+- [[Dictator · swift]]: imports
 - [[LiveText · swift]]: calls
+- [[StrayFilesTests · swift]]: imports

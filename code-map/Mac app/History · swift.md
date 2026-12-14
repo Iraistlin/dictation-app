@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[HistoryTab · swift]]: called by ×3, used by ×3
+- [[Dictator · swift]]: called by ×2, imports
 - [[HistoryStats · swift]]: calls ×2, uses
-- [[Dictator · swift]]: called by ×2
-- [[ModelStore · swift]]: imports, uses
 - [[Screens · swift]]: called by ×2
+- [[ModelStore · swift]]: uses
 - [[MenuReader · swift]]: called by
-- [[StrayFilesTests · swift]]: imports
+- [[UpdateCheck · swift]]: imports
