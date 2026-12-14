@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[Engine · swift]]: calls ×3, uses
 - [[Dictator · swift]]: imports
 - [[LLM · swift]]: calls
-- [[StatusItems · swift]]: imports
+- [[SystemControls · swift]]: imports
 - [[ToolsStore · swift]]: imports
 - [[ToolsTab · swift]]: imports

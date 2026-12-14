@@ -27,7 +27,7 @@ Part of [[Mac app]].
 - [[Leftovers · swift]]: imported by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
-- [[NotchView · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: imported by
 - [[SettingsTab · swift]]: imported by

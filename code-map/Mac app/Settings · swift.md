@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: imports
 - [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: used by
-- [[NotchView · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by

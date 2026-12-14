@@ -74,6 +74,79 @@ final class NotchSettings: ObservableObject {
         var title: String { "\(work) + \(rest) min" }
     }
 
+    /// How the open notch is drawn. The closed notch stays black so it melts into the camera housing.
+    enum Style: String, CaseIterable, Identifiable {
+        case black, glass
+        var id: String { rawValue }
+        var title: String { self == .black ? "Black" : "Liquid Glass" }
+        var detail: String {
+            self == .black
+                ? "Solid black, like the notch itself."
+                : SystemStatus.macOSMajor >= 26
+                    ? "See-through glass that picks up what's behind it."
+                    : "Frosted glass. Liquid Glass itself needs macOS 26."
+        }
+    }
+
+    /// How music shows beside the closed notch.
+    enum MusicSides: String, CaseIterable, Identifiable {
+        /// Cover art on the left, bars on the right, for as long as it plays.
+        case takeOver
+        /// A small cover beside the left side and bars beside the right; your sides stay.
+        case share
+        /// Cover and bars for a few seconds when a song starts, then your sides come back.
+        case brief
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .takeOver: return "Take over"
+            case .share: return "Share"
+            case .brief: return "When a song starts"
+            }
+        }
+        var detail: String {
+            switch self {
+            case .takeOver: return "Cover art and bars fill both sides while music plays."
+            case .share: return "A small cover and bars sit beside your sides, so the time and battery stay."
+            case .brief: return "Cover art and bars show for a few seconds when a song starts, then your sides come back."
+            }
+        }
+    }
+
+    /// Gentle animations in the closed notch. Core Animation draws every one of them,
+    /// so Nook itself stays asleep.
+    enum Motion: String, CaseIterable, Identifiable {
+        case off, breathe, pulse, shimmer, bars
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .off: return "Off"
+            case .breathe: return "Breathe"
+            case .pulse: return "Pulse"
+            case .shimmer: return "Shimmer"
+            case .bars: return "Music only"
+            }
+        }
+        var detail: String {
+            switch self {
+            case .off: return "The notch stays still."
+            case .breathe: return "A soft glow under the notch fades in and out."
+            case .pulse: return "A short glow every few seconds, still in between."
+            case .shimmer: return "A thin light slides along under the notch now and then."
+            case .bars: return "No glow; only the music bars move while a song plays."
+            }
+        }
+        /// Whether a glow sits under the notch.
+        var glows: Bool { self == .breathe || self == .pulse || self == .shimmer }
+    }
+
+    /// How firm the trackpad tap is when the notch grows.
+    enum HapticStrength: String, CaseIterable, Identifiable {
+        case light, medium, strong
+        var id: String { rawValue }
+        var title: String { rawValue.capitalized }
+    }
+
     enum StayOpen: String, CaseIterable, Identifiable {
         case brief, longer
         var id: String { rawValue }
@@ -102,6 +175,8 @@ final class NotchSettings: ObservableObject {
     @Published var openDelay: OpenDelay { didSet { d.set(openDelay.rawValue, forKey: "notch.openDelay") } }
     @Published var stayOpen: StayOpen { didSet { d.set(stayOpen.rawValue, forKey: "notch.stayOpen") } }
     @Published var haptics: Bool { didSet { d.set(haptics, forKey: "notch.haptics") } }
+    @Published var hapticStrength: HapticStrength { didSet { d.set(hapticStrength.rawValue, forKey: "notch.hapticStrength") } }
+    @Published var style: Style { didSet { d.set(style.rawValue, forKey: "notch.style") } }
     @Published var accent: Accent { didSet { d.set(accent.rawValue, forKey: "notch.accent") } }
     /// Every tab in the order you arranged them. Settings is always last.
     @Published var order: [NotchModel.Tab] { didSet { d.set(order.map(\.rawValue), forKey: "notch.tabOrder") } }
@@ -116,10 +191,14 @@ final class NotchSettings: ObservableObject {
     @Published var showBatteryPercent: Bool { didSet { d.set(showBatteryPercent, forKey: "notch.batteryPercent") } }
     @Published var showWiFi: Bool { didSet { d.set(showWiFi, forKey: "notch.wifi") } }
     @Published var showVolume: Bool { didSet { d.set(showVolume, forKey: "notch.volume") } }
+    @Published var showBluetooth: Bool { didSet { d.set(showBluetooth, forKey: "notch.bluetooth") } }
     /// Music playing shows beside the notch while it's closed.
     @Published var liveActivities: Bool { didSet { d.set(liveActivities, forKey: "notch.live") } }
     /// Small animations while the notch is closed: dancing music bars and a soft glow. Off keeps it still.
-    @Published var idleAnimations: Bool { didSet { d.set(idleAnimations, forKey: "notch.idleAnimations") } }
+    @Published var motion: Motion { didSet { d.set(motion.rawValue, forKey: "notch.motion") } }
+    /// Any gentle animation is on (music bars move).
+    var idleAnimations: Bool { motion != .off }
+    @Published var musicSides: MusicSides { didSet { d.set(musicSides.rawValue, forKey: "notch.musicSides") } }
     /// Clipboard history in the Tray.
     @Published var clipboardOn: Bool { didSet { d.set(clipboardOn, forKey: "notch.clipboard") } }
     /// How many copies the clipboard history keeps.
@@ -157,6 +236,7 @@ final class NotchSettings: ObservableObject {
             "notch.batteryPercent": true,
             "notch.wifi": true,
             "notch.volume": true,
+            "notch.bluetooth": true,
             "notch.music": true,
             "notch.live": true,
             "notch.idleAnimations": false,
@@ -175,6 +255,8 @@ final class NotchSettings: ObservableObject {
         openDelay = OpenDelay(rawValue: d.string(forKey: "notch.openDelay") ?? "") ?? .short
         stayOpen = StayOpen(rawValue: d.string(forKey: "notch.stayOpen") ?? "") ?? .brief
         haptics = d.bool(forKey: "notch.haptics")
+        hapticStrength = HapticStrength(rawValue: d.string(forKey: "notch.hapticStrength") ?? "") ?? .medium
+        style = Style(rawValue: d.string(forKey: "notch.style") ?? "") ?? .black
         accent = Accent(rawValue: d.string(forKey: "notch.accent") ?? "") ?? .violet
         order = Self.normalized((d.stringArray(forKey: "notch.tabOrder") ?? []).compactMap(NotchModel.Tab.init(rawValue:)))
         hidden = Set((d.stringArray(forKey: "notch.tabsHidden") ?? []).compactMap(NotchModel.Tab.init(rawValue:))).subtracting([.settings])
@@ -184,9 +266,13 @@ final class NotchSettings: ObservableObject {
         showBatteryPercent = d.bool(forKey: "notch.batteryPercent")
         showWiFi = d.bool(forKey: "notch.wifi")
         showVolume = d.bool(forKey: "notch.volume")
+        showBluetooth = d.bool(forKey: "notch.bluetooth")
         showMusic = d.bool(forKey: "notch.music")
         liveActivities = d.bool(forKey: "notch.live")
-        idleAnimations = d.bool(forKey: "notch.idleAnimations")
+        // Build 54 had one switch; on there becomes Breathe.
+        motion = Motion(rawValue: d.string(forKey: "notch.motion") ?? "")
+            ?? (d.bool(forKey: "notch.idleAnimations") ? .breathe : .off)
+        musicSides = MusicSides(rawValue: d.string(forKey: "notch.musicSides") ?? "") ?? .takeOver
         clipboardOn = d.bool(forKey: "notch.clipboard")
         clipboardKeep = d.integer(forKey: "notch.clipboardKeep")
         trayDays = d.integer(forKey: "notch.trayDays")
@@ -241,7 +327,7 @@ final class NotchSettings: ObservableObject {
     /// A tap on a Force Touch trackpad, if haptics are on.
     func tap() {
         guard haptics else { return }
-        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        Haptics.tap(hapticStrength)
     }
 }
 

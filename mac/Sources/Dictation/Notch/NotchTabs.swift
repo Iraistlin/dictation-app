@@ -150,8 +150,22 @@ private struct NotchLookOptions: View {
                     Text("Tap the trackpad as the notch grows")
                     Text("You feel it on a Force Touch trackpad. Nothing happens with a mouse.")
                 }
+                if notch.haptics {
+                    HStack {
+                        Picker("Strength", selection: $notch.hapticStrength) {
+                            ForEach(NotchSettings.HapticStrength.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        Button("Feel it") { Haptics.tap(notch.hapticStrength) }
+                    }
+                }
             }
             Section("Look") {
+                Picker("Open notch", selection: $notch.style) {
+                    ForEach(NotchSettings.Style.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text(notch.style.detail).font(.caption).foregroundColor(.secondary)
                 HStack {
                     Text("Accent")
                     Spacer()
@@ -217,6 +231,9 @@ private struct MenuBarOptions: View {
                 Toggle("Battery percentage", isOn: $notch.showBatteryPercent)
                 Toggle("Wi-Fi signal", isOn: $notch.showWiFi)
                 Toggle("Volume", isOn: $notch.showVolume)
+                Toggle("Bluetooth", isOn: $notch.showBluetooth)
+                Text("Click any of them in the open notch for Wi-Fi, Bluetooth, sound and battery controls.")
+                    .font(.caption).foregroundColor(.secondary)
             }
         }
     }
@@ -314,10 +331,17 @@ private struct ClosedOptions: View {
             } footer: {
                 Text("You can also right-click the notch to change a side.").font(.caption).foregroundColor(.secondary)
             }
-            Section("Takes over both sides for a moment") {
+            Section("What takes over the sides") {
                 Toggle(isOn: $notch.liveActivities) {
                     Text("Music while it plays")
                     Text("Cover art and bars. Click them to open the controls.")
+                }
+                if notch.liveActivities {
+                    Picker("Music shows", selection: $notch.musicSides) {
+                        ForEach(NotchSettings.MusicSides.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Text(notch.musicSides.detail).font(.caption).foregroundColor(.secondary)
                 }
                 Toggle(isOn: $notch.timerLive) {
                     Text("A timer while it runs")
@@ -328,11 +352,17 @@ private struct ClosedOptions: View {
                     Text("Off: a floating pill near the bottom of the screen")
                 }
             }
-            Section("Motion") {
-                Toggle(isOn: $notch.idleAnimations) {
-                    Text("Gentle animations while closed")
-                    Text("A soft glow under the notch, and music bars that move. macOS draws them, so Nook itself stays asleep. Off keeps the notch still.")
+            Section {
+                Picker("Gentle animations", selection: $notch.motion) {
+                    ForEach(NotchSettings.Motion.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.segmented)
+                Text(notch.motion.detail).font(.caption).foregroundColor(.secondary)
+            } header: {
+                Text("Motion while closed")
+            } footer: {
+                Text("macOS draws these itself, so Nook stays asleep: 0% CPU with any of them on. Music bars move with every choice but Off.")
+                    .font(.caption).foregroundColor(.secondary)
             }
         }
     }

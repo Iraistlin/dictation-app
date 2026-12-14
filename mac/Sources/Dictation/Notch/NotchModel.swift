@@ -30,11 +30,11 @@ final class NotchModel: ObservableObject {
         var size: CGSize {
             switch self {
             case .home: return CGSize(width: 720, height: 248)
-            case .menus: return CGSize(width: 620, height: 360)
+            case .menus: return CGSize(width: 720, height: 360)
             case .tray: return CGSize(width: 720, height: 292)
             case .tools: return CGSize(width: 760, height: 300)
             case .dictation: return CGSize(width: 720, height: 500)
-            case .settings: return CGSize(width: 660, height: 480)
+            case .settings: return CGSize(width: 720, height: 480)
             }
         }
     }
@@ -73,10 +73,18 @@ final class NotchModel: ObservableObject {
     /// Stays open when the pointer leaves: opened by the app, or clicked into to type.
     @Published var pinned = false
     @Published private(set) var flash: Flash?
+    /// Wi-Fi, Bluetooth, sound and battery controls, opened from the status icons.
+    @Published private(set) var controls = false
+    /// A song just started and "When a song starts" is picked.
+    @Published private(set) var musicBurst = false
+    private var burstWork: DispatchWorkItem?
     /// What dictation is doing, mirrored from the pill's model.
     @Published private(set) var activity: PillModel.Phase = .hidden
     /// Size of the black shape right now (without its top flares).
     @Published private(set) var size: CGSize = .zero
+    /// The last change of size made the notch bigger. Growing springs past its mark and
+    /// settles; shrinking never dips below it, so the camera never peeks out.
+    private(set) var grew = true
 
     let pill: PillModel
     let menus: MenuReader
@@ -112,6 +120,22 @@ final class NotchModel: ObservableObject {
             .removeDuplicates { $0 == $1 }
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
             .store(in: &bag)
+        // "When a song starts": cover and bars for a few seconds each time the song changes.
+        music.$track.map { t -> String? in t?.playing == true ? "\(t?.title ?? "")|\(t?.artist ?? "")" : nil }
+            .removeDuplicates()
+            .sink { [weak self] key in
+                guard let self = self, key != nil, self.settings.musicSides == .brief else { return }
+                self.burstWork?.cancel()
+                self.musicBurst = true
+                let w = DispatchWorkItem { [weak self] in self?.musicBurst = false }
+                self.burstWork = w
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: w)
+            }
+            .store(in: &bag)
+        Publishers.CombineLatest(settings.$musicSides, $musicBurst)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
+            .store(in: &bag)
+        $controls.removeDuplicates().sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }.store(in: &bag)
         Publishers.CombineLatest4(settings.$leftEar, settings.$rightEar, settings.$sidesAlways, settings.$timerLive)
             .combineLatest(NextMeeting.shared.$next.map { $0 != nil }.removeDuplicates())
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
@@ -181,6 +205,7 @@ final class NotchModel: ObservableObject {
     func close() {
         pinned = false
         isOpen = false
+        controls = false
         menus.query = ""
     }
 
@@ -198,6 +223,11 @@ final class NotchModel: ObservableObject {
         isOpen = true
     }
 
+    func previewControls() {
+        previewOpen(tab)
+        controls = true
+    }
+
     func previewFlash(_ f: Flash = .done) { setFlash(f, for: 600) }
 
     /// Opens Settings on one of its pages, from the notch's right-click menu.
@@ -206,7 +236,14 @@ final class NotchModel: ObservableObject {
         open(.settings, pin: true)
     }
 
+    /// Opens the controls for Wi-Fi, Bluetooth, sound and battery; a second click goes back.
+    func showControls() {
+        controls.toggle()
+        if controls { SystemControls.shared.refresh() }
+    }
+
     func select(_ t: Tab) {
+        controls = false
         tab = t
         lastTab = t
         if t == .menus { menus.refresh() }
@@ -235,8 +272,21 @@ final class NotchModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: w)
     }
 
-    /// Music is playing and the live activity is on: cover art and bars beside the camera.
-    var showsMusic: Bool { settings.liveActivities && music.isPlaying }
+    /// Music fills both sides: cover art and bars beside the camera.
+    var showsMusic: Bool {
+        guard settings.liveActivities && music.isPlaying else { return false }
+        switch settings.musicSides {
+        case .takeOver: return true
+        case .brief: return musicBurst
+        case .share: return false
+        }
+    }
+
+    /// Music sits beside your own sides: a small cover and bars, with the time and battery kept.
+    var sharesMusic: Bool { settings.liveActivities && music.isPlaying && settings.musicSides == .share }
+
+    /// How wide each side is: a little wider while music shares it.
+    var earWidth: CGFloat { sharesMusic && !showsTimer && activity == .hidden && flash == nil ? Self.ear + 24 : Self.ear }
 
     /// A timer is running and set to take over the sides.
     var showsTimer: Bool { settings.timerLive && timer.isActive }
@@ -255,7 +305,7 @@ final class NotchModel: ObservableObject {
 
     /// Something to show beside the camera while closed.
     var showsEars: Bool {
-        if activity != .hidden || flash != nil || showsMusic || showsTimer { return true }
+        if activity != .hidden || flash != nil || showsMusic || sharesMusic || showsTimer { return true }
         guard settings.menuBarHidden || settings.sidesAlways else { return false }
         return hasContent(settings.leftEar) || hasContent(settings.rightEar)
     }
@@ -266,7 +316,7 @@ final class NotchModel: ObservableObject {
         case .message: return true
         case .listening: return hovering
         case .working: return false
-        case .hidden: return hovering && flash == nil && showsMusic && !showsTimer
+        case .hidden: return hovering && flash == nil && (showsMusic || sharesMusic) && !showsTimer
         }
     }
 
@@ -274,9 +324,9 @@ final class NotchModel: ObservableObject {
         let n = geometry.notch
         var new: CGSize
         if isOpen {
-            new = tab.size
+            new = controls ? ControlsPanel.size : tab.size
         } else if showsEars {
-            new = CGSize(width: n.width + 2 * Self.ear, height: n.height + (showsPeek ? Self.peekLine : 0))
+            new = CGSize(width: n.width + 2 * earWidth, height: n.height + (showsPeek ? Self.peekLine : 0))
         } else {
             new = n
         }
@@ -285,7 +335,9 @@ final class NotchModel: ObservableObject {
             new.width += 16
             new.height += 4
         }
-        if new != size { size = new }
+        guard new != size else { return }
+        grew = new.width >= size.width && new.height >= size.height
+        size = new
     }
 
     /// Where the shape is on screen, for deciding whether the pointer is over it.

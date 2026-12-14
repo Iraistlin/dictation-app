@@ -176,6 +176,8 @@ enum Screens {
             ("notch-17-tools", make { m, _ in m.previewOpen(.tools) }, open),
             ("notch-18-timer-beside-notch", make { _, _ in }, closed),
             ("notch-19-settings-closed", make { m, _ in m.settingsPage = .closed; m.previewOpen(.settings) }, open),
+            ("notch-20-controls", make { m, _ in m.previewControls() }, open),
+            ("notch-21-music-shared", make { _, _ in }, closed),
         ]
         var ok = true
         SetupCard.hideForPreview = true
@@ -184,7 +186,11 @@ enum Screens {
         let before: [String: () -> Void] = [
             "notch-17-tools": { NookTimer.shared.preview() },
             "notch-19-settings-closed": { NookTimer.shared.stop() },
+            "notch-20-controls": { SystemControls.shared.preview() },
+            "notch-21-music-shared": { NotchSettings.shared.musicSides = .share },
         ]
+        let musicWas = notch.musicSides
+        defer { notch.musicSides = musicWas }
         for (name, model, size) in shots {
             before[name]?()
             let view = ZStack(alignment: .top) {

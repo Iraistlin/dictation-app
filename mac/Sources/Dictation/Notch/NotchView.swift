@@ -26,17 +26,18 @@ struct NotchRoot: View {
 
     var body: some View {
         let s = model.size
+        let glass = model.isOpen && settings.style == .glass
         ZStack(alignment: .top) {
-            Color.black
+            NotchFill(glass: glass, cameraHeight: model.geometry.notch.height)
             Group {
                 if model.isOpen {
                     OpenNotch(model: model)
                         .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .offset(y: -10)).animation(.easeOut(duration: 0.22).delay(0.06)),
-                            removal: .opacity.animation(.easeIn(duration: 0.1))))
+                            insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .top)).animation(NotchMotion.contentIn),
+                            removal: .opacity.combined(with: .scale(scale: 0.97, anchor: .top)).animation(NotchMotion.contentOut)))
                 } else {
                     ClosedNotch(model: model, pill: pill)
-                        .transition(.opacity.animation(.easeOut(duration: 0.18)))
+                        .transition(.opacity.animation(NotchMotion.fade))
                 }
             }
             .padding(.horizontal, flare)
@@ -48,16 +49,16 @@ struct NotchRoot: View {
         .onTapGesture { if !model.isOpen { model.open() } }
         .background(alignment: .top) {
             // The Brim: a soft accent glow under the closed notch, breathing slowly. Optional.
-            if settings.idleAnimations && !model.isOpen {
-                BreathingGlow(color: NSColor(settings.accent.color))
+            if settings.motion.glows && !model.isOpen {
+                BreathingGlow(color: NSColor(settings.accent.color), motion: settings.motion, edge: s.height, width: s.width)
                     .frame(width: s.width + 2 * flare + 40, height: s.height + 24)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
         }
-        .shadow(color: .black.opacity(model.isOpen ? 0.4 : 0), radius: 24, y: 12)
-        .animation(.spring(response: 0.36, dampingFraction: 0.82), value: s)
-        .animation(.spring(response: 0.36, dampingFraction: 0.82), value: model.isOpen)
+        .shadow(color: .black.opacity(model.isOpen && !glass ? 0.4 : 0), radius: 24, y: 12)
+        .animation(model.grew ? NotchMotion.grow : NotchMotion.shrink, value: s)
+        .animation(model.grew ? NotchMotion.grow : NotchMotion.shrink, value: model.isOpen)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .foregroundColor(.white)
         .tint(settings.accent.color)
@@ -81,9 +82,9 @@ private struct ClosedNotch: View {
             if model.showsEars {
                 HStack(spacing: 0) {
                     // Both ears hold their content against the outer edge, so every state starts in the same place.
-                    leftEar.padding(.leading, 12).frame(width: NotchModel.ear, alignment: .leading)
+                    leftEar.padding(.leading, 12).frame(width: model.earWidth, alignment: .leading)
                     Color.clear.frame(width: n.width)
-                    rightEar.padding(.trailing, 12).frame(width: NotchModel.ear, alignment: .trailing)
+                    rightEar.padding(.trailing, 12).frame(width: model.earWidth, alignment: .trailing)
                 }
                 // Music beside the notch is a widget: a click opens Home, where its controls are.
                 .contentShape(Rectangle())
@@ -98,16 +99,18 @@ private struct ClosedNotch: View {
                     .transition(.opacity.combined(with: .offset(y: -6)))
             }
         }
-        .animation(.easeOut(duration: 0.18), value: model.showsPeek)
+        .animation(NotchMotion.fade, value: model.showsPeek)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// Music fills the ears: nothing more pressing is showing.
     private var musicEars: Bool { model.flash == nil && model.activity == .hidden && model.showsMusic && !model.showsTimer }
+    /// Music shares the sides: small cover and bars beside what you picked.
+    private var musicShared: Bool { model.flash == nil && model.activity == .hidden && model.sharesMusic && !model.showsTimer }
     /// Where a click on the sides goes: the tab behind what they show.
     private var tapTarget: NotchModel.Tab? {
         if timerEars { return .tools }
-        if musicEars { return .home }
+        if musicEars || musicShared { return .home }
         guard model.flash == nil, model.activity == .hidden else { return nil }
         for e in [notch.leftEar, notch.rightEar] where model.hasContent(e) {
             switch e {
@@ -163,6 +166,12 @@ private struct ClosedNotch: View {
                 } else if musicEars {
                     CoverArt(image: music.artwork, size: 22, radius: 6)
                         .transition(.scale(scale: 0.7).combined(with: .opacity))
+                } else if musicShared {
+                    HStack(spacing: 7) {
+                        CoverArt(image: music.artwork, size: 18, radius: 5)
+                        EarView(item: notch.leftEar == .music ? .none : notch.leftEar, leading: true)
+                    }
+                    .transition(.opacity)
                 } else {
                     EarView(item: notch.leftEar, leading: true)
                 }
@@ -193,6 +202,13 @@ private struct ClosedNotch: View {
                 } else if musicEars {
                     MusicBars(playing: music.isPlaying, color: notch.accent.color, animated: notch.idleAnimations)
                         .frame(width: 18, height: 14)
+                } else if musicShared {
+                    HStack(spacing: 7) {
+                        EarView(item: notch.rightEar == .music ? .none : notch.rightEar, leading: false)
+                        MusicBars(playing: music.isPlaying, color: notch.accent.color, animated: notch.idleAnimations)
+                            .frame(width: 18, height: 14)
+                    }
+                    .transition(.opacity)
                 } else {
                     EarView(item: notch.rightEar, leading: false)
                 }
@@ -314,49 +330,120 @@ struct TimerText: View {
     }
 }
 
-/// A blurred accent glow that fades in and out every few seconds. Core Animation
-/// runs it in the window server, so the app doesn't wake for it.
+/// A blurred accent glow just under the notch's bottom edge, in the style picked in
+/// Settings. Core Animation runs it in the window server, so the app doesn't wake for it.
 struct BreathingGlow: NSViewRepresentable {
     let color: NSColor
+    let motion: NotchSettings.Motion
+    /// How far down the view the notch's bottom edge sits.
+    let edge: CGFloat
+    /// How wide the closed notch is.
+    let width: CGFloat
 
     func makeNSView(context: Context) -> GlowView { GlowView() }
 
-    func updateNSView(_ view: GlowView, context: Context) { view.color = color }
+    func updateNSView(_ view: GlowView, context: Context) {
+        view.color = color
+        view.edge = edge
+        view.barWidth = width
+        view.motion = motion
+    }
 
     final class GlowView: NSView {
         private let glow = CALayer()
 
         var color: NSColor = .systemPurple {
-            didSet { glow.shadowColor = color.cgColor; glow.backgroundColor = color.withAlphaComponent(0.55).cgColor }
+            didSet { glow.shadowColor = color.cgColor; glow.backgroundColor = color.withAlphaComponent(0.8).cgColor }
+        }
+        var edge: CGFloat = 32 { didSet { if edge != oldValue { needsLayout = true } } }
+        var barWidth: CGFloat = 180 { didSet { if barWidth != oldValue { needsLayout = true } } }
+        var motion: NotchSettings.Motion = .breathe {
+            didSet { if motion != oldValue { needsLayout = true; animate() } }
         }
 
         override init(frame: NSRect) {
             super.init(frame: frame)
+            // A layer of our own (layer-hosting), drawn top-down, so the bar lands where we put it.
+            let host = CALayer()
+            host.isGeometryFlipped = true
+            layer = host
             wantsLayer = true
             glow.shadowOpacity = 1
-            glow.shadowRadius = 10
+            glow.shadowRadius = 9
             glow.shadowOffset = .zero
-            layer?.addSublayer(glow)
-            let a = CABasicAnimation(keyPath: "opacity")
-            a.fromValue = 0.15
-            a.toValue = 0.7
-            a.duration = 2.6
-            a.autoreverses = true
-            a.repeatCount = .infinity
-            a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            glow.add(a, forKey: "breathe")
+            host.addSublayer(glow)
         }
 
         required init?(coder: NSCoder) { nil }
 
-        override var isFlipped: Bool { true }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            animate()
+        }
+
+        /// The bar under the notch: full width to breathe and pulse, a short spark to shimmer.
+        private var barRect: CGRect {
+            let full = max(20, barWidth - 40)
+            let w = motion == .shimmer ? min(44, full) : full
+            let x = motion == .shimmer ? (bounds.width - full) / 2 : (bounds.width - w) / 2
+            return CGRect(x: x, y: edge - 4, width: w, height: 5)
+        }
 
         override func layout() {
             super.layout()
-            // A thin bar just under the notch's bottom edge, its shadow making the glow.
-            let w = max(0, bounds.width - 80)
-            glow.frame = CGRect(x: (bounds.width - w) / 2, y: bounds.height - 30, width: w, height: 4)
-            glow.cornerRadius = 2
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            glow.frame = barRect
+            glow.cornerRadius = 2.5
+            glow.shadowPath = CGPath(roundedRect: glow.bounds, cornerWidth: 2.5, cornerHeight: 2.5, transform: nil)
+            CATransaction.commit()
+            if motion == .shimmer { animate() }
+        }
+
+        private func animate() {
+            glow.removeAllAnimations()
+            guard window != nil else { return }
+            let ease = CAMediaTimingFunction(name: .easeInEaseOut)
+            switch motion {
+            case .breathe:
+                glow.opacity = 0.3
+                let a = CABasicAnimation(keyPath: "opacity")
+                a.fromValue = 0.3
+                a.toValue = 1.0
+                a.duration = 2.6
+                a.autoreverses = true
+                a.repeatCount = .infinity
+                a.timingFunction = ease
+                glow.add(a, forKey: "motion")
+            case .pulse:
+                // One soft beat, then still for a while.
+                glow.opacity = 0
+                let a = CAKeyframeAnimation(keyPath: "opacity")
+                a.values = [0, 1, 0, 0]
+                a.keyTimes = [0, 0.12, 0.35, 1]
+                a.duration = 6
+                a.repeatCount = .infinity
+                a.timingFunctions = [ease, ease, ease]
+                glow.add(a, forKey: "motion")
+            case .shimmer:
+                // A short spark slides from one end of the notch to the other, then rests.
+                glow.opacity = 0
+                let travel = max(0, max(20, barWidth - 40) - glow.bounds.width)
+                let move = CAKeyframeAnimation(keyPath: "transform.translation.x")
+                move.values = [0, travel, travel]
+                move.keyTimes = [0, 0.3, 1]
+                move.timingFunctions = [ease, ease]
+                let fade = CAKeyframeAnimation(keyPath: "opacity")
+                fade.values = [0, 1, 1, 0, 0]
+                fade.keyTimes = [0, 0.06, 0.24, 0.3, 1]
+                let group = CAAnimationGroup()
+                group.animations = [move, fade]
+                group.duration = 6
+                group.repeatCount = .infinity
+                glow.add(group, forKey: "motion")
+            case .off, .bars:
+                glow.opacity = 0
+            }
         }
     }
 }
@@ -406,18 +493,28 @@ struct MusicBars: NSViewRepresentable {
 
         override init(frame: NSRect) {
             super.init(frame: frame)
+            let host = CALayer()
+            layer = host
             wantsLayer = true
             for i in 0..<4 {
                 let bar = CALayer()
                 bar.cornerRadius = Self.width / 2
                 bar.anchorPoint = CGPoint(x: 0.5, y: 0.5)
                 bar.frame = CGRect(x: CGFloat(i) * (Self.width + Self.gap), y: 0, width: Self.width, height: Self.height)
-                layer?.addSublayer(bar)
+                host.addSublayer(bar)
                 bars.append(bar)
             }
         }
 
         required init?(coder: NSCoder) { nil }
+
+        /// AppKit can drop a layer's animations when the view leaves a window, so they start again here.
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil, let on = running else { return }
+            running = nil
+            apply(on)
+        }
 
         override var intrinsicContentSize: NSSize {
             NSSize(width: 4 * Self.width + 3 * Self.gap, height: Self.height)
@@ -427,6 +524,10 @@ struct MusicBars: NSViewRepresentable {
             let cg = color.cgColor
             for b in bars where b.backgroundColor != cg { b.backgroundColor = cg }
             guard playing != running else { return }
+            apply(playing)
+        }
+
+        private func apply(_ playing: Bool) {
             running = playing
             let rest: [CGFloat] = [0.55, 1.0, 0.7, 0.85]
             for (i, b) in bars.enumerated() {
@@ -461,17 +562,26 @@ private struct OpenNotch: View {
         let n = model.geometry.notch
         VStack(spacing: 0) {
             // The strip beside the camera: tabs on the left, the menu bar's status on the right.
+            // Each side gets exactly the room beside the camera, so nothing slides under it.
+            let side = max(0, (model.size.width - n.width) / 2 - 20 - 12)
             HStack(spacing: 0) {
-                tabBar
-                Spacer(minLength: n.width + 24)
-                if notchSettings.menuBarHidden {
-                    StatusStrip()
+                tabBar(fit: tabFit(in: side))
+                    .frame(width: side, alignment: .leading)
+                Spacer(minLength: 0)
+                Group {
+                    if notchSettings.menuBarHidden {
+                        StatusStrip { model.showControls() }
+                    }
                 }
+                .frame(width: side, alignment: .trailing)
             }
             .padding(.horizontal, 20)
             .frame(height: max(n.height, 32))
 
             Group {
+                if model.controls {
+                    ControlsPanel(model: model)
+                } else {
                 switch model.tab {
                 case .home: HomeTab(model: model)
                 case .menus: MenusTab(model: model, menus: model.menus)
@@ -480,24 +590,38 @@ private struct OpenNotch: View {
                 case .dictation: NotchDictationTab()
                 case .settings: NotchSettingsTab(model: model)
                 }
+                }
             }
-            .id(model.tab)
+            .id(model.controls ? "controls" : model.tab.rawValue)
             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .animation(.easeOut(duration: 0.2), value: model.tab)
+        .animation(NotchMotion.fade, value: model.tab)
+        .animation(NotchMotion.fade, value: model.controls)
     }
 
-    private var tabBar: some View {
-        HStack(spacing: 4) {
+    /// How roomy the tabs can be beside the camera: the chosen one's name when it fits, then tighter icons.
+    private func tabFit(in side: CGFloat) -> (titles: Bool, pad: CGFloat) {
+        let count = CGFloat(notchSettings.tabs.count)
+        func width(_ pad: CGFloat) -> CGFloat { count * (12 + 2 * pad) + 4 * (count - 1) }
+        let title = CGFloat(model.tab.title.count) * 7.5 + 6
+        if width(12) + title <= side { return (true, 12) }
+        if width(10) <= side { return (false, 10) }
+        return (false, 7)
+    }
+
+    /// The tabs: the chosen one with its name when there's room, icons only when tight.
+    private func tabBar(fit: (titles: Bool, pad: CGFloat)) -> some View {
+        let titles = fit.titles, pad = fit.pad
+        return HStack(spacing: 4) {
             ForEach(notchSettings.tabs) { t in
-                let on = model.tab == t
+                let on = model.tab == t && !model.controls
                 Button { model.select(t) } label: {
                     HStack(spacing: 6) {
                         Image(systemName: t.icon).font(.system(size: 12, weight: .semibold))
-                        if on { Text(t.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize() }
+                        if on && titles { Text(t.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize() }
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, pad)
                     .frame(height: 24)
                     .foregroundColor(on ? .white : NotchStyle.secondary)
                     .background {
@@ -515,8 +639,21 @@ private struct OpenNotch: View {
                 .hoverGrow(1.06)
             }
         }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: model.tab)
+        .animation(.spring(response: 0.34, dampingFraction: 0.68), value: model.tab)
     }
+}
+
+/// How the notch moves. Every change eases in and out; changes of size spring.
+enum NotchMotion {
+    /// Getting bigger: a little past the mark, then back, like a bubble.
+    static let grow = Animation.spring(response: 0.42, dampingFraction: 0.62, blendDuration: 0.1)
+    /// Getting smaller: smooth, with no dip below the mark (that would show the camera).
+    static let shrink = Animation.spring(response: 0.34, dampingFraction: 1, blendDuration: 0.1)
+    /// What's inside fades and swells in once the shape has started growing.
+    static let contentIn = Animation.spring(response: 0.38, dampingFraction: 0.72).delay(0.06)
+    static let contentOut = Animation.easeInOut(duration: 0.12)
+    /// Swapping one thing for another in place.
+    static let fade = Animation.easeInOut(duration: 0.22)
 }
 
 /// Colors used only inside the notch, where the background is always black.

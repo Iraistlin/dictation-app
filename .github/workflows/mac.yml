@@ -36,6 +36,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Use the newest Xcode (Liquid Glass needs the macOS 26 SDK)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          swift --version
+
       - name: Test text cleanup (Swift port of textcore)
         run: swift test --package-path mac
 
@@ -271,7 +278,7 @@ jobs:
 
       - name: Measure the app at rest (notch closed, no models loaded)
         continue-on-error: true
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
           set -x
           measure() {
@@ -292,9 +299,11 @@ jobs:
               "$2" "${CPU:-?}" "${FOOT:-?}" "$RSS" "$READERRSS" | tee -a out/stats.txt
           }
           measure still "gentle animations off"
-          defaults write app.dictation.mac notch.idleAnimations -bool true
-          measure animated "gentle animations on"
-          defaults delete app.dictation.mac notch.idleAnimations || true
+          for m in breathe pulse shimmer; do
+            defaults write app.dictation.mac notch.motion -string "$m"
+            measure "$m" "gentle animation $m"
+          done
+          defaults delete app.dictation.mac notch.motion || true
 
       - uses: actions/upload-artifact@v4
         with:

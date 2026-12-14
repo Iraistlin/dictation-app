@@ -56,36 +56,82 @@ enum SystemStatus {
     static var macOSMajor: Int { ProcessInfo.processInfo.operatingSystemVersion.majorVersion }
 }
 
-/// Time, Wi-Fi, volume and battery, for beside the notch while the menu bar is hidden.
+/// Time, Wi-Fi, Bluetooth, volume and battery, for beside the notch while the menu bar is hidden.
+/// A click on any of them opens their controls.
 struct StatusStrip: View {
     @EnvironmentObject var notch: NotchSettings
     @ObservedObject var battery = BatteryMonitor.shared
-    /// Leaves out the clock when it already shows elsewhere.
-    var clock = true
+    /// Opens the controls.
+    var open: () -> Void = {}
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Wi-Fi and volume don't announce changes cheaply, so they're read every few seconds while on show.
-            if notch.showWiFi || notch.showVolume {
-                TimelineView(.periodic(from: .now, by: 5)) { _ in
-                    HStack(spacing: 12) {
-                        if notch.showVolume, let v = SystemStatus.volume() {
-                            Image(systemName: SystemStatus.volumeSymbol(v)).font(.system(size: 12, weight: .medium))
-                        }
-                        if notch.showWiFi {
-                            WiFiBars(bars: SystemStatus.wifiBars())
+        HStack(spacing: 10) {
+            Button(action: open) {
+                HStack(spacing: 12) {
+                    // Wi-Fi and volume don't announce changes cheaply, so they're read every few seconds while on show.
+                    if notch.showWiFi || notch.showVolume {
+                        TimelineView(.periodic(from: .now, by: 5)) { _ in
+                            HStack(spacing: 12) {
+                                if notch.showVolume, let v = SystemStatus.volume() {
+                                    Image(systemName: SystemStatus.volumeSymbol(v)).font(.system(size: 12, weight: .medium))
+                                }
+                                if notch.showWiFi {
+                                    WiFiBars(bars: SystemStatus.wifiBars())
+                                }
+                            }
                         }
                     }
+                    if notch.showBluetooth { BluetoothGlyph().frame(width: 7, height: 12) }
+                    if let b = battery.state { BatteryBadge(state: b, percent: notch.showBatteryPercent) }
                 }
+                .padding(.horizontal, 8)
+                .frame(height: 24)
+                .contentShape(Capsule())
             }
-            if let b = battery.state { BatteryBadge(state: b, percent: notch.showBatteryPercent) }
-            if clock { ClockText() }
+            .buttonStyle(StatusButtonStyle())
+            .help("Wi-Fi, Bluetooth, sound and battery")
+            // The day goes first when room runs short, then the clock stays.
+            ViewThatFits(in: .horizontal) {
+                ClockText(weekday: true)
+                ClockText(weekday: false)
+            }
         }
+        .lineLimit(1)
+        .fixedSize(horizontal: false, vertical: true)
         .foregroundColor(.white)
     }
 }
 
-/// The time, as the menu bar shows it.
+/// A soft capsule behind the status icons on hover, so they read as one button.
+struct StatusButtonStyle: ButtonStyle {
+    @State private var hover = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Capsule().fill(Color.white.opacity(configuration.isPressed ? 0.16 : hover ? 0.1 : 0)))
+            .onHover { hover = $0 }
+            .animation(.easeOut(duration: 0.12), value: hover)
+    }
+}
+
+/// The Bluetooth rune, drawn here since SF Symbols has none.
+struct BluetoothGlyph: View {
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width, h = g.size.height
+            Path { p in
+                p.move(to: CGPoint(x: 0, y: h * 0.28))
+                p.addLine(to: CGPoint(x: w, y: h * 0.72))
+                p.addLine(to: CGPoint(x: w * 0.5, y: h))
+                p.addLine(to: CGPoint(x: w * 0.5, y: 0))
+                p.addLine(to: CGPoint(x: w, y: h * 0.28))
+                p.addLine(to: CGPoint(x: 0, y: h * 0.72))
+            }
+            .stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
+    }
+}
+
 struct ClockText: View {
     @EnvironmentObject var notch: NotchSettings
     var weekday = true
@@ -94,6 +140,8 @@ struct ClockText: View {
         TimelineView(.everyMinute) { ctx in
             Text(Self.format(ctx.date, h24: notch.clock24, weekday: weekday))
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 

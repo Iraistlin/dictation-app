@@ -9,11 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Design · swift]]: implements ×8, uses ×4
-- [[ToolsTab · swift]]: called by ×9
+- [[ToolsTab · swift]]: called by ×9, imports ×2
 - [[NowPlaying · swift]]: calls ×3, uses ×4
-- [[NotchView · swift]]: called by, calls, imports ×2
 - [[NotchSettings · swift]]: uses ×3
 - [[TrayTab · swift]]: called by ×3
 - [[NextMeeting · swift]]: calls, uses
+- [[NotchView · swift]]: called by, calls
 - [[Battery · swift]]: uses
 - [[NotchModel · swift]]: uses

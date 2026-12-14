@@ -11,10 +11,9 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2, implements ×2
 - [[AppDelegate · swift]]: calls ×3
 - [[ModelStore · swift]]: calls ×2, uses
+- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[NotchView · swift]]: imports
-- [[ToolsTab · swift]]: imports
 - [[Settings · swift]]: uses
