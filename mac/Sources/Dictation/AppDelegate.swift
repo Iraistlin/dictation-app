@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         LoginItem.pointAtThisCopy()
         MicWatcher.start()
         Updater.shared.isBusy = { [weak self] in self?.dictator.phase != .idle }
+        Demo.showPill(dictator.pill)
         Updater.shared.start()
         if NotchSettings.shared.useNotch {
             // The notch replaces the menu bar icon and the Dictation window.

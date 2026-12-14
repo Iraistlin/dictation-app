@@ -56,6 +56,12 @@ final class PillModel: ObservableObject {
 /// - Done or a problem: a check or a warning with one short line.
 struct PillView: View {
     @ObservedObject var model: PillModel
+    /// The notch's look: Black or Glass, and the accent colour for the listening effect.
+    @ObservedObject var notch = NotchSettings.shared
+
+    private var themed: Bool { notch.useNotch }
+    private var glass: Bool { themed && notch.style == .glass }
+    private var accent: Color? { themed ? notch.accent.color : nil }
 
     var body: some View {
         content
@@ -64,12 +70,12 @@ struct PillView: View {
             .frame(height: 36)
             .background(
                 ZStack {
-                    VisualEffect(material: .hudWindow)
-                    Color.black.opacity(0.55)
+                    VisualEffect(material: glass ? .popover : .hudWindow)
+                    Color.black.opacity(glass ? 0.25 : themed ? 0.92 : 0.55)
                 }
                 .clipShape(Capsule())
             )
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(glass ? 0.28 : 0.14), lineWidth: 1))
             .shadow(color: .black.opacity(0.22), radius: 16, y: 6)
             .fixedSize()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -83,8 +89,8 @@ struct PillView: View {
             case .hidden:
                 EmptyView()
             case .listening(let handsFree):
-                PulsingDot()
-                Waveform(levels: model.levels, pushedAt: model.pushedAt, interval: model.interval)
+                PulsingDot(color: accent)
+                Waveform(levels: model.levels, pushedAt: model.pushedAt, interval: model.interval, color: accent ?? .white)
                 TimelineView(.periodic(from: model.startedAt, by: 1)) { ctx in
                     Text(Self.clock(ctx.date.timeIntervalSince(model.startedAt)))
                         .font(.system(size: 12, weight: .semibold).monospacedDigit())
@@ -104,7 +110,7 @@ struct PillView: View {
                         .foregroundColor(.white.opacity(0.85))
                         .lineLimit(1)
                         .truncationMode(.head)
-                        .frame(maxWidth: handsFree ? 170 : 230, alignment: .trailing)
+                        .frame(maxWidth: handsFree ? 190 : 260, alignment: .trailing)
                 } else if !handsFree && !model.micName.isEmpty {
                     separator
                     Text(model.micName)
@@ -152,11 +158,13 @@ struct PillView: View {
 
 /// A red dot that gently breathes while the mic is open.
 struct PulsingDot: View {
+    /// Nil keeps the usual red.
+    var color: Color? = nil
     @State private var on = false
     var body: some View {
         ZStack {
-            Circle().fill(Color.red.opacity(0.35)).frame(width: 14, height: 14).scaleEffect(on ? 1 : 0.6)
-            Circle().fill(Color(red: 1, green: 0.27, blue: 0.27)).frame(width: 8, height: 8)
+            Circle().fill((color ?? .red).opacity(0.35)).frame(width: 14, height: 14).scaleEffect(on ? 1 : 0.6)
+            Circle().fill(color ?? Color(red: 1, green: 0.27, blue: 0.27)).frame(width: 8, height: 8)
         }
         .frame(width: 14, height: 14)
         .onAppear {
@@ -170,6 +178,7 @@ struct Waveform: View {
     let levels: [Float]
     let pushedAt: Date?
     let interval: TimeInterval
+    var color: Color = .white
     private let barW: CGFloat = 2.5
     private let gap: CGFloat = 2
 
@@ -193,7 +202,7 @@ struct Waveform: View {
                     let edge = DS.ease((pos + 1) / 3)
                     let rect = CGRect(x: pos * step, y: (size.height - h) / 2, width: barW, height: h)
                     g.fill(Path(roundedRect: rect, cornerRadius: barW / 2),
-                           with: .color(.white.opacity(Double((0.3 + 0.65 * age) * edge))))
+                           with: .color(color.opacity(Double((0.3 + 0.65 * age) * edge))))
                 }
             }
         }
@@ -260,7 +269,7 @@ final class PillPanel: NSPanel {
     private var fading = false
 
     init() {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 460, height: 72),
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 560, height: 72),
                    styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: true)
         isFloatingPanel = true
@@ -338,6 +347,17 @@ final class PillPanel: NSPanel {
         let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
         guard let vf = screen?.visibleFrame else { return }
         let size = frame.size
-        setFrameOrigin(NSPoint(x: vf.midX - size.width / 2, y: vf.minY + 28))
+        guard NotchSettings.shared.dictationPlace == .pointer || !NotchSettings.shared.useNotch else {
+            setFrameOrigin(NSPoint(x: vf.midX - size.width / 2, y: vf.minY + 28))
+            return
+        }
+        // Centred just under the pointer (the pill sits in the middle of this window),
+        // above it near the bottom of the screen, and never past an edge.
+        let gap: CGFloat = 30
+        var y = mouse.y - gap - size.height / 2 - 4
+        if y < vf.minY { y = mouse.y + gap - size.height / 2 + 4 }
+        y = min(max(y, vf.minY), vf.maxY - size.height)
+        let x = min(max(mouse.x - size.width / 2, vf.minX), vf.maxX - size.width)
+        setFrameOrigin(NSPoint(x: x, y: y))
     }
 }

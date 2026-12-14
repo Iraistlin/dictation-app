@@ -11,6 +11,8 @@ Part of [[Mac app]].
 - [[Battery · swift]]: calls ×2, imported by
 - [[ToolsStore · swift]]: calls, imported by
 - [[TrayStore · swift]]: calls ×2
+- [[Pill · swift]]: calls, uses
+- [[AppDelegate · swift]]: called by
 - [[Audio · swift]]: imported by
 - [[Engine · swift]]: imported by
 - [[History · swift]]: imported by
@@ -22,6 +24,7 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
+- [[ToolsTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[UpdateCheck · swift]]: imported by
 - [[CleanupGuard · swift]]: imported by

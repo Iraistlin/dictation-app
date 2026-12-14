@@ -58,33 +58,54 @@ enum SystemStatus {
 
 /// Time, Wi-Fi, Bluetooth, volume and battery, for beside the notch while the menu bar is hidden.
 /// A click on any of them opens their controls.
+///
+/// Every version is drawn at its full natural width and never squeezed: squeezing let the
+/// pieces slide over each other on a real MacBook (build 63). `StatusStrip.fitting` tries
+/// the longest version first and steps down until one fits.
 struct StatusStrip: View {
     @EnvironmentObject var notch: NotchSettings
     @ObservedObject var battery = BatteryMonitor.shared
-    /// Only Wi-Fi and battery, for when room runs short.
-    var compact = false
+    /// 0 shows everything; each step leaves one more thing out (see `fitting`).
+    var level = 0
     /// Opens the controls.
     var open: () -> Void = {}
+
+    /// The longest version of the strip that fits the room it's given.
+    static func fitting(open: @escaping () -> Void) -> some View {
+        ViewThatFits(in: .horizontal) {
+            StatusStrip(level: 0, open: open)   // everything
+            StatusStrip(level: 1, open: open)   // no weekday
+            StatusStrip(level: 2, open: open)   // no volume or Bluetooth
+            StatusStrip(level: 3, open: open)   // no battery percent
+            StatusStrip(level: 4, open: open)   // battery and time
+        }
+    }
+
+    private var volume: Bool { notch.showVolume && level < 2 }
+    private var bluetooth: Bool { notch.showBluetooth && level < 2 }
+    private var wifi: Bool { notch.showWiFi && level < 4 }
+    private var percent: Bool { notch.showBatteryPercent && level < 3 }
 
     var body: some View {
         HStack(spacing: 10) {
             Button(action: open) {
                 HStack(spacing: 12) {
                     // Wi-Fi and volume don't announce changes cheaply, so they're read every few seconds while on show.
-                    if notch.showWiFi || notch.showVolume {
+                    if volume || wifi {
                         TimelineView(.periodic(from: .now, by: 5)) { _ in
                             HStack(spacing: 12) {
-                                if notch.showVolume && !compact, let v = SystemStatus.volume() {
+                                if volume, let v = SystemStatus.volume() {
                                     Image(systemName: SystemStatus.volumeSymbol(v)).font(.system(size: 12, weight: .medium))
                                 }
-                                if notch.showWiFi {
+                                if wifi {
                                     WiFiBars(bars: SystemStatus.wifiBars())
                                 }
                             }
+                            .fixedSize()
                         }
                     }
-                    if notch.showBluetooth && !compact { BluetoothGlyph().frame(width: 7, height: 12) }
-                    if let b = battery.state { BatteryBadge(state: b, percent: notch.showBatteryPercent) }
+                    if bluetooth { BluetoothGlyph().frame(width: 7, height: 12) }
+                    if let b = battery.state { BatteryBadge(state: b, percent: percent).fixedSize() }
                 }
                 .padding(.horizontal, 8)
                 .frame(height: 24)
@@ -92,14 +113,10 @@ struct StatusStrip: View {
             }
             .buttonStyle(StatusButtonStyle())
             .help("Wi-Fi, Bluetooth, sound and battery")
-            // The day goes first when room runs short, then the clock stays.
-            ViewThatFits(in: .horizontal) {
-                ClockText(weekday: true)
-                ClockText(weekday: false)
-            }
+            ClockText(weekday: level < 1)
         }
         .lineLimit(1)
-        .fixedSize(horizontal: false, vertical: true)
+        .fixedSize()
         .foregroundColor(.white)
     }
 }

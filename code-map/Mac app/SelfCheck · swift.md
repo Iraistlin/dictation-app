@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[Engine · swift]]: calls ×3, uses
 - [[LLM · swift]]: calls
 - [[Demo · swift]]: imports
-- [[SystemControls · swift]]: imports
+- [[StatusItems · swift]]: imports
 - [[ToolsTab · swift]]: imports
 - [[SetupCard · swift]]: imports

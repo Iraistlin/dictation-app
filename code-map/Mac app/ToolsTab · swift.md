@@ -39,6 +39,7 @@ Part of [[Mac app]].
 - [[Leftovers · swift]]: imported by
 - [[Mover · swift]]: imported by
 - [[ControlsPanel · swift]]: imported by
+- [[Demo · swift]]: imported by
 - [[Haptics · swift]]: imported by
 - [[MenuReader · swift]]: imported by
 - [[NextMeeting · swift]]: imported by

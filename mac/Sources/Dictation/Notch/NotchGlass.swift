@@ -22,21 +22,36 @@ struct NotchFill: View {
 }
 
 /// Liquid Glass on macOS 26 and later; frosted glass before that.
+///
+/// Build 63 drew SwiftUI's glass on a clear view in Nook's see-through window, and on a
+/// real Mac that broke. Now the frosted blur is always underneath (it reads what's behind
+/// the window reliably), and on macOS 26 AppKit's own glass view adds the Liquid Glass
+/// shine on top of it.
 struct GlassFill: View {
     var body: some View {
-        #if compiler(>=6.2)
-        if #available(macOS 26.0, *) {
-            Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .glassEffect(.regular.tint(Color.black.opacity(0.35)), in: Rectangle())
-        } else {
+        ZStack {
             FrostedBlur()
+            #if compiler(>=6.2)
+            if #available(macOS 26.0, *) {
+                AppKitGlass()
+            }
+            #endif
         }
-        #else
-        FrostedBlur()
-        #endif
     }
 }
+
+#if compiler(>=6.2)
+@available(macOS 26.0, *)
+private struct AppKitGlass: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSGlassEffectView {
+        let v = NSGlassEffectView()
+        v.cornerRadius = 0
+        v.tintColor = NSColor.black.withAlphaComponent(0.3)
+        return v
+    }
+    func updateNSView(_ v: NSGlassEffectView, context: Context) {}
+}
+#endif
 
 /// AppKit's frosted blur of whatever is behind the window, a little darkened so white text stays readable.
 private struct FrostedBlur: View {

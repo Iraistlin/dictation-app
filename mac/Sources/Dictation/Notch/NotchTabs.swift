@@ -350,10 +350,11 @@ private struct ClosedOptions: View {
                     Text("A timer while it runs")
                     Text("Time left, counting down. Click it to open Tools.")
                 }
-                Toggle(isOn: $notch.dictationInNotch) {
-                    Text("Dictation")
-                    Text("Off: a floating pill near the bottom of the screen")
+                Picker("Dictation", selection: $notch.dictationPlace) {
+                    ForEach(NotchSettings.DictationPlace.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.segmented)
+                Text(notch.dictationPlace.detail).font(.caption).foregroundColor(.secondary)
             }
             Section {
                 Picker("Gentle animations", selection: $notch.motion) {

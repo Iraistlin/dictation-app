@@ -221,8 +221,28 @@ final class NotchSettings: ObservableObject {
     @Published var hidden: Set<NotchModel.Tab> { didSet { d.set(hidden.map(\.rawValue), forKey: "notch.tabsHidden") } }
     /// Open on the tab you last used, or always on this one.
     @Published var openTo: NotchModel.Tab? { didSet { d.set(openTo?.rawValue ?? "", forKey: "notch.openTo") } }
-    /// Show dictation in the notch. Off uses the floating pill at the bottom of the screen.
-    @Published var dictationInNotch: Bool { didSet { d.set(dictationInNotch, forKey: "notch.dictation") } }
+    /// Where the listening pill shows while you dictate.
+    enum DictationPlace: String, CaseIterable, Identifiable {
+        case pointer, notch, bottom
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .pointer: return "By the pointer"
+            case .notch: return "In the notch"
+            case .bottom: return "Bottom"
+            }
+        }
+        var detail: String {
+            switch self {
+            case .pointer: return "A small pill just under the mouse pointer, with your words as you say them."
+            case .notch: return "The notch shows a dot, the waveform and a line of your words."
+            case .bottom: return "A small pill near the bottom of the screen."
+            }
+        }
+    }
+    @Published var dictationPlace: DictationPlace { didSet { d.set(dictationPlace.rawValue, forKey: "notch.dictationPlace") } }
+    /// Dictation shows in the notch itself.
+    var dictationInNotch: Bool { dictationPlace == .notch }
     /// Clock in 24-hour time.
     @Published var clock24: Bool { didSet { d.set(clock24, forKey: "notch.clock24") } }
     @Published var showBatteryPercent: Bool { didSet { d.set(showBatteryPercent, forKey: "notch.batteryPercent") } }
@@ -268,7 +288,6 @@ final class NotchSettings: ObservableObject {
     private init() {
         d.register(defaults: [
             "notch.use": true,
-            "notch.dictation": true,
             "notch.haptics": true,
             "notch.clock24": false,
             "notch.batteryPercent": true,
@@ -299,7 +318,8 @@ final class NotchSettings: ObservableObject {
         order = Self.normalized((d.stringArray(forKey: "notch.tabOrder") ?? []).compactMap(NotchModel.Tab.init(rawValue:)))
         hidden = Set((d.stringArray(forKey: "notch.tabsHidden") ?? []).compactMap(NotchModel.Tab.init(rawValue:))).subtracting([.settings])
         openTo = NotchModel.Tab(rawValue: d.string(forKey: "notch.openTo") ?? "")
-        dictationInNotch = d.bool(forKey: "notch.dictation")
+        // Build 64 replaced the notch-or-bottom switch; everyone starts by the pointer.
+        dictationPlace = DictationPlace(rawValue: d.string(forKey: "notch.dictationPlace") ?? "") ?? .pointer
         clock24 = d.bool(forKey: "notch.clock24")
         showBatteryPercent = d.bool(forKey: "notch.batteryPercent")
         showWiFi = d.bool(forKey: "notch.wifi")

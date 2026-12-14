@@ -375,6 +375,11 @@ jobs:
           done
           defaults delete app.dictation.mac notch.glowStrength || true
           defaults delete app.dictation.mac notch.motion || true
+          # The dictation pill by the pointer, in Black and in Glass.
+          rec pill-black 9 NOOK_DEMO_PILL=1
+          defaults write app.dictation.mac notch.style -string glass
+          rec pill-glass 9 NOOK_DEMO_PILL=1
+          defaults delete app.dictation.mac notch.style || true
           ls -la motion
 
       - name: Click through every tab, setting and control

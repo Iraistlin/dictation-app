@@ -18,6 +18,7 @@ Part of [[Mac app]].
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
+- [[Demo · swift]]: calls
 - [[MenusTab · swift]]: called by
 - [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls

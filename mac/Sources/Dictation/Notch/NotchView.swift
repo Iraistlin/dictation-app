@@ -637,10 +637,7 @@ private struct OpenNotch: View {
                 Group {
                     if notchSettings.menuBarHidden {
                         // The full strip when it fits beside the camera, then a shorter one.
-                        ViewThatFits(in: .horizontal) {
-                            StatusStrip { model.showControls() }
-                            StatusStrip(compact: true) { model.showControls() }
-                        }
+                        StatusStrip.fitting { model.showControls() }
                     }
                 }
                 .frame(width: side, alignment: .trailing)
