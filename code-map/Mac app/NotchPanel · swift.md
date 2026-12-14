@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×6, uses ×2
 - [[AppDelegate · swift]]: called by, imports, used by ×2
 - [[NotchGeometry · swift]]: calls ×4
-- [[Design · swift]]: imports
+- [[DictateTab · swift]]: imports
 - [[Dictator · swift]]: uses
-- [[Inserter · swift]]: imports
+- [[MenuReader · swift]]: imports
 - [[NotchView · swift]]: calls

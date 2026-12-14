@@ -8,6 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[Dictator · swift]]: imports
+- [[DictateTab · swift]]: imports
 - [[LiveText · swift]]: calls
-- [[YourWordsTests · swift]]: imports
+- [[ModelHostTests · swift]]: imports

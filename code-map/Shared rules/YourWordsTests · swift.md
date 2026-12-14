@@ -10,14 +10,6 @@ Part of [[Shared rules]].
 
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
-- [[Dictator · swift]]: imports
+- [[DictateTab · swift]]: imports
 - [[ModelHost · swift]]: called by
-- [[CleanupGuardTests · swift]]: imported by
-- [[DictationFormatterTests · swift]]: imported by
-- [[HistoryToolsTests · swift]]: imported by
-- [[LiveTextTests · swift]]: imported by
-- [[ModelHostTests · swift]]: imported by
-- [[RewriteCheckTests · swift]]: imported by
-- [[SnippetsTests · swift]]: imported by
-- [[StrayFilesTests · swift]]: imported by
-- [[VoiceEditTests · swift]]: imported by
+- [[ModelHostTests · swift]]: imports

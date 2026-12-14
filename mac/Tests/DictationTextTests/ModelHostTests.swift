@@ -56,6 +56,18 @@ final class ModelHostTests: XCTestCase {
         XCTAssertFalse(text.isLoadedNow)
     }
 
+    func testOneAtATimeSwapsTheModels() {
+        let host = ModelHost(budgetBytes: 2_000_000_000)
+        host.oneAtATime = true
+        let speech = FakeModel("speech", gb: 0.5)
+        let text = FakeModel("text", gb: 0.7)
+        speech.load(in: host)
+        XCTAssertEqual(host.makeRoom(for: text), ["speech"])
+        text.load(in: host)
+        XCTAssertFalse(speech.isLoadedNow)
+        XCTAssertEqual(host.makeRoom(for: speech), ["text"])
+    }
+
     func testUnloadedModelsAreNotCounted() {
         let host = ModelHost(budgetBytes: 2_000_000_000)
         let speech = FakeModel("speech", gb: 0.5)

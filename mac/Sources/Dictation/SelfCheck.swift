@@ -84,12 +84,29 @@ enum SelfCheck {
         print("text: \(text)")
         // With DICTATION_CHECK_SMART set, also run the text model's cleanup,
         // with the same guard the app uses, so the build can show the full result.
+        // DICTATION_ONE_MODEL=1 runs it the "Lighter on memory" way.
         if ProcessInfo.processInfo.environment["DICTATION_CHECK_SMART"] != nil {
+            ModelHost.shared.oneAtATime = ProcessInfo.processInfo.environment["DICTATION_ONE_MODEL"] == "1"
+            let started = Date()
             let smart = LLM.shared.cleanup(text)
             print("smart: \(smart.text)")
             print("smart note: \(smart.note)")
+            print(String(format: "smart cleanup %.0f ms including any load", Date().timeIntervalSince(started) * 1000))
+            print("peak memory: \(peakFootprintMB()) MB (one model at a time: \(ModelHost.shared.oneAtATime ? "yes" : "no"))")
         }
         return text.isEmpty ? 1 : 0
+    }
+
+    /// The most this process's memory has been, as Activity Monitor counts it, in MB.
+    static func peakFootprintMB() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Int(info.ledger_phys_footprint_peak / 1_048_576) : -1
     }
 
     /// This process's memory as Activity Monitor counts it, in MB.

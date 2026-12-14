@@ -170,7 +170,11 @@ final class Dictator: ObservableObject {
         if settings.playSounds { NSSound(named: "Pop")?.play() }
         // Load the models while the user talks, and hold them until the dictation ends.
         Engine.shared.preload(hold: true)
-        if settings.smartCleanup || selection != nil { LLM.shared.warmUp(hold: true) }
+        // With one model at a time, the text model loads after you stop
+        // talking, once the speech model has finished with the audio.
+        if (settings.smartCleanup || selection != nil) && !settings.oneModelAtATime {
+            LLM.shared.warmUp(hold: true)
+        }
         startLive()
     }
 

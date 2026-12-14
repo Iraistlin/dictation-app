@@ -9,7 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×6
-- [[SelfCheck · swift]]: called by ×5, imports
+- [[SelfCheck · swift]]: called by ×5, imported by
 - [[SettingsTab · swift]]: called by ×6
-- [[AppDelegate · swift]]: called by ×3, imports
+- [[AppDelegate · swift]]: called by ×3
+- [[DictateTab · swift]]: imports
 - [[ModelStore · swift]]: imports

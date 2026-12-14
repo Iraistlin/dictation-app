@@ -31,6 +31,15 @@ public final class ModelHost {
     }
 
     public let budgetBytes: Int64
+    /// Keep only one model in memory: loading one unloads every other.
+    /// Dictation then holds the speech model while you talk and swaps in
+    /// the text model for the cleanup, so it peaks at the bigger of the two
+    /// instead of both together.
+    public var oneAtATime: Bool {
+        get { lock.sync { oneOnly } }
+        set { lock.sync { oneOnly = newValue } }
+    }
+    private var oneOnly = false
     private let lock = NSLock()
     private var entries: [Entry] = []
     private var clock: UInt64 = 0
@@ -60,7 +69,7 @@ public final class ModelHost {
                 .map { $0.0 }
             var total = others.reduce(model.residentBytes) { $0 + $1.residentBytes }
             var out: [HostedModel] = []
-            for other in others where total > budgetBytes {
+            for other in others where oneOnly || total > budgetBytes {
                 out.append(other)
                 total -= other.residentBytes
             }

@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFiles · swift]]: calls ×3
-- [[Dictator · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[DictateTab · swift]]: imports
+- [[ModelHostTests · swift]]: imports

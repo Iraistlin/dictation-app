@@ -12,5 +12,4 @@ Part of [[Shared rules]].
 - [[DictationFormatterTests · swift]]: called by ×2
 - [[YourWordsTests · swift]]: called by ×2
 - [[ModelStore · swift]]: imports
-- [[SelfCheck · swift]]: called by
 - [[YourWords · swift]]: calls

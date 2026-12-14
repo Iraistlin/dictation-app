@@ -77,6 +77,15 @@ final class AppSettings: ObservableObject {
     @Published var snippets: String { didSet { d.set(snippets, forKey: "snippets") } }
     /// Show words in the pill while talking (a quick pass over the last few seconds).
     @Published var liveText: Bool { didSet { d.set(liveText, forKey: "liveText") } }
+    /// Hold one model at a time while dictating: speech while you talk, then
+    /// the text model for the cleanup. Roughly halves the peak memory; the
+    /// cleanup starts a moment later. On by default on Macs with 8 GB or less.
+    @Published var oneModelAtATime: Bool {
+        didSet {
+            d.set(oneModelAtATime, forKey: "oneModelAtATime")
+            ModelHost.shared.oneAtATime = oneModelAtATime
+        }
+    }
 
     private init() {
         d.register(defaults: [
@@ -93,6 +102,7 @@ final class AppSettings: ObservableObject {
             "voiceEdits": true,
             "snippets": "",
             "liveText": true,
+            "oneModelAtATime": ProcessInfo.processInfo.physicalMemory <= 9_000_000_000,
         ])
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
         micUID = d.string(forKey: "micUID") ?? ""
@@ -107,6 +117,8 @@ final class AppSettings: ObservableObject {
         voiceEdits = d.bool(forKey: "voiceEdits")
         snippets = d.string(forKey: "snippets") ?? ""
         liveText = d.bool(forKey: "liveText")
+        oneModelAtATime = d.bool(forKey: "oneModelAtATime")
+        ModelHost.shared.oneAtATime = oneModelAtATime
     }
 
     /// The word list as the formatter and the engine need it.

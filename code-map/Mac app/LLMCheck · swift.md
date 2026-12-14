@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
-- [[Dictator · swift]]: imports
+- [[DictateTab · swift]]: imports
 - [[ModelStore · swift]]: imports
 - [[CleanupGuard · swift]]: calls

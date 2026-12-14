@@ -8,10 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5, imported by
+- [[Audio · swift]]: calls ×5, imports
 - [[Engine · swift]]: calls ×3, uses
-- [[AppDelegate · swift]]: imports
-- [[Dictator · swift]]: imports
+- [[DictateTab · swift]]: imports ×2
 - [[LLM · swift]]: calls
 - [[ModelStore · swift]]: imports
-- [[DictationFormatter · swift]]: calls

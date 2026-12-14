@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[Dictator · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[DictateTab · swift]]: imports
+- [[ModelHostTests · swift]]: imports

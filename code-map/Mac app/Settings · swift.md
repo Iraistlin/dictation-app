@@ -8,13 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DictateTab · swift]]: called by ×2, used by
+- [[DictateTab · swift]]: called by ×2, imports, used by
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
 - [[AppDelegate · swift]]: imports
-- [[Dictator · swift]]: imports
-- [[Inserter · swift]]: imports
+- [[MenuReader · swift]]: imports
+- [[NotchTabs · swift]]: used by
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by

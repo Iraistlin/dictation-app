@@ -66,6 +66,7 @@ struct NotchSettingsTab: View {
 
 private struct NotchOptions: View {
     @EnvironmentObject var notch: NotchSettings
+    @EnvironmentObject var settings: AppSettings
 
     var body: some View {
         Form {
@@ -87,6 +88,14 @@ private struct NotchOptions: View {
                 Button("Open the same setting in System Settings") { MenuBarHider.openSystemSettings() }
                     .buttonStyle(.link)
             }
+            Section("Memory") {
+                Toggle(isOn: $settings.oneModelAtATime) {
+                    Text("Lighter on memory")
+                    Text("Keeps one model in memory at a time, so dictating uses about half as much. Cleanup starts a moment after you stop talking.")
+                }
+                MemoryRow(label: "Using now", read: SelfCheck.footprintMB)
+                MemoryRow(label: "Most since the app opened", read: SelfCheck.peakFootprintMB)
+            }
             Section {
                 HStack {
                     Text("Quit closes the notch and dictation until you open the app again.")
@@ -99,5 +108,21 @@ private struct NotchOptions: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
+    }
+}
+
+/// This app's memory as Activity Monitor counts it, read every two seconds.
+private struct MemoryRow: View {
+    let label: String
+    let read: () -> Int
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 2)) { _ in
+            HStack {
+                Text(label)
+                Spacer()
+                Text("\(read()) MB").monospacedDigit().foregroundColor(.secondary)
+            }
+        }
     }
 }

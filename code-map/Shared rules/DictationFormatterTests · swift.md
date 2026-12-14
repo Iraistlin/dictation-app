@@ -9,6 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[DictationFormatter · swift]]: calls ×2
-- [[Dictator · swift]]: imports
+- [[DictateTab · swift]]: imports
 - [[MainView · swift]]: calls
-- [[YourWordsTests · swift]]: imports
+- [[ModelHostTests · swift]]: imports

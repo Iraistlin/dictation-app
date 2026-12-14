@@ -9,12 +9,12 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Audio · swift]]: calls ×6
-- [[Design · swift]]: calls ×2, implements ×2, imports
+- [[Design · swift]]: calls ×2, implements ×2
 - [[ModelStore · swift]]: calls ×3, uses
-- [[AppDelegate · swift]]: calls, imports
+- [[DictateTab · swift]]: imports ×3
 - [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
-- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses

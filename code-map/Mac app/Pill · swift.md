@@ -10,10 +10,10 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: called by ×6, used by ×3
 - [[NotchView · swift]]: called by ×6, used by ×3
-- [[Design · swift]]: calls, implements ×5, imports
+- [[Design · swift]]: calls, implements ×5
+- [[DictateTab · swift]]: called by ×2, imports
 - [[NotchModel · swift]]: used by ×3
-- [[DictateTab · swift]]: called by ×2
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
-- [[Inserter · swift]]: imports
+- [[MenuReader · swift]]: imports
 - [[Screens · swift]]: called by

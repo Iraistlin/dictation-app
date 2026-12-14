@@ -8,11 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Design · swift]]: calls ×2, implements ×2, imports
-- [[AppDelegate · swift]]: calls ×3, imports
+- [[Design · swift]]: calls ×2, implements ×2
+- [[AppDelegate · swift]]: calls ×3
+- [[DictateTab · swift]]: imports ×3
 - [[ModelStore · swift]]: calls ×2, uses
 - [[ARCHITECTURE · md]]: used by
-- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses

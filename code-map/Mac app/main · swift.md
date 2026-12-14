@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Inserter · swift]]: imports
+- [[MenuReader · swift]]: imports

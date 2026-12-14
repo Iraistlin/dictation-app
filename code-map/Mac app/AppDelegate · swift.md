@@ -8,24 +8,20 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×3, imported by
 - [[Dictator · swift]]: calls ×3, uses
 - [[NotchPanel · swift]]: calls, imported by, uses ×2
-- [[SetupCard · swift]]: called by ×3, imported by
-- [[Inserter · swift]]: calls ×2, imports
+- [[Audio · swift]]: calls ×3
+- [[SetupCard · swift]]: called by ×3
+- [[DictateTab · swift]]: imports ×2
+- [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[MainView · swift]]: calls, imported by
 - [[NotchModel · swift]]: calls, imported by
-- [[SettingsTab · swift]]: called by, imported by
-- [[Design · swift]]: imports
-- [[DictateTab · swift]]: imported by
-- [[HistoryTab · swift]]: imported by
+- [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
+- [[MenuReader · swift]]: imports
 - [[MenusTab · swift]]: called by
 - [[NotchSettings · swift]]: imported by
 - [[OtherCopies · swift]]: calls
-- [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: imported by
-- [[SnippetsTab · swift]]: imported by
-- [[WordsTab · swift]]: imported by
+- [[SettingsTab · swift]]: called by
