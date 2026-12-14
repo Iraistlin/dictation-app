@@ -356,8 +356,8 @@ jobs:
           ./nookdriver backdrop > motion/backdrop.log 2>&1 &
           sleep 2
           defaults write app.dictation.mac notch.motion -string off
-          rec after 20
-          rec before 20 NOOK_CLASSIC_MOTION=1
+          rec after 28
+          rec before 28 NOOK_CLASSIC_MOTION=1
           for m in breathe pulse shimmer bars; do
             defaults write app.dictation.mac notch.motion -string "$m"
             rec "gentle-$m" 8
