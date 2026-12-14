@@ -270,7 +270,9 @@ func pageItems() -> [Item] { controls().filter { $0.frame.midY >= 62 && $0.role 
 func reveal(_ item: Item, nth: Int) -> Item? {
     func find() -> Item? { pageItems().filter { $0.key == item.key }.dropFirst(nth).first }
     guard let i = find() else { return nil }
-    if i.frame.maxY > visibleBottom || i.frame.minY < 62 {
+    // A scrolling page ends at its scroll area, above the notch's bottom edge.
+    let bottom = all().filter { $0.role == "AXScrollArea" }.map(\.frame.maxY).max() ?? visibleBottom
+    if i.frame.maxY > bottom - 4 || i.frame.minY < 62 {
         AXUIElementPerformAction(i.el, "AXScrollToVisible" as CFString)
         pause(0.5)
         return find()
