@@ -9,8 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchPanel · swift]]: called by ×4
+- [[NotchView · swift]]: called by, imports ×2
 - [[NotchModel · swift]]: used by ×2
-- [[Screens · swift]]: called by, imports
-- [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[NotchView · swift]]: called by
+- [[Screens · swift]]: called by

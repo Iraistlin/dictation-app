@@ -130,13 +130,10 @@ private struct TodosCard: View {
     var body: some View {
         ToolCard {
             HStack {
-                CardLabel(icon: "checklist", text: notes.todos.isEmpty ? "To-dos" : "To-dos · \(notes.openCount) left")
+                CardLabel(icon: "checklist", text: notes.todos.isEmpty ? "To-dos" : "\(notes.openCount) left")
                 Spacer()
                 if notes.todos.contains(where: { $0.done }) {
-                    Button("Clear done") { notes.clearDone() }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(NotchStyle.secondary)
+                    ControlButton(icon: "trash", size: 11, label: "Clear the done ones") { notes.clearDone() }
                 }
             }
             if notes.todos.isEmpty {

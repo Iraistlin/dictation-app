@@ -14,15 +14,15 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: called by ×3
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[NextMeeting · swift]]: imports ×2
+- [[NotchView · swift]]: imports ×2
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
 - [[MenusTab · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls
 - [[NotchTabs · swift]]: called by
 - [[ToolsTab · swift]]: imports
 - [[OtherCopies · swift]]: calls
-- [[Screens · swift]]: imports
 - [[SettingsTab · swift]]: called by
 - [[Updater · swift]]: calls

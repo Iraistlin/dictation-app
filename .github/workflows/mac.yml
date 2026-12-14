@@ -282,7 +282,7 @@ jobs:
             CPU=$(awk -v p="$PID" '$1==p {v=$2} END {print v}' "idle-top-$1.txt")
             RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
             footprint "$PID" > "idle-footprint-$1.txt" 2>&1 || true
-            FOOT=$(awk '/[Ff]ootprint:/ {print $(NF-1), $NF; exit}' "idle-footprint-$1.txt")
+            FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "idle-footprint-$1.txt")
             READER=$(pgrep -f mediaremote-adapter.pl | head -1)
             READERRSS=0
             if [ -n "$READER" ]; then READERRSS=$(ps -o rss= -p "$READER" | awk '{printf "%d", $1/1024}'); fi

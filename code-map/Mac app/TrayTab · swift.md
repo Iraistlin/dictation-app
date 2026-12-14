@@ -12,6 +12,4 @@ Part of [[Mac app]].
 - [[Design · swift]]: implements ×5, uses
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
-- [[NextMeeting · swift]]: imports
-- [[NotchView · swift]]: called by
-- [[Screens · swift]]: imports
+- [[NotchView · swift]]: called by, imports ×2

@@ -104,9 +104,9 @@ private struct FileTile: View {
                 .frame(width: 44, height: 44)
             Text(url.lastPathComponent)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .frame(width: 80, height: 32, alignment: .top)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(width: 84)
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(hover ? NotchStyle.rowHover : .clear))

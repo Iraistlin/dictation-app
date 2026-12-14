@@ -19,6 +19,6 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[NotchView · swift]]: imports
 - [[ToolsTab · swift]]: imports
-- [[Screens · swift]]: imports
 - [[RewriteCheck · swift]]: calls

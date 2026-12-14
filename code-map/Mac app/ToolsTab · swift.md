@@ -9,18 +9,17 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ToolsStore · swift]]: calls ×9, uses ×6
+- [[HomeTab · swift]]: calls ×9
 - [[Design · swift]]: implements ×8
-- [[HomeTab · swift]]: calls ×8
 - [[NotchSettings · swift]]: uses ×4
+- [[NotchView · swift]]: called by, calls, imports ×2
 - [[NotchModel · swift]]: calls, uses
-- [[NotchView · swift]]: called by, calls
-- [[Screens · swift]]: called by, imports
 - [[AppDelegate · swift]]: imported by
 - [[Audio · swift]]: imported by
 - [[DictateTab · swift]]: imported by
 - [[HistoryTab · swift]]: imported by
 - [[MainView · swift]]: imported by
-- [[NextMeeting · swift]]: imports
+- [[Screens · swift]]: called by
 - [[SelfCheck · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by

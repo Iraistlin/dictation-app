@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[ToolsTab · swift]]: called by ×9, used by ×6
 - [[Screens · swift]]: called by ×3
-- [[NextMeeting · swift]]: imports ×2
 - [[NotchModel · swift]]: used by ×2
+- [[NotchView · swift]]: imports, used by
 - [[TrayStore · swift]]: calls ×2
 - [[Audio · swift]]: imported by
 - [[Engine · swift]]: imported by
@@ -20,8 +20,8 @@ Part of [[Mac app]].
 - [[LLMCheck · swift]]: imported by
 - [[ModelStore · swift]]: imported by
 - [[Battery · swift]]: imported by
+- [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: called by
-- [[NotchView · swift]]: used by
 - [[SelfCheck · swift]]: imported by
 - [[UpdateCheck · swift]]: imported by
 - [[CleanupGuard · swift]]: imported by

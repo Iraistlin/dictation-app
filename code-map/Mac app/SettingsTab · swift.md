@@ -17,6 +17,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[NotchView · swift]]: imports
 - [[ToolsTab · swift]]: imports
-- [[Screens · swift]]: imports
 - [[Settings · swift]]: uses

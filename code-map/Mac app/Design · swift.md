@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[NotchTabs · swift]]: implemented by ×16, used by
 - [[HomeTab · swift]]: implemented by ×8, used by ×4
-- [[NotchView · swift]]: called by, implemented by ×7
+- [[NotchView · swift]]: called by, implemented by ×7, imports ×2
 - [[ToolsTab · swift]]: implemented by ×8
 - [[ui-checklist · md]]: used by ×6
 - [[DictateTab · swift]]: called by ×3, implemented by ×2, used by
@@ -25,5 +25,4 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[Screens · swift]]: called by, imports
-- [[NextMeeting · swift]]: imports
+- [[Screens · swift]]: called by

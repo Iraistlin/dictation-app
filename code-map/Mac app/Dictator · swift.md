@@ -26,8 +26,8 @@ Part of [[Mac app]].
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
 - [[ModelStore · swift]]: uses
-- [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: used by
+- [[NotchView · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: imported by
 - [[SettingsTab · swift]]: imported by

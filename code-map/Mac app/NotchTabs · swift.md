@@ -10,17 +10,15 @@ Part of [[Mac app]].
 
 - [[Design · swift]]: implements ×16, uses
 - [[NotchSettings · swift]]: calls ×5, uses ×12
-- [[NotchView · swift]]: called by ×2, calls ×3
+- [[NotchView · swift]]: called by ×2, calls ×3, imports ×2
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls
 - [[Battery · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[TrayStore · swift]]: calls
-- [[Screens · swift]]: imports
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
