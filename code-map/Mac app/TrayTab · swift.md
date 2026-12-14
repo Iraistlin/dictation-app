@@ -12,5 +12,6 @@ Part of [[Mac app]].
 - [[Design · swift]]: implements ×5, uses
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
-- [[ToolsTab · swift]]: imports ×2
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[NookDriver · swift]]: imports

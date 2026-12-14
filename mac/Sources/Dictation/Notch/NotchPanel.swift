@@ -14,6 +14,11 @@ final class NotchPanel: NSPanel {
     private var bag = Set<AnyCancellable>()
     private var hoverWork: DispatchWorkItem?
     private var leaveWork: DispatchWorkItem?
+    /// Follows the pointer while Nook itself is the active app (a note or the
+    /// Settings window in front). macOS sends global mouse-moved events only
+    /// while another app is active, and the local ones go to the front window,
+    /// so without this the notch stops reacting until you switch apps.
+    private var activePoll: Timer?
     /// The drag pasteboard's count when the mouse last went down, so a file
     /// dragged onto the closed notch can open the Tray.
     private var dragCountAtDown = NSPasteboard(name: .drag).changeCount
@@ -80,6 +85,9 @@ final class NotchPanel: NSPanel {
     // MARK: Pointer
 
     private func startMonitors() {
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(appActivity), name: NSApplication.didBecomeActiveNotification, object: nil)
+        nc.addObserver(self, selector: #selector(appActivity), name: NSApplication.didResignActiveNotification, object: nil)
         let moves: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
         if let m = NSEvent.addGlobalMonitorForEvents(matching: moves, handler: { [weak self] _ in self?.pointerMoved() }) {
             monitors.append(m)
@@ -94,6 +102,12 @@ final class NotchPanel: NSPanel {
             guard self.model.isOpen else { return }
             if !self.model.hitRect(in: self.screenFrame).contains(NSEvent.mouseLocation) { self.model.close() }
         }) { monitors.append(m) }
+        // The same for a click in one of Nook's own windows, like a note.
+        if let m = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] e in
+            guard let self = self, e.window !== self, self.model.isOpen else { return e }
+            if !self.model.hitRect(in: self.screenFrame).contains(NSEvent.mouseLocation) { self.model.close() }
+            return e
+        }) { monitors.append(m) }
         // Esc closes it while it has the keyboard.
         if let m = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] e in
             guard let self = self, e.keyCode == 53, self.isKeyWindow, self.model.isOpen else { return e }
@@ -101,6 +115,18 @@ final class NotchPanel: NSPanel {
             self.model.close()
             return nil
         }) { monitors.append(m) }
+    }
+
+    @objc private func appActivity() {
+        activePoll?.invalidate()
+        activePoll = nil
+        pointerMoved()
+        guard NSApp.isActive else { return }
+        // About 20 checks a second, only while a Nook window is in front.
+        let t = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in self?.pointerMoved() }
+        t.tolerance = 0.02
+        RunLoop.main.add(t, forMode: .common)
+        activePoll = t
     }
 
     private func pointerMoved() {

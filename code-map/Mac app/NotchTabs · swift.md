@@ -13,16 +13,17 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×2, calls ×3
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
-- [[ToolsTab · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls
 - [[Battery · swift]]: calls
 - [[Haptics · swift]]: calls
 - [[NotchGeometry · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[TrayStore · swift]]: calls
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
 - [[WordsTab · swift]]: calls
+- [[NookDriver · swift]]: imports

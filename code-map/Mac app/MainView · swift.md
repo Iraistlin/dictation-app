@@ -10,12 +10,13 @@ Part of [[Mac app]].
 
 - [[Design · swift]]: implements ×2
 - [[Dictator · swift]]: imports, uses
-- [[ToolsTab · swift]]: imports ×2
 - [[Settings · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
+- [[NotchPanel · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls

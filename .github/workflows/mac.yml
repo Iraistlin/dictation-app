@@ -352,6 +352,9 @@ jobs:
             kill "$PID" || true
             sleep 2
           }
+          # A light wallpaper and a camera housing, so the black notch shows on the empty desktop.
+          ./nookdriver backdrop > motion/backdrop.log 2>&1 &
+          sleep 2
           defaults write app.dictation.mac notch.motion -string off
           rec after 14
           rec before 14 NOOK_CLASSIC_MOTION=1
@@ -364,9 +367,10 @@ jobs:
 
       - name: Click through every tab, setting and control
         continue-on-error: true
-        timeout-minutes: 18
+        timeout-minutes: 19
         run: |
           set -x
+          pgrep -f "nookdriver backdrop" || { ./nookdriver backdrop > clickthrough/backdrop.log 2>&1 & sleep 2; }
           NOOK_DEMO=1 Nook.app/Contents/MacOS/Dictation > clickthrough/app.log 2>&1 &
           PID=$!
           sleep 6

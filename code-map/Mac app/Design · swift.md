@@ -22,6 +22,7 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[Screens · swift]]: called by
+- [[NookDriver · swift]]: imports

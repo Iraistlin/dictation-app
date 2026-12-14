@@ -8,10 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: called by ×9, imports, used by ×6
+- [[ToolsTab · swift]]: called by ×9, used by ×6
 - [[Screens · swift]]: called by ×3
 - [[Demo · swift]]: called by, imports
 - [[NotchModel · swift]]: used by ×2
 - [[TrayStore · swift]]: calls ×2
-- [[NextMeeting · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
+- [[NookDriver · swift]]: imports

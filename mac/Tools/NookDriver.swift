@@ -4,6 +4,7 @@
 //
 //   NookDriver motion <pid>          hover, open, switch tabs, close (for a recording)
 //   NookDriver click <pid> <outdir>  click every tab, page and control, with pictures
+//   NookDriver backdrop              a soft wallpaper and a camera housing, so the black notch shows
 import AppKit
 import ApplicationServices
 
@@ -92,13 +93,26 @@ func frame(_ e: AXUIElement) -> CGRect {
     return CGRect(origin: p, size: s)
 }
 
+let out = URL(fileURLWithPath: CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : "clickthrough")
+var report: [String] = []
+var shotCount = 0
+
+func note(_ line: String) {
+    report.append(line)
+    print(line)
+}
+
 let pid = pid_t(CommandLine.arguments.count > 2 ? Int32(CommandLine.arguments[2]) ?? 0 : 0)
 let app = AXUIElementCreateApplication(pid)
 let interactive: Set<String> = ["AXButton", "AXCheckBox", "AXRadioButton", "AXSlider", "AXPopUpButton",
                                 "AXTextField", "AXTextArea", "AXMenuButton", "AXLink", "AXIncrementor", "AXComboBox"]
 
-/// Everything on screen in Nook's windows, top to bottom, left to right.
-func all() -> [Item] {
+func windows() -> [AXUIElement] { (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? [] }
+/// The notch's own window: 820 wide, at the very top of the screen.
+func isPanel(_ w: AXUIElement) -> Bool { let f = frame(w); return f.minY < 1 && abs(f.width - 820) < 2 }
+
+/// Everything on screen in the notch (or in all of Nook's windows), top to bottom, left to right.
+func all(panelOnly: Bool = true) -> [Item] {
     var out: [Item] = []
     func walk(_ e: AXUIElement, depth: Int) {
         guard depth < 40 else { return }
@@ -113,7 +127,7 @@ func all() -> [Item] {
         }
         for c in (attr(e, kAXChildrenAttribute) as? [AXUIElement]) ?? [] { walk(c, depth: depth + 1) }
     }
-    for w in (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? [] { walk(w, depth: 0) }
+    for w in windows() where !panelOnly || isPanel(w) { walk(w, depth: 0) }
     return out.sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
 }
 
@@ -124,13 +138,29 @@ func tabs() -> [Item] { controls().filter { $0.frame.midY < 60 && $0.frame.midX 
 func signature() -> String { all().map { "\($0.role)|\($0.label)|\($0.value)" }.joined(separator: "\n") }
 func alive() -> Bool { kill(pid, 0) == 0 }
 
-func openNotch() -> Bool {
+func tryOpen() -> Bool {
     if isOpen() { return true }
     move(to: CGPoint(x: notchPoint.x, y: 300), over: 0.1)
     move(to: notchPoint)
     pause(1.2)
     if !isOpen() { click(notchPoint); pause(1.0) }
     return isOpen()
+}
+
+/// Nook's other windows (a note, Settings, the main window).
+func otherWindows() -> [AXUIElement] { windows().filter { !isPanel($0) } }
+
+func openNotch() -> Bool {
+    if tryOpen() { return true }
+    // If it won't open, close any of Nook's other windows and give another app the focus, then try again.
+    let others = otherWindows()
+    note("- the notch didn't open (Nook windows in front: \(others.count)); closing them and trying again")
+    for w in others {
+        if let b = attr(w, kAXCloseButtonAttribute) { AXUIElementPerformAction(b as! AXUIElement, kAXPressAction as CFString) }
+    }
+    NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.finder" }?.activate()
+    pause(1.0)
+    return tryOpen()
 }
 
 func closeNotch() {
@@ -161,11 +191,8 @@ func motion() {
 
 // MARK: Click-through
 
-let out = URL(fileURLWithPath: CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : "clickthrough")
-var report: [String] = []
-var shotCount = 0
 let started = Date()
-let deadline: TimeInterval = 13 * 60
+let deadline: TimeInterval = 14 * 60
 
 /// Things a click shouldn't do on the build machine: quit, delete, download, install,
 /// open other apps or System Settings, ask for a permission, or turn the notch off.
@@ -174,10 +201,6 @@ let skipWords = ["quit", "delete", "remove", "clear", "reset", "erase", "check n
                  "record", "start dictat", "test mic", "microphone", "hide the menu bar", "login", "log in",
                  "use the notch", "bluetooth", "accessibility", "grant", "allow", "choose", "pick a folder", "import"]
 
-func note(_ line: String) {
-    report.append(line)
-    print(line)
-}
 
 @discardableResult
 func shot(_ name: String) -> String {
@@ -188,6 +211,19 @@ func shot(_ name: String) -> String {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
     p.arguments = ["-x", "-t", "jpg", "-R", r, out.appendingPathComponent(file).path]
+    try? p.run()
+    p.waitUntilExit()
+    return file
+}
+
+@discardableResult
+func shotFull(_ name: String) -> String {
+    shotCount += 1
+    let slug = String(name.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression).prefix(48))
+    let file = String(format: "%03d", shotCount) + "-" + slug + ".jpg"
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+    p.arguments = ["-x", "-t", "jpg", out.appendingPathComponent(file).path]
     try? p.run()
     p.waitUntilExit()
     return file
@@ -260,6 +296,8 @@ func explore(_ path: [String], depth: Int, visited: inout Set<String>) {
     note("\n### \(page)\n\(base.count) controls. Picture: \(shot(page))")
     dump(page.replacingOccurrences(of: " > ", with: "-"))
     var seen: [String: Int] = [:]
+    var tried = 0
+    let windowsBefore = otherWindows().count
     for item in base {
         if Date().timeIntervalSince(started) > deadline { note("- stopped here: out of time"); return }
         seen[item.key, default: 0] += 1
@@ -270,6 +308,11 @@ func explore(_ path: [String], depth: Int, visited: inout Set<String>) {
             continue
         }
         if seen[item.key]! > 3 { continue }
+        if path.first == "Menus", tried >= 4 {
+            note("- the rest of Menus not pressed: its items run the front app's real commands")
+            return
+        }
+        tried += 1
         if Set(pageItems().map(\.key)) != names { _ = go(path) }
         guard let now = pageItems().filter({ $0.key == item.key }).dropFirst(seen[item.key]! - 1).first else {
             note("- \(item.role) '\(label)': gone before it could be clicked")
@@ -285,11 +328,24 @@ func explore(_ path: [String], depth: Int, visited: inout Set<String>) {
         let changed = signature() != before
         let open = isOpen()
         var line = "- \(item.role) '\(label)': \(result)" + (changed ? "" : " · nothing changed")
+        let opened = otherWindows().count - windowsBefore
+        if opened > 0 {
+            line += " · opened a window [\(shotFull("\(page)-\(label)-window"))]"
+            // Leave it in front: the notch should still react while a Nook window has the focus.
+            closeNotch()
+            line += isOpen() ? " · **clicking away didn't close the notch**" : ""
+            let reacts = tryOpen()
+            line += reacts ? " · the notch still opens with that window in front" : " · **the notch stopped reacting with that window in front**"
+            for w in otherWindows() {
+                if let b = attr(w, kAXCloseButtonAttribute) { AXUIElementPerformAction(b as! AXUIElement, kAXPressAction as CFString) }
+            }
+            pause(0.5)
+        }
         if !open { line += " · closed the notch" }
         let lost = names.subtracting(afterKeys).count
         if open && item.role == "AXButton" && lost > names.count / 2 && afterKeys.count > 2 {
             let sig = afterKeys.sorted().joined(separator: ",")
-            if !visited.contains(sig) && depth < 2 {
+            if !visited.contains(sig) && depth < 2 && path.first != "Menus" {
                 line += " · opens a page"
                 note(line)
                 explore(path + [item.key], depth: depth + 1, visited: &visited)
@@ -314,7 +370,8 @@ func clickThrough() {
     let names = tabs().map(\.label)
     note("Tabs found: \(names.joined(separator: ", "))")
     var visited = Set<String>()
-    for n in names { explore([n], depth: 0, visited: &visited) }
+    let order = names.filter { $0 != "Menus" } + names.filter { $0 == "Menus" }
+    for n in order { explore([n], depth: 0, visited: &visited) }
     // The status icons open the controls panel.
     if go([names.first ?? ""]) {
         let status = controls().filter { $0.frame.midY < 60 && $0.frame.midX > screen.width / 2 + 92 }
@@ -337,6 +394,7 @@ func clickThrough() {
     note("\n### Right-click menu\nPicture: \(shot("right-click"))")
     key(53); pause(0.5)
     _ = openNotch()
+    if let t = tabs().first { click(t.center); pause(0.5) }   // a click gives the notch the keyboard
     key(53); pause(0.8)
     note("Esc closes: \(!isOpen())")
     _ = openNotch()
@@ -344,6 +402,50 @@ func clickThrough() {
     note("Click away closes: \(!isOpen()). Still running: \(alive())")
 }
 
+// MARK: Backdrop
+
+final class Wallpaper: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        let g = NSGradient(colorsAndLocations:
+            (NSColor(srgbRed: 0.93, green: 0.92, blue: 0.98, alpha: 1), 0),
+            (NSColor(srgbRed: 0.80, green: 0.78, blue: 0.95, alpha: 1), 0.55),
+            (NSColor(srgbRed: 0.62, green: 0.60, blue: 0.88, alpha: 1), 1))
+        g?.draw(in: bounds, angle: -90)
+    }
+}
+
+final class Housing: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.black.setFill()
+        NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: bounds.width, height: bounds.height + 12), xRadius: 12, yRadius: 12).fill()
+        // The camera lens.
+        NSColor(white: 0.12, alpha: 1).setFill()
+        NSBezierPath(ovalIn: NSRect(x: bounds.midX - 4, y: bounds.midY - 4, width: 8, height: 8)).fill()
+    }
+}
+
+/// A light wallpaper behind everything and a black camera housing the size of the preview notch
+/// (185 by 32) under Nook, so the black notch shows against the build machine's empty desktop.
+func backdrop() {
+    let a = NSApplication.shared
+    a.setActivationPolicy(.accessory)
+    func window(_ rect: NSRect, _ level: Int, _ view: NSView) -> NSWindow {
+        let w = NSWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        w.level = NSWindow.Level(rawValue: level)
+        w.ignoresMouseEvents = true
+        w.collectionBehavior = [.canJoinAllSpaces, .stationary]
+        w.contentView = view
+        w.orderFrontRegardless()
+        return w
+    }
+    let desk = Int(CGWindowLevelForKey(.desktopIconWindow)) + 1
+    let back = window(screen, desk, Wallpaper())
+    let h = NSRect(x: screen.midX - 92.5, y: screen.maxY - 32, width: 185, height: 32)
+    let cam = window(h, NSWindow.Level.mainMenu.rawValue + 2, Housing())
+    _ = (back, cam)
+    a.run()
+}
+
 let mode = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
-if mode == "motion" { motion() } else if mode == "click" { clickThrough() }
+if mode == "motion" { motion() } else if mode == "click" { clickThrough() } else if mode == "backdrop" { backdrop() }
 try? report.joined(separator: "\n").write(to: out.appendingPathComponent("report.md"), atomically: true, encoding: .utf8)

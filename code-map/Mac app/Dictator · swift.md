@@ -27,7 +27,6 @@ Part of [[Mac app]].
 - [[Leftovers · swift]]: imported by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
-- [[ToolsTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
@@ -46,3 +45,4 @@ Part of [[Mac app]].
 - [[StrayFilesTests · swift]]: imported by
 - [[VoiceEditTests · swift]]: imported by
 - [[YourWordsTests · swift]]: imported by
+- [[NookDriver · swift]]: imports

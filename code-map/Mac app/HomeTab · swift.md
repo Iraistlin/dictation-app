@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: called by ×9, imports ×2
+- [[ToolsTab · swift]]: called by ×9
 - [[NowPlaying · swift]]: calls ×3, uses ×4
 - [[NotchSettings · swift]]: uses ×3
 - [[TrayTab · swift]]: called by ×3
@@ -16,3 +16,5 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by, calls
 - [[Battery · swift]]: uses
 - [[NotchModel · swift]]: uses
+- [[NotchPanel · swift]]: imports
+- [[NookDriver · swift]]: imports

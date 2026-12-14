@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchPanel · swift]]: called by ×4
+- [[NotchPanel · swift]]: called by ×4, imports
 - [[NotchModel · swift]]: used by ×2
-- [[ToolsTab · swift]]: imports ×2
 - [[NotchTabs · swift]]: called by
 - [[NotchView · swift]]: called by
 - [[Screens · swift]]: called by
+- [[NookDriver · swift]]: imports

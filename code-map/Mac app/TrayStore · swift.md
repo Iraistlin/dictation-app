@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by ×2
 - [[ToolsStore · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
-- [[NextMeeting · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[ToolsTab · swift]]: imports
+- [[NookDriver · swift]]: imports
