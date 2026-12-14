@@ -63,7 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func setIcon(recording: Bool) {
         let name = recording ? "mic.fill" : "mic"
-        let img = NSImage(systemSymbolName: name, accessibilityDescription: "Dictation")
+        let img = NSImage(systemSymbolName: name, accessibilityDescription: "Nook")
         img?.isTemplate = true
         statusItem?.button?.image = img
         statusItem?.button?.contentTintColor = recording ? .systemRed : nil
@@ -110,9 +110,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Open Dictation…", action: #selector(openWindow), keyEquivalent: ",").target = self
-        menu.addItem(withTitle: "Find Old Dictation Files…", action: #selector(findOldFiles), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Quit Dictation", action: #selector(quit), keyEquivalent: "q").target = self
+        menu.addItem(withTitle: "Open Nook…", action: #selector(openWindow), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "Find Old Nook Files…", action: #selector(findOldFiles), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Quit Nook", action: #selector(quit), keyEquivalent: "q").target = self
     }
 
     private func makeMicItem(_ title: String, uid: String) -> NSMenuItem {
@@ -146,7 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
-            w.title = "Dictation"
+            w.title = "Nook"
             w.titleVisibility = .hidden
             w.titlebarSeparatorStyle = .none
             w.isReleasedWhenClosed = false

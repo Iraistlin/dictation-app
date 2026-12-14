@@ -8,11 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[SetupCard · swift]]: called by ×3, imports ×2
 - [[Dictator · swift]]: calls ×3, uses
 - [[NotchPanel · swift]]: calls, imported by, uses ×2
 - [[Audio · swift]]: calls ×3
-- [[SetupCard · swift]]: called by ×3
-- [[DictateTab · swift]]: imports ×2
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
 - [[NotchModel · swift]]: calls, imported by

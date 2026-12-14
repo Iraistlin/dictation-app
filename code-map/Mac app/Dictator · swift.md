@@ -13,9 +13,9 @@ Part of [[Mac app]].
 - [[Engine · swift]]: calls ×4, uses ×2
 - [[AppDelegate · swift]]: called by ×3, used by
 - [[LLM · swift]]: calls ×4
-- [[DictateTab · swift]]: called by, imports, used by
 - [[Hotkey · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×3
+- [[DictateTab · swift]]: called by, used by
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
 - [[Screens · swift]]: used by ×2
@@ -27,3 +27,4 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: used by
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls
+- [[StrayFilesTests · swift]]: imports

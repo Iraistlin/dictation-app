@@ -49,7 +49,7 @@ struct SetupCard: View {
                     }
                     Divider()
                     StepRow(done: trusted,
-                            title: "Turn on Accessibility for Dictation",
+                            title: "Turn on Accessibility for Nook",
                             detail: "So it can see the \(settings.hotkey.shortLabel) key and paste into other apps.") {
                         if !trusted { Button("Open Settings") { Permissions.openAccessibilitySettings() } }
                     }

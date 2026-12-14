@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts Dictation.app together and signs it.
+# Puts Nook.app together and signs it.
 # Usage: bundle.sh <swift binary> <engine dir> <build number> <out dir> [text model engine dir]
 # Signing uses the self-signed certificate in mac/signing so that every build
 # has the same identity, and macOS keeps the Microphone and Accessibility
@@ -11,7 +11,7 @@ BUILD_NO=$3
 OUT=$4
 LLM=${5:-}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-APP="$OUT/Dictation.app"
+APP="$OUT/Nook.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
@@ -56,5 +56,5 @@ codesign -d -r- "$APP"
 
 security delete-keychain "$KC" || true
 
-(cd "$OUT" && ditto -c -k --sequesterRsrc --keepParent Dictation.app "Dictation-mac-$BUILD_NO.zip")
+(cd "$OUT" && ditto -c -k --sequesterRsrc --keepParent Nook.app "Nook-mac-$BUILD_NO.zip")
 ls -la "$OUT"

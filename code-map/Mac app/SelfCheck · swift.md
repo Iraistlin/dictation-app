@@ -10,6 +10,7 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5, imports
 - [[Engine · swift]]: calls ×3, uses
-- [[DictateTab · swift]]: imports ×2
 - [[LLM · swift]]: calls
 - [[ModelStore · swift]]: imports
+- [[SetupCard · swift]]: imports
+- [[StrayFilesTests · swift]]: imports

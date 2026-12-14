@@ -66,7 +66,7 @@ enum Screens {
         let w = ActiveWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
-        w.title = "Dictation"
+        w.title = "Nook"
         w.titleVisibility = .hidden
         w.titlebarSeparatorStyle = .none
         w.isReleasedWhenClosed = false

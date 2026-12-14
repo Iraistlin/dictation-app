@@ -13,7 +13,7 @@ struct MenusTab: View {
             header
             switch menus.status {
             case .noAccess:
-                notice("Turn on Accessibility for Dictation to see each app's menus here.",
+                notice("Turn on Accessibility for Nook to see each app's menus here.",
                        button: "Open Accessibility Settings") { Permissions.openAccessibilitySettings() }
             case .noMenus:
                 notice(menus.appName.isEmpty ? "No app is in front." : "\(menus.appName) doesn't share its menus.")

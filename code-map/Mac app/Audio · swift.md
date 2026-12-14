@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×5, imported by
 - [[SettingsTab · swift]]: called by ×6
 - [[AppDelegate · swift]]: called by ×3
-- [[DictateTab · swift]]: imports
 - [[ModelStore · swift]]: imports
+- [[SetupCard · swift]]: imports

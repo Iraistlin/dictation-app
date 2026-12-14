@@ -215,15 +215,15 @@ jobs:
         run: |
           set -euxo pipefail
           DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
-            /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt | tee check.txt
+            /usr/bin/time -l out/Nook.app/Contents/MacOS/Dictation --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" 2> time.txt | tee check.txt
           cat time.txt
           DICTATION_LLM_CPU=1 DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
-            /usr/bin/time -l out/Dictation.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
+            /usr/bin/time -l out/Nook.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
           PEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' time.txt)
           LLMPEAK=$(awk '/maximum resident set size/ {printf "%d MB", $1/1048576}' llm-time.txt)
-          LLMLIB=$(du -sk out/Dictation.app/Contents/Frameworks/llm | awk '{printf "%.1f MB", $1/1024}')
-          APP=$(du -sk out/Dictation.app | awk '{printf "%.1f MB", $1/1024}')
-          ZIP=$(ls -l out/Dictation-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
+          LLMLIB=$(du -sk out/Nook.app/Contents/Frameworks/llm | awk '{printf "%.1f MB", $1/1024}')
+          APP=$(du -sk out/Nook.app | awk '{printf "%.1f MB", $1/1024}')
+          ZIP=$(ls -l out/Nook-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
           printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
           grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
           grep -E '^(peak memory|smart cleanup)' whole-dictation.txt | sed 's/^/Whole dictation, text model on the CPU: /' | tee -a out/stats.txt || true
@@ -233,7 +233,7 @@ jobs:
         with:
           name: dictation-mac-${{ github.run_number }}
           path: |
-            out/Dictation-mac-*.zip
+            out/Nook-mac-*.zip
             out/screens-mac-*.zip
             out/stats.txt
 
@@ -256,11 +256,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cat > notes.md <<EOF
-          Dictation for Mac (Apple silicon, macOS 13 or later). Built from ${GITHUB_SHA::7}.
+          Nook for Mac (Apple silicon, macOS 13 or later). Built from ${GITHUB_SHA::7}.
 
-          1. Download Dictation-mac-${GITHUB_RUN_NUMBER}.zip and open it. Dictation offers to move itself into Applications, replacing the older copy.
+          1. Download Nook-mac-${GITHUB_RUN_NUMBER}.zip and open it. Nook offers to move itself into Applications, replacing the older copy (including one still called Dictation).
           2. Open it. The first time, macOS blocks it because it isn't from the App Store. Go to System Settings > Privacy & Security, scroll down, and click Open Anyway.
-          3. In the Dictation window: download the speech model, allow the microphone, and turn on Accessibility.
+          3. Open the notch's Dictation tab: download the speech model, allow the microphone, and turn on Accessibility (listed as Nook).
           4. Hold Right Option and talk.
 
           $(cat out/stats.txt 2>/dev/null)

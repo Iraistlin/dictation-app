@@ -10,6 +10,5 @@ Part of [[Shared rules]].
 
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
-- [[DictateTab · swift]]: imports
+- [[StrayFilesTests · swift]]: imports ×2
 - [[ModelHost · swift]]: called by
-- [[ModelHostTests · swift]]: imports

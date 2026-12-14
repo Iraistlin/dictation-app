@@ -1,4 +1,4 @@
-# Dictation for Mac
+# Nook for Mac
 
 The Mac version of the phone app: hold a key, talk, and the text appears in
 whatever app you're typing in. Offline, on Apple silicon.
@@ -20,7 +20,7 @@ whatever app you're typing in. Offline, on Apple silicon.
 
 `.github/workflows/mac.yml` builds on GitHub's macOS runners: it runs the cleanup tests, builds the engine,
 builds the app, transcribes a sample through the real engine and model, then signs and zips
-`Dictation.app` into the repo's Releases.
+`Nook.app` into the repo's Releases.
 
 Signing uses the self-signed certificate in `signing/` (password `dictation`, like the phone's keystore).
 It isn't trusted by Apple, so macOS asks once to allow the app, but every build has the same identity, so

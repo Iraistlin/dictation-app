@@ -51,9 +51,9 @@ enum Leftovers {
                     askForDownloadsAccess()
                 } else {
                     let alert = NSAlert()
-                    alert.messageText = "No old Dictation files found"
-                    alert.informativeText = "Dictation looked in Downloads (and folders there named Dictation or "
-                        + "dictation-mac) for older copies of the app, download zips and model files, and in its "
+                    alert.messageText = "No old Nook files found"
+                    alert.informativeText = "Nook looked in Downloads (and folders there named Nook, Dictation or "
+                        + "nook-mac) for older copies of the app, download zips and model files, and in its "
                         + "temporary folder for unfinished downloads. Files already in the Trash don't count; "
                         + "empty the Trash to free that space."
                     NSApp.activate(ignoringOtherApps: true)
@@ -72,7 +72,7 @@ enum Leftovers {
             for name in try fm.contentsOfDirectory(atPath: folder.path) {
                 let url = folder.appendingPathComponent(name)
                 if url.pathExtension == "app" {
-                    if name.lowercased().hasPrefix("dictation"),
+                    if isOurName(name),
                        url.resolvingSymlinksInPath().path != me,
                        Bundle(url: url)?.bundleIdentifier == Bundle.main.bundleIdentifier {
                         urls.append(url)
@@ -80,7 +80,7 @@ enum Leftovers {
                 } else if StrayFiles.kind(of: name) != nil {
                     urls.append(url)
                 } else if depth == 0, isFolder(url),
-                          name.lowercased().hasPrefix("dictation") {
+                          isOurName(name) {
                     // An unzipped release can land in its own folder (dictation-mac-31, say).
                     try? look(in: url, depth: 1)
                 }
@@ -109,12 +109,18 @@ enum Leftovers {
         return FileManager.default.fileExists(atPath: url.path, isDirectory: &dir) && dir.boolValue
     }
 
+    /// Builds before the rename were called Dictation.
+    private static func isOurName(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        return lower.hasPrefix("nook") || lower.hasPrefix("dictation")
+    }
+
     private static func askForDownloadsAccess() {
         let alert = NSAlert()
-        alert.messageText = "Dictation can't see your Downloads folder"
-        alert.informativeText = "macOS is keeping it private. To let Dictation look for old copies there, open "
-            + "Privacy & Security > Files and Folders, turn on Downloads Folder under Dictation, "
-            + "then choose Find Old Dictation Files again."
+        alert.messageText = "Nook can't see your Downloads folder"
+        alert.informativeText = "macOS is keeping it private. To let Nook look for old copies there, open "
+            + "Privacy & Security > Files and Folders, turn on Downloads Folder under Nook, "
+            + "then choose Find Old Nook Files again."
         alert.addButton(withTitle: "Open Settings")
         alert.addButton(withTitle: "Not Now")
         NSApp.activate(ignoringOtherApps: true)
@@ -130,8 +136,8 @@ enum Leftovers {
         if items.count > 8 { lines.append("and \(items.count - 8) more") }
 
         let alert = NSAlert()
-        alert.messageText = "Put \(format(total)) of old Dictation files in the Trash?"
-        alert.informativeText = "Older copies of the app, download zips and spare model copies that Dictation "
+        alert.messageText = "Put \(format(total)) of old Nook files in the Trash?"
+        alert.informativeText = "Older copies of the app, download zips and spare model copies that Nook "
             + "doesn't use:\n\n" + lines.joined(separator: "\n")
             + "\n\nThe app keeps its own models in Application Support, so these aren't needed. "
             + "You can get them back from the Trash until you empty it."

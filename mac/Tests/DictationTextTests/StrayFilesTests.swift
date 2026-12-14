@@ -4,6 +4,8 @@ import XCTest
 final class StrayFilesTests: XCTestCase {
     func testReleaseZips() {
         XCTAssertEqual(StrayFiles.kind(of: "Dictation-mac-31.zip"), .releaseZip)
+        XCTAssertEqual(StrayFiles.kind(of: "Nook-mac-51.zip"), .releaseZip)
+        XCTAssertEqual(StrayFiles.kind(of: "Nook-mac-51 (1).zip"), .releaseZip)
         XCTAssertEqual(StrayFiles.kind(of: "Dictation-mac-31 (2).zip"), .releaseZip)
         XCTAssertEqual(StrayFiles.kind(of: "screens-mac-29.zip"), .releaseZip)
         XCTAssertNil(StrayFiles.kind(of: "Dictation-mac-.zip"))

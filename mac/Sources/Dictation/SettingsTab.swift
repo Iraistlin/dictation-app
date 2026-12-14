@@ -90,12 +90,12 @@ struct SettingsTab: View {
                 }
 
                 Section("General") {
-                    Toggle("Open Dictation when you log in", isOn: Binding(get: { loginOn }, set: { on in
+                    Toggle("Open Nook when you log in", isOn: Binding(get: { loginOn }, set: { on in
                         do {
                             try LoginItem.set(on)
                             loginError = ""
                         } catch {
-                            loginError = "Couldn't change that: \(error.localizedDescription). Moving Dictation to Applications can help."
+                            loginError = "Couldn't change that: \(error.localizedDescription). Moving Nook to Applications can help."
                         }
                         loginOn = LoginItem.isOn
                     }))

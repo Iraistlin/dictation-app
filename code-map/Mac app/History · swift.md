@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×2
 - [[ModelStore · swift]]: imports, uses
 - [[Screens · swift]]: called by ×2
-- [[DictateTab · swift]]: imports
 - [[MenuReader · swift]]: called by
+- [[StrayFilesTests · swift]]: imports

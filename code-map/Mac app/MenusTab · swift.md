@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[Design · swift]]: implements ×2, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[DictateTab · swift]]: imports
+- [[SetupCard · swift]]: imports

@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DictateTab · swift]]: called by ×2, imports, used by
+- [[DictateTab · swift]]: called by ×2, used by
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
@@ -19,3 +19,4 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
 - [[WordsTab · swift]]: used by
+- [[StrayFilesTests · swift]]: imports

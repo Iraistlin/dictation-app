@@ -319,7 +319,7 @@ final class Dictator: ObservableObject {
             }
             lastText = text
             History.shared.add(HistoryEntry(date: Date(), text: text, raw: r.text,
-                                            appName: window == nil ? targetApp?.localizedName : "Dictation",
+                                            appName: window == nil ? targetApp?.localizedName : "Nook",
                                             audioSeconds: r.audioSeconds, elapsedMs: r.elapsedMs))
             if let window = window {
                 window(text)
@@ -350,7 +350,7 @@ final class Dictator: ObservableObject {
         case .pastedAndCopied:
             pill.show(.message("Pasted, and it's on your clipboard too", isError: false), autoHideAfter: 2)
         case .copied:
-            pill.show(.message("Copied. Turn on Accessibility for Dictation to paste it for you.", isError: true), autoHideAfter: 4)
+            pill.show(.message("Copied. Turn on Accessibility for Nook to paste it for you.", isError: true), autoHideAfter: 4)
         }
     }
 }

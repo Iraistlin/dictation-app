@@ -29,7 +29,7 @@ enum Mover {
               !UserDefaults.standard.bool(forKey: dontAskKey) else { return false }
 
         let alert = NSAlert()
-        alert.messageText = "Move Dictation to your Applications folder?"
+        alert.messageText = "Move Nook to your Applications folder?"
         alert.informativeText = "It's running from \(folderName(here)). In Applications it stays in one place, "
             + "replaces any older copy there, and keeps your microphone and Accessibility settings between updates."
         alert.addButton(withTitle: "Move to Applications")
@@ -46,8 +46,8 @@ enum Mover {
             return true
         } catch {
             let failed = NSAlert()
-            failed.messageText = "Couldn't move Dictation"
-            failed.informativeText = "\(error.localizedDescription)\n\nYou can drag Dictation into Applications in Finder instead."
+            failed.messageText = "Couldn't move Nook"
+            failed.informativeText = "\(error.localizedDescription)\n\nYou can drag Nook into Applications in Finder instead."
             failed.runModal()
             return false
         }
@@ -67,9 +67,10 @@ enum Mover {
 
     private static func move(from here: URL) throws {
         let fm = FileManager.default
-        // Always Dictation.app, even when the download was unzipped as "Dictation 2.app".
-        let target = URL(fileURLWithPath: "/Applications").appendingPathComponent("Dictation.app")
-        let staging = URL(fileURLWithPath: "/Applications").appendingPathComponent(".Dictation.app.moving")
+        // Always Nook.app, even when the download was unzipped as "Nook 2.app".
+        // Builds before the rename were Dictation.app; that copy goes to the Trash below.
+        let target = URL(fileURLWithPath: "/Applications").appendingPathComponent("Nook.app")
+        let staging = URL(fileURLWithPath: "/Applications").appendingPathComponent(".Nook.app.moving")
         try? fm.removeItem(at: staging)
         try fm.copyItem(at: here, to: staging)
         if fm.fileExists(atPath: target.path) {

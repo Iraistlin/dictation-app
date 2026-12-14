@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[NotchPanel · swift]]: called by ×4
 - [[NotchModel · swift]]: used by ×2
-- [[DictateTab · swift]]: imports
 - [[MenuReader · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[Screens · swift]]: called by
+- [[SetupCard · swift]]: imports

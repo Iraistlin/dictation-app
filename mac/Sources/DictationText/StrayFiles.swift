@@ -22,11 +22,11 @@ public enum StrayFiles {
         return nil
     }
 
-    /// Dictation-mac-31.zip, screens-mac-31.zip, and the browser's
+    /// Nook-mac-31.zip (Dictation-mac-31.zip before the rename), screens-mac-31.zip, and the browser's
     /// "Dictation-mac-31 (1).zip" for a second download.
     private static func isReleaseZip(_ lower: String) -> Bool {
         guard lower.hasSuffix(".zip") else { return false }
-        for prefix in ["dictation-mac-", "screens-mac-"] where lower.hasPrefix(prefix) {
+        for prefix in ["nook-mac-", "dictation-mac-", "screens-mac-"] where lower.hasPrefix(prefix) {
             var rest = lower.dropFirst(prefix.count).dropLast(4)
             let digits = rest.prefix { $0.isNumber }
             guard !digits.isEmpty else { return false }

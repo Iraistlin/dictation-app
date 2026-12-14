@@ -1,6 +1,6 @@
 import AppKit
 
-/// Two copies of Dictation running at once (an older build left open, or one
+/// Two copies of Nook running at once (an older build left open, or one
 /// that macOS opened at login from Downloads) means two hotkeys and two menu
 /// bar icons, and Finder won't trash the old one while it runs. On launch this
 /// offers to quit the others, then carries on.
@@ -21,7 +21,7 @@ enum OtherCopies {
             let places = Set(others.compactMap { $0.bundleURL.map(placeName) }).sorted()
             let alert = NSAlert()
             alert.messageText = others.count == 1
-                ? "Another copy of Dictation is open" : "\(others.count) other copies of Dictation are open"
+                ? "Another copy of Nook is open" : "\(others.count) other copies of Nook are open"
             alert.informativeText = "Running from " + places.joined(separator: " and ") + ". "
                 + "With more than one open, the hotkey and menu bar icon get doubled up, "
                 + "and the old copy can't go in the Trash."

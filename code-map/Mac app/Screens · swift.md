@@ -11,10 +11,10 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
 - [[Design · swift]]: calls
-- [[DictateTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[MenuReader · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[NotchView · swift]]: calls
 - [[Pill · swift]]: calls
+- [[SetupCard · swift]]: imports
 - [[StrayFiles · swift]]: calls

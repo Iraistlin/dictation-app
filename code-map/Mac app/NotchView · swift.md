@@ -13,10 +13,10 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×2, uses ×4
 - [[NotchTabs · swift]]: called by ×2, calls ×2
 - [[MenusTab · swift]]: called by, calls
-- [[DictateTab · swift]]: imports
 - [[Battery · swift]]: calls
 - [[MenuReader · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: uses
 - [[Screens · swift]]: called by
+- [[SetupCard · swift]]: imports

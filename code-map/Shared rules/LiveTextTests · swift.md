@@ -8,6 +8,5 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[DictateTab · swift]]: imports
+- [[StrayFilesTests · swift]]: imports ×2
 - [[LiveText · swift]]: calls
-- [[ModelHostTests · swift]]: imports
