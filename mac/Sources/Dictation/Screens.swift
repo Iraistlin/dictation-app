@@ -178,6 +178,8 @@ enum Screens {
             ("notch-19-settings-closed", make { m, _ in m.settingsPage = .closed; m.previewOpen(.settings) }, open),
             ("notch-20-controls", make { m, _ in m.previewControls() }, open),
             ("notch-21-music-shared", make { _, _ in }, closed),
+            ("notch-22-home-menu-bar-hidden", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-23-closed-charging", make { _, _ in }, closed),
         ]
         var ok = true
         SetupCard.hideForPreview = true
@@ -188,7 +190,16 @@ enum Screens {
             "notch-19-settings-closed": { NookTimer.shared.stop() },
             "notch-20-controls": { SystemControls.shared.preview() },
             "notch-21-music-shared": { NotchSettings.shared.musicSides = .share },
+            "notch-22-home-menu-bar-hidden": {
+                NotchSettings.shared.musicSides = .takeOver
+                NotchSettings.shared.previewMenuBarHidden(true)
+            },
+            "notch-23-closed-charging": {
+                NowPlaying.shared.previewStop()
+                BatteryMonitor.shared.preview(BatteryState(percent: 100, charging: true, onPower: true, minutesLeft: nil))
+            },
         ]
+        defer { notch.previewMenuBarHidden(MenuBarHider.isHidden) }
         let musicWas = notch.musicSides
         defer { notch.musicSides = musicWas }
         for (name, model, size) in shots {

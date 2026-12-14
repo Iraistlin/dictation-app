@@ -82,14 +82,15 @@ private struct ClosedNotch: View {
             if model.showsEars {
                 HStack(spacing: 0) {
                     // Both ears hold their content against the outer edge, so every state starts in the same place.
-                    leftEar.padding(.leading, 12).frame(width: model.earWidth, alignment: .leading)
+                    leftEar.fixedSize().measuredWidth().padding(.leading, 12).frame(width: model.earWidth, alignment: .leading)
                     Color.clear.frame(width: n.width)
-                    rightEar.padding(.trailing, 12).frame(width: model.earWidth, alignment: .trailing)
+                    rightEar.fixedSize().measuredWidth().padding(.trailing, 12).frame(width: model.earWidth, alignment: .trailing)
                 }
                 // Music beside the notch is a widget: a click opens Home, where its controls are.
                 .contentShape(Rectangle())
                 .highPriorityGesture(TapGesture().onEnded { model.open(tapTarget) })
                 .frame(height: n.height)
+                .onPreferenceChange(EarWidthKey.self) { model.setEarContent($0) }
                 .transition(.opacity)
             }
             if model.showsPeek {
@@ -312,6 +313,19 @@ struct EarView: View {
         let mins = Int(m.start.timeIntervalSince(now) / 60) + 1
         if mins < 60 { return "\(mins)m" }
         return ClockText.format(m.start, h24: NotchSettings.shared.clock24, weekday: false)
+    }
+}
+
+/// The widest side of the closed notch, as drawn.
+struct EarWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+extension View {
+    /// Reports this view's width to the closed notch, which sizes its sides to fit.
+    func measuredWidth() -> some View {
+        background(GeometryReader { g in Color.clear.preference(key: EarWidthKey.self, value: g.size.width) })
     }
 }
 
@@ -567,13 +581,19 @@ private struct OpenNotch: View {
             HStack(spacing: 0) {
                 tabBar(fit: tabFit(in: side))
                     .frame(width: side, alignment: .leading)
+                    .clipped()
                 Spacer(minLength: 0)
                 Group {
                     if notchSettings.menuBarHidden {
-                        StatusStrip { model.showControls() }
+                        // The full strip when it fits beside the camera, then a shorter one.
+                        ViewThatFits(in: .horizontal) {
+                            StatusStrip { model.showControls() }
+                            StatusStrip(compact: true) { model.showControls() }
+                        }
                     }
                 }
                 .frame(width: side, alignment: .trailing)
+                .clipped()
             }
             .padding(.horizontal, 20)
             .frame(height: max(n.height, 32))

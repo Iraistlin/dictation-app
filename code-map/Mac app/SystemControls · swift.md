@@ -9,8 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ControlsPanel · swift]]: called by ×11, used by ×2
-- [[StatusItems · swift]]: calls ×2, imported by ×2
-- [[Audio · swift]]: imported by
+- [[StatusItems · swift]]: calls ×2, imported by ×3
+- [[Audio · swift]]: imported by ×2
 - [[NotchModel · swift]]: called by
 - [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by

@@ -8,7 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Design · swift]]: implements ×8, uses ×4
 - [[ToolsTab · swift]]: called by ×9, imports ×2
 - [[NowPlaying · swift]]: calls ×3, uses ×4
 - [[NotchSettings · swift]]: uses ×3

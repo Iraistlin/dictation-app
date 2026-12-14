@@ -194,6 +194,11 @@ final class NowPlaying: ObservableObject {
             return true
         }
     }
+
+    /// For pictures of the app: the sample song, paused.
+    func previewStop() {
+        track?.playing = false
+    }
 }
 
 /// "3:07" for a number of seconds.

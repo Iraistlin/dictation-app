@@ -12,7 +12,6 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: called by ×6
 - [[SelfCheck · swift]]: called by ×5
 - [[AppDelegate · swift]]: called by ×3
-- [[StatusItems · swift]]: imports
-- [[SystemControls · swift]]: imports
+- [[SystemControls · swift]]: imports ×2
 - [[ToolsStore · swift]]: imports
 - [[ToolsTab · swift]]: imports

@@ -13,12 +13,13 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
 - [[Battery · swift]]: calls ×2
+- [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
+- [[NotchSettings · swift]]: calls
 - [[NotchView · swift]]: calls
-- [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[Pill · swift]]: calls

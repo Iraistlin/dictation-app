@@ -318,6 +318,9 @@ final class NotchSettings: ObservableObject {
         order.swapAt(i, j)
     }
 
+    /// For pictures of the app: draw it as if the menu bar were hidden, without touching the real setting.
+    func previewMenuBarHidden(_ on: Bool) { menuBarHidden = on }
+
     /// Turns macOS's menu bar auto-hide on or off. Only ever called from the switch in Settings.
     func setMenuBarHidden(_ on: Bool) {
         MenuBarHider.set(on)

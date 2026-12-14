@@ -132,6 +132,7 @@ final class NotchModel: ObservableObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: w)
             }
             .store(in: &bag)
+        $earContent.removeDuplicates().sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }.store(in: &bag)
         Publishers.CombineLatest(settings.$musicSides, $musicBurst)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
             .store(in: &bag)
@@ -286,7 +287,17 @@ final class NotchModel: ObservableObject {
     var sharesMusic: Bool { settings.liveActivities && music.isPlaying && settings.musicSides == .share }
 
     /// How wide each side is: a little wider while music shares it.
-    var earWidth: CGFloat { sharesMusic && !showsTimer && activity == .hidden && flash == nil ? Self.ear + 24 : Self.ear }
+    var earWidth: CGFloat { max(Self.ear, earContent + 12 + 8) }
+
+    /// The widest thing either side holds right now, measured as drawn, so a side
+    /// grows outward to fit and nothing ever spills under the camera.
+    @Published private(set) var earContent: CGFloat = 0
+
+    func setEarContent(_ w: CGFloat) {
+        // In steps of 4, so a ticking clock doesn't nudge the notch every minute.
+        let stepped = (w / 4).rounded(.up) * 4
+        if stepped != earContent { earContent = stepped }
+    }
 
     /// A timer is running and set to take over the sides.
     var showsTimer: Bool { settings.timerLive && timer.isActive }

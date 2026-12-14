@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[NotchSettings · swift]]: calls ×2, used by ×9, uses ×3
 - [[NotchPanel · swift]]: called by ×9, used by ×2
-- [[NotchView · swift]]: called by ×5, used by ×4
+- [[NotchView · swift]]: called by ×6, used by ×4
 - [[MenuReader · swift]]: calls ×4, uses ×3
 - [[MenusTab · swift]]: called by ×3, used by
 - [[TrayStore · swift]]: calls ×4

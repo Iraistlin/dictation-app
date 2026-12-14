@@ -8,11 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Design · swift]]: implements ×5, uses
+- [[SystemControls · swift]]: called by ×2, imports ×3
 - [[NotchView · swift]]: called by ×4
-- [[SystemControls · swift]]: called by ×2, imports ×2
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[ToolsTab · swift]]: imports ×2
-- [[Audio · swift]]: imported by
 - [[Battery · swift]]: uses

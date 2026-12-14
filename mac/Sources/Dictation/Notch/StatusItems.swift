@@ -61,6 +61,8 @@ enum SystemStatus {
 struct StatusStrip: View {
     @EnvironmentObject var notch: NotchSettings
     @ObservedObject var battery = BatteryMonitor.shared
+    /// Only Wi-Fi and battery, for when room runs short.
+    var compact = false
     /// Opens the controls.
     var open: () -> Void = {}
 
@@ -72,7 +74,7 @@ struct StatusStrip: View {
                     if notch.showWiFi || notch.showVolume {
                         TimelineView(.periodic(from: .now, by: 5)) { _ in
                             HStack(spacing: 12) {
-                                if notch.showVolume, let v = SystemStatus.volume() {
+                                if notch.showVolume && !compact, let v = SystemStatus.volume() {
                                     Image(systemName: SystemStatus.volumeSymbol(v)).font(.system(size: 12, weight: .medium))
                                 }
                                 if notch.showWiFi {
@@ -81,7 +83,7 @@ struct StatusStrip: View {
                             }
                         }
                     }
-                    if notch.showBluetooth { BluetoothGlyph().frame(width: 7, height: 12) }
+                    if notch.showBluetooth && !compact { BluetoothGlyph().frame(width: 7, height: 12) }
                     if let b = battery.state { BatteryBadge(state: b, percent: notch.showBatteryPercent) }
                 }
                 .padding(.horizontal, 8)
@@ -160,7 +162,10 @@ struct BatteryBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             if percent {
-                Text("\(state.percent)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                Text("\(state.percent)%")
+                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .lineLimit(1)
+                    .fixedSize()
             }
             Image(systemName: state.symbol)
                 .font(.system(size: 13))
