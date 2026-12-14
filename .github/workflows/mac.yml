@@ -427,3 +427,25 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "$TITLE" \
             --notes-file notes.md "${EXTRA[@]}"
+
+  publish-look:
+    # Puts the look job's recordings and click-through on the build's release.
+    # The updater only takes Nook-mac-*.zip, so this zip is never offered as an update.
+    if: github.event_name != 'pull_request'
+    needs: [look, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nook-look-${{ github.run_number }}
+          path: look
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd look && zip -qr "../look-mac-${GITHUB_RUN_NUMBER}.zip" . && cd ..
+          ls -la "look-mac-${GITHUB_RUN_NUMBER}.zip"
+          gh release upload "mac-build-${GITHUB_RUN_NUMBER}" "look-mac-${GITHUB_RUN_NUMBER}.zip" --clobber
