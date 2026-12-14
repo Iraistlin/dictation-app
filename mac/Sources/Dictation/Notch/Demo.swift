@@ -20,5 +20,8 @@ enum Demo {
         ClipboardHistory.shared.preview()
         NookNotes.shared.preview()
         SystemControls.shared.preview()
+        // The status icons show in the open notch only with the menu bar hidden; draw them that way
+        // without touching the build machine's real setting.
+        if env["NOOK_DEMO_STATUS"] == "1" { NotchSettings.shared.previewMenuBarHidden(true) }
     }
 }

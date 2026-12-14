@@ -16,6 +16,6 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[NotchGlass · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[Screens · swift]]: called by
+- [[SetupCard · swift]]: imports
 - [[NookDriver · swift]]: imports

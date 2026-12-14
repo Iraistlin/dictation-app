@@ -14,6 +14,9 @@ struct SetupCard: View {
     /// For pictures of the app: leaves the card out.
     static var hideForPreview = false
 
+    /// In the notch, where room is short: only the steps still to do, closer together.
+    var compact = false
+
     var allSet: Bool { Self.hideForPreview || (model.state == .ready && mic == .authorized && trusted) }
 
     private var doneCount: Int { [model.state == .ready, mic == .authorized, trusted].filter { $0 }.count }
@@ -21,12 +24,13 @@ struct SetupCard: View {
     var body: some View {
         Group {
             if !allSet {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: compact ? 8 : 12) {
                     HStack {
                         Text("Finish setting up").font(.headline)
                         Spacer()
                         Text("\(doneCount) of 3 done").font(.caption).foregroundColor(.secondary)
                     }
+                    if !(compact && model.state == .ready) {
                     StepRow(done: model.state == .ready,
                             title: "Download the speech model",
                             detail: modelDetail,
@@ -37,6 +41,8 @@ struct SetupCard: View {
                         default: Button("Download") { model.download() }.keyboardShortcut(.defaultAction)
                         }
                     }
+                    }
+                    if !(compact && mic == .authorized) {
                     Divider()
                     StepRow(done: mic == .authorized,
                             title: "Allow the microphone",
@@ -47,14 +53,17 @@ struct SetupCard: View {
                             Button("Open Settings") { Permissions.openMicSettings() }
                         }
                     }
+                    }
+                    if !(compact && trusted) {
                     Divider()
                     StepRow(done: trusted,
                             title: "Turn on Accessibility for Nook",
                             detail: "So it can see the \(settings.hotkey.shortLabel) key and paste into other apps.") {
                         if !trusted { Button("Open Settings") { Permissions.openAccessibilitySettings() } }
                     }
+                    }
                 }
-                .padding(16)
+                .padding(compact ? 12 : 16)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.accentColor.opacity(0.08))
                 )
@@ -62,7 +71,7 @@ struct SetupCard: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.accentColor.opacity(0.25), lineWidth: 0.5)
                 )
                 .padding(.horizontal, DS.page)
-                .padding(.top, 20)
+                .padding(.top, compact ? 8 : 20)
             }
         }
         .onReceive(timer) { _ in

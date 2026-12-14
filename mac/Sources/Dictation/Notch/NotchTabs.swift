@@ -18,7 +18,7 @@ struct NotchDictationTab: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 4)
                 .padding(.bottom, 4)
-            SetupCard()
+            SetupCard(compact: true)
             Group {
                 switch page {
                 case .dictate: DictateTab()
@@ -32,6 +32,9 @@ struct NotchDictationTab: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .animation(.easeOut(duration: 0.18), value: page)
+        // Never taller than the notch: anything extra is cut at the bottom, so the tabs stay put.
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .clipped()
     }
 }
 

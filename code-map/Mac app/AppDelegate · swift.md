@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[NotchPanel · swift]]: calls, imports ×2, uses ×2
+- [[SetupCard · swift]]: called by ×3, imports ×2
+- [[NotchPanel · swift]]: calls, imports, uses ×2
 - [[Audio · swift]]: calls ×3
-- [[SetupCard · swift]]: called by ×3
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
 - [[MainView · swift]]: calls
@@ -20,7 +20,6 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: called by
 - [[NotchModel · swift]]: calls
 - [[NotchTabs · swift]]: called by
-- [[ToolsTab · swift]]: imports
 - [[OtherCopies · swift]]: calls
 - [[SettingsTab · swift]]: called by
 - [[Updater · swift]]: calls

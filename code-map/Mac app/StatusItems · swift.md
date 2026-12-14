@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[NotchPanel · swift]]: imports
+- [[SetupCard · swift]]: imports
 - [[NookDriver · swift]]: imports

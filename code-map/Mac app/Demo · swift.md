@@ -19,6 +19,7 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: imported by
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
+- [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[SelfCheck · swift]]: imported by

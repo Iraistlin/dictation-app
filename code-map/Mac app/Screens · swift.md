@@ -19,9 +19,9 @@ Part of [[Mac app]].
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
+- [[SetupCard · swift]]: imports
 - [[NookDriver · swift]]: imports

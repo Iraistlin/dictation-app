@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by ×3
 - [[SystemControls · swift]]: imports ×2
 - [[Demo · swift]]: imports
-- [[ToolsTab · swift]]: imports
+- [[SetupCard · swift]]: imports

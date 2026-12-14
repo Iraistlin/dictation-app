@@ -128,13 +128,26 @@ func all(panelOnly: Bool = true) -> [Item] {
         for c in (attr(e, kAXChildrenAttribute) as? [AXUIElement]) ?? [] { walk(c, depth: depth + 1) }
     }
     for w in windows() where !panelOnly || isPanel(w) { walk(w, depth: 0) }
+    // A switch or picker in a settings row has no name of its own; use the row's text on its left.
+    let texts = out.filter { $0.role == "AXStaticText" && !$0.value.isEmpty }
+    out = out.map { i in
+        guard i.label.isEmpty, interactive.contains(i.role) else { return i }
+        let row = texts.filter { abs($0.frame.minY - i.frame.minY) < 14 && $0.frame.maxX <= i.frame.minX + 2 }
+            .min { abs($0.frame.minY - i.frame.minY) < abs($1.frame.minY - i.frame.minY) }
+        guard let r = row else { return i }
+        return Item(el: i.el, role: i.role, subrole: i.subrole, label: r.value, value: i.value, frame: i.frame, enabled: i.enabled)
+    }
     return out.sorted { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
 }
 
 func controls() -> [Item] { all().filter { interactive.contains($0.role) && $0.enabled } }
 func isOpen() -> Bool { controls().contains { $0.frame.maxY > 110 } }
 /// The tab buttons: the header row, left of the camera.
-func tabs() -> [Item] { controls().filter { $0.frame.midY < 60 && $0.frame.midX < screen.width / 2 - 92 && $0.role == "AXButton" } }
+func tabs() -> [Item] { controls().filter { $0.frame.midY < 30 && $0.frame.midX < screen.width / 2 - 92 && $0.role == "AXButton" } }
+/// A page's own row of chips under the tabs (Settings: General, Notch, Closed notch...; Dictation: History...).
+func chips() -> [Item] { controls().filter { $0.frame.midY >= 30 && $0.frame.midY < 62 && $0.role == "AXButton" } }
+/// The part of the notch that shows the page, below the tabs and chips.
+let visibleBottom: CGFloat = 540
 func signature() -> String { all().map { "\($0.role)|\($0.label)|\($0.value)" }.joined(separator: "\n") }
 func alive() -> Bool { kill(pid, 0) == 0 }
 
@@ -241,15 +254,29 @@ func go(_ path: [String]) -> Bool {
     guard let t = tabs().first(where: { $0.label == first }) else { return false }
     click(t.center)
     pause(0.8)
-    for step in path.dropFirst() {
-        guard let b = controls().first(where: { $0.key == step }) else { return false }
+    for (n, step) in path.dropFirst().enumerated() {
+        // The first step can be a chip, whose name may match a tab's (Settings has a Home chip).
+        let pool = n == 0 ? chips() + controls() : controls()
+        guard let b = pool.first(where: { $0.key == step }) else { return false }
         click(b.center)
         pause(0.7)
     }
     return true
 }
 
-func pageItems() -> [Item] { controls().filter { $0.frame.midY >= 60 } }
+func pageItems() -> [Item] { controls().filter { $0.frame.midY >= 62 && $0.role != "AXScrollBar" && $0.subrole != "AXIncrementPage" && $0.subrole != "AXDecrementPage" } }
+
+/// Scrolls an item into view (pages scroll inside the notch) and reads it again.
+func reveal(_ item: Item, nth: Int) -> Item? {
+    func find() -> Item? { pageItems().filter { $0.key == item.key }.dropFirst(nth).first }
+    guard let i = find() else { return nil }
+    if i.frame.maxY > visibleBottom || i.frame.minY < 62 {
+        AXUIElementPerformAction(i.el, "AXScrollToVisible" as CFString)
+        pause(0.5)
+        return find()
+    }
+    return i
+}
 
 func act(_ item: Item, page: String) -> String {
     switch item.role {
@@ -281,6 +308,11 @@ func act(_ item: Item, page: String) -> String {
         let file = shot("\(page)-\(item.label)-typed")
         key(0, flags: .maskCommand); key(51)
         return "typed → '\(typed)' [\(file)]"
+    case "AXPopUpButton", "AXMenuButton":
+        click(item.center); pause(0.8)
+        let file = shot("\(page)-\(item.label)")
+        key(53); pause(0.4)   // close the list without picking
+        return "opened its list [\(file)]"
     default:
         click(item.center); pause(0.8)
         return "pressed [\(shot("\(page)-\(item.label)"))]"
@@ -294,6 +326,15 @@ func explore(_ path: [String], depth: Int, visited: inout Set<String>) {
     let names = Set(base.map(\.key))
     visited.insert(names.sorted().joined(separator: ","))
     note("\n### \(page)\n\(base.count) controls. Picture: \(shot(page))")
+    // A page with its own chips: each chip is a page of its own.
+    if depth == 0 {
+        let row = chips()
+        if row.count > 1 {
+            note("Pages: \(row.map(\.label).joined(separator: ", "))")
+            for c in row { explore(path + [c.key], depth: 1, visited: &visited) }
+            return
+        }
+    }
     dump(page.replacingOccurrences(of: " > ", with: "-"))
     var seen: [String: Int] = [:]
     var tried = 0
@@ -314,7 +355,7 @@ func explore(_ path: [String], depth: Int, visited: inout Set<String>) {
         }
         tried += 1
         if Set(pageItems().map(\.key)) != names { _ = go(path) }
-        guard let now = pageItems().filter({ $0.key == item.key }).dropFirst(seen[item.key]! - 1).first else {
+        guard let now = reveal(item, nth: seen[item.key]! - 1) else {
             note("- \(item.role) '\(label)': gone before it could be clicked")
             continue
         }
@@ -369,12 +410,9 @@ func clickThrough() {
     guard openNotch() else { note("**Couldn't open the notch.**"); return }
     let names = tabs().map(\.label)
     note("Tabs found: \(names.joined(separator: ", "))")
-    var visited = Set<String>()
-    let order = names.filter { $0 != "Menus" } + names.filter { $0 == "Menus" }
-    for n in order { explore([n], depth: 0, visited: &visited) }
     // The status icons open the controls panel.
     if go([names.first ?? ""]) {
-        let status = controls().filter { $0.frame.midY < 60 && $0.frame.midX > screen.width / 2 + 92 }
+        let status = controls().filter { $0.frame.midY < 30 && $0.frame.midX > screen.width / 2 + 92 }
         note("\n### Status icons\n\(status.map { "'\($0.label)'" }.joined(separator: ", "))")
         if let s = status.first {
             click(s.center); pause(0.8)
@@ -388,6 +426,9 @@ func clickThrough() {
             }
         }
     }
+    var visited = Set<String>()
+    let order = names.filter { $0 != "Menus" } + names.filter { $0 == "Menus" }
+    for n in order { explore([n], depth: 0, visited: &visited) }
     // Right-click menu, Esc, and clicking away.
     closeNotch()
     click(notchPoint, right: true); pause(0.8)

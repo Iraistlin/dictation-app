@@ -8,13 +8,14 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: called by ×4, imports
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[DictateTab · swift]]: called by, used by ×3
+- [[Dictator · swift]]: called by ×4
 - [[LLMCheck · swift]]: called by ×2, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[ModelStore · swift]]: called by
 - [[Demo · swift]]: imports
 - [[SelfCheck · swift]]: called by
+- [[SetupCard · swift]]: imports
 - [[CleanupGuard · swift]]: calls

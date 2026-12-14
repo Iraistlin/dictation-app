@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: calls ×11, uses ×2
 - [[StatusItems · swift]]: calls ×2
 - [[NotchModel · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: called by
+- [[SetupCard · swift]]: imports

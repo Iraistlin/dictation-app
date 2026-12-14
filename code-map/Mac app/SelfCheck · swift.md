@@ -10,8 +10,7 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5
 - [[Engine · swift]]: calls ×3, uses
-- [[Dictator · swift]]: imports
+- [[SetupCard · swift]]: imports ×2
 - [[LLM · swift]]: calls
 - [[Demo · swift]]: imports
 - [[SystemControls · swift]]: imports
-- [[ToolsTab · swift]]: imports

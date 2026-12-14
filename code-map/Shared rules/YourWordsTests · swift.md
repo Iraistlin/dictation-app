@@ -10,6 +10,6 @@ Part of [[Shared rules]].
 
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
-- [[Dictator · swift]]: imports
+- [[SetupCard · swift]]: imports
 - [[ModelHost · swift]]: called by
 - [[StrayFilesTests · swift]]: imports

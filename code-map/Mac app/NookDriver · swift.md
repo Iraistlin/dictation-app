@@ -9,12 +9,12 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Inserter · swift]]: imported by ×2
+- [[Leftovers · swift]]: calls, imported by
 - [[MenuReader · swift]]: imported by ×2
 - [[AppDelegate · swift]]: imported by
 - [[Design · swift]]: imported by
 - [[Dictator · swift]]: imported by
 - [[Hotkey · swift]]: imported by
-- [[Leftovers · swift]]: imported by
 - [[Mover · swift]]: imported by
 - [[Haptics · swift]]: imported by
 - [[HomeTab · swift]]: imported by
