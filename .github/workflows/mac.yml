@@ -347,7 +347,10 @@ jobs:
             screencapture -v -V "$secs" -x "motion/$name.mov" &
             REC=$!
             sleep 0.5
-            case "$name" in before|after) ./nookdriver motion "$PID" ;; esac
+            case "$name" in
+              before|after) ./nookdriver motion "$PID" ;;
+              after-slow) NOOK_SLOW_MOTION=4 ./nookdriver motion "$PID" ;;
+            esac
             wait "$REC" || echo "recording $name failed"
             kill "$PID" || true
             sleep 2
@@ -358,6 +361,8 @@ jobs:
           defaults write app.dictation.mac notch.motion -string off
           rec after 28
           rec before 28 NOOK_CLASSIC_MOTION=1
+          # Four times slower, so the recorder's 12 pictures a second catch the whole curve.
+          rec after-slow 60 NOOK_SLOW_MOTION=4
           for m in breathe pulse shimmer bars; do
             defaults write app.dictation.mac notch.motion -string "$m"
             rec "gentle-$m" 10

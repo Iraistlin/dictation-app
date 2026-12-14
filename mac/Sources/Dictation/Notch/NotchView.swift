@@ -386,9 +386,9 @@ struct BreathingGlow: NSViewRepresentable {
 
         override init(frame: NSRect) {
             super.init(frame: frame)
-            // A layer of our own (layer-hosting), drawn top-down, so the light lands where we put it.
+            // A layer of our own (layer-hosting). AppKit decides whether it runs top-down or
+            // bottom-up, so layout() asks before placing anything (see `down`).
             let host = CALayer()
-            host.isGeometryFlipped = true
             layer = host
             wantsLayer = true
             for l in [halo, rim] {
@@ -402,9 +402,19 @@ struct BreathingGlow: NSViewRepresentable {
 
         required init?(coder: NSCoder) { nil }
 
+        override var isFlipped: Bool { true }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            needsLayout = true
             animate()
+        }
+
+        /// A frame given from the top of the view, whichever way up the layers run here.
+        /// (Build 63 assumed top-down and drew the light 14 points below the notch.)
+        private func down(_ r: CGRect) -> CGRect {
+            if group.contentsAreFlipped() { return r }
+            return CGRect(x: r.minX, y: bounds.height - r.maxY, width: r.width, height: r.height)
         }
 
         private func paint() {
@@ -431,10 +441,10 @@ struct BreathingGlow: NSViewRepresentable {
             let x = (bounds.width - full) / 2 + (motion == .shimmer ? 0 : (full - w) / 2)
             group.frame = bounds
             // The halo sits just inside the edge, so only its light spills below the notch.
-            halo.frame = CGRect(x: x + 6, y: edge - 6, width: max(4, w - 12), height: 6)
+            halo.frame = down(CGRect(x: x + 6, y: edge - 6, width: max(4, w - 12), height: 6))
             halo.cornerRadius = 3
             halo.shadowPath = CGPath(roundedRect: halo.bounds.insetBy(dx: -4, dy: 0), cornerWidth: 3, cornerHeight: 3, transform: nil)
-            rim.frame = CGRect(x: x, y: edge - strength.rim / 2, width: w, height: strength.rim)
+            rim.frame = down(CGRect(x: x, y: edge - strength.rim / 2, width: w, height: strength.rim))
             rim.cornerRadius = strength.rim / 2
             CATransaction.commit()
             if motion == .shimmer { animate() }
@@ -711,26 +721,30 @@ private struct OpenNotch: View {
 /// side-by-side video made on the build machine.)
 enum NotchMotion {
     private static let classic = Demo.classicMotion
+    /// 1 everywhere but the build machine's slow-motion recording.
+    private static let k = Demo.slow
     /// The strong ease in and out every move shares: slow start, quick middle, slow finish.
     private static func eased(_ duration: Double) -> Animation {
-        .timingCurve(0.68, 0, 0.3, 1, duration: duration)
+        .timingCurve(0.68, 0, 0.3, 1, duration: duration * k)
+    }
+    private static func spring(_ response: Double, _ damping: Double) -> Animation {
+        .spring(response: response * k, dampingFraction: damping, blendDuration: 0.1 * k)
     }
     /// Getting bigger: eases out of rest, goes a little past the mark, then settles back.
     static var grow: Animation {
-        if classic { return .spring(response: 0.36, dampingFraction: 0.82) }
-        if #available(macOS 14, *) { return Animation(EasedBubble()) }
-        return .spring(response: 0.42, dampingFraction: 0.62, blendDuration: 0.1)
+        if classic { return spring(0.36, 0.82) }
+        if #available(macOS 14, *) { return Animation(EasedBubble(out: 0.42 * k, back: 0.2 * k)) }
+        return spring(0.42, 0.62)
     }
     /// Getting smaller: eased, with no dip below the mark (that would show the camera).
-    static let shrink = classic ? Animation.spring(response: 0.36, dampingFraction: 0.82) : eased(0.4)
+    static let shrink = classic ? spring(0.36, 0.82) : eased(0.4)
     /// What's inside fades and swells in once the shape has started growing.
-    static let contentIn = classic ? Animation.easeOut(duration: 0.22).delay(0.06) : eased(0.34).delay(0.1)
-    static let contentOut = classic ? Animation.easeIn(duration: 0.1) : eased(0.16)
+    static let contentIn = classic ? Animation.easeOut(duration: 0.22 * k).delay(0.06 * k) : eased(0.34).delay(0.1 * k)
+    static let contentOut = classic ? Animation.easeIn(duration: 0.1 * k) : eased(0.16)
     /// Swapping one thing for another in place.
-    static let fade = classic ? Animation.easeOut(duration: 0.18) : eased(0.28)
+    static let fade = classic ? Animation.easeOut(duration: 0.18 * k) : eased(0.28)
     /// The highlight sliding between tabs.
-    static let tabSlide = classic ? Animation.spring(response: 0.3, dampingFraction: 0.8)
-        : Animation.spring(response: 0.34, dampingFraction: 0.68)
+    static let tabSlide = classic ? spring(0.3, 0.8) : spring(0.34, 0.68)
     /// The open notch's content arriving and leaving.
     static var openIn: AnyTransition {
         classic ? .opacity.combined(with: .offset(y: -10)) : .opacity.combined(with: .scale(scale: 0.94, anchor: .top))

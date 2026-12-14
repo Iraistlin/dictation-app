@@ -184,22 +184,25 @@ func closeNotch() {
 
 // MARK: Motion: what the recording shows
 
+/// Matches the app's NOOK_SLOW_MOTION, so each step still waits for its move to finish.
+let slow = max(1, Double(ProcessInfo.processInfo.environment["NOOK_SLOW_MOTION"] ?? "") ?? 1)
+
 func motion() {
     move(to: CGPoint(x: screen.width / 2 + 200, y: 420), over: 0.1)
     pause(1.5)
     move(to: notchPoint, over: 0.6)          // hover: the notch grows
-    pause(1.0)
+    pause(1.0 * slow)
     if !isOpen() { click(notchPoint) }       // click to open (or it opened on hover)
-    pause(1.4)
+    pause(1.4 * slow)
     // Tray, Tools, Settings, then back to Home: each is a different size, so the shape springs.
     for (name, index) in [("Tray", 2), ("Tools", 3), ("Settings", 5), ("Home", 0)] {
         let all = tabs()
         let t = all.first { $0.label.localizedCaseInsensitiveContains(name) } ?? (index < all.count ? all[index] : nil)
         if let t = t { click(t.center) }
-        pause(1.3)
+        pause(1.3 * slow)
     }
     closeNotch()
-    pause(1.5)
+    pause(1.5 * slow)
 }
 
 // MARK: Click-through
