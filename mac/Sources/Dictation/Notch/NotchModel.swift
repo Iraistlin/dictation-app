@@ -4,13 +4,14 @@ import Combine
 /// What the notch shows and how big it is. The panel and the view both read it.
 final class NotchModel: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
-        case home, menus, tray, dictation, settings
+        case home, menus, tray, tools, dictation, settings
         var id: String { rawValue }
         var title: String {
             switch self {
             case .home: return "Home"
             case .menus: return "Menus"
             case .tray: return "Tray"
+            case .tools: return "Tools"
             case .dictation: return "Dictation"
             case .settings: return "Settings"
             }
@@ -20,6 +21,7 @@ final class NotchModel: ObservableObject {
             case .home: return "house.fill"
             case .menus: return "menubar.rectangle"
             case .tray: return "tray.full.fill"
+            case .tools: return "square.grid.2x2.fill"
             case .dictation: return "mic.fill"
             case .settings: return "gearshape.fill"
             }
@@ -30,6 +32,7 @@ final class NotchModel: ObservableObject {
             case .home: return CGSize(width: 720, height: 248)
             case .menus: return CGSize(width: 620, height: 360)
             case .tray: return CGSize(width: 720, height: 292)
+            case .tools: return CGSize(width: 760, height: 300)
             case .dictation: return CGSize(width: 720, height: 500)
             case .settings: return CGSize(width: 660, height: 480)
             }
@@ -40,9 +43,11 @@ final class NotchModel: ObservableObject {
     enum SettingsPage: String, CaseIterable, Hashable {
         case general = "General"
         case notch = "Notch"
+        case closed = "Closed notch"
         case menuBar = "Menu bar"
         case home = "Home"
         case tray = "Tray"
+        case tools = "Tools"
         case tabs = "Tabs"
         case dictation = "Dictation"
     }
@@ -55,6 +60,8 @@ final class NotchModel: ObservableObject {
         case charging(Int)
         /// The battery fell to the level set in Settings.
         case lowBattery(Int)
+        /// A timer, focus session or break ended.
+        case timerDone(NookTimer.Kind)
     }
 
     @Published var geometry: NotchGeometry
@@ -76,6 +83,7 @@ final class NotchModel: ObservableObject {
     let settings = NotchSettings.shared
     let music = NowPlaying.shared
     let battery = BatteryMonitor.shared
+    let timer = NookTimer.shared
     private var bag = Set<AnyCancellable>()
     private var flashWork: DispatchWorkItem?
     private var lastTab: Tab = .home
@@ -100,6 +108,18 @@ final class NotchModel: ObservableObject {
         Publishers.CombineLatest(music.$track.map { $0?.playing == true }.removeDuplicates(), settings.$liveActivities)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
             .store(in: &bag)
+        Publishers.CombineLatest(timer.$endsAt.map { $0 != nil }, timer.$pausedLeft.map { $0 != nil })
+            .removeDuplicates { $0 == $1 }
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
+            .store(in: &bag)
+        Publishers.CombineLatest4(settings.$leftEar, settings.$rightEar, settings.$sidesAlways, settings.$timerLive)
+            .combineLatest(NextMeeting.shared.$next.map { $0 != nil }.removeDuplicates())
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
+            .store(in: &bag)
+        timer.$finished.compactMap { $0 }.sink { [weak self] f in
+            guard let self = self, self.activity == .hidden, !self.isOpen else { return }
+            self.setFlash(.timerDone(f.kind), for: 4)
+        }.store(in: &bag)
         settings.$hidden.sink { [weak self] hidden in
             DispatchQueue.main.async {
                 guard let self = self, hidden.contains(self.tab) else { return }
@@ -218,10 +238,26 @@ final class NotchModel: ObservableObject {
     /// Music is playing and the live activity is on: cover art and bars beside the camera.
     var showsMusic: Bool { settings.liveActivities && music.isPlaying }
 
+    /// A timer is running and set to take over the sides.
+    var showsTimer: Bool { settings.timerLive && timer.isActive }
+
+    /// Whether a side set to this has anything to show right now.
+    func hasContent(_ e: NotchSettings.Ear) -> Bool {
+        switch e {
+        case .time, .date: return true
+        case .battery: return battery.state != nil
+        case .music: return music.isPlaying
+        case .meeting: return NextMeeting.shared.next != nil
+        case .timer: return timer.isActive
+        case .none: return false
+        }
+    }
+
     /// Something to show beside the camera while closed.
     var showsEars: Bool {
-        if activity != .hidden || flash != nil || showsMusic { return true }
-        return settings.menuBarHidden
+        if activity != .hidden || flash != nil || showsMusic || showsTimer { return true }
+        guard settings.menuBarHidden || settings.sidesAlways else { return false }
+        return hasContent(settings.leftEar) || hasContent(settings.rightEar)
     }
 
     /// A line under the notch while closed: live words or the song when hovered, or a message.
@@ -230,7 +266,7 @@ final class NotchModel: ObservableObject {
         case .message: return true
         case .listening: return hovering
         case .working: return false
-        case .hidden: return hovering && flash == nil && showsMusic
+        case .hidden: return hovering && flash == nil && showsMusic && !showsTimer
         }
     }
 

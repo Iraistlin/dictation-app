@@ -8,10 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchSettings · swift]]: calls ×2, used by ×9, uses ×2
-- [[NotchPanel · swift]]: called by ×8, used by ×2
+- [[NotchSettings · swift]]: calls ×2, used by ×9, uses ×3
+- [[NotchPanel · swift]]: called by ×9, used by ×2
+- [[NotchView · swift]]: called by ×4, used by ×4
 - [[MenuReader · swift]]: calls ×4, uses ×3
-- [[NotchView · swift]]: called by ×3, used by ×4
 - [[MenusTab · swift]]: called by ×3, used by
 - [[NextMeeting · swift]]: calls ×2, imports ×2
 - [[TrayStore · swift]]: calls ×4
@@ -20,6 +20,8 @@ Part of [[Mac app]].
 - [[Pill · swift]]: uses ×3
 - [[Battery · swift]]: uses ×2
 - [[NotchGeometry · swift]]: uses ×2
+- [[ToolsStore · swift]]: uses ×2
+- [[ToolsTab · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: used by
 - [[Updater · swift]]: called by

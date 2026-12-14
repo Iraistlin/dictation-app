@@ -72,6 +72,7 @@ private struct ClosedNotch: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var pill: PillModel
     @ObservedObject var music = NowPlaying.shared
+    @ObservedObject var timer = NookTimer.shared
     @EnvironmentObject var notch: NotchSettings
 
     var body: some View {
@@ -86,7 +87,7 @@ private struct ClosedNotch: View {
                 }
                 // Music beside the notch is a widget: a click opens Home, where its controls are.
                 .contentShape(Rectangle())
-                .highPriorityGesture(TapGesture().onEnded { model.open(musicEars ? .home : nil) })
+                .highPriorityGesture(TapGesture().onEnded { model.open(tapTarget) })
                 .frame(height: n.height)
                 .transition(.opacity)
             }
@@ -102,7 +103,24 @@ private struct ClosedNotch: View {
     }
 
     /// Music fills the ears: nothing more pressing is showing.
-    private var musicEars: Bool { model.flash == nil && model.activity == .hidden && model.showsMusic }
+    private var musicEars: Bool { model.flash == nil && model.activity == .hidden && model.showsMusic && !model.showsTimer }
+    /// Where a click on the sides goes: the tab behind what they show.
+    private var tapTarget: NotchModel.Tab? {
+        if timerEars { return .tools }
+        if musicEars { return .home }
+        guard model.flash == nil, model.activity == .hidden else { return nil }
+        for e in [notch.leftEar, notch.rightEar] where model.hasContent(e) {
+            switch e {
+            case .music, .meeting, .battery: return .home
+            case .timer: return .tools
+            default: continue
+            }
+        }
+        return nil
+    }
+
+    /// A timer or focus session fills the ears ahead of music.
+    private var timerEars: Bool { model.flash == nil && model.activity == .hidden && model.showsTimer }
 
     @ViewBuilder private var leftEar: some View {
         if let f = model.flash {
@@ -114,6 +132,8 @@ private struct ClosedNotch: View {
                     Image(systemName: "bolt.fill").foregroundColor(NotchStyle.green)
                 case .lowBattery:
                     Image(systemName: "battery.25").foregroundColor(NotchStyle.amber)
+                case .timerDone(let k):
+                    Image(systemName: k.icon).foregroundColor(notch.accent.color)
                 }
             }
             .font(.system(size: 15, weight: .semibold))
@@ -135,11 +155,16 @@ private struct ClosedNotch: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(isError ? NotchStyle.amber : NotchStyle.green)
             case .hidden:
-                if musicEars {
+                if timerEars {
+                    Image(systemName: timer.kind.icon)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(notch.accent.color)
+                        .transition(.scale(scale: 0.7).combined(with: .opacity))
+                } else if musicEars {
                     CoverArt(image: music.artwork, size: 22, radius: 6)
                         .transition(.scale(scale: 0.7).combined(with: .opacity))
                 } else {
-                    ClockText(weekday: false)
+                    EarView(item: notch.leftEar, leading: true)
                 }
             }
         }
@@ -151,6 +176,8 @@ private struct ClosedNotch: View {
             case .done: Text("Pasted").font(.system(size: 12, weight: .semibold))
             case .charging(let p), .lowBattery(let p):
                 Text("\(p)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
+            case .timerDone(let k):
+                Text(k == .focus ? "Break" : "Done").font(.system(size: 12, weight: .semibold))
             }
         } else {
             switch model.activity {
@@ -161,11 +188,13 @@ private struct ClosedNotch: View {
             case .message:
                 EmptyView()
             case .hidden:
-                if musicEars {
+                if timerEars {
+                    TimerText(timer: timer).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                } else if musicEars {
                     MusicBars(playing: music.isPlaying, color: notch.accent.color, animated: notch.idleAnimations)
                         .frame(width: 18, height: 14)
-                } else if let b = BatteryMonitor.shared.state {
-                    BatteryBadge(state: b, percent: notch.showBatteryPercent)
+                } else {
+                    EarView(item: notch.rightEar, leading: false)
                 }
             }
         }
@@ -208,6 +237,79 @@ private struct ClosedNotch: View {
             }
         default:
             EmptyView()
+        }
+    }
+}
+
+/// One side of the closed notch, as picked in Settings.
+struct EarView: View {
+    let item: NotchSettings.Ear
+    /// The left side (art and icons sit first) or the right.
+    let leading: Bool
+    @EnvironmentObject var notch: NotchSettings
+    @ObservedObject var music = NowPlaying.shared
+    @ObservedObject var battery = BatteryMonitor.shared
+    @ObservedObject var meeting = NextMeeting.shared
+    @ObservedObject var timer = NookTimer.shared
+
+    var body: some View {
+        switch item {
+        case .time:
+            ClockText(weekday: false)
+        case .date:
+            TimelineView(.everyMinute) { ctx in
+                Text(ctx.date.formatted(.dateTime.month(.abbreviated).day()))
+                    .font(.system(size: 12, weight: .semibold))
+            }
+        case .battery:
+            if let b = battery.state { BatteryBadge(state: b, percent: notch.showBatteryPercent) }
+        case .music:
+            if music.isPlaying {
+                if leading {
+                    CoverArt(image: music.artwork, size: 22, radius: 6)
+                } else {
+                    MusicBars(playing: true, color: notch.accent.color, animated: notch.idleAnimations)
+                        .frame(width: 18, height: 14)
+                }
+            }
+        case .meeting:
+            if let m = meeting.next {
+                TimelineView(.everyMinute) { ctx in
+                    HStack(spacing: 4) {
+                        Circle().fill(Color(m.color ?? .systemBlue)).frame(width: 6, height: 6)
+                        Text(Self.short(m, now: ctx.date)).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    }
+                }
+            }
+        case .timer:
+            if timer.isActive {
+                TimerText(timer: timer).font(.system(size: 12, weight: .semibold).monospacedDigit())
+            }
+        case .none:
+            EmptyView()
+        }
+    }
+
+    /// "12m", "Now" or the start time: short enough for the side of the notch.
+    static func short(_ m: NextMeeting.Meeting, now: Date) -> String {
+        if m.start <= now { return "Now" }
+        let mins = Int(m.start.timeIntervalSince(now) / 60) + 1
+        if mins < 60 { return "\(mins)m" }
+        return ClockText.format(m.start, h24: NotchSettings.shared.clock24, weekday: false)
+    }
+}
+
+/// Time left on a timer. The system ticks a running countdown itself, so the app stays asleep.
+struct TimerText: View {
+    @ObservedObject var timer: NookTimer
+
+    var body: some View {
+        if let end = timer.endsAt {
+            Text(timerInterval: Date()...max(end, Date()), countsDown: true)
+                .frame(minWidth: 36, alignment: .trailing)
+        } else if let left = timer.pausedLeft {
+            Text(Duration.seconds(Int(left.rounded(.up))).formatted(.time(pattern: left >= 3600 ? .hourMinuteSecond : .minuteSecond)))
+                .opacity(0.6)
         }
     }
 }
@@ -374,6 +476,7 @@ private struct OpenNotch: View {
                 case .home: HomeTab(model: model)
                 case .menus: MenusTab(model: model, menus: model.menus)
                 case .tray: TrayTab()
+                case .tools: ToolsTab(model: model)
                 case .dictation: NotchDictationTab()
                 case .settings: NotchSettingsTab(model: model)
                 }

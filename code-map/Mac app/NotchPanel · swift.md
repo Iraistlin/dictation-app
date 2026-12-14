@@ -8,11 +8,12 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchModel · swift]]: calls ×8, uses ×2
+- [[NotchModel · swift]]: calls ×9, uses ×2
 - [[NotchGeometry · swift]]: calls ×4
 - [[AppDelegate · swift]]: called by, used by ×2
 - [[NextMeeting · swift]]: imports ×2
 - [[Dictator · swift]]: uses
+- [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: calls
-- [[TrayStore · swift]]: calls
+- [[ToolsStore · swift]]: calls
 - [[Screens · swift]]: imports

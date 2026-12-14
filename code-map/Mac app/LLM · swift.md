@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[ModelStore · swift]]: called by
-- [[Battery · swift]]: imports
+- [[ToolsStore · swift]]: imports
 - [[SelfCheck · swift]]: called by
 - [[CleanupGuard · swift]]: calls

@@ -143,6 +143,7 @@ enum Screens {
         BatteryMonitor.shared.preview(BatteryState(percent: 76, charging: false, onPower: false, minutesLeft: 312))
         FileTray.shared.preview()
         ClipboardHistory.shared.preview()
+        NookNotes.shared.preview()
         let notch = NotchSettings.shared
         let calendarWas = notch.showCalendar
         notch.showCalendar = true
@@ -172,11 +173,20 @@ enum Screens {
             }, closed),
             ("notch-15-tray", make { m, _ in m.previewOpen(.tray) }, open),
             ("notch-16-settings-tray", make { m, _ in m.settingsPage = .tray; m.previewOpen(.settings) }, open),
+            ("notch-17-tools", make { m, _ in m.previewOpen(.tools) }, open),
+            ("notch-18-timer-beside-notch", make { _, _ in }, closed),
+            ("notch-19-settings-closed", make { m, _ in m.settingsPage = .closed; m.previewOpen(.settings) }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true
         defer { SetupCard.hideForPreview = false }
+        // Shared state that some pictures need, set just before each is taken.
+        let before: [String: () -> Void] = [
+            "notch-17-tools": { NookTimer.shared.preview() },
+            "notch-19-settings-closed": { NookTimer.shared.stop() },
+        ]
         for (name, model, size) in shots {
+            before[name]?()
             let view = ZStack(alignment: .top) {
                 LinearGradient(colors: [Color(red: 0.24, green: 0.32, blue: 0.62), Color(red: 0.55, green: 0.33, blue: 0.55)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)

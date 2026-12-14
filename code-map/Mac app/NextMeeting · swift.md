@@ -10,10 +10,12 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: called by ×2, imported by ×2
 - [[HomeTab · swift]]: called by, imported by, used by
+- [[NotchView · swift]]: imported by, used by ×2
 - [[AppDelegate · swift]]: imported by ×2
 - [[NotchPanel · swift]]: imported by ×2
 - [[NotchSettings · swift]]: imported by ×2
 - [[NowPlaying · swift]]: imported by ×2
+- [[ToolsStore · swift]]: imported by ×2
 - [[TrayStore · swift]]: imported by ×2
 - [[Screens · swift]]: called by, imported by
 - [[Settings · swift]]: imported by ×2
@@ -28,8 +30,8 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: imported by
 - [[NotchGeometry · swift]]: imported by
 - [[NotchTabs · swift]]: imported by
-- [[NotchView · swift]]: imported by
 - [[StatusItems · swift]]: imported by
+- [[ToolsTab · swift]]: imported by
 - [[TrayTab · swift]]: imported by
 - [[OtherCopies · swift]]: imported by
 - [[Pill · swift]]: imported by

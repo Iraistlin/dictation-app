@@ -53,7 +53,9 @@ struct NotchSettingsTab: View {
                 case .notch: NotchLookOptions()
                 case .menuBar: MenuBarOptions()
                 case .home: HomeOptions()
+                case .closed: ClosedOptions()
                 case .tray: TrayOptions()
+                case .tools: ToolsOptions()
                 case .tabs: TabOptions()
                 case .dictation: SettingsTab()
                 }
@@ -155,20 +157,8 @@ private struct NotchLookOptions: View {
                     Spacer()
                     AccentSwatches(selection: $notch.accent)
                 }
-                Toggle(isOn: $notch.idleAnimations) {
-                    Text("Gentle animations while closed")
-                    Text("A soft glow under the notch, and music bars that move. macOS draws them, so Nook itself stays asleep. Off keeps the notch still.")
-                }
-            }
-            Section("Beside the notch") {
-                Toggle(isOn: $notch.liveActivities) {
-                    Text("Show music while it plays")
-                    Text("Cover art and moving bars beside the camera. Click them to open the controls.")
-                }
-                Toggle(isOn: $notch.dictationInNotch) {
-                    Text("Show dictation in the notch")
-                    Text("Off: a floating pill near the bottom of the screen")
-                }
+                Text("What shows beside the camera while it's closed is under Closed notch.")
+                    .font(.caption).foregroundColor(.secondary)
             }
         }
     }
@@ -297,6 +287,110 @@ private struct TrayOptions: View {
                     Text("\(clipboard.clips.count) saved").foregroundColor(.secondary)
                     Spacer()
                     Button("Clear History") { clipboard.clear() }.disabled(clipboard.clips.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+/// What the closed notch shows on each side, and what can take it over.
+private struct ClosedOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+
+    var body: some View {
+        OptionsForm {
+            Section {
+                ClosedPreview()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 4)
+                EarPicker(title: "Left side", selection: $notch.leftEar)
+                EarPicker(title: "Right side", selection: $notch.rightEar)
+                Toggle(isOn: $notch.sidesAlways) {
+                    Text("Show the sides while the menu bar shows")
+                    Text("Off: they appear only while the menu bar is hidden, so the time and battery never show twice.")
+                }
+            } header: {
+                Text("Sides")
+            } footer: {
+                Text("You can also right-click the notch to change a side.").font(.caption).foregroundColor(.secondary)
+            }
+            Section("Takes over both sides for a moment") {
+                Toggle(isOn: $notch.liveActivities) {
+                    Text("Music while it plays")
+                    Text("Cover art and bars. Click them to open the controls.")
+                }
+                Toggle(isOn: $notch.timerLive) {
+                    Text("A timer while it runs")
+                    Text("Time left, counting down. Click it to open Tools.")
+                }
+                Toggle(isOn: $notch.dictationInNotch) {
+                    Text("Dictation")
+                    Text("Off: a floating pill near the bottom of the screen")
+                }
+            }
+            Section("Motion") {
+                Toggle(isOn: $notch.idleAnimations) {
+                    Text("Gentle animations while closed")
+                    Text("A soft glow under the notch, and music bars that move. macOS draws them, so Nook itself stays asleep. Off keeps the notch still.")
+                }
+            }
+        }
+    }
+}
+
+/// A row of choices for one side, each with its icon.
+private struct EarPicker: View {
+    let title: String
+    @Binding var selection: NotchSettings.Ear
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            ForEach(NotchSettings.Ear.allCases) { e in
+                Label(e.title, systemImage: e.icon).tag(e)
+            }
+        }
+        .pickerStyle(.menu)
+    }
+}
+
+/// The closed notch with the sides as picked, so a change shows straight away.
+private struct ClosedPreview: View {
+    @EnvironmentObject var notch: NotchSettings
+
+    var body: some View {
+        HStack(spacing: 0) {
+            EarView(item: notch.leftEar, leading: true)
+                .padding(.leading, 12).frame(width: NotchModel.ear, alignment: .leading)
+            Color.clear.frame(width: 120)
+            EarView(item: notch.rightEar, leading: false)
+                .padding(.trailing, 12).frame(width: NotchModel.ear, alignment: .trailing)
+        }
+        .frame(height: 32)
+        .foregroundColor(.white)
+        .background(NotchShape(top: 6, bottom: 12).fill(Color.black))
+        .animation(.easeOut(duration: 0.2), value: notch.leftEar)
+        .animation(.easeOut(duration: 0.2), value: notch.rightEar)
+    }
+}
+
+private struct ToolsOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+
+    var body: some View {
+        OptionsForm {
+            Section("Timer and focus") {
+                Picker("Focus session", selection: $notch.focusLength) {
+                    ForEach(NotchSettings.FocusLength.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Toggle("Play a sound when time is up", isOn: $notch.timerSound)
+                Text("Time left shows beside the notch while it runs. Click it to come back here.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Section("Mirror") {
+                Toggle(isOn: $notch.showMirror) {
+                    Text("Show the mirror")
+                    Text("The camera turns on only when you click the mirror, and off when you leave the tab.")
                 }
             }
         }

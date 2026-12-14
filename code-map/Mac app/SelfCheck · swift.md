@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5
 - [[Engine · swift]]: calls ×3, uses
-- [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: imports
 - [[LLM · swift]]: calls
-- [[Battery · swift]]: imports
 - [[StatusItems · swift]]: imports
+- [[ToolsStore · swift]]: imports
+- [[ToolsTab · swift]]: imports

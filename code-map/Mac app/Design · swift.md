@@ -8,12 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchTabs · swift]]: implemented by ×12, used by
+- [[NotchTabs · swift]]: implemented by ×16, used by
 - [[HomeTab · swift]]: implemented by ×8, used by ×4
+- [[NotchView · swift]]: called by, implemented by ×7
+- [[ToolsTab · swift]]: implemented by ×8
 - [[ui-checklist · md]]: used by ×6
 - [[DictateTab · swift]]: called by ×3, implemented by ×2, used by
 - [[HistoryTab · swift]]: called by ×2, implemented by ×3, used by
-- [[NotchView · swift]]: called by, implemented by ×5
 - [[TrayTab · swift]]: implemented by ×5, used by
 - [[Pill · swift]]: called by, implemented by ×5
 - [[StatusItems · swift]]: implemented by ×4

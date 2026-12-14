@@ -8,6 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[ToolsStore · swift]]: calls ×3
 - [[Design · swift]]: calls, imported by
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
@@ -16,6 +17,7 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls, imports
 - [[NotchGeometry · swift]]: calls, imported by
 - [[NotchView · swift]]: calls, imported by
+- [[ToolsTab · swift]]: calls, imported by
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, imported by
 - [[AppDelegate · swift]]: imported by

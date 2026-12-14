@@ -11,4 +11,4 @@ Part of [[Shared rules]].
 - [[CleanupGuardTests · swift]]: called by ×3
 - [[LLM · swift]]: called by
 - [[LLMCheck · swift]]: called by
-- [[Battery · swift]]: imports
+- [[ToolsStore · swift]]: imports

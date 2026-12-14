@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: called by ×8, used by ×7
 - [[NotchModel · swift]]: called by ×4
 - [[NextMeeting · swift]]: imports ×2
+- [[ToolsStore · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
-- [[NotchPanel · swift]]: called by
 - [[NotchTabs · swift]]: called by

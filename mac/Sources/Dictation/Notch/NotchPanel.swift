@@ -150,6 +150,24 @@ final class NotchPanel: NSPanel {
             item.target = self
             menu.addItem(item)
         }
+        // Pick what each side of the closed notch shows, right here.
+        let s = model.settings
+        for (title, side, current) in [("Left Side", "left", s.leftEar), ("Right Side", "right", s.rightEar)] {
+            let sub = NSMenu()
+            for e in NotchSettings.Ear.allCases {
+                let item = NSMenuItem(title: e.title, action: #selector(setEar(_:)), keyEquivalent: "")
+                item.target = self
+                item.representedObject = "\(side):\(e.rawValue)"
+                item.state = e == current ? .on : .off
+                item.image = NSImage(systemSymbolName: e.icon, accessibilityDescription: nil)
+                sub.addItem(item)
+            }
+            let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            parent.submenu = sub
+            menu.addItem(parent)
+        }
+        add("Customize Closed Notch…", #selector(editClosed))
+        menu.addItem(.separator())
         add("Edit Tabs…", #selector(editTabs))
         add("Nook Settings…", #selector(openSettings))
         menu.addItem(.separator())
@@ -158,6 +176,13 @@ final class NotchPanel: NSPanel {
     }
 
     @objc private func editTabs() { model.openSettings(.tabs) }
+    @objc private func editClosed() { model.openSettings(.closed) }
+    @objc private func setEar(_ sender: NSMenuItem) {
+        guard let tag = sender.representedObject as? String else { return }
+        let parts = tag.split(separator: ":").map(String.init)
+        guard parts.count == 2, let e = NotchSettings.Ear(rawValue: parts[1]) else { return }
+        if parts[0] == "left" { model.settings.leftEar = e } else { model.settings.rightEar = e }
+    }
     @objc private func openSettings() { model.openSettings(.general) }
     @objc private func quitApp() { (NSApp.delegate as? AppDelegate)?.quit() }
 

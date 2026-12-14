@@ -9,4 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFilesTests · swift]]: called by ×3
-- [[Battery · swift]]: imports
+- [[ToolsStore · swift]]: imports

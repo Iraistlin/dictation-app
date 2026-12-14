@@ -36,6 +36,44 @@ final class NotchSettings: ObservableObject {
         }
     }
 
+    /// What one side of the closed notch shows. Each is event-driven or ticks
+    /// at most once a minute, so the closed notch never polls.
+    enum Ear: String, CaseIterable, Identifiable {
+        case time, date, battery, music, meeting, timer, none
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .time: return "Time"
+            case .date: return "Date"
+            case .battery: return "Battery"
+            case .music: return "Now playing"
+            case .meeting: return "Next meeting"
+            case .timer: return "Timer"
+            case .none: return "Nothing"
+            }
+        }
+        var icon: String {
+            switch self {
+            case .time: return "clock"
+            case .date: return "calendar"
+            case .battery: return "battery.75"
+            case .music: return "music.note"
+            case .meeting: return "person.2"
+            case .timer: return "timer"
+            case .none: return "circle.dashed"
+            }
+        }
+    }
+
+    /// How long a focus session and its break run, in minutes.
+    enum FocusLength: String, CaseIterable, Identifiable {
+        case short, long
+        var id: String { rawValue }
+        var work: Int { self == .short ? 25 : 50 }
+        var rest: Int { self == .short ? 5 : 10 }
+        var title: String { "\(work) + \(rest) min" }
+    }
+
     enum StayOpen: String, CaseIterable, Identifiable {
         case brief, longer
         var id: String { rawValue }
@@ -88,6 +126,18 @@ final class NotchSettings: ObservableObject {
     @Published var clipboardKeep: Int { didSet { d.set(clipboardKeep, forKey: "notch.clipboardKeep") } }
     /// Files leave the tray after this many days; 0 keeps them.
     @Published var trayDays: Int { didSet { d.set(trayDays, forKey: "notch.trayDays") } }
+    /// What the two sides of the closed notch show.
+    @Published var leftEar: Ear { didSet { d.set(leftEar.rawValue, forKey: "notch.leftEar") } }
+    @Published var rightEar: Ear { didSet { d.set(rightEar.rawValue, forKey: "notch.rightEar") } }
+    /// Show the sides even while the menu bar is showing (off: only when it's hidden, so nothing shows twice).
+    @Published var sidesAlways: Bool { didSet { d.set(sidesAlways, forKey: "notch.sidesAlways") } }
+    /// A running timer takes over both sides.
+    @Published var timerLive: Bool { didSet { d.set(timerLive, forKey: "notch.timerLive") } }
+    /// A sound when a timer or focus session ends.
+    @Published var timerSound: Bool { didSet { d.set(timerSound, forKey: "notch.timerSound") } }
+    @Published var focusLength: FocusLength { didSet { d.set(focusLength.rawValue, forKey: "notch.focusLength") } }
+    /// The mirror on Tools (the camera runs only after a click, and stops when you leave).
+    @Published var showMirror: Bool { didSet { d.set(showMirror, forKey: "notch.mirror") } }
     /// Now playing on Home.
     @Published var showMusic: Bool { didSet { d.set(showMusic, forKey: "notch.music") } }
     /// Next meeting on Home (asks for Calendar access the first time).
@@ -113,6 +163,9 @@ final class NotchSettings: ObservableObject {
             "notch.clipboard": true,
             "notch.clipboardKeep": 200,
             "notch.trayDays": 7,
+            "notch.timerSound": true,
+            "notch.timerLive": true,
+            "notch.mirror": true,
             "notch.calendar": false,
             "notch.batteryAlert": 20,
         ])
@@ -137,6 +190,13 @@ final class NotchSettings: ObservableObject {
         clipboardOn = d.bool(forKey: "notch.clipboard")
         clipboardKeep = d.integer(forKey: "notch.clipboardKeep")
         trayDays = d.integer(forKey: "notch.trayDays")
+        timerSound = d.bool(forKey: "notch.timerSound")
+        leftEar = Ear(rawValue: d.string(forKey: "notch.leftEar") ?? "") ?? .time
+        rightEar = Ear(rawValue: d.string(forKey: "notch.rightEar") ?? "") ?? .battery
+        sidesAlways = d.bool(forKey: "notch.sidesAlways")
+        timerLive = d.bool(forKey: "notch.timerLive")
+        focusLength = FocusLength(rawValue: d.string(forKey: "notch.focusLength") ?? "") ?? .short
+        showMirror = d.bool(forKey: "notch.mirror")
         showCalendar = d.bool(forKey: "notch.calendar")
         batteryAlert = d.integer(forKey: "notch.batteryAlert")
         DistributedNotificationCenter.default().addObserver(

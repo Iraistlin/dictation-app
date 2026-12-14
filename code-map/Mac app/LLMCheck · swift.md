@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[LLM · swift]]: calls ×2, uses
 - [[Dictator · swift]]: imports
-- [[Battery · swift]]: imports
+- [[ToolsStore · swift]]: imports
 - [[CleanupGuard · swift]]: calls

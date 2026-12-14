@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Design · swift]]: implements ×4
-- [[NotchView · swift]]: called by ×3
+- [[NotchView · swift]]: called by ×4
 - [[Audio · swift]]: imported by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
