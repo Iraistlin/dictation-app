@@ -141,6 +141,8 @@ enum Screens {
         NowPlaying.shared.preview()
         NextMeeting.shared.preview()
         BatteryMonitor.shared.preview(BatteryState(percent: 76, charging: false, onPower: false, minutesLeft: 312))
+        FileTray.shared.preview()
+        ClipboardHistory.shared.preview()
         let notch = NotchSettings.shared
         let calendarWas = notch.showCalendar
         notch.showCalendar = true
@@ -168,6 +170,8 @@ enum Screens {
             ("notch-14-problem", make { _, p in
                 p.phase = .message("Heard nothing from AirPods Pro. Pick another mic in Settings, under Dictation.", isError: true)
             }, closed),
+            ("notch-15-tray", make { m, _ in m.previewOpen(.tray) }, open),
+            ("notch-16-settings-tray", make { m, _ in m.settingsPage = .tray; m.previewOpen(.settings) }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true

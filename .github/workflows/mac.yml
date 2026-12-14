@@ -271,23 +271,30 @@ jobs:
 
       - name: Measure the app at rest (notch closed, no models loaded)
         continue-on-error: true
-        timeout-minutes: 3
+        timeout-minutes: 4
         run: |
           set -x
-          out/Nook.app/Contents/MacOS/Dictation > idle-app.log 2>&1 &
-          PID=$!
-          sleep 25
-          top -l 4 -s 5 -pid "$PID" -stats pid,cpu,mem | tee idle-top.txt
-          CPU=$(awk -v p="$PID" '$1==p {v=$2} END {print v}' idle-top.txt)
-          RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
-          footprint "$PID" > idle-footprint.txt 2>&1 || true
-          FOOT=$(awk '/[Ff]ootprint:/ {print $(NF-1), $NF; exit}' idle-footprint.txt)
-          READER=$(pgrep -f mediaremote-adapter.pl | head -1)
-          READERRSS=0
-          if [ -n "$READER" ]; then READERRSS=$(ps -o rss= -p "$READER" | awk '{printf "%d", $1/1024}'); fi
-          kill "$PID" || true
-          printf 'At rest with the notch closed and no models loaded: %s%% CPU, %s memory (%s MB resident), plus %s MB for the music reader.\n' \
-            "${CPU:-?}" "${FOOT:-?}" "$RSS" "$READERRSS" | tee -a out/stats.txt
+          measure() {
+            out/Nook.app/Contents/MacOS/Dictation > "idle-$1.log" 2>&1 &
+            PID=$!
+            sleep 25
+            top -l 4 -s 5 -pid "$PID" -stats pid,cpu,mem | tee "idle-top-$1.txt"
+            CPU=$(awk -v p="$PID" '$1==p {v=$2} END {print v}' "idle-top-$1.txt")
+            RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
+            footprint "$PID" > "idle-footprint-$1.txt" 2>&1 || true
+            FOOT=$(awk '/[Ff]ootprint:/ {print $(NF-1), $NF; exit}' "idle-footprint-$1.txt")
+            READER=$(pgrep -f mediaremote-adapter.pl | head -1)
+            READERRSS=0
+            if [ -n "$READER" ]; then READERRSS=$(ps -o rss= -p "$READER" | awk '{printf "%d", $1/1024}'); fi
+            kill "$PID" || true
+            sleep 2
+            printf 'At rest, notch closed, no models loaded, %s: %s%% CPU, %s memory (%s MB resident), plus %s MB for the music reader.\n' \
+              "$2" "${CPU:-?}" "${FOOT:-?}" "$RSS" "$READERRSS" | tee -a out/stats.txt
+          }
+          measure still "gentle animations off"
+          defaults write app.dictation.mac notch.idleAnimations -bool true
+          measure animated "gentle animations on"
+          defaults delete app.dictation.mac notch.idleAnimations || true
 
       - uses: actions/upload-artifact@v4
         with:

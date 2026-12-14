@@ -53,6 +53,7 @@ struct NotchSettingsTab: View {
                 case .notch: NotchLookOptions()
                 case .menuBar: MenuBarOptions()
                 case .home: HomeOptions()
+                case .tray: TrayOptions()
                 case .tabs: TabOptions()
                 case .dictation: SettingsTab()
                 }
@@ -154,6 +155,10 @@ private struct NotchLookOptions: View {
                     Spacer()
                     AccentSwatches(selection: $notch.accent)
                 }
+                Toggle(isOn: $notch.idleAnimations) {
+                    Text("Gentle animations while closed")
+                    Text("A soft glow under the notch, and music bars that move. macOS draws them, so Nook itself stays asleep. Off keeps the notch still.")
+                }
             }
             Section("Beside the notch") {
                 Toggle(isOn: $notch.liveActivities) {
@@ -254,6 +259,45 @@ private struct HomeOptions: View {
                 }
                 .pickerStyle(.segmented)
                 Text("A short note shows beside the notch. Plugging in shows one too.").font(.caption).foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+private struct TrayOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+    @ObservedObject var clipboard = ClipboardHistory.shared
+
+    var body: some View {
+        OptionsForm {
+            Section("Files") {
+                Picker("Files leave the tray after", selection: $notch.trayDays) {
+                    Text("A day").tag(1)
+                    Text("A week").tag(7)
+                    Text("A month").tag(30)
+                    Text("Never").tag(0)
+                }
+                .pickerStyle(.segmented)
+                Text("The tray keeps a link to each file, not a copy, so it takes no space.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Section("Clipboard") {
+                Toggle(isOn: $notch.clipboardOn) {
+                    Text("Keep a clipboard history")
+                    Text("Text you copy, kept only on this Mac. Copies from password managers are never kept.")
+                }
+                Picker("Keep the last", selection: $notch.clipboardKeep) {
+                    Text("50").tag(50)
+                    Text("200").tag(200)
+                    Text("500").tag(500)
+                }
+                .pickerStyle(.segmented)
+                .disabled(!notch.clipboardOn)
+                HStack {
+                    Text("\(clipboard.clips.count) saved").foregroundColor(.secondary)
+                    Spacer()
+                    Button("Clear History") { clipboard.clear() }.disabled(clipboard.clips.isEmpty)
+                }
             }
         }
     }

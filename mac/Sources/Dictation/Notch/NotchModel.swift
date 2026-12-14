@@ -4,12 +4,13 @@ import Combine
 /// What the notch shows and how big it is. The panel and the view both read it.
 final class NotchModel: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
-        case home, menus, dictation, settings
+        case home, menus, tray, dictation, settings
         var id: String { rawValue }
         var title: String {
             switch self {
             case .home: return "Home"
             case .menus: return "Menus"
+            case .tray: return "Tray"
             case .dictation: return "Dictation"
             case .settings: return "Settings"
             }
@@ -18,6 +19,7 @@ final class NotchModel: ObservableObject {
             switch self {
             case .home: return "house.fill"
             case .menus: return "menubar.rectangle"
+            case .tray: return "tray.full.fill"
             case .dictation: return "mic.fill"
             case .settings: return "gearshape.fill"
             }
@@ -27,6 +29,7 @@ final class NotchModel: ObservableObject {
             switch self {
             case .home: return CGSize(width: 720, height: 248)
             case .menus: return CGSize(width: 620, height: 360)
+            case .tray: return CGSize(width: 720, height: 292)
             case .dictation: return CGSize(width: 720, height: 500)
             case .settings: return CGSize(width: 660, height: 480)
             }
@@ -39,6 +42,7 @@ final class NotchModel: ObservableObject {
         case notch = "Notch"
         case menuBar = "Menu bar"
         case home = "Home"
+        case tray = "Tray"
         case tabs = "Tabs"
         case dictation = "Dictation"
     }
@@ -116,6 +120,9 @@ final class NotchModel: ObservableObject {
                 if on && NowPlaying.available { self.music.start() } else { self.music.stop() }
             }
             .store(in: &bag)
+        settings.$clipboardOn.removeDuplicates().sink { on in
+            if on { ClipboardHistory.shared.start() } else { ClipboardHistory.shared.stop() }
+        }.store(in: &bag)
         settings.$showCalendar.removeDuplicates().sink { on in
             if on { NextMeeting.shared.start() } else { NextMeeting.shared.stop() }
         }.store(in: &bag)
@@ -146,6 +153,8 @@ final class NotchModel: ObservableObject {
         if pin { pinned = true }
         guard !isOpen else { return }
         if self.tab == .menus { menus.refresh() }
+        if settings.clipboardOn { ClipboardHistory.shared.check() }
+        if self.tab == .tray { FileTray.shared.prune() }
         isOpen = true
     }
 

@@ -14,6 +14,9 @@ final class NotchPanel: NSPanel {
     private var bag = Set<AnyCancellable>()
     private var hoverWork: DispatchWorkItem?
     private var leaveWork: DispatchWorkItem?
+    /// The drag pasteboard's count when the mouse last went down, so a file
+    /// dragged onto the closed notch can open the Tray.
+    private var dragCountAtDown = NSPasteboard(name: .drag).changeCount
     private static let canvas = CGSize(width: 820, height: 560)
 
     init(dictator: Dictator) {
@@ -84,7 +87,9 @@ final class NotchPanel: NSPanel {
         }
         // A click anywhere else closes it.
         if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
-            guard let self = self, self.model.isOpen else { return }
+            guard let self = self else { return }
+            self.dragCountAtDown = NSPasteboard(name: .drag).changeCount
+            guard self.model.isOpen else { return }
             if !self.model.hitRect(in: self.screenFrame).contains(NSEvent.mouseLocation) { self.model.close() }
         }) { monitors.append(m) }
         // Esc closes it while it has the keyboard.
@@ -105,6 +110,12 @@ final class NotchPanel: NSPanel {
         if inside {
             leaveWork?.cancel()
             guard !model.isOpen else { return }
+            // Dragging something onto the closed notch opens the Tray to drop it in.
+            if s.isShown(.tray), NSEvent.pressedMouseButtons & 1 != 0, NSPasteboard(name: .drag).changeCount != dragCountAtDown {
+                s.tap()
+                model.open(.tray)
+                return
+            }
             // The notch grows a little (see NotchModel.resize) with a tap you feel on the trackpad.
             s.tap()
             guard s.openStyle == .hover else { return }

@@ -10,8 +10,10 @@ Part of [[Mac app]].
 
 - [[Design · swift]]: implements ×8, uses ×4
 - [[NowPlaying · swift]]: calls ×3, uses ×4
-- [[NotchView · swift]]: called by, calls, imports ×2
+- [[NextMeeting · swift]]: calls, imports, uses
 - [[NotchSettings · swift]]: uses ×3
-- [[NextMeeting · swift]]: calls, uses
+- [[TrayTab · swift]]: called by ×3
+- [[NotchView · swift]]: called by, calls
 - [[Battery · swift]]: uses
 - [[NotchModel · swift]]: uses
+- [[Screens · swift]]: imports

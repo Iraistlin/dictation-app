@@ -15,4 +15,3 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: uses
 - [[Battery · swift]]: imports
 - [[MenuReader · swift]]: called by
-- [[NotchPanel · swift]]: called by

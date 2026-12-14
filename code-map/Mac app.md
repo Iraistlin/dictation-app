@@ -36,6 +36,8 @@ Back to [[Start here]].
 - [[NotchView · swift]]
 - [[NowPlaying · swift]]
 - [[StatusItems · swift]]
+- [[TrayStore · swift]]
+- [[TrayTab · swift]]
 - [[OtherCopies · swift]]
 - [[Pill · swift]]
 - [[Screens · swift]]

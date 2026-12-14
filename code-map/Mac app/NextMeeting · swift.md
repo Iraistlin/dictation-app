@@ -8,13 +8,30 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchModel · swift]]: called by ×2, imported by
-- [[HomeTab · swift]]: called by, used by
-- [[AppDelegate · swift]]: imported by
+- [[NotchModel · swift]]: called by ×2, imported by ×2
+- [[HomeTab · swift]]: called by, imported by, used by
+- [[AppDelegate · swift]]: imported by ×2
+- [[NotchPanel · swift]]: imported by ×2
+- [[NotchSettings · swift]]: imported by ×2
+- [[NowPlaying · swift]]: imported by ×2
+- [[TrayStore · swift]]: imported by ×2
+- [[Screens · swift]]: called by, imported by
+- [[Settings · swift]]: imported by ×2
+- [[Design · swift]]: imported by
+- [[Dictator · swift]]: imported by
+- [[Hotkey · swift]]: imported by
+- [[Inserter · swift]]: imported by
+- [[Leftovers · swift]]: imported by
+- [[Mover · swift]]: imported by
 - [[Battery · swift]]: imported by
-- [[NotchPanel · swift]]: imported by
-- [[NotchSettings · swift]]: imported by
-- [[NotchView · swift]]: imports
-- [[NowPlaying · swift]]: imported by
-- [[Screens · swift]]: called by
-- [[Settings · swift]]: imported by
+- [[MenuReader · swift]]: imported by
+- [[MenusTab · swift]]: imported by
+- [[NotchGeometry · swift]]: imported by
+- [[NotchTabs · swift]]: imported by
+- [[NotchView · swift]]: imported by
+- [[StatusItems · swift]]: imported by
+- [[TrayTab · swift]]: imported by
+- [[OtherCopies · swift]]: imported by
+- [[Pill · swift]]: imported by
+- [[Updater · swift]]: imported by
+- [[main · swift]]: imported by

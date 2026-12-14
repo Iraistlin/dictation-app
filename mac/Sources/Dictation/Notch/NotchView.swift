@@ -46,6 +46,15 @@ struct NotchRoot: View {
         .clipShape(NotchShape(top: flare, bottom: radius))
         .contentShape(NotchShape(top: flare, bottom: radius))
         .onTapGesture { if !model.isOpen { model.open() } }
+        .background(alignment: .top) {
+            // The Brim: a soft accent glow under the closed notch, breathing slowly. Optional.
+            if settings.idleAnimations && !model.isOpen {
+                BreathingGlow(color: NSColor(settings.accent.color))
+                    .frame(width: s.width + 2 * flare + 40, height: s.height + 24)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
         .shadow(color: .black.opacity(model.isOpen ? 0.4 : 0), radius: 24, y: 12)
         .animation(.spring(response: 0.36, dampingFraction: 0.82), value: s)
         .animation(.spring(response: 0.36, dampingFraction: 0.82), value: model.isOpen)
@@ -153,7 +162,8 @@ private struct ClosedNotch: View {
                 EmptyView()
             case .hidden:
                 if musicEars {
-                    MusicBars(playing: music.isPlaying, color: notch.accent.color).frame(width: 18, height: 14)
+                    MusicBars(playing: music.isPlaying, color: notch.accent.color, animated: notch.idleAnimations)
+                        .frame(width: 18, height: 14)
                 } else if let b = BatteryMonitor.shared.state {
                     BatteryBadge(state: b, percent: notch.showBatteryPercent)
                 }
@@ -202,6 +212,53 @@ private struct ClosedNotch: View {
     }
 }
 
+/// A blurred accent glow that fades in and out every few seconds. Core Animation
+/// runs it in the window server, so the app doesn't wake for it.
+struct BreathingGlow: NSViewRepresentable {
+    let color: NSColor
+
+    func makeNSView(context: Context) -> GlowView { GlowView() }
+
+    func updateNSView(_ view: GlowView, context: Context) { view.color = color }
+
+    final class GlowView: NSView {
+        private let glow = CALayer()
+
+        var color: NSColor = .systemPurple {
+            didSet { glow.shadowColor = color.cgColor; glow.backgroundColor = color.withAlphaComponent(0.55).cgColor }
+        }
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            wantsLayer = true
+            glow.shadowOpacity = 1
+            glow.shadowRadius = 10
+            glow.shadowOffset = .zero
+            layer?.addSublayer(glow)
+            let a = CABasicAnimation(keyPath: "opacity")
+            a.fromValue = 0.15
+            a.toValue = 0.7
+            a.duration = 2.6
+            a.autoreverses = true
+            a.repeatCount = .infinity
+            a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            glow.add(a, forKey: "breathe")
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override var isFlipped: Bool { true }
+
+        override func layout() {
+            super.layout()
+            // A thin bar just under the notch's bottom edge, its shadow making the glow.
+            let w = max(0, bounds.width - 80)
+            glow.frame = CGRect(x: (bounds.width - w) / 2, y: bounds.height - 30, width: w, height: 4)
+            glow.cornerRadius = 2
+        }
+    }
+}
+
 /// A song's cover, or a quiet stand-in while it loads.
 struct CoverArt: View {
     let image: NSImage?
@@ -224,22 +281,23 @@ struct CoverArt: View {
     }
 }
 
-/// Four bars that dance while music plays, and rest when it's paused.
-/// Core Animation runs them in the window server, so the app itself stays
-/// asleep while the notch is closed: no timer, no redraws.
+/// Four bars for the music beside the notch. With idle animations on, they
+/// dance while music plays; Core Animation runs them in the window server, so
+/// the app itself stays asleep: no timer, no redraws. Off, they stand still.
 struct MusicBars: NSViewRepresentable {
     let playing: Bool
     let color: Color
+    var animated = false
 
     func makeNSView(context: Context) -> BarsView { BarsView() }
 
     func updateNSView(_ view: BarsView, context: Context) {
-        view.update(playing: playing, color: NSColor(color))
+        view.update(playing: playing && animated, color: NSColor(color))
     }
 
     final class BarsView: NSView {
         private var bars: [CALayer] = []
-        private var running = false
+        private var running: Bool?
         private static let width: CGFloat = 3
         private static let gap: CGFloat = 2
         private static let height: CGFloat = 14
@@ -268,7 +326,7 @@ struct MusicBars: NSViewRepresentable {
             for b in bars where b.backgroundColor != cg { b.backgroundColor = cg }
             guard playing != running else { return }
             running = playing
-            let rest: [CGFloat] = [0.45, 0.8, 0.55, 0.7]
+            let rest: [CGFloat] = [0.55, 1.0, 0.7, 0.85]
             for (i, b) in bars.enumerated() {
                 b.removeAllAnimations()
                 if playing {
@@ -282,7 +340,7 @@ struct MusicBars: NSViewRepresentable {
                     a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                     b.add(a, forKey: "dance")
                 } else {
-                    b.transform = CATransform3DMakeScale(1, rest[i] * 0.4, 1)
+                    b.transform = CATransform3DMakeScale(1, rest[i], 1)
                 }
             }
             if playing { bars.forEach { $0.transform = CATransform3DIdentity } }
@@ -315,6 +373,7 @@ private struct OpenNotch: View {
                 switch model.tab {
                 case .home: HomeTab(model: model)
                 case .menus: MenusTab(model: model, menus: model.menus)
+                case .tray: TrayTab()
                 case .dictation: NotchDictationTab()
                 case .settings: NotchSettingsTab(model: model)
                 }

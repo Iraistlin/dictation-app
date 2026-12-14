@@ -15,17 +15,17 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
 - [[MainView · swift]]: calls, imported by
-- [[NotchView · swift]]: imports ×2
+- [[NextMeeting · swift]]: imports ×2
 - [[SettingsTab · swift]]: called by, imported by
 - [[DictateTab · swift]]: imported by
 - [[HistoryTab · swift]]: imported by
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
 - [[MenusTab · swift]]: called by
-- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls
 - [[NotchTabs · swift]]: called by
 - [[OtherCopies · swift]]: calls
+- [[Screens · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
 - [[Updater · swift]]: calls

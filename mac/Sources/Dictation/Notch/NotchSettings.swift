@@ -80,6 +80,14 @@ final class NotchSettings: ObservableObject {
     @Published var showVolume: Bool { didSet { d.set(showVolume, forKey: "notch.volume") } }
     /// Music playing shows beside the notch while it's closed.
     @Published var liveActivities: Bool { didSet { d.set(liveActivities, forKey: "notch.live") } }
+    /// Small animations while the notch is closed: dancing music bars and a soft glow. Off keeps it still.
+    @Published var idleAnimations: Bool { didSet { d.set(idleAnimations, forKey: "notch.idleAnimations") } }
+    /// Clipboard history in the Tray.
+    @Published var clipboardOn: Bool { didSet { d.set(clipboardOn, forKey: "notch.clipboard") } }
+    /// How many copies the clipboard history keeps.
+    @Published var clipboardKeep: Int { didSet { d.set(clipboardKeep, forKey: "notch.clipboardKeep") } }
+    /// Files leave the tray after this many days; 0 keeps them.
+    @Published var trayDays: Int { didSet { d.set(trayDays, forKey: "notch.trayDays") } }
     /// Now playing on Home.
     @Published var showMusic: Bool { didSet { d.set(showMusic, forKey: "notch.music") } }
     /// Next meeting on Home (asks for Calendar access the first time).
@@ -101,6 +109,10 @@ final class NotchSettings: ObservableObject {
             "notch.volume": true,
             "notch.music": true,
             "notch.live": true,
+            "notch.idleAnimations": false,
+            "notch.clipboard": true,
+            "notch.clipboardKeep": 200,
+            "notch.trayDays": 7,
             "notch.calendar": false,
             "notch.batteryAlert": 20,
         ])
@@ -121,6 +133,10 @@ final class NotchSettings: ObservableObject {
         showVolume = d.bool(forKey: "notch.volume")
         showMusic = d.bool(forKey: "notch.music")
         liveActivities = d.bool(forKey: "notch.live")
+        idleAnimations = d.bool(forKey: "notch.idleAnimations")
+        clipboardOn = d.bool(forKey: "notch.clipboard")
+        clipboardKeep = d.integer(forKey: "notch.clipboardKeep")
+        trayDays = d.integer(forKey: "notch.trayDays")
         showCalendar = d.bool(forKey: "notch.calendar")
         batteryAlert = d.integer(forKey: "notch.batteryAlert")
         DistributedNotificationCenter.default().addObserver(
