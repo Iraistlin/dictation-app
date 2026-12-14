@@ -51,4 +51,4 @@ Models load when needed and unload when idle (both after 30 seconds; they load w
 ## Measured
 
 - Speech, Galaxy S26 Ultra: an 11 s clip in 0.82 s (13.5x real time).
-- Text model, round 7 (Q4_K_M, 688 MB): cleanup 88 of 95 held-out cases with no real words lost; rewrites 80 of 120, ahead of Qwen3 4B at 62.
+- Text model, round 8 (Q4_K_M, 688 MB): cleanup 89 of 95 held-out cases; rewrites 89 of 120, ahead of Qwen3 4B at 62.
