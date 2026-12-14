@@ -1,0 +1,203 @@
+import AppKit
+import Combine
+
+/// What's playing on this Mac, from any app that shows in Control Center.
+///
+/// macOS only lets its own apps read this directly, so Nook runs the small
+/// open-source mediaremote-adapter (BSD 3-Clause) through the system's Perl,
+/// which is allowed to. It streams one line of JSON each time something
+/// changes, so nothing is polled. The adapter only runs while music is
+/// switched on in Settings.
+final class NowPlaying: ObservableObject {
+    static let shared = NowPlaying()
+
+    struct Track: Equatable {
+        var title: String
+        var artist: String
+        var album: String
+        /// Seconds, or 0 when the app doesn't say (a live stream).
+        var duration: Double
+        /// Seconds into the track at `at`.
+        var elapsed: Double
+        var at: Date
+        var playing: Bool
+        var app: String?
+
+        /// Where the track is now, counting the time since the last update.
+        func position(at now: Date = Date()) -> Double {
+            let p = elapsed + (playing ? now.timeIntervalSince(at) : 0)
+            return duration > 0 ? min(max(p, 0), duration) : max(p, 0)
+        }
+    }
+
+    enum Command: Int {
+        case play = 0, pause = 1, toggle = 2, next = 4, previous = 5
+    }
+
+    @Published private(set) var track: Track?
+    @Published private(set) var artwork: NSImage?
+    /// Playing right now, for the live activity beside the notch.
+    var isPlaying: Bool { track?.playing == true }
+
+    private var process: Process?
+    private var wanted = false
+    private var buffer = Data()
+    private var artworkKey = ""
+    private var restarts = 0
+    private let queue = DispatchQueue(label: "notch.nowplaying", qos: .utility)
+
+    private static var script: URL? {
+        Bundle.main.url(forResource: "mediaremote-adapter", withExtension: "pl")
+    }
+
+    private static var framework: URL? {
+        guard let dir = Bundle.main.privateFrameworksURL else { return nil }
+        let u = dir.appendingPathComponent("MediaRemoteAdapter.framework")
+        return FileManager.default.fileExists(atPath: u.path) ? u : nil
+    }
+
+    /// Set while drawing pictures of the app, which use sample music.
+    private static var previewing = false
+
+    /// False in a build without the adapter (a plain `swift build`).
+    static var available: Bool { previewing || (script != nil && framework != nil) }
+
+    func start() {
+        wanted = true
+        launch()
+    }
+
+    func stop() {
+        wanted = false
+        process?.terminate()
+        process = nil
+        track = nil
+        artwork = nil
+        artworkKey = ""
+    }
+
+    func send(_ command: Command) {
+        guard let script = Self.script, let framework = Self.framework else { return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
+        p.arguments = [script.path, framework.path, "send", String(command.rawValue)]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        try? p.run()
+        // Show the change at once; the stream confirms it a moment later.
+        if var t = track, command == .toggle || command == .play || command == .pause {
+            t.elapsed = t.position()
+            t.at = Date()
+            t.playing = command == .toggle ? !t.playing : command == .play
+            track = t
+        }
+    }
+
+    // MARK: The adapter's stream
+
+    private func launch() {
+        guard wanted, process == nil, let script = Self.script, let framework = Self.framework else { return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
+        p.arguments = [script.path, framework.path, "stream", "--no-diff", "--micros", "--debounce=150"]
+        let pipe = Pipe()
+        p.standardOutput = pipe
+        p.standardError = FileHandle.nullDevice
+        pipe.fileHandleForReading.readabilityHandler = { [weak self] h in
+            let data = h.availableData
+            if data.isEmpty { h.readabilityHandler = nil; return }
+            self?.queue.async { self?.consume(data) }
+        }
+        p.terminationHandler = { [weak self] _ in
+            DispatchQueue.main.async { self?.ended() }
+        }
+        do {
+            try p.run()
+            process = p
+        } catch {
+            process = nil
+        }
+    }
+
+    private func ended() {
+        process = nil
+        guard wanted, restarts < 5 else { return }
+        // It stopped on its own: try again in a little while, a few times at most.
+        restarts += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(restarts) * 3) { [weak self] in self?.launch() }
+    }
+
+    private func consume(_ data: Data) {
+        buffer.append(data)
+        while let nl = buffer.firstIndex(of: 0x0A) {
+            let line = buffer.subdata(in: buffer.startIndex..<nl)
+            buffer.removeSubrange(buffer.startIndex...nl)
+            handle(line)
+        }
+        // A runaway line (it never should be) shouldn't grow without end.
+        if buffer.count > 8_000_000 { buffer.removeAll() }
+    }
+
+    private func handle(_ line: Data) {
+        guard !line.isEmpty,
+              let obj = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+              (obj["type"] as? String) == "data" else { return }
+        let payload = obj["payload"] as? [String: Any] ?? [:]
+        let next = Self.track(from: payload)
+
+        // Decode the cover only when it changes.
+        let art = payload["artworkData"] as? String ?? ""
+        let key = art.isEmpty ? "" : "\(art.count):\(art.prefix(64)):\(art.suffix(64))"
+        let changed = key != artworkKey
+        artworkKey = key
+        let image: NSImage? = changed ? Data(base64Encoded: art).flatMap { NSImage(data: $0) } : nil
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.restarts = 0
+            if self.track != next { self.track = next }
+            if changed { self.artwork = image }
+        }
+    }
+
+    static func track(from p: [String: Any]) -> Track? {
+        let title = (p["title"] as? String) ?? ""
+        guard !title.isEmpty else { return nil }
+        func seconds(_ micros: String, _ plain: String) -> Double {
+            if let m = (p[micros] as? NSNumber)?.doubleValue { return m / 1_000_000 }
+            return (p[plain] as? NSNumber)?.doubleValue ?? 0
+        }
+        let at: Date
+        if let ts = (p["timestampEpochMicros"] as? NSNumber)?.doubleValue {
+            at = Date(timeIntervalSince1970: ts / 1_000_000)
+        } else {
+            at = Date()
+        }
+        return Track(title: title,
+                     artist: (p["artist"] as? String) ?? "",
+                     album: (p["album"] as? String) ?? "",
+                     duration: seconds("durationMicros", "duration"),
+                     elapsed: seconds("elapsedTimeMicros", "elapsedTime"),
+                     at: at,
+                     playing: (p["playing"] as? Bool) ?? false,
+                     app: p["bundleIdentifier"] as? String)
+    }
+
+    /// For pictures of the app.
+    func preview() {
+        Self.previewing = true
+        track = Track(title: "Midnight City", artist: "M83", album: "Hurry Up, We're Dreaming",
+                      duration: 243, elapsed: 96, at: Date(), playing: true, app: "com.apple.Music")
+        let size = NSSize(width: 160, height: 160)
+        artwork = NSImage(size: size, flipped: false) { r in
+            NSGradient(colors: [NSColor(calibratedRed: 0.95, green: 0.45, blue: 0.55, alpha: 1),
+                                NSColor(calibratedRed: 0.35, green: 0.25, blue: 0.75, alpha: 1)])?.draw(in: r, angle: -60)
+            return true
+        }
+    }
+}
+
+/// "3:07" for a number of seconds.
+func trackTime(_ s: Double) -> String {
+    let t = Int(s.rounded(.down))
+    return String(format: "%d:%02d", t / 60, t % 60)
+}

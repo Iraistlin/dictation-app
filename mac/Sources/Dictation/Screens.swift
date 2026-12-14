@@ -133,26 +133,39 @@ enum Screens {
             pill.levels = (0..<23).map { i in Float(0.15 + 0.6 * abs(sin(Double(i) * 0.7))) }
             pill.pushedAt = nil
             pill.micName = "MacBook Air Microphone"
-            let m = NotchModel(pill: pill, menus: MenuReader.preview(), geometry: .preview)
+            let m = NotchModel(pill: pill, menus: MenuReader.preview(), geometry: .preview, live: false)
             setup(m, pill)
             return m
         }
+        // Sample music, meeting and battery, so Home has something to show.
+        NowPlaying.shared.preview()
+        NextMeeting.shared.preview()
+        BatteryMonitor.shared.preview(BatteryState(percent: 76, charging: false, onPower: false, minutesLeft: 312))
+        let notch = NotchSettings.shared
+        let calendarWas = notch.showCalendar
+        notch.showCalendar = true
+        defer { notch.showCalendar = calendarWas }
         let open = CGSize(width: 820, height: 560)
         let closed = CGSize(width: 820, height: 130)
         let shots: [(String, NotchModel, CGSize)] = [
-            ("notch-1-menus", make { m, _ in m.previewOpen(.menus) }, open),
-            ("notch-2-menu-search", make { m, _ in m.previewOpen(.menus); m.menus.previewSearch("find") }, open),
-            ("notch-3-dictation", make { m, _ in m.previewOpen(.dictation) }, open),
-            ("notch-4-settings", make { m, _ in m.previewOpen(.settings) }, open),
-            ("notch-5-listening", make { _, p in p.phase = .listening(handsFree: false) }, closed),
-            ("notch-6-listening-hover", make { m, p in
+            ("notch-01-home", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-02-music-beside-notch", make { _, _ in }, closed),
+            ("notch-03-music-hover", make { m, _ in m.hovering = true }, closed),
+            ("notch-04-menus", make { m, _ in m.previewOpen(.menus) }, open),
+            ("notch-05-menu-search", make { m, _ in m.previewOpen(.menus); m.menus.previewSearch("find") }, open),
+            ("notch-06-dictation", make { m, _ in m.previewOpen(.dictation) }, open),
+            ("notch-07-settings-notch", make { m, _ in m.settingsPage = .notch; m.previewOpen(.settings) }, open),
+            ("notch-08-settings-tabs", make { m, _ in m.settingsPage = .tabs; m.previewOpen(.settings) }, open),
+            ("notch-09-charging", make { m, _ in m.previewFlash(.charging(76)) }, closed),
+            ("notch-10-listening", make { _, p in p.phase = .listening(handsFree: false) }, closed),
+            ("notch-11-listening-hover", make { m, p in
                 p.phase = .listening(handsFree: true)
                 p.liveText = "move the design review to Thursday afternoon"
                 m.hovering = true
             }, closed),
-            ("notch-7-writing", make { _, p in p.phase = .working }, closed),
-            ("notch-8-pasted", make { m, _ in m.previewFlash() }, closed),
-            ("notch-9-problem", make { _, p in
+            ("notch-12-writing", make { _, p in p.phase = .working }, closed),
+            ("notch-13-pasted", make { m, _ in m.previewFlash() }, closed),
+            ("notch-14-problem", make { _, p in
                 p.phase = .message("Heard nothing from AirPods Pro. Pick another mic in Settings, under Dictation.", isError: true)
             }, closed),
         ]

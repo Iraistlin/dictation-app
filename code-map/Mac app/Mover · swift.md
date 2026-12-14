@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[Leftovers · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[Dictator · swift]]: imports
+- [[NotchView · swift]]: imports
 - [[Updater · swift]]: called by

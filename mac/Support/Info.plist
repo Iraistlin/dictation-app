@@ -32,7 +32,11 @@
     <true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>Nook listens while you hold the dictation key and turns your speech into text, on this Mac.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Nook shows your next meeting in the notch. Your calendar stays on this Mac.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Nook shows your next meeting in the notch. Your calendar stays on this Mac.</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Speech model: Cohere Transcribe 2 Nano (Apache 2.0). Engine: CrispASR (MIT).</string>
+    <string>Speech model: Cohere Transcribe 2 Nano (Apache 2.0). Engine: CrispASR (MIT). Music reader: mediaremote-adapter (BSD 3-Clause).</string>
 </dict>
 </plist>

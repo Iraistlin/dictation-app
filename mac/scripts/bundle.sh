@@ -1,6 +1,6 @@
 #!/bin/bash
 # Puts Nook.app together and signs it.
-# Usage: bundle.sh <swift binary> <engine dir> <build number> <out dir> [text model engine dir]
+# Usage: bundle.sh <swift binary> <engine dir> <build number> <out dir> [text model engine dir] [music reader dir]
 # Signing uses the self-signed certificate in mac/signing so that every build
 # has the same identity, and macOS keeps the Microphone and Accessibility
 # permissions across updates.
@@ -10,6 +10,7 @@ ENGINE=$2
 BUILD_NO=$3
 OUT=$4
 LLM=${5:-}
+MRA=${6:-}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 APP="$OUT/Nook.app"
 
@@ -20,6 +21,12 @@ cp "$ENGINE"/*.dylib "$APP/Contents/Frameworks/"
 if [ -n "$LLM" ]; then
   mkdir -p "$APP/Contents/Frameworks/llm"
   cp "$LLM"/*.dylib "$APP/Contents/Frameworks/llm/"
+fi
+# The music reader: a small framework the system's Perl loads, its script, and its license.
+if [ -n "$MRA" ]; then
+  cp -R "$MRA/MediaRemoteAdapter.framework" "$APP/Contents/Frameworks/"
+  cp "$MRA/mediaremote-adapter.pl" "$APP/Contents/Resources/"
+  cp "$MRA/LICENSE" "$APP/Contents/Resources/mediaremote-adapter-LICENSE.txt"
 fi
 sed "s/__BUILD__/$BUILD_NO/" "$HERE/Support/Info.plist" > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
@@ -50,6 +57,9 @@ for f in "$APP"/Contents/Frameworks/*.dylib "$APP"/Contents/Frameworks/llm/*.dyl
   [ -f "$f" ] || continue
   codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" "$f"
 done
+if [ -d "$APP/Contents/Frameworks/MediaRemoteAdapter.framework" ]; then
+  codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" "$APP/Contents/Frameworks/MediaRemoteAdapter.framework"
+fi
 codesign --force --timestamp=none --sign "$IDENTITY" --keychain "$KC" --identifier app.dictation.mac "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
 codesign -d -r- "$APP"

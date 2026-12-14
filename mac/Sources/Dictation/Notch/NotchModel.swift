@@ -4,12 +4,19 @@ import Combine
 /// What the notch shows and how big it is. The panel and the view both read it.
 final class NotchModel: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
-        case menus = "Menus"
-        case dictation = "Dictation"
-        case settings = "Settings"
+        case home, menus, dictation, settings
         var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .home: return "Home"
+            case .menus: return "Menus"
+            case .dictation: return "Dictation"
+            case .settings: return "Settings"
+            }
+        }
         var icon: String {
             switch self {
+            case .home: return "house.fill"
             case .menus: return "menubar.rectangle"
             case .dictation: return "mic.fill"
             case .settings: return "gearshape.fill"
@@ -18,19 +25,38 @@ final class NotchModel: ObservableObject {
         /// How big the open notch is on this tab.
         var size: CGSize {
             switch self {
+            case .home: return CGSize(width: 720, height: 248)
             case .menus: return CGSize(width: 620, height: 360)
             case .dictation: return CGSize(width: 720, height: 500)
-            case .settings: return CGSize(width: 640, height: 470)
+            case .settings: return CGSize(width: 660, height: 480)
             }
         }
     }
 
-    /// A short "done" shown beside the notch after text is pasted.
-    enum Flash: Equatable { case done }
+    /// The pages of the Settings tab.
+    enum SettingsPage: String, CaseIterable, Hashable {
+        case general = "General"
+        case notch = "Notch"
+        case menuBar = "Menu bar"
+        case home = "Home"
+        case tabs = "Tabs"
+        case dictation = "Dictation"
+    }
+
+    /// A short note shown beside the closed notch.
+    enum Flash: Equatable {
+        /// Dictated text was pasted.
+        case done
+        /// The charger went in.
+        case charging(Int)
+        /// The battery fell to the level set in Settings.
+        case lowBattery(Int)
+    }
 
     @Published var geometry: NotchGeometry
     @Published private(set) var isOpen = false
-    @Published var tab: Tab = .menus
+    @Published var tab: Tab = .home
+    @Published var settingsPage: SettingsPage = .general
     /// The pointer is over the notch.
     @Published var hovering = false
     /// Stays open when the pointer leaves: opened by the app, or clicked into to type.
@@ -44,30 +70,79 @@ final class NotchModel: ObservableObject {
     let pill: PillModel
     let menus: MenuReader
     let settings = NotchSettings.shared
+    let music = NowPlaying.shared
+    let battery = BatteryMonitor.shared
     private var bag = Set<AnyCancellable>()
     private var flashWork: DispatchWorkItem?
+    private var lastTab: Tab = .home
 
     /// Width of each side beside the camera while something shows there.
     static let ear: CGFloat = 78
     /// Height of the line under the notch that shows live words or a message.
     static let peekLine: CGFloat = 40
 
-    init(pill: PillModel, menus: MenuReader = MenuReader(), geometry: NotchGeometry) {
+    /// `live` is false for pictures of the app, which shouldn't start the music or calendar readers.
+    init(pill: PillModel, menus: MenuReader = MenuReader(), geometry: NotchGeometry, live: Bool = true) {
         self.pill = pill
         self.menus = menus
         self.geometry = geometry
+        if let t = settings.openTo, settings.isShown(t) { tab = t } else { tab = settings.tabs.first ?? .settings }
+        lastTab = tab
         pill.$phase.removeDuplicates().sink { [weak self] p in self?.dictationChanged(to: p) }.store(in: &bag)
         Publishers.CombineLatest4($geometry, $isOpen, $tab, $hovering)
             .combineLatest($activity, $flash, settings.$menuBarHidden)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
             .store(in: &bag)
+        Publishers.CombineLatest(music.$track.map { $0?.playing == true }.removeDuplicates(), settings.$liveActivities)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
+            .store(in: &bag)
+        settings.$hidden.sink { [weak self] hidden in
+            DispatchQueue.main.async {
+                guard let self = self, hidden.contains(self.tab) else { return }
+                self.tab = self.settings.tabs.first ?? .settings
+            }
+        }.store(in: &bag)
+        if live { startReaders() }
         resize()
+    }
+
+    /// Music and calendar run only while they're switched on.
+    private func startReaders() {
+        Publishers.CombineLatest(settings.$showMusic, settings.$liveActivities)
+            .map { $0 || $1 }
+            .removeDuplicates()
+            .sink { [weak self] on in
+                guard let self = self else { return }
+                if on && NowPlaying.available { self.music.start() } else { self.music.stop() }
+            }
+            .store(in: &bag)
+        settings.$showCalendar.removeDuplicates().sink { on in
+            if on { NextMeeting.shared.start() } else { NextMeeting.shared.stop() }
+        }.store(in: &bag)
+        var previous = battery.state
+        battery.$state.dropFirst().sink { [weak self] now in
+            defer { previous = now }
+            guard let self = self, let now = now, let was = previous else { return }
+            self.batteryChanged(from: was, to: now)
+        }.store(in: &bag)
+    }
+
+    private func batteryChanged(from was: BatteryState, to now: BatteryState) {
+        guard activity == .hidden, !isOpen else { return }
+        if now.onPower && !was.onPower {
+            setFlash(.charging(now.percent), for: 2.5)
+        } else if !now.onPower, settings.batteryAlert > 0, was.percent > settings.batteryAlert, now.percent <= settings.batteryAlert {
+            setFlash(.lowBattery(now.percent), for: 5)
+        }
     }
 
     // MARK: Opening and closing
 
     func open(_ tab: Tab? = nil, pin: Bool = false) {
-        if let t = tab { self.tab = t }
+        var t = tab ?? settings.openTo ?? lastTab
+        // A tab asked for by name opens even if it's hidden (Dictation's setup needs its tab).
+        if tab == nil, !settings.isShown(t) { t = settings.tabs.first ?? .settings }
+        if t != self.tab { self.tab = t }
         if pin { pinned = true }
         guard !isOpen else { return }
         if self.tab == .menus { menus.refresh() }
@@ -94,10 +169,17 @@ final class NotchModel: ObservableObject {
         isOpen = true
     }
 
-    func previewFlash() { setFlash(.done, for: 600) }
+    func previewFlash(_ f: Flash = .done) { setFlash(f, for: 600) }
+
+    /// Opens Settings on one of its pages, from the notch's right-click menu.
+    func openSettings(_ page: SettingsPage) {
+        settingsPage = page
+        open(.settings, pin: true)
+    }
 
     func select(_ t: Tab) {
         tab = t
+        lastTab = t
         if t == .menus { menus.refresh() }
     }
 
@@ -124,42 +206,49 @@ final class NotchModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: w)
     }
 
+    /// Music is playing and the live activity is on: cover art and bars beside the camera.
+    var showsMusic: Bool { settings.liveActivities && music.isPlaying }
+
     /// Something to show beside the camera while closed.
     var showsEars: Bool {
-        if activity != .hidden || flash != nil { return true }
+        if activity != .hidden || flash != nil || showsMusic { return true }
         return settings.menuBarHidden
     }
 
-    /// A line under the notch while closed: live words when hovered, or a message.
+    /// A line under the notch while closed: live words or the song when hovered, or a message.
     var showsPeek: Bool {
         switch activity {
         case .message: return true
         case .listening: return hovering
-        default: return false
+        case .working: return false
+        case .hidden: return hovering && flash == nil && showsMusic
         }
     }
 
     private func resize() {
         let n = geometry.notch
-        let new: CGSize
+        var new: CGSize
         if isOpen {
             new = tab.size
         } else if showsEars {
             new = CGSize(width: n.width + 2 * Self.ear, height: n.height + (showsPeek ? Self.peekLine : 0))
-        } else if hovering && !settings.openOnHover {
-            // A small nudge that says "click me".
-            new = CGSize(width: n.width + 12, height: n.height + 4)
         } else {
             new = n
+        }
+        if !isOpen && hovering && !showsPeek {
+            // Grows a little under the pointer: "click me", or "opening".
+            new.width += 16
+            new.height += 4
         }
         if new != size { size = new }
     }
 
     /// Where the shape is on screen, for deciding whether the pointer is over it.
+    /// Closed, that's the notch itself and a hair around it, so passing by the menu bar doesn't wake it.
     func hitRect(in screen: NSRect) -> NSRect {
-        let pad: CGFloat = isOpen ? 6 : 10
+        let pad: CGFloat = isOpen ? 16 : 6
         let w = size.width + 2 * pad
-        let h = size.height + pad
+        let h = size.height + (isOpen ? 8 : 4)
         return NSRect(x: screen.midX - w / 2, y: screen.maxY - h, width: w, height: h + 2)
     }
 }

@@ -101,9 +101,13 @@ final class NotchPanel: NSPanel {
         if ignoresMouseEvents == inside { ignoresMouseEvents = !inside }
         guard inside != model.hovering else { return }
         model.hovering = inside
+        let s = model.settings
         if inside {
             leaveWork?.cancel()
-            guard !model.isOpen, model.settings.openOnHover else { return }
+            guard !model.isOpen else { return }
+            // The notch grows a little (see NotchModel.resize) with a tap you feel on the trackpad.
+            s.tap()
+            guard s.openStyle == .hover else { return }
             // While dictating, hovering shows the live words instead of opening.
             if case .listening = model.activity { return }
             if model.activity == .working { return }
@@ -112,7 +116,7 @@ final class NotchPanel: NSPanel {
                 self.model.open()
             }
             hoverWork = w
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
+            DispatchQueue.main.asyncAfter(deadline: .now() + s.openDelay.seconds, execute: w)
         } else {
             hoverWork?.cancel()
             guard model.isOpen, !model.pinned else { return }
@@ -121,12 +125,37 @@ final class NotchPanel: NSPanel {
                 self.model.close()
             }
             leaveWork = w
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: w)
+            DispatchQueue.main.asyncAfter(deadline: .now() + s.stayOpen.seconds, execute: w)
         }
     }
 
+    // MARK: Right-click menu
+
+    private func showMenu(for event: NSEvent) {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        func add(_ title: String, _ action: Selector) {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
+        add("Edit Tabs…", #selector(editTabs))
+        add("Nook Settings…", #selector(openSettings))
+        menu.addItem(.separator())
+        add("Quit Nook", #selector(quitApp))
+        if let view = contentView { NSMenu.popUpContextMenu(menu, with: event, for: view) }
+    }
+
+    @objc private func editTabs() { model.openSettings(.tabs) }
+    @objc private func openSettings() { model.openSettings(.general) }
+    @objc private func quitApp() { (NSApp.delegate as? AppDelegate)?.quit() }
+
     /// Takes the keyboard when clicked into (to type a search), and gives it back on close.
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .rightMouseDown {
+            showMenu(for: event)
+            return
+        }
         if event.type == .leftMouseDown, model.isOpen {
             model.pinned = true
             if !isKeyWindow { makeKey() }

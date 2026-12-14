@@ -35,59 +35,64 @@ struct NotchDictationTab: View {
     }
 }
 
-/// Settings for the notch itself, and Dictation's own settings, side by side.
+/// Settings for the notch itself, and Dictation's own settings, on short pages.
 struct NotchSettingsTab: View {
-    enum Page: String, CaseIterable, Hashable {
-        case notch = "Notch"
-        case dictation = "Dictation"
-    }
-
-    @State private var page: Page = .notch
+    @ObservedObject var model: NotchModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NotchChips(items: Page.allCases, title: { $0.rawValue }, selected: page) { page = $0 }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-                .padding(.bottom, 4)
+            NotchChips(items: NotchModel.SettingsPage.allCases, title: { $0.rawValue }, selected: model.settingsPage) {
+                model.settingsPage = $0
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 4)
             Group {
-                switch page {
-                case .notch: NotchOptions()
+                switch model.settingsPage {
+                case .general: GeneralOptions()
+                case .notch: NotchLookOptions()
+                case .menuBar: MenuBarOptions()
+                case .home: HomeOptions()
+                case .tabs: TabOptions()
                 case .dictation: SettingsTab()
                 }
             }
-            .id(page)
+            .id(model.settingsPage)
             .transition(.opacity)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .animation(.easeOut(duration: 0.18), value: page)
+        .animation(.easeOut(duration: 0.18), value: model.settingsPage)
     }
 }
 
-private struct NotchOptions: View {
+/// The look shared by every settings page.
+private struct OptionsForm<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Form { content }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+    }
+}
+
+private struct GeneralOptions: View {
     @EnvironmentObject var notch: NotchSettings
     @EnvironmentObject var settings: AppSettings
     @ObservedObject var updater = Updater.shared
+    @State private var loginOn = LoginItem.isOn
 
     var body: some View {
-        Form {
-            Section("Opening") {
-                Toggle(isOn: $notch.openOnHover) {
-                    Text("Open when the pointer reaches the notch")
-                    Text("Off: click the notch to open it")
+        OptionsForm {
+            Section("Nook") {
+                Toggle("Open Nook when you log in", isOn: Binding(get: { loginOn }, set: { on in
+                    try? LoginItem.set(on)
+                    loginOn = LoginItem.isOn
+                }))
+                Picker("Open to", selection: $notch.openTo) {
+                    Text("The tab you used last").tag(NotchModel.Tab?.none)
+                    ForEach(notch.tabs) { t in Text(t.title).tag(NotchModel.Tab?.some(t)) }
                 }
-                Toggle(isOn: $notch.dictationInNotch) {
-                    Text("Show dictation in the notch")
-                    Text("Off: a floating pill near the bottom of the screen")
-                }
-            }
-            Section("Menu bar") {
-                Toggle(isOn: Binding(get: { notch.menuBarHidden }, set: { notch.setMenuBarHidden($0) })) {
-                    Text("Hide the menu bar")
-                    Text("It comes back when you move to the top of the screen. The time and battery show beside the notch.")
-                }
-                Button("Open the same setting in System Settings") { MenuBarHider.openSystemSettings() }
-                    .buttonStyle(.link)
             }
             Section("Updates") {
                 Toggle(isOn: $updater.automatic) {
@@ -106,16 +111,191 @@ private struct NotchOptions: View {
             }
             Section {
                 HStack {
-                    Text("Quit closes the notch and dictation until you open the app again.")
+                    Text("Quit closes the notch and dictation until you open Nook again.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Spacer()
-                    Button("Quit") { (NSApp.delegate as? AppDelegate)?.quit() }
+                    Button("Quit Nook") { (NSApp.delegate as? AppDelegate)?.quit() }
                 }
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
+    }
+}
+
+private struct NotchLookOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+
+    var body: some View {
+        OptionsForm {
+            Section("Opening") {
+                Picker("When the pointer reaches the notch", selection: $notch.openStyle) {
+                    ForEach(NotchSettings.OpenStyle.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text(notch.openStyle.detail).font(.caption).foregroundColor(.secondary)
+                if notch.openStyle == .hover {
+                    Picker("Opens after", selection: $notch.openDelay) {
+                        ForEach(NotchSettings.OpenDelay.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Picker("Stays open after you leave", selection: $notch.stayOpen) {
+                    ForEach(NotchSettings.StayOpen.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Toggle(isOn: $notch.haptics) {
+                    Text("Tap the trackpad as the notch grows")
+                    Text("You feel it on a Force Touch trackpad. Nothing happens with a mouse.")
+                }
+            }
+            Section("Look") {
+                HStack {
+                    Text("Accent")
+                    Spacer()
+                    AccentSwatches(selection: $notch.accent)
+                }
+            }
+            Section("Beside the notch") {
+                Toggle(isOn: $notch.liveActivities) {
+                    Text("Show music while it plays")
+                    Text("Cover art and moving bars beside the camera. Click them to open the controls.")
+                }
+                Toggle(isOn: $notch.dictationInNotch) {
+                    Text("Show dictation in the notch")
+                    Text("Off: a floating pill near the bottom of the screen")
+                }
+            }
+        }
+    }
+}
+
+/// One circle per accent color; a tap picks it.
+private struct AccentSwatches: View {
+    @Binding var selection: NotchSettings.Accent
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(NotchSettings.Accent.allCases) { a in
+                let on = a == selection
+                Button { selection = a } label: {
+                    Circle()
+                        .fill(a.color)
+                        .frame(width: 20, height: 20)
+                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.9 : 0), lineWidth: 2))
+                        .padding(2)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help(a.title)
+                .accessibilityLabel(a.title)
+                .hoverGrow(1.15)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: selection)
+    }
+}
+
+private struct MenuBarOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+
+    private var hideDetail: String {
+        let v = SystemStatus.macOSMajor
+        var text = "It slides back down when you move to the very top of the screen. While it's hidden, the open notch shows what you pick below."
+        if v >= 27 {
+            text += " On macOS \(v), hiding it also hides other apps' menu bar icons until it slides down."
+        }
+        return text
+    }
+
+    var body: some View {
+        OptionsForm {
+            Section("Menu bar") {
+                Toggle(isOn: Binding(get: { notch.menuBarHidden }, set: { notch.setMenuBarHidden($0) })) {
+                    Text("Hide the menu bar")
+                    Text(hideDetail)
+                }
+                Button("Open the same setting in System Settings") { MenuBarHider.openSystemSettings() }
+                    .buttonStyle(.link)
+            }
+            Section("Show in the notch while it's hidden") {
+                Toggle("24-hour clock", isOn: $notch.clock24)
+                Toggle("Battery percentage", isOn: $notch.showBatteryPercent)
+                Toggle("Wi-Fi signal", isOn: $notch.showWiFi)
+                Toggle("Volume", isOn: $notch.showVolume)
+            }
+        }
+    }
+}
+
+private struct HomeOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+    @ObservedObject var meetings = NextMeeting.shared
+
+    var body: some View {
+        OptionsForm {
+            Section("Home") {
+                Toggle(isOn: $notch.showMusic) {
+                    Text("Show what's playing")
+                    Text("Works with Music, Spotify, browsers and most other players.")
+                }
+                Toggle(isOn: $notch.showCalendar) {
+                    Text("Show your next meeting")
+                    Text(meetings.access == .denied
+                         ? "Calendar access is off for Nook. Turn it on in Privacy & Security, under Calendars."
+                         : "Reads the calendars on this Mac the first time you turn this on. Nothing leaves it.")
+                }
+            }
+            Section("Battery") {
+                Picker("Tell me when the battery reaches", selection: $notch.batteryAlert) {
+                    Text("Off").tag(0)
+                    Text("10%").tag(10)
+                    Text("20%").tag(20)
+                    Text("30%").tag(30)
+                }
+                .pickerStyle(.segmented)
+                Text("A short note shows beside the notch. Plugging in shows one too.").font(.caption).foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+/// Show, hide and reorder the notch's tabs.
+private struct TabOptions: View {
+    @EnvironmentObject var notch: NotchSettings
+
+    var body: some View {
+        OptionsForm {
+            Section {
+                ForEach(Array(notch.order.enumerated()), id: \.element) { i, t in
+                    row(t, index: i)
+                }
+            } header: {
+                Text("Tabs")
+            } footer: {
+                Text("Right-click the notch any time to come back here.").font(.caption).foregroundColor(.secondary)
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: notch.order)
+    }
+
+    private func row(_ t: NotchModel.Tab, index i: Int) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: t.icon).frame(width: 20).foregroundColor(.secondary)
+            Text(t.title)
+            Spacer()
+            if t == .settings {
+                Text("Always last").font(.caption).foregroundColor(.secondary)
+            } else {
+                Button { notch.move(t, by: -1) } label: { Image(systemName: "chevron.up") }
+                    .buttonStyle(.borderless).disabled(i == 0).help("Move left")
+                Button { notch.move(t, by: 1) } label: { Image(systemName: "chevron.down") }
+                    .buttonStyle(.borderless).disabled(i >= notch.order.count - 2).help("Move right")
+                Toggle("Show \(t.title)", isOn: Binding(get: { notch.isShown(t) }, set: { notch.setShown(t, $0) }))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+            }
+        }
     }
 }
 

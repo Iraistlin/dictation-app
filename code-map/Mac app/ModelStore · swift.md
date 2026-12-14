@@ -17,4 +17,4 @@ Part of [[Mac app]].
 - [[History · swift]]: used by
 - [[LLM · swift]]: calls
 - [[MainView · swift]]: used by
-- [[UpdateCheck · swift]]: imports
+- [[Battery · swift]]: imports

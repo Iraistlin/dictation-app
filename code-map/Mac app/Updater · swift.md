@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[NotchTabs · swift]]: called by ×3, used by
 - [[UpdateCheck · swift]]: called by ×3
+- [[NotchView · swift]]: called by, imports
 - [[AppDelegate · swift]]: called by
-- [[Dictator · swift]]: imports
 - [[Mover · swift]]: calls
 - [[NotchModel · swift]]: calls

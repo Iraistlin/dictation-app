@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[MenusTab · swift]]: called by ×2, used by ×7
 - [[NotchModel · swift]]: called by ×4, used by ×3
-- [[Dictator · swift]]: imports
 - [[History · swift]]: calls
 - [[Inserter · swift]]: imported by
+- [[NotchView · swift]]: imports

@@ -1,18 +1,91 @@
 import AppKit
 import Combine
+import SwiftUI
 
 /// The notch's own settings. Dictation's settings stay in AppSettings.
+/// Each choice is a short list of presets rather than a slider, so one tap does it.
 final class NotchSettings: ObservableObject {
     static let shared = NotchSettings()
     private let d = UserDefaults.standard
 
+    /// How the closed notch answers the pointer.
+    enum OpenStyle: String, CaseIterable, Identifiable {
+        /// Grows a little with a tap on the trackpad; a click opens it.
+        case peek
+        /// Grows a little, then opens on its own after the open delay.
+        case hover
+        var id: String { rawValue }
+        var title: String { self == .peek ? "Grow, then click" : "Open on hover" }
+        var detail: String {
+            self == .peek
+                ? "The notch grows a little with a tap on the trackpad. Click it, or a widget beside it, to open."
+                : "The notch grows a little, then opens by itself."
+        }
+    }
+
+    enum OpenDelay: String, CaseIterable, Identifiable {
+        case instant, short, relaxed
+        var id: String { rawValue }
+        var title: String { rawValue.capitalized }
+        var seconds: Double {
+            switch self {
+            case .instant: return 0.05
+            case .short: return 0.25
+            case .relaxed: return 0.5
+            }
+        }
+    }
+
+    enum StayOpen: String, CaseIterable, Identifiable {
+        case brief, longer
+        var id: String { rawValue }
+        var title: String { rawValue.capitalized }
+        var seconds: Double { self == .brief ? 0.35 : 1.2 }
+    }
+
+    enum Accent: String, CaseIterable, Identifiable {
+        case violet, blue, graphite, system
+        var id: String { rawValue }
+        var title: String { rawValue.capitalized }
+        var color: Color {
+            switch self {
+            case .violet: return Color(red: 0.55, green: 0.47, blue: 1.0)
+            case .blue: return Color(red: 0.35, green: 0.6, blue: 1.0)
+            case .graphite: return Color(white: 0.78)
+            case .system: return Color(nsColor: .controlAccentColor)
+            }
+        }
+    }
+
     /// The notch is the app: its panel replaces the menu bar icon and the Dictation window.
     /// Off brings back the old menu bar app (a fallback, not shown in Settings).
     let useNotch: Bool
-    /// Open the notch when the pointer reaches it, not only on a click.
-    @Published var openOnHover: Bool { didSet { d.set(openOnHover, forKey: "notch.openOnHover") } }
+    @Published var openStyle: OpenStyle { didSet { d.set(openStyle.rawValue, forKey: "notch.openStyle") } }
+    @Published var openDelay: OpenDelay { didSet { d.set(openDelay.rawValue, forKey: "notch.openDelay") } }
+    @Published var stayOpen: StayOpen { didSet { d.set(stayOpen.rawValue, forKey: "notch.stayOpen") } }
+    @Published var haptics: Bool { didSet { d.set(haptics, forKey: "notch.haptics") } }
+    @Published var accent: Accent { didSet { d.set(accent.rawValue, forKey: "notch.accent") } }
+    /// Every tab in the order you arranged them. Settings is always last.
+    @Published var order: [NotchModel.Tab] { didSet { d.set(order.map(\.rawValue), forKey: "notch.tabOrder") } }
+    /// Tabs you turned off. Settings can't be turned off.
+    @Published var hidden: Set<NotchModel.Tab> { didSet { d.set(hidden.map(\.rawValue), forKey: "notch.tabsHidden") } }
+    /// Open on the tab you last used, or always on this one.
+    @Published var openTo: NotchModel.Tab? { didSet { d.set(openTo?.rawValue ?? "", forKey: "notch.openTo") } }
     /// Show dictation in the notch. Off uses the floating pill at the bottom of the screen.
     @Published var dictationInNotch: Bool { didSet { d.set(dictationInNotch, forKey: "notch.dictation") } }
+    /// Clock in 24-hour time.
+    @Published var clock24: Bool { didSet { d.set(clock24, forKey: "notch.clock24") } }
+    @Published var showBatteryPercent: Bool { didSet { d.set(showBatteryPercent, forKey: "notch.batteryPercent") } }
+    @Published var showWiFi: Bool { didSet { d.set(showWiFi, forKey: "notch.wifi") } }
+    @Published var showVolume: Bool { didSet { d.set(showVolume, forKey: "notch.volume") } }
+    /// Music playing shows beside the notch while it's closed.
+    @Published var liveActivities: Bool { didSet { d.set(liveActivities, forKey: "notch.live") } }
+    /// Now playing on Home.
+    @Published var showMusic: Bool { didSet { d.set(showMusic, forKey: "notch.music") } }
+    /// Next meeting on Home (asks for Calendar access the first time).
+    @Published var showCalendar: Bool { didSet { d.set(showCalendar, forKey: "notch.calendar") } }
+    /// Battery notice in the closed notch at this level; 0 is off.
+    @Published var batteryAlert: Int { didSet { d.set(batteryAlert, forKey: "notch.batteryAlert") } }
     /// macOS's own "hide the menu bar" setting, read fresh, so a change made in
     /// System Settings shows here too.
     @Published private(set) var menuBarHidden = MenuBarHider.isHidden
@@ -20,21 +93,79 @@ final class NotchSettings: ObservableObject {
     private init() {
         d.register(defaults: [
             "notch.use": true,
-            "notch.openOnHover": true,
             "notch.dictation": true,
+            "notch.haptics": true,
+            "notch.clock24": false,
+            "notch.batteryPercent": true,
+            "notch.wifi": true,
+            "notch.volume": true,
+            "notch.music": true,
+            "notch.live": true,
+            "notch.calendar": false,
+            "notch.batteryAlert": 20,
         ])
         useNotch = d.bool(forKey: "notch.use")
-        openOnHover = d.bool(forKey: "notch.openOnHover")
+        // Everyone starts on the new grow-then-click style; open on hover is one tap away in Settings.
+        openStyle = OpenStyle(rawValue: d.string(forKey: "notch.openStyle") ?? "") ?? .peek
+        openDelay = OpenDelay(rawValue: d.string(forKey: "notch.openDelay") ?? "") ?? .short
+        stayOpen = StayOpen(rawValue: d.string(forKey: "notch.stayOpen") ?? "") ?? .brief
+        haptics = d.bool(forKey: "notch.haptics")
+        accent = Accent(rawValue: d.string(forKey: "notch.accent") ?? "") ?? .violet
+        order = Self.normalized((d.stringArray(forKey: "notch.tabOrder") ?? []).compactMap(NotchModel.Tab.init(rawValue:)))
+        hidden = Set((d.stringArray(forKey: "notch.tabsHidden") ?? []).compactMap(NotchModel.Tab.init(rawValue:))).subtracting([.settings])
+        openTo = NotchModel.Tab(rawValue: d.string(forKey: "notch.openTo") ?? "")
         dictationInNotch = d.bool(forKey: "notch.dictation")
+        clock24 = d.bool(forKey: "notch.clock24")
+        showBatteryPercent = d.bool(forKey: "notch.batteryPercent")
+        showWiFi = d.bool(forKey: "notch.wifi")
+        showVolume = d.bool(forKey: "notch.volume")
+        showMusic = d.bool(forKey: "notch.music")
+        liveActivities = d.bool(forKey: "notch.live")
+        showCalendar = d.bool(forKey: "notch.calendar")
+        batteryAlert = d.integer(forKey: "notch.batteryAlert")
         DistributedNotificationCenter.default().addObserver(
             forName: MenuBarHider.changed, object: nil, queue: .main
         ) { [weak self] _ in self?.menuBarHidden = MenuBarHider.isHidden }
+    }
+
+    /// Every tab once, Settings last. A tab added in a later build joins in its usual place.
+    static func normalized(_ saved: [NotchModel.Tab]) -> [NotchModel.Tab] {
+        var list: [NotchModel.Tab] = []
+        for t in saved where t != .settings && !list.contains(t) { list.append(t) }
+        for (i, t) in NotchModel.Tab.allCases.enumerated() where t != .settings && !list.contains(t) {
+            list.insert(t, at: min(i, list.count))
+        }
+        return list + [.settings]
+    }
+
+    /// The tabs on show, in order.
+    var tabs: [NotchModel.Tab] { order.filter { !hidden.contains($0) } }
+
+    func isShown(_ t: NotchModel.Tab) -> Bool { !hidden.contains(t) }
+
+    func setShown(_ t: NotchModel.Tab, _ on: Bool) {
+        guard t != .settings else { return }
+        if on { hidden.remove(t) } else { hidden.insert(t) }
+        if openTo == t && !on { openTo = nil }
+    }
+
+    func move(_ t: NotchModel.Tab, by step: Int) {
+        guard let i = order.firstIndex(of: t), t != .settings else { return }
+        let j = i + step
+        guard j >= 0, j < order.count - 1 else { return }
+        order.swapAt(i, j)
     }
 
     /// Turns macOS's menu bar auto-hide on or off. Only ever called from the switch in Settings.
     func setMenuBarHidden(_ on: Bool) {
         MenuBarHider.set(on)
         menuBarHidden = MenuBarHider.isHidden
+    }
+
+    /// A tap on a Force Touch trackpad, if haptics are on.
+    func tap() {
+        guard haptics else { return }
+        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
     }
 }
 

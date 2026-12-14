@@ -45,15 +45,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }.store(in: &bag)
 
         // Key monitors only start working once Accessibility is on; restart them when it flips.
-        trustTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            guard let self = self else { return }
-            let now = Inserter.hasAccessibility
-            if now && !self.wasTrusted { self.dictator.startHotkey() }
-            self.wasTrusted = now
+        // macOS announces Accessibility changes, so the app only looks when told; a slow check
+        // runs just until it's first turned on, in case that notice is missed.
+        DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main
+        ) { [weak self] _ in
+            // The new value lands a moment after the notice.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.checkTrust() }
+        }
+        if !wasTrusted {
+            trustTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.checkTrust() }
         }
 
         // No speech model at launch: it loads when you start dictating, so the app idles small.
-        if !AppSettings.shared.setupDone || !ModelStore.shared.hasModel || !Inserter.hasAccessibility {
+        // (Not on the build machine, which measures the app at rest with the window closed.)
+        let ci = ProcessInfo.processInfo.environment["CI"] != nil
+        if !ci && (!AppSettings.shared.setupDone || !ModelStore.shared.hasModel || !Inserter.hasAccessibility) {
             showMainWindow()
         }
     }
@@ -79,6 +86,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Quit always works: if anything holds up a normal quit for more than a
     /// moment (a stuck mic, a model still loading), exit anyway.
+    private func checkTrust() {
+        let now = Inserter.hasAccessibility
+        if now && !wasTrusted { dictator.startHotkey() }
+        wasTrusted = now
+        if now {
+            trustTimer?.invalidate()
+            trustTimer = nil
+        }
+    }
+
     @objc func quit() {
         DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { exit(0) }
         NSApp.terminate(nil)

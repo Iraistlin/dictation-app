@@ -8,12 +8,14 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchView · swift]]: called by, implemented by ×6
+- [[HomeTab · swift]]: implemented by ×8, used by ×4
+- [[NotchTabs · swift]]: implemented by ×11, used by
+- [[NotchView · swift]]: called by, implemented by ×5, imports ×2
 - [[ui-checklist · md]]: used by ×6
 - [[DictateTab · swift]]: called by ×3, implemented by ×2, used by
 - [[HistoryTab · swift]]: called by ×2, implemented by ×3, used by
-- [[NotchTabs · swift]]: implemented by ×5, imports
 - [[Pill · swift]]: called by, implemented by ×5
+- [[StatusItems · swift]]: implemented by ×4
 - [[SettingsTab · swift]]: called by ×2, implemented by ×2
 - [[SetupCard · swift]]: called by ×2, implemented by ×2
 - [[Components · swift]]: implemented by ×3
@@ -21,5 +23,4 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[Dictator · swift]]: imports
 - [[Screens · swift]]: called by

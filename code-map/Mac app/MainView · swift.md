@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
-- [[NotchTabs · swift]]: imports
+- [[NotchView · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls

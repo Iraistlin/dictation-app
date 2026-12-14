@@ -8,9 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5, imports
+- [[Audio · swift]]: calls ×5
 - [[Engine · swift]]: calls ×3, uses
 - [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: imports
 - [[LLM · swift]]: calls
-- [[UpdateCheck · swift]]: imports
+- [[Battery · swift]]: imports
+- [[StatusItems · swift]]: imports

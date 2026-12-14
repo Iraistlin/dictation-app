@@ -2,18 +2,23 @@
 
 File: [[mac/Sources/Dictation/Notch/NotchModel.swift]] · Mac app
 
-**Defines:** Flash, NotchModel, Tab
+**Defines:** Flash, NotchModel, SettingsPage, Tab
 
 Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchPanel · swift]]: called by ×6, used by ×2
+- [[NotchSettings · swift]]: calls ×2, used by ×9, uses ×2
+- [[NotchPanel · swift]]: called by ×8, used by ×2
+- [[NotchView · swift]]: called by ×3, imports, used by ×4
 - [[MenuReader · swift]]: calls ×4, uses ×3
-- [[NotchView · swift]]: called by ×2, used by ×4
 - [[MenusTab · swift]]: called by ×3, used by
+- [[NextMeeting · swift]]: calls ×2, imports
+- [[NotchTabs · swift]]: used by ×3
+- [[NowPlaying · swift]]: calls ×2, uses
 - [[Pill · swift]]: uses ×3
-- [[AppDelegate · swift]]: called by, imports
+- [[Battery · swift]]: uses ×2
 - [[NotchGeometry · swift]]: uses ×2
-- [[Dictator · swift]]: imports
+- [[AppDelegate · swift]]: called by
+- [[HomeTab · swift]]: used by
 - [[Updater · swift]]: called by

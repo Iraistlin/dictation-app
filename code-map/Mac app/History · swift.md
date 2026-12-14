@@ -13,5 +13,6 @@ Part of [[Mac app]].
 - [[HistoryStats · swift]]: calls ×2, uses
 - [[Screens · swift]]: called by ×2
 - [[ModelStore · swift]]: uses
+- [[Battery · swift]]: imports
 - [[MenuReader · swift]]: called by
-- [[UpdateCheck · swift]]: imports
+- [[NotchPanel · swift]]: called by
