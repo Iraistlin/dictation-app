@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[NotchTabs · swift]]: called by ×5, used by ×12
 - [[NotchModel · swift]]: called by ×2, used by ×3, uses ×9
-- [[NotchView · swift]]: called by, used by ×6
+- [[NotchView · swift]]: used by ×6
 - [[ToolsTab · swift]]: imports ×2, used by ×4
 - [[HomeTab · swift]]: used by ×3
 - [[TrayTab · swift]]: used by ×3

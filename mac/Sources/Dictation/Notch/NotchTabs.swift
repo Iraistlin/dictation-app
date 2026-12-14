@@ -332,7 +332,13 @@ private struct ClosedOptions: View {
             } header: {
                 Text("Sides")
             } footer: {
-                Text("You can also right-click the notch to change a side.").font(.caption).foregroundColor(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("You can also right-click the notch to change a side. A side with nothing to show uses the time or battery.")
+                    if let g = NotchGeometry.preferredScreen().map(NotchGeometry.of) {
+                        Text(g.summary)
+                    }
+                }
+                .font(.caption).foregroundColor(.secondary)
             }
             Section("What takes over the sides") {
                 Toggle(isOn: $notch.liveActivities) {

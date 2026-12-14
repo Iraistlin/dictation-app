@@ -318,7 +318,9 @@ final class NotchModel: ObservableObject {
     var showsEars: Bool {
         if activity != .hidden || flash != nil || showsMusic || sharesMusic || showsTimer { return true }
         guard settings.menuBarHidden || settings.sidesAlways else { return false }
-        return hasContent(settings.leftEar) || hasContent(settings.rightEar)
+        // A side with nothing of its own shows the time or battery instead, so any
+        // pick but "Nothing" has something to show.
+        return settings.leftEar != .none || settings.rightEar != .none
     }
 
     /// A line under the notch while closed: live words or the song when hovered, or a message.

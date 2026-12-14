@@ -270,8 +270,24 @@ struct EarView: View {
     @ObservedObject var meeting = NextMeeting.shared
     @ObservedObject var timer = NookTimer.shared
 
-    var body: some View {
+    /// A side whose pick has nothing to show right now (no meeting, nothing playing,
+    /// no timer) shows the default instead of sitting empty: the time on the left,
+    /// the battery on the right. "Nothing" stays empty.
+    private var shown: NotchSettings.Ear {
+        let empty: Bool
         switch item {
+        case .music: empty = !music.isPlaying
+        case .meeting: empty = meeting.next == nil
+        case .timer: empty = !timer.isActive
+        case .battery: empty = battery.state == nil
+        default: empty = false
+        }
+        guard empty else { return item }
+        return leading || battery.state == nil ? .time : .battery
+    }
+
+    var body: some View {
+        switch shown {
         case .time:
             ClockText(weekday: false)
         case .date:

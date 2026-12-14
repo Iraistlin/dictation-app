@@ -11,19 +11,41 @@ struct NotchGeometry: Equatable {
 
     /// The built-in display with the notch if there is one, else the main display.
     static func preferredScreen() -> NSScreen? {
-        NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main ?? NSScreen.screens.first
+        NSScreen.screens.first { hasCamera($0) } ?? NSScreen.main ?? NSScreen.screens.first
+    }
+
+    /// A screen with a camera housing reports the menu bar space on either side of it.
+    /// That holds even while the menu bar is set to hide itself, when the safe area
+    /// at the top can read as zero, so the side areas are what count.
+    static func hasCamera(_ screen: NSScreen) -> Bool {
+        screen.auxiliaryTopLeftArea != nil && screen.auxiliaryTopRightArea != nil
     }
 
     static func of(_ screen: NSScreen) -> NotchGeometry {
-        if screen.safeAreaInsets.top > 0, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
-            let w = screen.frame.width - left.width - right.width
-            return NotchGeometry(notch: CGSize(width: w.rounded(), height: screen.safeAreaInsets.top), hasNotch: true)
+        if let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
+            // The housing is what the two side areas leave between them. Their inner
+            // edges give it directly; the widths give it too, and the larger of the
+            // two (within reason) wins, plus a hair so nothing touches the camera.
+            let f = screen.frame
+            let gap = right.minX - left.maxX
+            let byWidth = f.width - left.width - right.width
+            let sane = (100...420).contains(gap) ? max(gap, byWidth) : byWidth
+            let w = max(sane, 120) + 4
+            let top = screen.safeAreaInsets.top
+            let h = top > 0 ? top : max(left.height, right.height, 24)
+            return NotchGeometry(notch: CGSize(width: w.rounded(), height: h.rounded()), hasNotch: true)
         }
         // No camera housing (an external display or an older Mac): a slim pill
         // the height of the menu bar, in the same place.
         let bar = screen.frame.maxY - screen.visibleFrame.maxY
         let h = bar > 4 ? bar : max(24, NSStatusBar.system.thickness)
         return NotchGeometry(notch: CGSize(width: 180, height: h.rounded()), hasNotch: false)
+    }
+
+    /// For Settings: what Nook fitted itself to.
+    var summary: String {
+        let size = "\(Int(notch.width)) by \(Int(notch.height)) points"
+        return hasNotch ? "Fitted to your camera: \(size)." : "No camera found on this screen, so it uses a \(size) pill."
     }
 }
 
