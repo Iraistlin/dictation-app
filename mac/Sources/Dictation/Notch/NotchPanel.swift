@@ -21,8 +21,10 @@ final class NotchPanel: NSPanel {
 
     init(dictator: Dictator) {
         let screen = NotchGeometry.preferredScreen()
+        Demo.fillIn()
         model = NotchModel(pill: dictator.pill.model,
-                           geometry: screen.map(NotchGeometry.of) ?? .preview)
+                           geometry: Demo.on ? .preview : screen.map(NotchGeometry.of) ?? .preview,
+                           live: !Demo.on)
         super.init(contentRect: NSRect(origin: .zero, size: Self.canvas),
                    styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
@@ -66,7 +68,7 @@ final class NotchPanel: NSPanel {
 
     private func place() {
         guard let screen = NotchGeometry.preferredScreen() else { return }
-        let g = NotchGeometry.of(screen)
+        let g = Demo.on ? NotchGeometry.preview : NotchGeometry.of(screen)
         if g != model.geometry { model.geometry = g }
         let f = screen.frame
         setFrame(NSRect(x: f.midX - Self.canvas.width / 2, y: f.maxY - Self.canvas.height,

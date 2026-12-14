@@ -8,18 +8,18 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Battery · swift]]: calls ×4
 - [[ToolsStore · swift]]: calls ×3
 - [[ToolsTab · swift]]: calls, imports ×2
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
-- [[Battery · swift]]: calls ×2
+- [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
-- [[NotchSettings · swift]]: calls
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[Pill · swift]]: calls

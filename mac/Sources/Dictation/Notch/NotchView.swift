@@ -33,8 +33,8 @@ struct NotchRoot: View {
                 if model.isOpen {
                     OpenNotch(model: model)
                         .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .scale(scale: 0.94, anchor: .top)).animation(NotchMotion.contentIn),
-                            removal: .opacity.combined(with: .scale(scale: 0.97, anchor: .top)).animation(NotchMotion.contentOut)))
+                            insertion: NotchMotion.openIn.animation(NotchMotion.contentIn),
+                            removal: NotchMotion.openOut.animation(NotchMotion.contentOut)))
                 } else {
                     ClosedNotch(model: model, pill: pill)
                         .transition(.opacity.animation(NotchMotion.fade))
@@ -659,21 +659,37 @@ private struct OpenNotch: View {
                 .hoverGrow(1.06)
             }
         }
-        .animation(.spring(response: 0.34, dampingFraction: 0.68), value: model.tab)
+        .animation(NotchMotion.tabSlide, value: model.tab)
     }
 }
 
 /// How the notch moves. Every change eases in and out; changes of size spring.
+/// (`Demo.classicMotion` brings back the motion from before build 58, only for a
+/// side-by-side video made on the build machine.)
 enum NotchMotion {
+    private static let classic = Demo.classicMotion
     /// Getting bigger: a little past the mark, then back, like a bubble.
-    static let grow = Animation.spring(response: 0.42, dampingFraction: 0.62, blendDuration: 0.1)
+    static let grow = classic ? Animation.spring(response: 0.36, dampingFraction: 0.82)
+        : Animation.spring(response: 0.42, dampingFraction: 0.62, blendDuration: 0.1)
     /// Getting smaller: smooth, with no dip below the mark (that would show the camera).
-    static let shrink = Animation.spring(response: 0.34, dampingFraction: 1, blendDuration: 0.1)
+    static let shrink = classic ? Animation.spring(response: 0.36, dampingFraction: 0.82)
+        : Animation.spring(response: 0.34, dampingFraction: 1, blendDuration: 0.1)
     /// What's inside fades and swells in once the shape has started growing.
-    static let contentIn = Animation.spring(response: 0.38, dampingFraction: 0.72).delay(0.06)
-    static let contentOut = Animation.easeInOut(duration: 0.12)
+    static let contentIn = classic ? Animation.easeOut(duration: 0.22).delay(0.06)
+        : Animation.spring(response: 0.38, dampingFraction: 0.72).delay(0.06)
+    static let contentOut = classic ? Animation.easeIn(duration: 0.1) : Animation.easeInOut(duration: 0.12)
     /// Swapping one thing for another in place.
-    static let fade = Animation.easeInOut(duration: 0.22)
+    static let fade = classic ? Animation.easeOut(duration: 0.18) : Animation.easeInOut(duration: 0.22)
+    /// The highlight sliding between tabs.
+    static let tabSlide = classic ? Animation.spring(response: 0.3, dampingFraction: 0.8)
+        : Animation.spring(response: 0.34, dampingFraction: 0.68)
+    /// The open notch's content arriving and leaving.
+    static var openIn: AnyTransition {
+        classic ? .opacity.combined(with: .offset(y: -10)) : .opacity.combined(with: .scale(scale: 0.94, anchor: .top))
+    }
+    static var openOut: AnyTransition {
+        classic ? .opacity : .opacity.combined(with: .scale(scale: 0.97, anchor: .top))
+    }
 }
 
 /// Colors used only inside the notch, where the background is always black.

@@ -17,4 +17,4 @@ Part of [[Mac app]].
 - [[History · swift]]: used by
 - [[LLM · swift]]: calls
 - [[MainView · swift]]: used by
-- [[ToolsStore · swift]]: imports
+- [[Demo · swift]]: imports

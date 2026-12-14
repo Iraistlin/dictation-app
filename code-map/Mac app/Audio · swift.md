@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×5
 - [[AppDelegate · swift]]: called by ×3
 - [[SystemControls · swift]]: imports ×2
-- [[ToolsStore · swift]]: imports
+- [[Demo · swift]]: imports
 - [[ToolsTab · swift]]: imports

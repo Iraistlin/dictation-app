@@ -8,10 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Screens · swift]]: called by ×4
+- [[Demo · swift]]: called by ×2, imports
 - [[NotchModel · swift]]: used by ×2
-- [[Screens · swift]]: called by ×2
 - [[HomeTab · swift]]: used by
 - [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[StatusItems · swift]]: used by
-- [[ToolsStore · swift]]: imports

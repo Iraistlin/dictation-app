@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by, used by ×2
 - [[ToolsTab · swift]]: imports ×2
 - [[Dictator · swift]]: uses
+- [[Demo · swift]]: calls
 - [[NextMeeting · swift]]: imports
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: calls
-- [[ToolsStore · swift]]: calls

@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[SelfCheck · swift]]: called by ×3, used by
 - [[ModelStore · swift]]: called by ×2
-- [[ToolsStore · swift]]: imports
+- [[Demo · swift]]: imports

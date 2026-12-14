@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: used by ×2
 - [[AppDelegate · swift]]: imported by
 - [[Battery · swift]]: imported by
+- [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: imported by
 - [[NotchSettings · swift]]: imported by
 - [[NowPlaying · swift]]: imported by

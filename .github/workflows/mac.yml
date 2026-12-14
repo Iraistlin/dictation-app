@@ -313,6 +313,77 @@ jobs:
             out/screens-mac-*.zip
             out/stats.txt
 
+  look:
+    # Records the real app moving and clicks through it, on a machine of its own,
+    # so the test build isn't held up. Uses NOOK_DEMO (see mac/Sources/Dictation/Notch/Demo.swift).
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dictation-mac-${{ github.run_number }}
+          path: out
+
+      - name: Unpack the app and build the driver
+        run: |
+          set -eux
+          ditto -x -k out/Nook-mac-*.zip .
+          swiftc -O mac/Tools/NookDriver.swift -o nookdriver
+          mkdir -p motion clickthrough
+          system_profiler SPDisplaysDataType | grep -iE "resolution|retina|ui looks" | tee motion/display.txt || true
+
+      - name: Record the notch moving, before and after, and each gentle animation
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          set -x
+          rec() {
+            name=$1; secs=$2; shift 2
+            env NOOK_DEMO=1 "$@" Nook.app/Contents/MacOS/Dictation > "motion/$name.log" 2>&1 &
+            PID=$!
+            sleep 6
+            screencapture -v -V "$secs" -x "motion/$name.mov" &
+            REC=$!
+            sleep 0.5
+            case "$name" in before|after) ./nookdriver motion "$PID" ;; esac
+            wait "$REC" || echo "recording $name failed"
+            kill "$PID" || true
+            sleep 2
+          }
+          defaults write app.dictation.mac notch.motion -string off
+          rec after 14
+          rec before 14 NOOK_CLASSIC_MOTION=1
+          for m in breathe pulse shimmer bars; do
+            defaults write app.dictation.mac notch.motion -string "$m"
+            rec "gentle-$m" 8
+          done
+          defaults delete app.dictation.mac notch.motion || true
+          ls -la motion
+
+      - name: Click through every tab, setting and control
+        continue-on-error: true
+        timeout-minutes: 18
+        run: |
+          set -x
+          NOOK_DEMO=1 Nook.app/Contents/MacOS/Dictation > clickthrough/app.log 2>&1 &
+          PID=$!
+          sleep 6
+          ./nookdriver click "$PID" clickthrough || echo "driver exited with $?"
+          kill "$PID" || true
+          cp ~/Library/Logs/DiagnosticReports/*Dictation* clickthrough/ 2>/dev/null || true
+          ls clickthrough | head -50
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nook-look-${{ github.run_number }}
+          path: |
+            motion
+            clickthrough
+          if-no-files-found: ignore
+
   publish:
     # Only this job can write to the repo, and it never runs for pull requests.
     if: github.event_name != 'pull_request'
