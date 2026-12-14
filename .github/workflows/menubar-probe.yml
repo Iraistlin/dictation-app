@@ -1,0 +1,11 @@
+name: Menu bar probe
+on:
+  push:
+    branches: [notch-probe]
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sw_vers && swiftc -O tools/menubar-probe/probe.swift -o probe && ./probe
