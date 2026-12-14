@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imported by ×2
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
+- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SelfCheck · swift]]: imported by
-- [[NookDriver · swift]]: imports

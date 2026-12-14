@@ -24,7 +24,7 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
+- [[ToolsTab · swift]]: imports
 - [[SetupCard · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls
-- [[NookDriver · swift]]: imports

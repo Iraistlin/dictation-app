@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by ×2, used by
 - [[Screens · swift]]: called by ×2
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[NookDriver · swift]]: imports
+- [[ToolsTab · swift]]: imports

@@ -10,9 +10,10 @@ Part of [[Mac app]].
 
 - [[Design · swift]]: calls ×2, implements ×3, uses
 - [[History · swift]]: calls ×3, uses ×3
-- [[SetupCard · swift]]: imports ×3
+- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[Components · swift]]: calls
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[SetupCard · swift]]: imports

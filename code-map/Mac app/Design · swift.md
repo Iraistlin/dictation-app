@@ -17,10 +17,10 @@ Part of [[Mac app]].
 - [[Components · swift]]: implemented by ×3
 - [[MenusTab · swift]]: implemented by ×2, used by
 - [[NotchGlass · swift]]: implemented by ×3
-- [[SetupCard · swift]]: called by ×2, imports
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
+- [[ToolsTab · swift]]: imports ×2
+- [[SetupCard · swift]]: called by ×2
 - [[NotchView · swift]]: called by
 - [[Screens · swift]]: called by
-- [[NookDriver · swift]]: imports

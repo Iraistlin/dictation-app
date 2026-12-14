@@ -12,6 +12,5 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×3, uses
 - [[Design · swift]]: implements ×2, uses
 - [[NotchView · swift]]: called by, calls
+- [[ToolsTab · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
-- [[SetupCard · swift]]: imports
-- [[NookDriver · swift]]: imports

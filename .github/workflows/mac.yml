@@ -360,8 +360,15 @@ jobs:
           rec before 28 NOOK_CLASSIC_MOTION=1
           for m in breathe pulse shimmer bars; do
             defaults write app.dictation.mac notch.motion -string "$m"
-            rec "gentle-$m" 8
+            rec "gentle-$m" 10
           done
+          # Each glow strength, on Breathe.
+          defaults write app.dictation.mac notch.motion -string breathe
+          for k in subtle bold; do
+            defaults write app.dictation.mac notch.glowStrength -string "$k"
+            rec "gentle-breathe-$k" 6
+          done
+          defaults delete app.dictation.mac notch.glowStrength || true
           defaults delete app.dictation.mac notch.motion || true
           ls -la motion
 

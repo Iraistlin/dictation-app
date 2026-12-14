@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: called by
-- [[SetupCard · swift]]: imports
+- [[ToolsTab · swift]]: imports

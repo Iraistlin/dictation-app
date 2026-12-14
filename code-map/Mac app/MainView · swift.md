@@ -8,9 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[SetupCard · swift]]: calls, imports ×3
 - [[Design · swift]]: implements ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[Settings · swift]]: uses ×2
+- [[SetupCard · swift]]: calls, imports
 - [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses

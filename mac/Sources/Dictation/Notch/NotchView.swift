@@ -50,8 +50,9 @@ struct NotchRoot: View {
         .background(alignment: .top) {
             // The Brim: a soft accent glow under the closed notch, breathing slowly. Optional.
             if settings.motion.glows && !model.isOpen {
-                BreathingGlow(color: NSColor(settings.accent.color), motion: settings.motion, edge: s.height, width: s.width)
-                    .frame(width: s.width + 2 * flare + 40, height: s.height + 24)
+                BreathingGlow(color: NSColor(settings.accent.color), motion: settings.motion,
+                              strength: settings.glowStrength, edge: s.height, width: s.width)
+                    .frame(width: s.width + 2 * flare + 60, height: s.height + 44)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -344,11 +345,12 @@ struct TimerText: View {
     }
 }
 
-/// A blurred accent glow just under the notch's bottom edge, in the style picked in
+/// An accent glow just under the notch's bottom edge, in the style and strength picked in
 /// Settings. Core Animation runs it in the window server, so the app doesn't wake for it.
 struct BreathingGlow: NSViewRepresentable {
     let color: NSColor
     let motion: NotchSettings.Motion
+    let strength: NotchSettings.GlowStrength
     /// How far down the view the notch's bottom edge sits.
     let edge: CGFloat
     /// How wide the closed notch is.
@@ -360,32 +362,42 @@ struct BreathingGlow: NSViewRepresentable {
         view.color = color
         view.edge = edge
         view.barWidth = width
+        view.strength = strength
         view.motion = motion
     }
 
     final class GlowView: NSView {
-        private let glow = CALayer()
+        /// Everything that fades together.
+        private let group = CALayer()
+        /// The wide, soft light spilling out under the notch.
+        private let halo = CALayer()
+        /// A thin bright line right along the notch's bottom edge.
+        private let rim = CALayer()
 
-        var color: NSColor = .systemPurple {
-            didSet { glow.shadowColor = color.cgColor; glow.backgroundColor = color.withAlphaComponent(0.8).cgColor }
-        }
+        var color: NSColor = .systemPurple { didSet { paint() } }
         var edge: CGFloat = 32 { didSet { if edge != oldValue { needsLayout = true } } }
         var barWidth: CGFloat = 180 { didSet { if barWidth != oldValue { needsLayout = true } } }
+        var strength: NotchSettings.GlowStrength = .normal {
+            didSet { if strength != oldValue { paint(); needsLayout = true; animate() } }
+        }
         var motion: NotchSettings.Motion = .breathe {
             didSet { if motion != oldValue { needsLayout = true; animate() } }
         }
 
         override init(frame: NSRect) {
             super.init(frame: frame)
-            // A layer of our own (layer-hosting), drawn top-down, so the bar lands where we put it.
+            // A layer of our own (layer-hosting), drawn top-down, so the light lands where we put it.
             let host = CALayer()
             host.isGeometryFlipped = true
             layer = host
             wantsLayer = true
-            glow.shadowOpacity = 1
-            glow.shadowRadius = 9
-            glow.shadowOffset = .zero
-            host.addSublayer(glow)
+            for l in [halo, rim] {
+                l.shadowOpacity = 1
+                l.shadowOffset = .zero
+                group.addSublayer(l)
+            }
+            host.addSublayer(group)
+            paint()
         }
 
         required init?(coder: NSCoder) { nil }
@@ -395,68 +407,97 @@ struct BreathingGlow: NSViewRepresentable {
             animate()
         }
 
-        /// The bar under the notch: full width to breathe and pulse, a short spark to shimmer.
-        private var barRect: CGRect {
-            let full = max(20, barWidth - 40)
-            let w = motion == .shimmer ? min(44, full) : full
-            let x = motion == .shimmer ? (bounds.width - full) / 2 : (bounds.width - w) / 2
-            return CGRect(x: x, y: edge - 4, width: w, height: 5)
+        private func paint() {
+            let k = strength
+            halo.backgroundColor = color.withAlphaComponent(k.core).cgColor
+            halo.shadowColor = color.cgColor
+            halo.shadowRadius = k.radius
+            // The rim is the accent lifted toward white, so it reads as light, not paint.
+            let bright = color.blended(withFraction: 0.45, of: .white) ?? color
+            rim.backgroundColor = bright.cgColor
+            rim.shadowColor = color.cgColor
+            rim.shadowRadius = 3
         }
+
+        /// Full width to breathe and pulse; a short spark to shimmer.
+        private var full: CGFloat { max(20, barWidth - 28) }
+        private var sparkWidth: CGFloat { min(72, full) }
 
         override func layout() {
             super.layout()
             CATransaction.begin()
             CATransaction.setDisableActions(true)
-            glow.frame = barRect
-            glow.cornerRadius = 2.5
-            glow.shadowPath = CGPath(roundedRect: glow.bounds, cornerWidth: 2.5, cornerHeight: 2.5, transform: nil)
+            let w = motion == .shimmer ? sparkWidth : full
+            let x = (bounds.width - full) / 2 + (motion == .shimmer ? 0 : (full - w) / 2)
+            group.frame = bounds
+            // The halo sits just inside the edge, so only its light spills below the notch.
+            halo.frame = CGRect(x: x + 6, y: edge - 6, width: max(4, w - 12), height: 6)
+            halo.cornerRadius = 3
+            halo.shadowPath = CGPath(roundedRect: halo.bounds.insetBy(dx: -4, dy: 0), cornerWidth: 3, cornerHeight: 3, transform: nil)
+            rim.frame = CGRect(x: x, y: edge - strength.rim / 2, width: w, height: strength.rim)
+            rim.cornerRadius = strength.rim / 2
             CATransaction.commit()
             if motion == .shimmer { animate() }
         }
 
         private func animate() {
-            glow.removeAllAnimations()
+            group.removeAllAnimations()
+            halo.removeAllAnimations()
             guard window != nil else { return }
             let ease = CAMediaTimingFunction(name: .easeInEaseOut)
+            let r = strength.radius
             switch motion {
             case .breathe:
-                glow.opacity = 0.3
-                let a = CABasicAnimation(keyPath: "opacity")
-                a.fromValue = 0.3
-                a.toValue = 1.0
-                a.duration = 2.6
-                a.autoreverses = true
-                a.repeatCount = .infinity
-                a.timingFunction = ease
-                glow.add(a, forKey: "motion")
+                // Fades and swells together, slowly.
+                group.opacity = 0.25
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 0.25
+                fade.toValue = 1.0
+                let swell = CABasicAnimation(keyPath: "shadowRadius")
+                swell.fromValue = r * 0.6
+                swell.toValue = r * 1.25
+                for a in [fade, swell] {
+                    a.duration = 2.4
+                    a.autoreverses = true
+                    a.repeatCount = .infinity
+                    a.timingFunction = ease
+                }
+                group.add(fade, forKey: "motion")
+                halo.add(swell, forKey: "swell")
             case .pulse:
-                // One soft beat, then still for a while.
-                glow.opacity = 0
+                // One clear beat, then still for a while.
+                group.opacity = 0
                 let a = CAKeyframeAnimation(keyPath: "opacity")
                 a.values = [0, 1, 0, 0]
-                a.keyTimes = [0, 0.12, 0.35, 1]
-                a.duration = 6
-                a.repeatCount = .infinity
+                a.keyTimes = [0, 0.1, 0.4, 1]
                 a.timingFunctions = [ease, ease, ease]
-                glow.add(a, forKey: "motion")
+                let swell = CAKeyframeAnimation(keyPath: "shadowRadius")
+                swell.values = [r * 0.6, r * 1.4, r * 0.6, r * 0.6]
+                swell.keyTimes = a.keyTimes
+                for k in [a, swell] {
+                    k.duration = 4
+                    k.repeatCount = .infinity
+                }
+                group.add(a, forKey: "motion")
+                halo.add(swell, forKey: "swell")
             case .shimmer:
-                // A short spark slides from one end of the notch to the other, then rests.
-                glow.opacity = 0
-                let travel = max(0, max(20, barWidth - 40) - glow.bounds.width)
+                // A spark of light slides from one end of the notch to the other, then rests.
+                group.opacity = 0
+                let travel = max(0, full - sparkWidth)
                 let move = CAKeyframeAnimation(keyPath: "transform.translation.x")
                 move.values = [0, travel, travel]
-                move.keyTimes = [0, 0.3, 1]
+                move.keyTimes = [0, 0.4, 1]
                 move.timingFunctions = [ease, ease]
                 let fade = CAKeyframeAnimation(keyPath: "opacity")
                 fade.values = [0, 1, 1, 0, 0]
-                fade.keyTimes = [0, 0.06, 0.24, 0.3, 1]
-                let group = CAAnimationGroup()
-                group.animations = [move, fade]
-                group.duration = 6
-                group.repeatCount = .infinity
-                glow.add(group, forKey: "motion")
+                fade.keyTimes = [0, 0.08, 0.32, 0.4, 1]
+                let g = CAAnimationGroup()
+                g.animations = [move, fade]
+                g.duration = 4.5
+                g.repeatCount = .infinity
+                group.add(g, forKey: "motion")
             case .off, .bars:
-                glow.opacity = 0
+                group.opacity = 0
             }
         }
     }
@@ -663,23 +704,30 @@ private struct OpenNotch: View {
     }
 }
 
-/// How the notch moves. Every change eases in and out; changes of size spring.
+/// How the notch moves. Every change starts slowly, speeds up and slows down again at
+/// the end (a strong ease in and out); getting bigger also goes a little past its mark
+/// and settles back, like a bubble.
 /// (`Demo.classicMotion` brings back the motion from before build 58, only for a
 /// side-by-side video made on the build machine.)
 enum NotchMotion {
     private static let classic = Demo.classicMotion
-    /// Getting bigger: a little past the mark, then back, like a bubble.
-    static let grow = classic ? Animation.spring(response: 0.36, dampingFraction: 0.82)
-        : Animation.spring(response: 0.42, dampingFraction: 0.62, blendDuration: 0.1)
-    /// Getting smaller: smooth, with no dip below the mark (that would show the camera).
-    static let shrink = classic ? Animation.spring(response: 0.36, dampingFraction: 0.82)
-        : Animation.spring(response: 0.34, dampingFraction: 1, blendDuration: 0.1)
+    /// The strong ease in and out every move shares: slow start, quick middle, slow finish.
+    private static func eased(_ duration: Double) -> Animation {
+        .timingCurve(0.68, 0, 0.3, 1, duration: duration)
+    }
+    /// Getting bigger: eases out of rest, goes a little past the mark, then settles back.
+    static var grow: Animation {
+        if classic { return .spring(response: 0.36, dampingFraction: 0.82) }
+        if #available(macOS 14, *) { return Animation(EasedBubble()) }
+        return .spring(response: 0.42, dampingFraction: 0.62, blendDuration: 0.1)
+    }
+    /// Getting smaller: eased, with no dip below the mark (that would show the camera).
+    static let shrink = classic ? Animation.spring(response: 0.36, dampingFraction: 0.82) : eased(0.4)
     /// What's inside fades and swells in once the shape has started growing.
-    static let contentIn = classic ? Animation.easeOut(duration: 0.22).delay(0.06)
-        : Animation.spring(response: 0.38, dampingFraction: 0.72).delay(0.06)
-    static let contentOut = classic ? Animation.easeIn(duration: 0.1) : Animation.easeInOut(duration: 0.12)
+    static let contentIn = classic ? Animation.easeOut(duration: 0.22).delay(0.06) : eased(0.34).delay(0.1)
+    static let contentOut = classic ? Animation.easeIn(duration: 0.1) : eased(0.16)
     /// Swapping one thing for another in place.
-    static let fade = classic ? Animation.easeOut(duration: 0.18) : Animation.easeInOut(duration: 0.22)
+    static let fade = classic ? Animation.easeOut(duration: 0.18) : eased(0.28)
     /// The highlight sliding between tabs.
     static let tabSlide = classic ? Animation.spring(response: 0.3, dampingFraction: 0.8)
         : Animation.spring(response: 0.34, dampingFraction: 0.68)
@@ -732,5 +780,31 @@ struct NotchChips<Item: Hashable>: View {
             }
         }
         .animation(.easeOut(duration: 0.15), value: selected)
+    }
+}
+
+/// Growth that starts slowly, speeds up, slows to a stop a little past its mark (the same
+/// 8% or so the spring went past before), then eases back onto it.
+@available(macOS 14, *)
+struct EasedBubble: CustomAnimation {
+    /// Time to reach the furthest point, and to settle back from it.
+    var out = 0.42
+    var back = 0.2
+    var past = 0.08
+
+    func animate<V: VectorArithmetic>(value: V, time: TimeInterval, context: inout AnimationContext<V>) -> V? {
+        if time >= out + back { return nil }
+        return value.scaled(by: Self.progress(time, out: out, back: back, past: past))
+    }
+
+    static func progress(_ t: Double, out: Double, back: Double, past: Double) -> Double {
+        if t < out { return (1 + past) * easeInOut(t / out) }
+        return 1 + past * (1 - easeInOut((t - out) / back))
+    }
+
+    /// Slow, fast, slow: cubic ease in and out.
+    static func easeInOut(_ x: Double) -> Double {
+        let x = min(max(x, 0), 1)
+        return x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
     }
 }

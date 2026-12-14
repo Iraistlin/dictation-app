@@ -361,6 +361,12 @@ private struct ClosedOptions: View {
                 }
                 .pickerStyle(.segmented)
                 Text(notch.motion.detail).font(.caption).foregroundColor(.secondary)
+                if notch.motion.glows {
+                    Picker("Glow strength", selection: $notch.glowStrength) {
+                        ForEach(NotchSettings.GlowStrength.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
             } header: {
                 Text("Motion while closed")
             } footer: {

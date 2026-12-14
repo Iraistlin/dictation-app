@@ -140,6 +140,43 @@ final class NotchSettings: ObservableObject {
         var glows: Bool { self == .breathe || self == .pulse || self == .shimmer }
     }
 
+    /// How bright the glow under the notch is, for Breathe, Pulse and Shimmer.
+    enum GlowStrength: String, CaseIterable, Identifiable {
+        case subtle, normal, bold
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .subtle: return "Subtle"
+            case .normal: return "Clear"
+            case .bold: return "Bold"
+            }
+        }
+        /// How far the light spreads below the notch, in points.
+        var radius: CGFloat {
+            switch self {
+            case .subtle: return 9
+            case .normal: return 15
+            case .bold: return 22
+            }
+        }
+        /// How strong the light's core is.
+        var core: CGFloat {
+            switch self {
+            case .subtle: return 0.6
+            case .normal: return 0.9
+            case .bold: return 1
+            }
+        }
+        /// How thick the bright line along the edge is.
+        var rim: CGFloat {
+            switch self {
+            case .subtle: return 1
+            case .normal: return 1.5
+            case .bold: return 2
+            }
+        }
+    }
+
     /// How firm the trackpad tap is when the notch grows.
     enum HapticStrength: String, CaseIterable, Identifiable {
         case light, medium, strong
@@ -196,6 +233,7 @@ final class NotchSettings: ObservableObject {
     @Published var liveActivities: Bool { didSet { d.set(liveActivities, forKey: "notch.live") } }
     /// Small animations while the notch is closed: dancing music bars and a soft glow. Off keeps it still.
     @Published var motion: Motion { didSet { d.set(motion.rawValue, forKey: "notch.motion") } }
+    @Published var glowStrength: GlowStrength { didSet { d.set(glowStrength.rawValue, forKey: "notch.glowStrength") } }
     /// Any gentle animation is on (music bars move).
     var idleAnimations: Bool { motion != .off }
     @Published var musicSides: MusicSides { didSet { d.set(musicSides.rawValue, forKey: "notch.musicSides") } }
@@ -272,6 +310,7 @@ final class NotchSettings: ObservableObject {
         // Build 54 had one switch; on there becomes Breathe.
         motion = Motion(rawValue: d.string(forKey: "notch.motion") ?? "")
             ?? (d.bool(forKey: "notch.idleAnimations") ? .breathe : .off)
+        glowStrength = GlowStrength(rawValue: d.string(forKey: "notch.glowStrength") ?? "") ?? .normal
         musicSides = MusicSides(rawValue: d.string(forKey: "notch.musicSides") ?? "") ?? .takeOver
         clipboardOn = d.bool(forKey: "notch.clipboard")
         clipboardKeep = d.integer(forKey: "notch.clipboardKeep")

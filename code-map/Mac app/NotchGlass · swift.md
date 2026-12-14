@@ -9,7 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Design · swift]]: implements ×3
+- [[ToolsTab · swift]]: imports ×2
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: calls
-- [[SetupCard · swift]]: imports
-- [[NookDriver · swift]]: imports
