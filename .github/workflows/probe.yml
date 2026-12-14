@@ -1,0 +1,22 @@
+name: Screen capture probe
+on:
+  push:
+    branches: [motion-probe]
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - run: |
+          set -x
+          system_profiler SPDisplaysDataType | grep -iE "resolution|retina|display" || true
+          screencapture -x still.png; ls -la still.png || true
+          (screencapture -v -V 4 -x clip.mov; echo "video exit $?") || true
+          ls -la
+          sips -g pixelWidth -g pixelHeight still.png || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: |
+            still.png
+            clip.mov
