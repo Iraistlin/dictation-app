@@ -7,8 +7,10 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - run: |
           set -x
+          swiftc -O probe.swift -o probe && ./probe || true
           system_profiler SPDisplaysDataType | grep -iE "resolution|retina|display" || true
           screencapture -x still.png; ls -la still.png || true
           (screencapture -v -V 4 -x clip.mov; echo "video exit $?") || true
