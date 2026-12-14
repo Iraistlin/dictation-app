@@ -19,7 +19,7 @@ concurrency:
 
 env:
   TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
-  MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r7/dictation-text-q4_k_m.gguf
+  MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf
 
 jobs:
   write:
