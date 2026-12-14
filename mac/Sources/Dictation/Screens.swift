@@ -184,26 +184,11 @@ enum Screens {
         var ok = true
         SetupCard.hideForPreview = true
         defer { SetupCard.hideForPreview = false }
-        // Shared state that some pictures need, set just before each is taken.
-        let before: [String: () -> Void] = [
-            "notch-17-tools": { NookTimer.shared.preview() },
-            "notch-19-settings-closed": { NookTimer.shared.stop() },
-            "notch-20-controls": { SystemControls.shared.preview() },
-            "notch-21-music-shared": { NotchSettings.shared.musicSides = .share },
-            "notch-22-home-menu-bar-hidden": {
-                NotchSettings.shared.musicSides = .takeOver
-                NotchSettings.shared.previewMenuBarHidden(true)
-            },
-            "notch-23-closed-charging": {
-                NowPlaying.shared.previewStop()
-                BatteryMonitor.shared.preview(BatteryState(percent: 100, charging: true, onPower: true, minutesLeft: nil))
-            },
-        ]
         defer { notch.previewMenuBarHidden(MenuBarHider.isHidden) }
         let musicWas = notch.musicSides
         defer { notch.musicSides = musicWas }
         for (name, model, size) in shots {
-            before[name]?()
+            prepare(name)
             let view = ZStack(alignment: .top) {
                 LinearGradient(colors: [Color(red: 0.24, green: 0.32, blue: 0.62), Color(red: 0.55, green: 0.33, blue: 0.55)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -233,6 +218,25 @@ enum Screens {
             w.orderOut(nil)
         }
         return ok
+    }
+
+    /// Shared state that some pictures need, set just before each is taken.
+    private static func prepare(_ name: String) {
+        let before: [String: () -> Void] = [
+            "notch-17-tools": { NookTimer.shared.preview() },
+            "notch-19-settings-closed": { NookTimer.shared.stop() },
+            "notch-20-controls": { SystemControls.shared.preview() },
+            "notch-21-music-shared": { NotchSettings.shared.musicSides = .share },
+            "notch-22-home-menu-bar-hidden": {
+                NotchSettings.shared.musicSides = .takeOver
+                NotchSettings.shared.previewMenuBarHidden(true)
+            },
+            "notch-23-closed-charging": {
+                NowPlaying.shared.previewStop()
+                BatteryMonitor.shared.preview(BatteryState(percent: 100, charging: true, onPower: true, minutesLeft: nil))
+            },
+        ]
+        before[name]?()
     }
 
     private static func settle(_ seconds: TimeInterval) {
