@@ -1,6 +1,7 @@
 """Puts the cleanup examples and the rewrite examples into one training set.
 
 Usage: mix.py CLEANUP_DIR REWRITES.jsonl OUT_DIR [--valid-notes N] [--repeat R]
+              [--boost TASK=N ...] [--tight-summaries F]
 Rewrites of the same dictation stay together on one side of the split, so the
 validation loss is measured on dictations the model never trained on.
 """
@@ -13,7 +14,13 @@ ap.add_argument("--valid-notes", type=int, default=15)
 ap.add_argument("--repeat", type=int, default=1, help="times each rewrite example appears in training")
 ap.add_argument("--cap", type=float, default=2.0,
                 help="keep at most this many times the median task's count per rewrite task, so easy tasks don't swamp the rest")
+ap.add_argument("--boost", action="append", default=[], metavar="TASK=N",
+                help="repeat this task's training rows N times; a boosted task is not capped")
+ap.add_argument("--tight-summaries", type=float, default=0.0, metavar="F",
+                help="drop summary examples longer than two sentences or F times the dictation's words "
+                     "(at least 20), so the model learns summaries well inside the eval's limit")
 a = ap.parse_args()
+boost = {t: int(n) for t, n in (b.split("=") for b in a.boost)}
 rnd = random.Random(5)
 
 def rows(p):
@@ -23,6 +30,19 @@ ct, cv = rows(os.path.join(a.cleanup, "train.jsonl")), rows(os.path.join(a.clean
 for r in ct + cv:
     r.setdefault("task", "cleanup")
 rw = rows(a.rewrites)
+if a.tight_summaries:
+    import re
+
+    def tight(r):
+        if r.get("kind", r["task"]) != "summary":
+            return True
+        out, sw = r["messages"][-1]["content"].strip(), len(r.get("note", "").split())
+        plain = re.sub(r"\b(a\.m|p\.m|dr|mr|ms|mrs|st|jr|e\.g|i\.e|etc)\.", "x", out, flags=re.I)
+        return len(re.findall(r"[.!?](\s|$)", plain)) <= 2 and len(out.split()) <= max(20, a.tight_summaries * sw)
+
+    before = len(rw)
+    rw = [r for r in rw if tight(r)]
+    print("tight summaries: dropped", before - len(rw), "long summary examples")
 key = lambda r: r.get("note", r["messages"][1]["content"])
 notes = sorted({key(r) for r in rw})
 rnd.shuffle(notes)
@@ -35,11 +55,12 @@ if counts:
     rnd.shuffle(rt)
     for r in rt:
         seen[r["task"]] += 1
-        if seen[r["task"]] <= limit:
+        if seen[r["task"]] <= limit or r["task"] in boost:
             capped.append(r)
     print("rewrite rows per task before the cap", dict(counts), "cap", limit)
     rt = capped
 rt = rt * a.repeat
+rt += [r for r in rt if r["task"] in boost for _ in range(boost[r["task"]] - 1)]
 rv = [r for r in rw if key(r) in held]
 train, valid = ct + rt, cv + rv
 rnd.shuffle(train)

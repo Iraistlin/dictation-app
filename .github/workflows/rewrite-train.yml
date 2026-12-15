@@ -30,6 +30,19 @@ on:
         description: "Optional third run id whose extra-shard-* artifacts are added"
         required: false
         default: ""
+      extra_run4:
+        description: "Optional fourth run id whose extra-shard-* artifacts are added"
+        required: false
+        default: ""
+      mix_args:
+        description: "Extra options for mix.py, e.g. --boost summary=3 --tight-summaries 0.45"
+        required: false
+        default: ""
+      baselines:
+        description: "Score MiniCPM5 as it is and Qwen3 4B too (the train job waits about 80 minutes for them)"
+        type: boolean
+        required: false
+        default: true
       resume_run:
         description: "Run id whose rewrite-train artifact holds an adapter to keep training from"
         required: false
@@ -84,6 +97,7 @@ jobs:
           path: rewrites-${{ matrix.shard }}.jsonl
 
   baselines:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.baselines }}
     runs-on: macos-15
     # Qwen3 4B needs over an hour for the test set on the free 3-core machine.
     timeout-minutes: 120
@@ -174,6 +188,15 @@ jobs:
           run-id: ${{ inputs.extra_run3 }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.extra_run4 != '' }}
+        with:
+          pattern: extra-shard-*
+          merge-multiple: true
+          path: extra4
+          run-id: ${{ inputs.extra_run4 }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.baselines }}
         with:
           pattern: rewrites-baseline-*
           merge-multiple: true
@@ -187,6 +210,8 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Make the training set
+        env:
+          MIX_ARGS: ${{ github.event_name == 'workflow_dispatch' && inputs.mix_args || '' }}
         run: |
           set -eux
           "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py cleanup-data --train 5000 --valid 200
@@ -195,7 +220,7 @@ jobs:
           find . -maxdepth 2 -name 'rewrites-*.jsonl' \( -path './rewrites-*' -o -path './extra[0-9]/*' \) | sort > parts.txt
           xargs wc -l < parts.txt
           xargs cat < parts.txt > rewrites.jsonl
-          python3 -I tools/cleanup-train/mix.py cleanup-data rewrites.jsonl data --valid-notes 15
+          python3 -I tools/cleanup-train/mix.py cleanup-data rewrites.jsonl data --valid-notes 15 $MIX_ARGS
 
       - name: Train
         env:
