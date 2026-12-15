@@ -9,6 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Design · swift]]: implements ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[Settings · swift]]: uses ×2
 - [[SetupCard · swift]]: calls, imports
 - [[AppDelegate · swift]]: called by
@@ -16,8 +17,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
-- [[StatusItems · swift]]: imports
-- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SnippetsTab · swift]]: calls

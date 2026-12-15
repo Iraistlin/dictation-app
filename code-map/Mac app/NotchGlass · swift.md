@@ -2,12 +2,13 @@
 
 File: [[mac/Sources/Dictation/Notch/NotchGlass.swift]] · Mac app
 
-**Defines:** AppKitGlass, BottomRounded, FrostedBlur, GlassFill, NotchFill
+**Defines:** AppKitGlass, BottomRounded, FrostedBlur, GlassFill, Holder, NotchFill, NotchMask, PlacedGlass
 
 Part of [[Mac app]].
 
 ## Connects to
 
-- [[StatusItems · swift]]: imports ×2
+- [[NotchView · swift]]: called by ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[Pill · swift]]: called by, calls
-- [[NotchView · swift]]: called by
+- [[NotchGeometry · swift]]: calls

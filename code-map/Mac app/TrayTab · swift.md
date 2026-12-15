@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[Design · swift]]: implements ×5, uses
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
-- [[StatusItems · swift]]: imports ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[NotchView · swift]]: called by

@@ -27,9 +27,12 @@ struct NotchRoot: View {
     var body: some View {
         let s = model.size
         let glass = model.isOpen && settings.style == .glass
+        let outline = NotchMask(width: s.width + 2 * flare, height: s.height, top: flare, bottom: radius)
+        // The fill covers the whole window and the outline clips it, so only the outline
+        // animates; the top stays on the screen's edge at every frame.
         ZStack(alignment: .top) {
             NotchFill(glass: glass, opacity: settings.glassOpacity, cameraHeight: model.geometry.notch.height,
-                      inset: flare, radius: radius)
+                      outline: outline)
             Group {
                 if model.isOpen {
                     OpenNotch(model: model)
@@ -43,9 +46,17 @@ struct NotchRoot: View {
             }
             .padding(.horizontal, flare)
             .compositingGroup()
+            // What's inside is laid out at the notch's final size straight away, and the
+            // outline reveals it as it grows; letting this frame animate too is what let
+            // the notch ride off the top edge mid-open (builds 68 and 72).
+            .frame(width: s.width + 2 * flare, height: s.height)
+            .animation(nil, value: s)
+            .animation(nil, value: model.isOpen)
         }
-        .modifier(PinnedTop(size: CGSize(width: s.width + 2 * flare, height: s.height),
-                            top: flare, bottom: radius) { if !model.isOpen { model.open() } })
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .clipShape(outline)
+        .contentShape(outline)
+        .onTapGesture { if !model.isOpen { model.open() } }
         .background(alignment: .top) {
             // The Brim: a soft accent glow under the closed notch, breathing slowly. Optional.
             if settings.motion.glows && !model.isOpen {
@@ -741,34 +752,6 @@ private struct OpenNotch: View {
             }
         }
         .animation(NotchMotion.tabSlide, value: model.tab)
-    }
-}
-
-/// Sizes the notch and keeps its top on the screen's top edge at every frame.
-///
-/// Before build 69 the size animated on its own while SwiftUI placed the shape by its
-/// middle with a separate move, so mid-animation the two disagreed: the notch rode up past
-/// the top edge, then dropped a few points below it and showed a strip of menu bar (Zach:
-/// "detaches the nook when it opens"). Here the in-between size is worked out first and the
-/// top is pinned from it, so the overshoot only ever grows the notch down and out.
-private struct PinnedTop: AnimatableModifier {
-    var size: CGSize
-    var top: CGFloat
-    var bottom: CGFloat
-    var tap: () -> Void
-
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(size.width, size.height) }
-        set { size = CGSize(width: newValue.first, height: newValue.second) }
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .frame(width: max(size.width, 0), height: max(size.height, 0))
-            .clipShape(NotchShape(top: top, bottom: bottom))
-            .contentShape(NotchShape(top: top, bottom: bottom))
-            .onTapGesture(perform: tap)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 

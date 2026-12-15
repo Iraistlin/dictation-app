@@ -17,8 +17,8 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imported by
 - [[NotchSettings · swift]]: imported by
 - [[NowPlaying · swift]]: imported by
-- [[StatusItems · swift]]: imports
 - [[ToolsStore · swift]]: imported by
+- [[ToolsTab · swift]]: imports
 - [[TrayStore · swift]]: imported by
 - [[Screens · swift]]: called by
 - [[Settings · swift]]: imported by

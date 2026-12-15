@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
-- [[StatusItems · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

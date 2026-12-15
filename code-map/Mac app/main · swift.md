@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[StatusItems · swift]]: imports
+- [[ToolsTab · swift]]: imports

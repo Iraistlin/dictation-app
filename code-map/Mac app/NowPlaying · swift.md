@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NextMeeting · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[StatusItems · swift]]: imports
+- [[ToolsTab · swift]]: imports
