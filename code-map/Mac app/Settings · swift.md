@@ -13,9 +13,9 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by ×2
 - [[SettingsTab · swift]]: imports, used by
 - [[YourWords · swift]]: calls, uses
-- [[AppDelegate · swift]]: imports
-- [[NotchGlass · swift]]: imports
+- [[NotchSettings · swift]]: imports
 - [[NotchTabs · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
+- [[WidgetView · swift]]: imports
 - [[WordsTab · swift]]: used by

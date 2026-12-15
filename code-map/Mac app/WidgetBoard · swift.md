@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[WidgetBoardView · swift]]: called by ×4, used by ×4
 - [[WidgetOptions · swift]]: called by ×3, used by
 - [[TrayStore · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
+- [[NotchSettings · swift]]: imports
 - [[Screens · swift]]: called by
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports

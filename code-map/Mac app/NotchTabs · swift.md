@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses ×3
 - [[WidgetOptions · swift]]: called by, calls ×2
 - [[NotchGeometry · swift]]: calls ×2
-- [[NotchGlass · swift]]: imports ×2
+- [[WidgetView · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls
@@ -24,4 +24,5 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
+- [[TabWidgets · swift]]: calls
 - [[WordsTab · swift]]: calls

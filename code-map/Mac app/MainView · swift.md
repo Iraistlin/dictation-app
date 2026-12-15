@@ -16,10 +16,10 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
-- [[NotchGlass · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
+- [[WidgetView · swift]]: imports
 - [[WordsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by

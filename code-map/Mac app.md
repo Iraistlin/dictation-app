@@ -61,6 +61,7 @@ Back to [[Start here]].
 - [[CaptureWidget · swift]]
 - [[DiscordWidget · swift]]
 - [[MessagesWidget · swift]]
+- [[TabWidgets · swift]]
 - [[WeatherWidget · swift]]
 - [[WidgetBoard · swift]]
 - [[WidgetBoardView · swift]]

@@ -24,11 +24,11 @@ Part of [[Mac app]].
 - [[LLM · swift]]: imported by
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[SelfCheck · swift]]: imported by
 - [[SetupCard · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
+- [[WidgetView · swift]]: imports
 - [[WordsTab · swift]]: imported by
 - [[CleanupGuardTests · swift]]: imported by
 - [[DictationFormatterTests · swift]]: imported by

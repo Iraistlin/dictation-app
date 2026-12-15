@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[LLMCheck · swift]]: called by
 - [[StatusItems · swift]]: imports
 - [[SettingsTab · swift]]: imports
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports

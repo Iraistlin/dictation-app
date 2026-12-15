@@ -19,12 +19,13 @@ Part of [[Mac app]].
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
 - [[Screens · swift]]: used by ×2
+- [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
-- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: used by
 - [[SettingsTab · swift]]: imports
+- [[WidgetView · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

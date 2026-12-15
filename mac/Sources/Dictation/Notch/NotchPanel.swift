@@ -144,9 +144,11 @@ final class NotchPanel: NSPanel {
             leaveWork?.cancel()
             guard !model.isOpen else { return }
             // Dragging something onto the closed notch opens the Tray to drop it in.
-            if s.isShown(.tray), NSEvent.pressedMouseButtons & 1 != 0, NSPasteboard(name: .drag).changeCount != dragCountAtDown {
+            let trayOnHome = s.onHome(.tray)
+            if s.isShown(.tray) || trayOnHome, NSEvent.pressedMouseButtons & 1 != 0,
+               NSPasteboard(name: .drag).changeCount != dragCountAtDown {
                 s.tap()
-                model.open(.tray)
+                model.open(trayOnHome ? .home : .tray)
                 return
             }
             // The notch grows a little (see NotchModel.resize) with a tap you feel on the trackpad.

@@ -7,4 +7,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: imports
-- [[NotchGlass · swift]]: imports
+- [[WidgetView · swift]]: imports

@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: uses
 - [[MenuReader · swift]]: called by
 - [[SettingsTab · swift]]: imports
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports

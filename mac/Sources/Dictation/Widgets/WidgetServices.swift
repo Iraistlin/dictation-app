@@ -14,6 +14,8 @@ enum WidgetServices {
 
     static func sync() {
         let kinds = Set(WidgetBoard.home.kinds)
+        // The tab bar drops or brings back tabs whose widget is on Home.
+        NotchSettings.shared.objectWillChange.send()
         if kinds.contains(.messages) { MessagesReader.shared.start() } else { MessagesReader.shared.stop() }
     }
 }

@@ -188,6 +188,11 @@ enum Screens {
                 WidgetBoard.home.preview([.timer, .todos, .discord])
                 m.previewOpen(.home)
             }, open),
+            // Dictation and Tray on Home: their tabs leave the tab bar.
+            ("notch-26-tab-widgets", make { m, _ in
+                WidgetBoard.home.preview([.dictation, .tray])
+                m.previewOpen(.home)
+            }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true

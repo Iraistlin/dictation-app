@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Inserter · swift]]: imported by
 - [[MenuReader · swift]]: imported by
-- [[NotchGlass · swift]]: imports
 - [[DiscordWidget · swift]]: imported by
 - [[WeatherWidget · swift]]: calls
+- [[WidgetView · swift]]: imports

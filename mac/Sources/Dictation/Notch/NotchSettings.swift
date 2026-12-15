@@ -398,9 +398,9 @@ final class NotchSettings: ObservableObject {
     }
 
     /// The tabs on show, in order.
-    var tabs: [NotchModel.Tab] { order.filter { !hidden.contains($0) } }
+    var tabs: [NotchModel.Tab] { order.filter { isShown($0) } }
 
-    func isShown(_ t: NotchModel.Tab) -> Bool { !hidden.contains(t) }
+    func isShown(_ t: NotchModel.Tab) -> Bool { !hidden.contains(t) && !onHome(t) }
 
     func setShown(_ t: NotchModel.Tab, _ on: Bool) {
         guard t != .settings else { return }

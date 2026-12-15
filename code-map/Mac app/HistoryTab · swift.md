@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[Components · swift]]: calls
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[SettingsTab · swift]]: imports
+- [[WidgetView · swift]]: imports

@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: called by ×2
 - [[MemoryRelief · swift]]: calls
 - [[SettingsTab · swift]]: imports
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports

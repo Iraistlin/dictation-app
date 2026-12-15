@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: called by
 - [[SelfCheck · swift]]: called by
 - [[SettingsTab · swift]]: imports
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

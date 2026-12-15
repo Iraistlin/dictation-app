@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×5
 - [[AppDelegate · swift]]: called by ×3, imports
 - [[StatusItems · swift]]: imports ×2
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports

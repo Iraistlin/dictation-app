@@ -8,8 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[WidgetView · swift]]: called by, calls
+- [[WidgetView · swift]]: called by, calls, imports
 - [[HomeTab · swift]]: calls
-- [[NotchGlass · swift]]: imports
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports
 - [[NookDriver · swift]]: called by

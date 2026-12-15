@@ -150,9 +150,17 @@ final class NotchModel: ObservableObject {
                 self.tab = self.settings.tabs.first ?? .settings
             }
         }.store(in: &bag)
+        // A tab whose widget was just put on Home steps aside.
+        WidgetBoard.home.$kinds.sink { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.settings.onHome(self.tab), !WidgetBoard.home.editing else { return }
+                self.tab = .home
+            }
+        }.store(in: &bag)
         if live {
             startReaders()
             WidgetServices.start()
+            NotchActions.openDictation = { [weak self] in self?.open(.dictation) }
             MessagesReader.shared.arrived.receive(on: DispatchQueue.main).sink { [weak self] m in
                 guard let self = self, self.activity == .hidden, !self.isOpen else { return }
                 self.setFlash(.newMessage(m.from), for: 5)

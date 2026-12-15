@@ -8,6 +8,7 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
     case timer, todos, note, mirror
     case capture, calendar, worldClock, weather
     case messages, discord
+    case tray, dictation
 
     var id: String { rawValue }
 
@@ -26,6 +27,8 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .weather: return "Weather"
         case .messages: return "Messages"
         case .discord: return "Discord"
+        case .tray: return "Tray"
+        case .dictation: return "Dictation"
         }
     }
 
@@ -44,6 +47,8 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .weather: return "cloud.sun.fill"
         case .messages: return "message.fill"
         case .discord: return "bubble.left.and.bubble.right.fill"
+        case .tray: return "tray.full.fill"
+        case .dictation: return "mic.fill"
         }
     }
 
@@ -63,6 +68,17 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .weather: return "Uses the internet: checks every 30 minutes while it's on the board."
         case .messages: return "New iMessages, with replies. Needs Full Disk Access."
         case .discord: return "Unread count, and opens Discord."
+        case .tray: return "Files and clipboard. While it's on Home, the Tray tab hides."
+        case .dictation: return "Dictate and copy your last text. While it's on Home, the Dictation tab hides."
+        }
+    }
+
+    /// The notch tab this widget stands in for, which hides while the widget is on Home.
+    var replacesTab: NotchModel.Tab? {
+        switch self {
+        case .tray: return .tray
+        case .dictation: return .dictation
+        default: return nil
         }
     }
 }
@@ -85,6 +101,8 @@ enum WidgetHost {
             case .weather: return 160
             case .battery, .discord: return 148
             case .mirror: return 128
+            case .tray: return 420
+            case .dictation: return 240
             }
         case .dock:
             return 160

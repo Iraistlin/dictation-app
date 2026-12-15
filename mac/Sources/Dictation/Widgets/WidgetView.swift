@@ -28,6 +28,8 @@ struct WidgetView: View {
         case .weather: WeatherWidget()
         case .messages: MessagesWidget(reader: MessagesReader.shared)
         case .discord: DiscordWidget()
+        case .tray: TrayWidget()
+        case .dictation: DictationWidget(close: close)
         }
     }
 }

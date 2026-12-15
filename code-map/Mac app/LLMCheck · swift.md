@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[LLM · swift]]: calls ×2, uses
 - [[SelfCheck · swift]]: calls
 - [[SettingsTab · swift]]: imports
-- [[WidgetSettings · swift]]: imports
+- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

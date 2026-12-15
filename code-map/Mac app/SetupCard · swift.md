@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[MainView · swift]]: called by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: imports
+- [[WidgetView · swift]]: imports

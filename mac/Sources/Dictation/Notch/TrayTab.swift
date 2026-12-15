@@ -21,7 +21,7 @@ struct TrayTab: View {
 
 // MARK: Files
 
-private struct FilesCard: View {
+struct FilesCard: View {
     @ObservedObject var tray: FileTray
     @EnvironmentObject var notch: NotchSettings
     @State private var targeted = false
@@ -127,7 +127,7 @@ private struct FileTile: View {
 
 // MARK: Clipboard
 
-private struct ClipboardCard: View {
+struct ClipboardCard: View {
     @ObservedObject var history: ClipboardHistory
     @EnvironmentObject var notch: NotchSettings
     @State private var copied: UUID?

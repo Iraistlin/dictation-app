@@ -497,6 +497,11 @@ private struct TabOptions: View {
             Spacer()
             if t == .settings {
                 Text("Always last").font(.caption).foregroundColor(.secondary)
+            } else if notch.onHome(t) {
+                Text("On Home as a widget").font(.caption).foregroundColor(.secondary)
+                Button("Bring back") { WidgetBoard.home.kinds.filter { $0.replacesTab == t }.forEach(WidgetBoard.home.remove) }
+                    .controlSize(.small)
+                    .help("Takes the widget off Home, and the tab comes back")
             } else {
                 Button { notch.move(t, by: -1) } label: { Image(systemName: "chevron.up") }
                     .buttonStyle(.borderless).disabled(i == 0).help("Move left")
