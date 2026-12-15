@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[MenuReader · swift]]: calls ×2, uses ×7
 - [[NotchModel · swift]]: calls ×3, uses
 - [[Design · swift]]: implements ×2, uses
-- [[NotchSettings · swift]]: imports ×2
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
+- [[NotchTabs · swift]]: imports
+- [[SpotifyReader · swift]]: imports

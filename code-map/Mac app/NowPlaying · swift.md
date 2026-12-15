@@ -2,15 +2,23 @@
 
 File: [[mac/Sources/Dictation/Notch/NowPlaying.swift]] · Mac app
 
-**Defines:** Command, NowPlaying, Track
+**Defines:** Command, NowPlaying, Preferred, Track
 
 Part of [[Mac app]].
 
 ## Connects to
 
+- [[SpotifyReader · swift]]: called by ×2, calls ×5, imports, used by
 - [[HomeTab · swift]]: called by ×3, used by ×4
-- [[NotchModel · swift]]: called by ×2, used by
-- [[NotchSettings · swift]]: imports ×2
+- [[NotchModel · swift]]: called by ×2, imported by, used by
 - [[Screens · swift]]: called by ×2
+- [[AppDelegate · swift]]: imported by
+- [[Battery · swift]]: imported by
 - [[Demo · swift]]: called by
+- [[NextMeeting · swift]]: imported by
+- [[NotchPanel · swift]]: imported by
+- [[NotchSettings · swift]]: imported by
 - [[NotchView · swift]]: used by
+- [[ToolsStore · swift]]: imported by
+- [[TrayStore · swift]]: imported by
+- [[Settings · swift]]: imported by

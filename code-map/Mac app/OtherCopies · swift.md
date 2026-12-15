@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
-- [[NotchSettings · swift]]: imports
+- [[SpotifyReader · swift]]: imports

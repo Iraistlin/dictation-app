@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[ToolsStore · swift]]: calls ×9, uses ×6
 - [[HomeTab · swift]]: calls ×9
-- [[NotchSettings · swift]]: imports ×2, uses ×4
+- [[NotchSettings · swift]]: uses ×4
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: imported by
@@ -18,6 +18,8 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: imported by
 - [[HistoryTab · swift]]: imported by
 - [[MainView · swift]]: imported by
+- [[NotchTabs · swift]]: imports
+- [[SpotifyReader · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SelfCheck · swift]]: imported by
 - [[SettingsTab · swift]]: imported by

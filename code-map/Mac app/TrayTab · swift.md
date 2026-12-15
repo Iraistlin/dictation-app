@@ -10,6 +10,8 @@ Part of [[Mac app]].
 
 - [[TrayStore · swift]]: calls ×8, uses ×7
 - [[Design · swift]]: implements ×5, uses
-- [[NotchSettings · swift]]: imports ×2, uses ×3
 - [[HomeTab · swift]]: calls ×3
+- [[NotchSettings · swift]]: uses ×3
+- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[SpotifyReader · swift]]: imports

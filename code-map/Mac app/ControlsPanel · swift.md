@@ -9,7 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[SystemControls · swift]]: calls ×11, uses ×2
-- [[NotchSettings · swift]]: imports, uses
 - [[StatusItems · swift]]: calls ×2
 - [[NotchModel · swift]]: uses
+- [[NotchSettings · swift]]: uses
+- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: called by

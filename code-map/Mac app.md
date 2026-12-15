@@ -39,6 +39,7 @@ Back to [[Start here]].
 - [[NotchTabs · swift]]
 - [[NotchView · swift]]
 - [[NowPlaying · swift]]
+- [[SpotifyReader · swift]]
 - [[StatusItems · swift]]
 - [[SystemControls · swift]]
 - [[ToolsStore · swift]]

@@ -34,8 +34,24 @@ final class NowPlaying: ObservableObject {
         case play = 0, pause = 1, toggle = 2, next = 4, previous = 5
     }
 
+    /// Which player the notch shows when more than one has a song.
+    enum Preferred: String, CaseIterable, Identifiable {
+        case spotify, system
+        var id: String { rawValue }
+        var title: String { self == .spotify ? "Spotify first" : "Whatever macOS shows" }
+    }
+
     @Published private(set) var track: Track?
     @Published private(set) var artwork: NSImage?
+    /// Spotify by default: a browser tab can take over the Mac's Now Playing
+    /// while Spotify keeps playing, and the notch should still show Spotify.
+    @Published var preferred: Preferred {
+        didSet {
+            UserDefaults.standard.set(preferred.rawValue, forKey: "notch.musicPreferred")
+            if wanted { syncSpotify() }
+            resolve()
+        }
+    }
     /// Playing right now, for the live activity beside the notch.
     var isPlaying: Bool { track?.playing == true }
 
@@ -45,6 +61,38 @@ final class NowPlaying: ObservableObject {
     private var artworkKey = ""
     private var restarts = 0
     private let queue = DispatchQueue(label: "notch.nowplaying", qos: .utility)
+    /// What macOS's Now Playing says, and what Spotify says, kept apart so
+    /// `resolve` can pick between them.
+    private var system: (track: Track?, art: NSImage?) = (nil, nil)
+    private var fromSpotify: (track: Track?, art: NSImage?) = (nil, nil)
+    private let spotify = SpotifyReader()
+    /// True when the notch is showing Spotify's own reading, so the buttons go to Spotify.
+    private var showingSpotify = false
+
+    init() {
+        preferred = Preferred(rawValue: UserDefaults.standard.string(forKey: "notch.musicPreferred") ?? "") ?? .spotify
+        spotify.onChange = { [weak self] t, art in
+            self?.fromSpotify = (t, art)
+            self?.resolve()
+        }
+    }
+
+    /// Spotify's song wins while it plays, or while nothing else plays;
+    /// otherwise whatever macOS shows.
+    private func resolve() {
+        if Self.previewing { return }
+        let s = fromSpotify
+        let useSpotify = preferred == .spotify && s.track != nil
+            && (s.track?.playing == true || system.track?.playing != true)
+        showingSpotify = useSpotify
+        let pick = useSpotify ? s : system
+        if track != pick.track { track = pick.track }
+        if artwork !== pick.art { artwork = pick.art }
+    }
+
+    private func syncSpotify() {
+        if preferred == .spotify { spotify.start() } else { spotify.stop() }
+    }
 
     private static var script: URL? {
         Bundle.main.url(forResource: "mediaremote-adapter", withExtension: "pl")
@@ -65,18 +113,30 @@ final class NowPlaying: ObservableObject {
     func start() {
         wanted = true
         launch()
+        syncSpotify()
     }
 
     func stop() {
         wanted = false
         process?.terminate()
         process = nil
+        spotify.stop()
+        system = (nil, nil)
+        fromSpotify = (nil, nil)
+        showingSpotify = false
         track = nil
         artwork = nil
         artworkKey = ""
     }
 
     func send(_ command: Command) {
+        if showingSpotify {
+            let map: [Command: SpotifyReader.Command] = [.play: .play, .pause: .pause, .toggle: .toggle,
+                                                          .next: .next, .previous: .previous]
+            if let c = map[command] { spotify.send(c) }
+            optimistic(command)
+            return
+        }
         guard let script = Self.script, let framework = Self.framework else { return }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
@@ -84,7 +144,11 @@ final class NowPlaying: ObservableObject {
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
         try? p.run()
-        // Show the change at once; the stream confirms it a moment later.
+        optimistic(command)
+    }
+
+    /// Show the change at once; the player confirms it a moment later.
+    private func optimistic(_ command: Command) {
         if var t = track, command == .toggle || command == .play || command == .pause {
             t.elapsed = t.position()
             t.at = Date()
@@ -154,8 +218,9 @@ final class NowPlaying: ObservableObject {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.restarts = 0
-            if self.track != next { self.track = next }
-            if changed { self.artwork = image }
+            self.system.track = next
+            if changed { self.system.art = image }
+            self.resolve()
         }
     }
 

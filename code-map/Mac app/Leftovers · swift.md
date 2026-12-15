@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[NotchSettings · swift]]: imports
+- [[SpotifyReader · swift]]: imports
 - [[SetupCard · swift]]: imports
 - [[NookDriver · swift]]: called by

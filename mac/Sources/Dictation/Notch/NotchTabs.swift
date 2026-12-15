@@ -276,6 +276,7 @@ private struct MenuBarOptions: View {
 
 private struct HomeOptions: View {
     @EnvironmentObject var notch: NotchSettings
+    @ObservedObject var music = NowPlaying.shared
     @ObservedObject var meetings = NextMeeting.shared
 
     var body: some View {
@@ -284,6 +285,17 @@ private struct HomeOptions: View {
                 Toggle(isOn: $notch.showMusic) {
                     Text("Show what's playing")
                     Text("Works with Music, Spotify, browsers and most other players.")
+                }
+                if notch.showMusic {
+                    Picker(selection: $music.preferred) {
+                        ForEach(NowPlaying.Preferred.allCases) { Text($0.title).tag($0) }
+                    } label: {
+                        Text("When more than one app plays")
+                        Text(music.preferred == .spotify
+                             ? "Spotify shows whenever it's playing, even if a browser tab is too. "
+                                + "The first time, macOS asks to let Nook control Spotify, for its cover and buttons."
+                             : "Shows the app macOS picks for Now Playing, which can be a browser tab.")
+                    }
                 }
                 Toggle(isOn: $notch.showCalendar) {
                     Text("Show your next meeting")

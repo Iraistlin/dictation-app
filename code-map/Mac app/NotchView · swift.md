@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchModel · swift]]: calls ×6, uses ×4
-- [[NotchSettings · swift]]: calls, imports ×2, uses ×6
 - [[Pill · swift]]: calls ×6, uses ×3
-- [[NotchTabs · swift]]: called by ×3, calls ×2
+- [[NotchSettings · swift]]: calls, uses ×6
+- [[NotchTabs · swift]]: called by ×3, calls ×2, imports
 - [[StatusItems · swift]]: calls ×4
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
@@ -22,6 +22,7 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
+- [[SpotifyReader · swift]]: imports
 - [[ToolsStore · swift]]: uses
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by

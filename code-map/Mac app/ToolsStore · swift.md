@@ -11,8 +11,9 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by ×9, used by ×6
 - [[Screens · swift]]: called by ×3
 - [[NotchModel · swift]]: used by ×2
-- [[NotchSettings · swift]]: imports ×2
 - [[TrayStore · swift]]: calls ×2
 - [[ModelStore · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
+- [[NowPlaying · swift]]: imports
+- [[SpotifyReader · swift]]: imports

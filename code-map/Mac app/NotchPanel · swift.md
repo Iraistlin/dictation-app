@@ -10,8 +10,11 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls ×9, uses ×2
 - [[NotchGeometry · swift]]: calls ×4
-- [[NotchSettings · swift]]: imports ×3, uses
 - [[AppDelegate · swift]]: called by, used by ×2
 - [[Dictator · swift]]: uses
 - [[Demo · swift]]: calls
+- [[NotchSettings · swift]]: uses
+- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: calls
+- [[NowPlaying · swift]]: imports
+- [[SpotifyReader · swift]]: imports

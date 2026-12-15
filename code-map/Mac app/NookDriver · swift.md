@@ -11,4 +11,4 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: imported by
 - [[Leftovers · swift]]: calls
 - [[MenuReader · swift]]: imported by
-- [[NotchSettings · swift]]: imports
+- [[SpotifyReader · swift]]: imports

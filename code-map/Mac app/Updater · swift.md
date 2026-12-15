@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
 - [[NotchModel · swift]]: calls
-- [[NotchSettings · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[SpotifyReader · swift]]: imports

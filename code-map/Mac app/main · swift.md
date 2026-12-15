@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchSettings · swift]]: imports
+- [[SpotifyReader · swift]]: imports

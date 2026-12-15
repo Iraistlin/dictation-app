@@ -8,7 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchSettings · swift]]: imports ×2
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls
+- [[NotchTabs · swift]]: imports
+- [[SpotifyReader · swift]]: imports
