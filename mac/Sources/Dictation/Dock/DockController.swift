@@ -190,6 +190,9 @@ final class DockController {
         } else {
             menu.addItem(ClosureItem("Open") { [weak self] in self?.model?.open(item) })
         }
+        // One step back to the macOS Dock, just as it was. Settings > Dock turns this dock on again.
+        menu.addItem(.separator())
+        menu.addItem(ClosureItem("Switch to the macOS Dock") { DockSettings.shared.enabled = false })
         return menu
     }
 }
