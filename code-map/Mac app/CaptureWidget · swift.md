@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[WidgetView · swift]]: called by, calls, imports ×2
+- [[NotchGlass · swift]]: imports ×2
 - [[NotchModel · swift]]: calls ×2
+- [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[WidgetOptions · swift]]: called by
 - [[WidgetSettings · swift]]: uses

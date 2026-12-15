@@ -9,6 +9,11 @@ on:
   pull_request:
     paths: ["mac/**", "testdata/**", ".github/workflows/mac.yml"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac runner image for the build job (macos-15 by default; macos-26 has Liquid Glass)"
+        required: false
+        default: macos-15
 
 permissions:
   contents: read
@@ -31,7 +36,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -305,6 +310,61 @@ jobs:
           done
           defaults delete app.dictation.mac notch.motion || true
 
+      - name: "Dock: hide the macOS Dock, bring it back after Nook is force-quit, memory, pictures"
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          set -x
+          mkdir -p dock
+          r() { defaults read com.apple.dock "$1" 2>/dev/null || echo "unset"; }
+          state() { echo "autohide=$(r autohide) delay=$(r autohide-delay) speed=$(r autohide-time-modifier) bouncing-off=$(r no-bouncing) launch-anim=$(r launchanim)"; }
+          foot() {
+            footprint "$1" > "dock/footprint-$2.txt" 2>&1 || true
+            awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "dock/footprint-$2.txt"
+          }
+          BEFORE=$(state)
+          defaults write app.dictation.mac dock.enabled -bool true
+          defaults write app.dictation.mac dock.hideSystemDock -bool true
+          defaults write app.dictation.mac dock.show -string always
+          out/Nook.app/Contents/MacOS/Dictation > dock/app.log 2>&1 &
+          PID=$!
+          sleep 25
+          DURING=$(state)
+          WATCH=$(pgrep -f -- "--dock-watchdog $PID" | head -1)
+          screencapture -x dock/1-dock-shown.png || true
+          top -l 4 -s 5 -pid "$PID" -stats pid,cpu,mem | tee dock/top.txt
+          CPU=$(awk -v p="$PID" '$1==p {v=$2} END {print v}' dock/top.txt)
+          F_ON=$(foot "$PID" nook-dock-on)
+          F_WATCH=$( [ -n "$WATCH" ] && foot "$WATCH" watchdog || echo "?")
+          kill -9 "$PID"
+          sleep 8
+          AFTER=$(state)
+          screencapture -x dock/2-after-force-quit.png || true
+          LEFT=$(pgrep -f -- "--dock-watchdog" || true)
+          [ -e "$HOME/Library/Application Support/Nook/dock-snapshot.plist" ] && SNAP=left || SNAP=gone
+          # The same at the bottom edge, slid away.
+          defaults write app.dictation.mac dock.show -string atBottom
+          out/Nook.app/Contents/MacOS/Dictation > dock/app2.log 2>&1 &
+          PID=$!
+          sleep 20
+          F_EDGE=$(foot "$PID" nook-dock-edge)
+          screencapture -x dock/3-slid-away.png || true
+          kill "$PID"; sleep 6
+          AFTER_QUIT=$(state)
+          defaults delete app.dictation.mac dock.enabled || true
+          defaults delete app.dictation.mac dock.hideSystemDock || true
+          defaults delete app.dictation.mac dock.show || true
+          OK=no; [ "$BEFORE" = "$AFTER" ] && [ "$BEFORE" = "$AFTER_QUIT" ] && [ -z "$LEFT" ] && [ "$SNAP" = gone ] && OK=yes
+          {
+            echo "Dock check. Restored after force quit and after a normal quit: $OK."
+            echo "  Before: $BEFORE"
+            echo "  While Nook's dock is on: $DURING"
+            echo "  After force quit: $AFTER (watcher left running: ${LEFT:-none}, saved file $SNAP)"
+            echo "  After a normal quit: $AFTER_QUIT"
+            echo "  Nook with its dock shown: ${CPU:-?}% CPU, ${F_ON:-?} memory. Slid away at the edge: ${F_EDGE:-?}. The watcher: ${F_WATCH:-?}."
+          } | tee -a out/stats.txt dock/summary.txt
+          (cd dock && zip -q "../out/dock-mac-${GITHUB_RUN_NUMBER}.zip" *)
+
       - uses: actions/upload-artifact@v4
         with:
           name: dictation-mac-${{ github.run_number }}
@@ -312,6 +372,7 @@ jobs:
             out/Nook-mac-*.zip
             out/screens-mac-*.zip
             out/stats.txt
+            out/dock-mac-*.zip
 
   look:
     # Records the real app moving and clicks through it, on a machine of its own,

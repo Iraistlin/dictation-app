@@ -1,5 +1,12 @@
 import AppKit
 
+// `Dictation --dock-watchdog <pid>` waits for that copy of Nook to exit and puts the
+// macOS Dock back if Nook's dock left it hidden (see Dock/DockHider.swift).
+if let i = CommandLine.arguments.firstIndex(of: "--dock-watchdog"), i + 1 < CommandLine.arguments.count,
+   let pid = Int32(CommandLine.arguments[i + 1]) {
+    exit(DockHider.runWatchdog(pid: pid))
+}
+
 // `Dictation --check file.wav` transcribes one file and exits. The build uses
 // it to prove the engine, the model and the cleanup rules work together.
 if let i = CommandLine.arguments.firstIndex(of: "--check"), i + 1 < CommandLine.arguments.count {

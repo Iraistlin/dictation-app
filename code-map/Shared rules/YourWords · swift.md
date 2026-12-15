@@ -11,5 +11,5 @@ Part of [[Shared rules]].
 - [[YourWordsTests · swift]]: called by ×10
 - [[DictateTab · swift]]: called by, used by
 - [[Settings · swift]]: called by, used by
-- [[WidgetServices · swift]]: imports
+- [[WidgetSettings · swift]]: imports
 - [[DictationFormatter · swift]]: called by

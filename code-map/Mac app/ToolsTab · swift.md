@@ -10,8 +10,9 @@ Part of [[Mac app]].
 
 - [[ToolsStore · swift]]: calls ×9, uses ×6
 - [[HomeTab · swift]]: calls ×9
-- [[WidgetView · swift]]: called by ×5, imports ×2
+- [[WidgetView · swift]]: called by ×5
 - [[NotchSettings · swift]]: uses ×3
-- [[AppDelegate · swift]]: imports
+- [[NotchGlass · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by

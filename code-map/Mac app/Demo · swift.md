@@ -13,10 +13,10 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls, uses
 - [[AppDelegate · swift]]: called by
 - [[NextMeeting · swift]]: calls
+- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[WidgetServices · swift]]: imports
-- [[WidgetView · swift]]: imports
+- [[WidgetSettings · swift]]: imports

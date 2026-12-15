@@ -11,6 +11,29 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
-- [[NotchSettings · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[Audio · swift]]: imported by
+- [[Engine · swift]]: imported by
+- [[History · swift]]: imported by
+- [[LLM · swift]]: imported by
+- [[LLMCheck · swift]]: imported by
+- [[ModelStore · swift]]: imported by
+- [[Battery · swift]]: imported by
+- [[Demo · swift]]: imported by
+- [[ToolsStore · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
+- [[UpdateCheck · swift]]: imported by
 - [[CaptureWidget · swift]]: used by
-- [[WidgetServices · swift]]: imports
+- [[WeatherWidget · swift]]: imported by
+- [[WidgetBoard · swift]]: imported by
+- [[WidgetServices · swift]]: imported by
+- [[CleanupGuard · swift]]: imported by
+- [[DictationFormatter · swift]]: imported by
+- [[HistoryStats · swift]]: imported by
+- [[LiveText · swift]]: imported by
+- [[ModelHost · swift]]: imported by
+- [[RewriteCheck · swift]]: imported by
+- [[Snippets · swift]]: imported by
+- [[StrayFiles · swift]]: imported by
+- [[VoiceEdit · swift]]: imported by
+- [[YourWords · swift]]: imported by

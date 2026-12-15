@@ -9,4 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFilesTests · swift]]: called by ×3
-- [[WidgetServices · swift]]: imports
+- [[WidgetSettings · swift]]: imports

@@ -59,6 +59,7 @@ struct NotchSettingsTab: View {
                 case .closed: ClosedOptions()
                 case .tray: TrayOptions()
                 case .widgets: WidgetOptions()
+                case .dock: DockOptions()
                 case .tabs: TabOptions()
                 case .dictation: SettingsTab(showsLogin: false)
                 }

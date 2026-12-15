@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
-- [[NotchSettings · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[TabWidgets · swift]]: called by
-- [[WidgetView · swift]]: imports

@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[SettingsTab · swift]]: imports
-- [[WidgetView · swift]]: imports
+- [[HistoryTab · swift]]: imports
+- [[NotchGlass · swift]]: imports

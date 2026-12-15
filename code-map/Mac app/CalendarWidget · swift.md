@@ -8,7 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[WidgetView · swift]]: called by, calls, imports
+- [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: calls
+- [[NotchGlass · swift]]: imports
 - [[NotchSettings · swift]]: uses
