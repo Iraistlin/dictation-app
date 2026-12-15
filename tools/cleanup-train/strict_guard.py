@@ -123,10 +123,14 @@ def restore(src_text, out_text, bad):
     pos = {k: o for o, k in enumerate(kept)}
     res = out_text
     for a, b in sorted(bad, reverse=True):
-        piece = src_text[src[a]["s"]:src[b - 1]["e"]]
+        end = src[b - 1]["e"]
+        m = re.match(r"[,;:]", src_text[end:])
+        piece = src_text[src[a]["s"]:end + (1 if m else 0)]
         # drop filler words inside the piece
         whole = piece
-        piece = re.sub(r",?\s*\b(you know|um|uh|uhm|er)\b,?", "", piece, flags=re.I).strip(" ,") or whole
+        piece = re.sub(r",?\s*\b(you know|um|uh|uhm|er)\b,?", "", piece, flags=re.I).strip(" ") or whole
+        if piece.startswith(","):
+            piece = piece[1:].strip()
         piece = re.sub(r"\bi\b", "I", piece)
         if b < len(src) and b in pos:
             o = out[pos[b]]
