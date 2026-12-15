@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imported by ×2
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
-- [[WidgetView · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
 - [[Battery · swift]]: uses
+- [[NextMeeting · swift]]: imports
 - [[SelfCheck · swift]]: imported by

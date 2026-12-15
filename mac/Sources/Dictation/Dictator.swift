@@ -206,6 +206,7 @@ final class Dictator: ObservableObject {
         let formatter = DictationFormatter(config: .init(voiceCommands: false, replacements: words.replacements,
                                                          names: words.hotwords))
         let engine = Engine.shared
+        let commandsOn = Features.settings.voiceCommands && deliver == nil
         engine.queue.async { [weak self] in
             let raw = (try? engine.transcribe(pcm, clean: true, hotwords: words.hotwords))?.text ?? ""
             let shown = LiveText.tail(formatter.format(raw), words: 10)
@@ -259,6 +260,7 @@ final class Dictator: ObservableObject {
         let selected = deliver == nil ? selection : nil
         selection = nil
         let engine = Engine.shared
+        let commandsOn = Features.settings.voiceCommands && deliver == nil
         engine.queue.async { [weak self] in
             let outcome: Swift.Result<Engine.Result, Error> = Swift.Result {
                 try engine.transcribe(samples, clean: clean, hotwords: words.hotwords)
@@ -268,6 +270,11 @@ final class Dictator: ObservableObject {
             // except a spoken edit of selected text ("make this friendlier").
             var cleaned: (text: String, note: String)?
             var editError: String?
+            // "Next song", "open Obsidian": run it instead of typing it.
+            if commandsOn, case .success(let r) = outcome, let command = NookCommand.match(r.text) {
+                DispatchQueue.main.async { self?.run(command) }
+                return
+            }
             if case .success(let r) = outcome {
                 let typed = formatter.format(r.text)
                 if let expanded = snippets.expand(typed) {
@@ -298,6 +305,12 @@ final class Dictator: ObservableObject {
                 self?.deliver(outcome, formatter: formatter, cleaned: cleaned, into: deliver)
             }
         }
+    }
+
+    private func run(_ command: NookCommand) {
+        phase = .idle
+        pill.show(.hidden)
+        command.run()
     }
 
     private func deliver(_ outcome: Swift.Result<Engine.Result, Error>,

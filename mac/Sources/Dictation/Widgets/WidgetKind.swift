@@ -9,6 +9,7 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
     case capture, calendar, worldClock, weather
     case messages, discord
     case tray, dictation
+    case focusLog
 
     var id: String { rawValue }
 
@@ -29,6 +30,7 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .discord: return "Discord"
         case .tray: return "Tray"
         case .dictation: return "Dictation"
+        case .focusLog: return "Focus log"
         }
     }
 
@@ -49,6 +51,7 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .discord: return "bubble.left.and.bubble.right.fill"
         case .tray: return "tray.full.fill"
         case .dictation: return "mic.fill"
+        case .focusLog: return "brain.head.profile"
         }
     }
 
@@ -70,6 +73,7 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .discord: return "Unread count, and opens Discord."
         case .tray: return "Files and clipboard. While it's on Home, the Tray tab hides."
         case .dictation: return "Dictate and copy your last text. While it's on Home, the Dictation tab hides."
+        case .focusLog: return "Today's focus time, and what you did in each round."
         }
     }
 
@@ -103,6 +107,7 @@ enum WidgetHost {
             case .mirror: return 128
             case .tray: return 420
             case .dictation: return 240
+            case .focusLog: return 240
             }
         case .dock:
             return 160

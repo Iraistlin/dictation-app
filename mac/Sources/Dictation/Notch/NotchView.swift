@@ -151,6 +151,8 @@ private struct ClosedNotch: View {
                     Image(systemName: k.icon).foregroundColor(notch.accent.color)
                 case .newMessage:
                     Image(systemName: "message.fill").foregroundColor(notch.accent.color)
+                case .notice(let icon, _), .level(let icon, _, _):
+                    Image(systemName: icon).foregroundColor(notch.accent.color)
                 }
             }
             .font(.system(size: 15, weight: .semibold))
@@ -197,8 +199,19 @@ private struct ClosedNotch: View {
         if let f = model.flash {
             switch f {
             case .done: Text("Pasted").font(.system(size: 12, weight: .semibold))
-            case .charging(let p), .lowBattery(let p):
+            case .charging(let p):
+                if Features.settings.chargingBar {
+                    LevelEar(value: Double(p) / 100, text: "\(p)%", color: NotchStyle.green)
+                } else {
+                    Text("\(p)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                }
+            case .lowBattery(let p):
                 Text("\(p)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
+            case .notice(_, let text):
+                Text(text).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: 70)
+            case .level(_, let value, let text):
+                LevelEar(value: value, text: text, color: notch.accent.color)
             case .timerDone(let k):
                 Text(k == .focus ? "Break" : "Done").font(.system(size: 12, weight: .semibold))
             case .newMessage(let from):

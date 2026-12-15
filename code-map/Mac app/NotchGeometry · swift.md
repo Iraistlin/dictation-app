@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: called by ×4
 - [[NotchModel · swift]]: used by ×2
 - [[NotchTabs · swift]]: called by ×2
-- [[WidgetView · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchGlass · swift]]: called by
 - [[Screens · swift]]: called by

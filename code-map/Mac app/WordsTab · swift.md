@@ -10,10 +10,8 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2, implements
+- [[HistoryTab · swift]]: imports ×3
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[SettingsTab · swift]]: imports
-- [[WidgetView · swift]]: imports

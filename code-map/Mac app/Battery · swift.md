@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×4
 - [[Demo · swift]]: called by ×2
 - [[NotchModel · swift]]: used by ×2
+- [[FolderWatch · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NotchSettings · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[StatusItems · swift]]: used by
-- [[WidgetServices · swift]]: imports

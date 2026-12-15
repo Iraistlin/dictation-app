@@ -106,4 +106,8 @@ struct DictationWidget: View {
 /// Lets a widget open a full page without knowing the notch's model.
 enum NotchActions {
     static var openDictation: (() -> Void)?
+    /// Opens Home and keeps it open (the focus log asks its question there).
+    static var openHome: (() -> Void)?
+    /// Shows a short note beside the closed notch, for this many seconds.
+    static var flash: ((NotchModel.Flash, Double) -> Void)?
 }

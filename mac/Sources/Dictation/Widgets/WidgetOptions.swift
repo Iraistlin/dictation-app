@@ -51,6 +51,7 @@ struct WidgetOptions: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Play a sound when time is up", isOn: $notch.timerSound)
+                FocusExtrasRows()
                 Text("Time left shows beside the notch while it runs. Click it to come back to Home.")
                     .font(.caption).foregroundColor(.secondary)
             }

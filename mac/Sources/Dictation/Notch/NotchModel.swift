@@ -46,6 +46,7 @@ final class NotchModel: ObservableObject {
         case tray = "Tray"
         case widgets = "Widgets"
         case tabs = "Tabs"
+        case extras = "Extras"
         case dictation = "Dictation"
     }
 
@@ -61,6 +62,10 @@ final class NotchModel: ObservableObject {
         case timerDone(NookTimer.Kind)
         /// An iMessage came in (the Messages widget is on Home). Who sent it.
         case newMessage(String)
+        /// A short note: an icon and a word or two (a screenshot landed, AirDrop, a voice command ran).
+        case notice(icon: String, text: String)
+        /// A level with a small bar: brightness, a download, AirPods battery.
+        case level(icon: String, value: Double, text: String)
     }
 
     @Published var geometry: NotchGeometry
@@ -161,6 +166,12 @@ final class NotchModel: ObservableObject {
             startReaders()
             WidgetServices.start()
             NotchActions.openDictation = { [weak self] in self?.open(.dictation) }
+            NotchActions.flash = { [weak self] f, secs in
+                guard let self = self, !self.isOpen else { return }
+                self.setFlash(f, for: secs)
+            }
+            NotchActions.openHome = { [weak self] in self?.open(.home, pin: true) }
+            Features.start()
             MessagesReader.shared.arrived.receive(on: DispatchQueue.main).sink { [weak self] m in
                 guard let self = self, self.activity == .hidden, !self.isOpen else { return }
                 self.setFlash(.newMessage(m.from), for: 5)

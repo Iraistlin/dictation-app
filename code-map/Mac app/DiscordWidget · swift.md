@@ -8,6 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[WidgetView · swift]]: called by, calls, imports ×2
+- [[WidgetView · swift]]: called by, calls
+- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[MenuReader · swift]]: imports
+- [[NextMeeting · swift]]: imports

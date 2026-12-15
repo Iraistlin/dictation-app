@@ -193,6 +193,18 @@ enum Screens {
                 WidgetBoard.home.preview([.dictation, .tray])
                 m.previewOpen(.home)
             }, open),
+            ("notch-27-focus-log", make { m, _ in
+                FocusLog.shared.preview()
+                WidgetBoard.home.preview([.focusLog, .timer])
+                m.previewOpen(.home)
+            }, open),
+            ("notch-28-extras", make { m, _ in m.settingsPage = .extras; m.previewOpen(.settings) }, open),
+            ("notch-29-brightness", make { m, _ in m.previewFlash(.level(icon: "sun.max.fill", value: 0.62, text: "62%")) }, closed),
+            ("notch-30-download", make { m, _ in
+                m.previewFlash(.level(icon: "arrow.down.circle.fill", value: 0.42, text: "42%"))
+            }, closed),
+            ("notch-31-airpods", make { m, _ in m.previewFlash(.level(icon: "airpodspro", value: 0.8, text: "80%")) }, closed),
+            ("notch-32-screenshot", make { m, _ in m.previewFlash(.notice(icon: "camera.viewfinder", text: "In Tray")) }, closed),
         ]
         var ok = true
         SetupCard.hideForPreview = true

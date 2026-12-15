@@ -30,6 +30,7 @@ struct WidgetView: View {
         case .discord: DiscordWidget()
         case .tray: TrayWidget()
         case .dictation: DictationWidget(close: close)
+        case .focusLog: FocusLogWidget()
         }
     }
 }

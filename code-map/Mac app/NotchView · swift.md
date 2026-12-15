@@ -10,15 +10,15 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls ×6, uses ×4
 - [[Pill · swift]]: calls ×6, uses ×3
-- [[NotchSettings · swift]]: uses ×6
 - [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
+- [[NextMeeting · swift]]: imports, uses ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
-- [[NextMeeting · swift]]: uses ×2
 - [[NotchGlass · swift]]: calls ×2
-- [[WidgetView · swift]]: imports ×2
 - [[Design · swift]]: calls
+- [[LevelEar · swift]]: calls
+- [[HistoryTab · swift]]: imports
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses

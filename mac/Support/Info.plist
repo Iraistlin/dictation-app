@@ -34,8 +34,12 @@
     <string>Nook listens while you hold the dictation key and turns your speech into text, on this Mac.</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
     <string>Nook shows your next meeting in the notch. Your calendar stays on this Mac.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Nook shows download progress and AirDrop arrivals beside the notch. It only looks at file names and sizes, and nothing leaves this Mac.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Nook puts new screenshots in its Tray so you can drag them anywhere. Nothing leaves this Mac.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>Nook lists your paired Bluetooth devices so you can connect them from the notch. Nothing leaves this Mac.</string>
+    <string>Nook lists your paired Bluetooth devices so you can connect them from the notch, and shows AirPods battery when they connect. Nothing leaves this Mac.</string>
     <key>NSCameraUsageDescription</key>
 	<string>Nook's mirror uses the camera only while you look at it. Nothing is recorded or saved.</string>
 	<key>NSCalendarsUsageDescription</key>

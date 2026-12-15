@@ -14,9 +14,9 @@ Part of [[Mac app]].
 - [[LLMCheck · swift]]: called by ×2, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
+- [[FolderWatch · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[MemoryRelief · swift]]: calls
 - [[ModelStore · swift]]: called by
 - [[SelfCheck · swift]]: called by
-- [[SettingsTab · swift]]: imports
-- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

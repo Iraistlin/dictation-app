@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
-- [[WidgetView · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[MenuReader · swift]]: imports
+- [[NextMeeting · swift]]: imports

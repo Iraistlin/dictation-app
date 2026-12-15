@@ -10,5 +10,6 @@ Part of [[Mac app]].
 
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
-- [[WidgetView · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchGeometry · swift]]: calls

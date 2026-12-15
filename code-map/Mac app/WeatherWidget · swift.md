@@ -8,7 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[WidgetView · swift]]: called by, calls, imports
+- [[WidgetView · swift]]: called by, calls
+- [[FolderWatch · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[WidgetServices · swift]]: imports
 - [[NookDriver · swift]]: called by

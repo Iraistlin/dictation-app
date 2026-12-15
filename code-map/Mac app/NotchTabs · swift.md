@@ -8,21 +8,22 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchSettings · swift]]: calls ×5, uses ×12
 - [[NotchView · swift]]: called by ×2, calls ×3
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
 - [[WidgetOptions · swift]]: called by, calls ×2
+- [[ExtrasOptions · swift]]: called by, calls
+- [[HistoryTab · swift]]: calls, imports
 - [[NotchGeometry · swift]]: calls ×2
-- [[WidgetView · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
-- [[HistoryTab · swift]]: calls
+- [[Commands · swift]]: called by
 - [[Haptics · swift]]: calls
+- [[NextMeeting · swift]]: imports
+- [[NotchSettings · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
-- [[TabWidgets · swift]]: calls
 - [[WordsTab · swift]]: calls
