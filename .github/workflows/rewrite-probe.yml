@@ -42,7 +42,7 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-qwen3-4b-instruct-2507-4bit
       - name: Write rewrite examples
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-extra-${{ matrix.shard }}.jsonl" --notes 400 --tasks ${{ matrix.tasks }} --minutes 90 --batch 8 --seed ${{ matrix.shard }}3 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-extra-${{ matrix.shard }}.jsonl" --notes 400 --tasks ${{ matrix.tasks }} --minutes 90 --batch 8 --seed ${{ matrix.shard }}5 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

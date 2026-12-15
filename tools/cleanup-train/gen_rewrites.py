@@ -48,7 +48,7 @@ def target(kind, sw):
     """A length goal the teacher can follow; without one the 4B teacher hands
     summaries, short and long versions back at nearly the dictation's length."""
     if kind == "summary":
-        return f" Use one or two sentences and at most {max(12, int(0.45 * sw))} words."
+        return f" Use one or two short sentences and at most {max(12, int(0.4 * sw))} words."
     if kind == "short":
         return f" Use about {max(10, int(0.5 * sw))} words."
     if kind == "long":
@@ -84,6 +84,12 @@ def rewrite_prompt(task, note, request=None, kind=None, draft=None, why=None):
             "fact, name or number that is not in the dictation. Write in the speaker's own voice (first "
             "person). Really rewrite it: change the wording to fit the request, never hand the "
             "dictation back as it was. Output only the rewritten text, with no preface.\n\nDictation:\n" + note + tail)
+
+
+def trims(text):
+    """The first two sentences of a draft, then the first one."""
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text.strip())
+    return [" ".join(parts[:k]) for k in (2, 1) if len(parts) > k]
 
 
 RETRY = ("unchanged", "not shorter", "not longer", "too long for a summary", "length way off", "padded copy",
@@ -130,7 +136,7 @@ def main():
     t0 = time.time()
     model, tok = load(a.teacher)
     print(f"teacher loaded in {time.time() - t0:.0f}s", flush=True)
-    kept, total, why, shown, tried = 0, 0, {}, 0, {}
+    kept, total, why, shown, tried, trimmed = 0, 0, {}, 0, {}, [0]
     with open(a.out, "w") as f:
         # Work in small rounds (notes, then their rewrites) and write as we go,
         # so a slow machine still leaves a usable set when time runs out.
@@ -155,6 +161,15 @@ def main():
                     if bad in RETRY and not last:
                         retry.append((n, t, r, o, bad))
                         continue
+                    if bad == "too long for a summary":
+                        # The 4B teacher still runs long after two nudges, but its
+                        # opening sentences usually carry the point: keep the first
+                        # one or two if they pass the same length and fact checks.
+                        for cut in trims(o):
+                            if not facts.shape(n, cut, kind) and not facts.check(n, cut, kind):
+                                o, probs, bad = cut, [], None
+                                trimmed[0] += 1
+                                break
                     total += 1
                     if (probs or bad) and a.show_drops:
                         print(f"xxx {t} try {tries + 1} ({bad or probs[0]}) {len(n.split())}->{len(o.split())} words\nIN : {n}\nOUT: {o}", flush=True)
@@ -178,7 +193,7 @@ def main():
                     break
             f.flush()
             print(f"rewrites kept {kept} of {total} after {time.time() - t0:.0f}s", flush=True)
-    print(f"done: kept {kept} of {total}; kept on try 1/2/3: {tried}; dropped: {json.dumps(why, sort_keys=True)}")
+    print(f"done: kept {kept} of {total} ({trimmed[0]} summaries cut to their first sentences); kept on try 1/2/3: {tried}; dropped: {json.dumps(why, sort_keys=True)}")
 
 
 if __name__ == "__main__":
