@@ -1,8 +1,9 @@
-name: Write extra rewrite examples
+name: Write extra summary examples
 
-# Writes extra summary and key point examples with Qwen3 4B Instruct 2507 (the
-# two the model learns worst) while a round trains. The training workflow adds
-# them by run id (input extra_run). Nothing is trained or published here.
+# Writes extra examples with Qwen3 4B Instruct 2507 for the tasks the model
+# learns worst (round 9: summaries, 6 of 12 in round 8). The training workflow
+# adds them by run id (inputs extra_run to extra_run4). Nothing is trained or
+# published here.
 
 on:
   push:
@@ -20,15 +21,15 @@ concurrency:
 jobs:
   teacher:
     runs-on: macos-15
-    timeout-minutes: 110
+    timeout-minutes: 115
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {shard: 1, tasks: "short,summary"}
-          - {shard: 2, tasks: "rephrase,formal"}
-          - {shard: 3, tasks: "friendly,casual"}
-          - {shard: 4, tasks: "short,summary"}
+          - {shard: 1, tasks: "summary"}
+          - {shard: 2, tasks: "summary"}
+          - {shard: 3, tasks: "summary"}
+          - {shard: 4, tasks: "summary"}
     name: teacher ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +42,7 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-qwen3-4b-instruct-2507-4bit
       - name: Write rewrite examples
-        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-extra-${{ matrix.shard }}.jsonl" --notes 300 --tasks ${{ matrix.tasks }} --minutes 85 --batch 8 --seed ${{ matrix.shard }}7 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
+        run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_rewrites.py "rewrites-extra-${{ matrix.shard }}.jsonl" --notes 400 --tasks ${{ matrix.tasks }} --minutes 90 --batch 8 --seed ${{ matrix.shard }}3 --teacher mlx-community/Qwen3-4B-Instruct-2507-4bit'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
