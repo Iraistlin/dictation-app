@@ -8,6 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
+- [[Audio · swift]]: imports
 - [[Dictator · swift]]: called by
-- [[FolderWatch · swift]]: imports
 - [[LiveTextTests · swift]]: called by

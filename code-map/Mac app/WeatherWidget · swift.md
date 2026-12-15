@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetView · swift]]: called by, calls
-- [[FolderWatch · swift]]: imports
+- [[Audio · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[WidgetBoardView · swift]]: imports
 - [[NookDriver · swift]]: called by

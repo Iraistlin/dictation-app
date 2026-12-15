@@ -24,10 +24,10 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
-- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: used by
+- [[SelfCheck · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

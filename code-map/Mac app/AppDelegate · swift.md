@@ -9,13 +9,12 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[Audio · swift]]: calls ×3
+- [[Audio · swift]]: calls ×3, imports
 - [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
 - [[NextMeeting · swift]]: imports ×2
-- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls

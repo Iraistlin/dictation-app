@@ -173,7 +173,7 @@ jobs:
             for one in 0 1; do
               DICTATION_ONE_MODEL=$one DICTATION_ENGINE_DIR="$GITHUB_WORKSPACE/engine-mac" \
               DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
-                "$BIN" --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | grep -E "^(smart|peak memory)" | tee -a whole-dictation.txt
+                "$BIN" --check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | grep -E "^(smart|peak memory|residue)" | tee -a whole-dictation.txt
             done
           fi
 
@@ -273,7 +273,7 @@ jobs:
           ZIP=$(ls -l out/Nook-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
           printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
           grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
-          grep -E '^(peak memory|smart cleanup)' whole-dictation.txt | sed 's/^/Whole dictation, text model on the CPU: /' | tee -a out/stats.txt || true
+          grep -E '^(peak memory|smart cleanup|residue)' whole-dictation.txt | sed 's/^/Whole dictation, text model on the CPU: /' | tee -a out/stats.txt || true
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 
       - name: Measure the app at rest (notch closed, no models loaded)

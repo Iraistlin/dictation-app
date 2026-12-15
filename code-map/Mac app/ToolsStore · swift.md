@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: imports ×2
 - [[NotchModel · swift]]: used by ×2
 - [[TrayStore · swift]]: calls ×2
-- [[FolderWatch · swift]]: imports
+- [[Audio · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by

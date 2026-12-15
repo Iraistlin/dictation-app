@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[FolderWatch · swift]]: imports
+- [[Audio · swift]]: imports
 - [[SystemControls · swift]]: imported by
 - [[TabWidgets · swift]]: uses

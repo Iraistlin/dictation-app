@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[HistoryTab · swift]]: imports
+- [[SelfCheck · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[WidgetBoardView · swift]]: called by ×4, used by ×4
 - [[WidgetOptions · swift]]: called by ×3, used by
 - [[TrayStore · swift]]: calls ×2
+- [[Audio · swift]]: imports
 - [[ExtrasOptions · swift]]: called by
-- [[FolderWatch · swift]]: imports
 - [[NextMeeting · swift]]: imports
 - [[Screens · swift]]: called by

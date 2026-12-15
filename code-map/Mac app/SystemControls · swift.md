@@ -9,7 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ControlsPanel · swift]]: called by ×11, used by ×2
-- [[StatusItems · swift]]: calls ×2, imports ×3
+- [[StatusItems · swift]]: calls ×2, imports
+- [[Audio · swift]]: imports ×2
 - [[AirPods · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NextMeeting · swift]]: imports

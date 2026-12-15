@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[HistoryTab · swift]]: imports
 - [[NextMeeting · swift]]: imports
+- [[SelfCheck · swift]]: imports

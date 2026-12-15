@@ -9,7 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
-- [[FolderWatch · swift]]: imports
-- [[HistoryTab · swift]]: imports
-- [[SelfCheck · swift]]: calls
+- [[SelfCheck · swift]]: calls, imports
+- [[Audio · swift]]: imports
 - [[CleanupGuard · swift]]: calls

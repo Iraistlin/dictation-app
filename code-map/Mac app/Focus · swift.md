@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: imports ×2
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
+- [[Audio · swift]]: imports
 - [[Features · swift]]: called by
-- [[FolderWatch · swift]]: imports
 - [[Screens · swift]]: called by
 - [[TabWidgets · swift]]: uses
 - [[YourWordsTests · swift]]: calls

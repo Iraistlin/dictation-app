@@ -8,10 +8,29 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5
-- [[Engine · swift]]: calls ×3, uses
-- [[HistoryTab · swift]]: imports ×2
-- [[FolderWatch · swift]]: imports
-- [[LLM · swift]]: calls
-- [[LLMCheck · swift]]: called by
-- [[StatusItems · swift]]: imports
+- [[Audio · swift]]: calls ×5, imports ×3
+- [[Engine · swift]]: calls ×4, imported by, uses
+- [[LLM · swift]]: calls ×2, imported by
+- [[LLMCheck · swift]]: called by, imported by
+- [[DictateTab · swift]]: imported by
+- [[Dictator · swift]]: imported by
+- [[History · swift]]: imported by
+- [[HistoryTab · swift]]: imported by
+- [[Leftovers · swift]]: imported by
+- [[MainView · swift]]: imported by
+- [[Settings · swift]]: imported by
+- [[SettingsTab · swift]]: imported by
+- [[SetupCard · swift]]: imported by
+- [[SnippetsTab · swift]]: imported by
+- [[WordsTab · swift]]: imported by
+- [[DictationFormatter · swift]]: calls
+- [[CleanupGuardTests · swift]]: imported by
+- [[DictationFormatterTests · swift]]: imported by
+- [[HistoryToolsTests · swift]]: imported by
+- [[LiveTextTests · swift]]: imported by
+- [[ModelHostTests · swift]]: imported by
+- [[RewriteCheckTests · swift]]: imported by
+- [[SnippetsTests · swift]]: imported by
+- [[StrayFilesTests · swift]]: imported by
+- [[VoiceEditTests · swift]]: imported by
+- [[YourWordsTests · swift]]: imported by

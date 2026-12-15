@@ -8,14 +8,14 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×6
+- [[Audio · swift]]: calls ×6, imports
 - [[ModelStore · swift]]: calls ×3, uses
 - [[Design · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses
 - [[WidgetBoardView · swift]]: imports

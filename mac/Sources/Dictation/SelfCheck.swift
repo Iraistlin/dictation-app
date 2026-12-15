@@ -61,6 +61,7 @@ enum SelfCheck {
 
     private static func report(_ pcm: [Float]) throws -> Int32 {
         let engine = Engine.shared
+        let base = footprintMB()
         let r = try engine.queue.sync { () throws -> Engine.Result in
             let first = try engine.transcribe(pcm, clean: true, hotwords: [])
             // A second run shows the warm speed, which is what each dictation gets.
@@ -93,8 +94,21 @@ enum SelfCheck {
             print("smart note: \(smart.note)")
             print(String(format: "smart cleanup %.0f ms including any load", Date().timeIntervalSince(started) * 1000))
             print("peak memory: \(peakFootprintMB()) MB (one model at a time: \(ModelHost.shared.oneAtATime ? "yes" : "no"))")
+            // What a dictation leaves behind once both models are let go, and whether it grows.
+            let once = unloadBoth()
+            _ = try? engine.queue.sync { try engine.transcribe(pcm, clean: true, hotwords: []) }
+            _ = LLM.shared.cleanup(text)
+            let twice = unloadBoth()
+            print("residue: \(base) MB before, \(once) MB after one whole dictation, \(twice) MB after two (both models unloaded)")
         }
         return text.isEmpty ? 1 : 0
+    }
+
+    /// Lets go of both models, the way the app does after 30 idle seconds, and returns memory in MB.
+    private static func unloadBoth() -> Int {
+        LLM.shared.queue.sync { LLM.shared.unload() }
+        Engine.shared.queue.sync { Engine.shared.unloadNow() }
+        return footprintMB()
     }
 
     /// The most this process's memory has been, as Activity Monitor counts it, in MB.
