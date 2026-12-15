@@ -10,4 +10,4 @@ Part of [[Shared rules]].
 
 - [[VoiceEditTests · swift]]: called by ×4
 - [[Dictator · swift]]: called by ×2
-- [[ModelStore · swift]]: imports
+- [[LLMCheck · swift]]: imports

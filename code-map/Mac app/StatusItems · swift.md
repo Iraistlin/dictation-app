@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[NotchTabs · swift]]: imports
-- [[SpotifyReader · swift]]: imports
 - [[SelfCheck · swift]]: imported by
+- [[SettingsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

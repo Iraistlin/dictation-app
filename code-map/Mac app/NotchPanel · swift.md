@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[Demo · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: imports
-- [[SpotifyReader · swift]]: imports
+- [[SettingsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[SetupCard · swift]]: imports
+- [[SettingsTab · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

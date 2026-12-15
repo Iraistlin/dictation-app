@@ -11,10 +11,11 @@ Part of [[Mac app]].
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[DictateTab · swift]]: called by, used by ×3
 - [[Dictator · swift]]: called by ×4
-- [[LLMCheck · swift]]: called by ×2, used by
-- [[ModelStore · swift]]: called by, imports
+- [[LLMCheck · swift]]: called by ×2, imports, used by
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
+- [[MemoryRelief · swift]]: calls
+- [[ModelStore · swift]]: called by
 - [[SelfCheck · swift]]: called by
-- [[SetupCard · swift]]: imports
+- [[SettingsTab · swift]]: imports
 - [[CleanupGuard · swift]]: calls

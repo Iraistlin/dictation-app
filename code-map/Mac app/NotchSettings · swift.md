@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchTabs · swift]]: called by ×5, imports, used by ×13
+- [[NotchTabs · swift]]: called by ×5, used by ×13
 - [[NotchModel · swift]]: called by ×2, used by ×3, uses ×9
 - [[NotchView · swift]]: called by, used by ×6
 - [[ToolsTab · swift]]: used by ×4
@@ -21,4 +21,5 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: used by
 - [[NowPlaying · swift]]: imports
-- [[SpotifyReader · swift]]: imports
+- [[SettingsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

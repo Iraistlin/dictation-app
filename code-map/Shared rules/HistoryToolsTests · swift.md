@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[HistoryStats · swift]]: calls ×4, uses ×3
-- [[SetupCard · swift]]: imports
+- [[SettingsTab · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

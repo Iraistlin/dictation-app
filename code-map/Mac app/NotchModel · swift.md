@@ -20,11 +20,12 @@ Part of [[Mac app]].
 - [[Battery · swift]]: uses ×2
 - [[NextMeeting · swift]]: calls ×2
 - [[NotchGeometry · swift]]: uses ×2
-- [[SpotifyReader · swift]]: called by, imports
 - [[ToolsStore · swift]]: uses ×2
 - [[ToolsTab · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
 - [[ControlsPanel · swift]]: used by
 - [[HomeTab · swift]]: used by
+- [[SpotifyReader · swift]]: called by
 - [[SystemControls · swift]]: calls
 - [[Updater · swift]]: called by
+- [[NookDriver · swift]]: imports

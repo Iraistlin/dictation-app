@@ -13,16 +13,7 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: uses ×4
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imported by
-- [[Audio · swift]]: imported by
-- [[DictateTab · swift]]: imported by
-- [[HistoryTab · swift]]: imported by
-- [[MainView · swift]]: imported by
-- [[NotchTabs · swift]]: imports
-- [[SpotifyReader · swift]]: imports
 - [[Screens · swift]]: called by
-- [[SelfCheck · swift]]: imported by
-- [[SettingsTab · swift]]: imported by
-- [[SetupCard · swift]]: imported by
-- [[SnippetsTab · swift]]: imported by
-- [[WordsTab · swift]]: imported by
+- [[SettingsTab · swift]]: imports
+- [[FakePlayer · swift]]: imports
+- [[NookDriver · swift]]: imports

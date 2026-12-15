@@ -12,15 +12,14 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by ×3, implemented by ×2, used by
 - [[HistoryTab · swift]]: called by ×2, implemented by ×3, used by
 - [[TrayTab · swift]]: implemented by ×5, used by
-- [[SettingsTab · swift]]: called by ×2, implemented by ×2
 - [[Components · swift]]: implemented by ×3
 - [[MenusTab · swift]]: implemented by ×2, used by
+- [[SettingsTab · swift]]: called by ×2, imports
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
 - [[SetupCard · swift]]: called by ×2
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[SpotifyReader · swift]]: imports
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
+- [[NookDriver · swift]]: imports

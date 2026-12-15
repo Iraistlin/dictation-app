@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[VoiceEdit · swift]]: calls ×4
-- [[SetupCard · swift]]: imports
+- [[SettingsTab · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

@@ -172,6 +172,7 @@ final class LLM {
         if let a = api, let h = handle { a.close(h) }
         handle = nil
         loaded.value = false
+        MemoryRelief.now()
     }
 
     /// Starts loading in the background, e.g. when the user starts talking.

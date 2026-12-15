@@ -11,30 +11,9 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: calls ×3
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
-- [[MainView · swift]]: called by, imported by
-- [[NotchTabs · swift]]: called by, imports
-- [[Settings · swift]]: imported by, uses
+- [[SettingsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
-- [[DictateTab · swift]]: imported by
-- [[Dictator · swift]]: imported by
-- [[Engine · swift]]: imported by
-- [[History · swift]]: imported by
-- [[HistoryTab · swift]]: imported by
-- [[LLM · swift]]: imported by
-- [[LLMCheck · swift]]: imported by
-- [[Leftovers · swift]]: imported by
-- [[ToolsTab · swift]]: imports
-- [[SelfCheck · swift]]: imported by
-- [[SettingsTab · swift]]: imported by
-- [[SnippetsTab · swift]]: imported by
-- [[WordsTab · swift]]: imported by
-- [[CleanupGuardTests · swift]]: imported by
-- [[DictationFormatterTests · swift]]: imported by
-- [[HistoryToolsTests · swift]]: imported by
-- [[LiveTextTests · swift]]: imported by
-- [[ModelHostTests · swift]]: imported by
-- [[RewriteCheckTests · swift]]: imported by
-- [[SnippetsTests · swift]]: imported by
-- [[StrayFilesTests · swift]]: imported by
-- [[VoiceEditTests · swift]]: imported by
-- [[YourWordsTests · swift]]: imported by
+- [[MainView · swift]]: called by
+- [[NotchTabs · swift]]: called by
+- [[Settings · swift]]: uses
+- [[FakePlayer · swift]]: imports

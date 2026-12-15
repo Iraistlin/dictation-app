@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[Leftovers · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[SpotifyReader · swift]]: imports
 - [[Updater · swift]]: called by
+- [[NookDriver · swift]]: imports

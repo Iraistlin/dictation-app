@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[StatusItems · swift]]: calls ×2
 - [[NotchModel · swift]]: uses
 - [[NotchSettings · swift]]: uses
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[SettingsTab · swift]]: imports

@@ -195,6 +195,7 @@ final class Engine {
         session = nil
         loadedPath = nil
         loaded.value = false
+        MemoryRelief.now()
     }
 
     private func cancelIdleUnload() {

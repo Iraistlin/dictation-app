@@ -10,5 +10,5 @@ Part of [[Shared rules]].
 
 - [[DictationFormatter · swift]]: calls ×2
 - [[MainView · swift]]: calls
-- [[SetupCard · swift]]: imports
+- [[SettingsTab · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

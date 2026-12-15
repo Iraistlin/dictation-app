@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×5
 - [[AppDelegate · swift]]: called by ×3
 - [[StatusItems · swift]]: imports ×2
-- [[ModelStore · swift]]: imports
-- [[ToolsTab · swift]]: imports
+- [[LLMCheck · swift]]: imports
+- [[FakePlayer · swift]]: imports

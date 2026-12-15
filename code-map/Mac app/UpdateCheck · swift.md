@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Updater · swift]]: calls ×3
-- [[ModelStore · swift]]: imports
+- [[LLMCheck · swift]]: imports

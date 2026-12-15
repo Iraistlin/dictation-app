@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×6, uses ×4
 - [[Pill · swift]]: calls ×6, uses ×3
 - [[NotchSettings · swift]]: calls, uses ×6
-- [[NotchTabs · swift]]: called by ×3, calls ×2, imports
+- [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
@@ -22,8 +22,9 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
-- [[SpotifyReader · swift]]: imports
 - [[ToolsStore · swift]]: uses
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
+- [[SettingsTab · swift]]: imports
 - [[Updater · swift]]: calls
+- [[NookDriver · swift]]: imports

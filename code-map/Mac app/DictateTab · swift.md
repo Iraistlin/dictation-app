@@ -13,12 +13,12 @@ Part of [[Mac app]].
 - [[Settings · swift]]: calls ×2, uses
 - [[Components · swift]]: calls ×2
 - [[Dictator · swift]]: calls, uses
-- [[NotchTabs · swift]]: called by, imports
 - [[Pill · swift]]: calls ×2
+- [[SettingsTab · swift]]: imports ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[ToolsTab · swift]]: imports
-- [[SetupCard · swift]]: imports
+- [[NotchTabs · swift]]: called by
 - [[RewriteCheck · swift]]: calls
+- [[FakePlayer · swift]]: imports

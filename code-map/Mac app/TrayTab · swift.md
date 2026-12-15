@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[Design · swift]]: implements ×5, uses
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[SpotifyReader · swift]]: imports
+- [[SettingsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

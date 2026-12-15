@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls
-- [[NotchTabs · swift]]: imports
-- [[SpotifyReader · swift]]: imports
+- [[SettingsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -9,8 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchPanel · swift]]: called by ×4
-- [[NotchTabs · swift]]: called by ×2, imports
 - [[NotchModel · swift]]: used by ×2
+- [[NotchTabs · swift]]: called by ×2
 - [[NotchGlass · swift]]: called by
-- [[SpotifyReader · swift]]: imports
 - [[Screens · swift]]: called by
+- [[SettingsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[NotchTabs · swift]]: called by
 - [[NowPlaying · swift]]: imports
-- [[SpotifyReader · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[StatusItems · swift]]: calls ×2, imports ×3
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
-- [[SpotifyReader · swift]]: imports
 - [[Screens · swift]]: called by
+- [[NookDriver · swift]]: imports

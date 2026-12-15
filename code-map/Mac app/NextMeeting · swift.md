@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: used by ×2
 - [[Demo · swift]]: called by
 - [[NowPlaying · swift]]: imports
-- [[SpotifyReader · swift]]: imports
 - [[Screens · swift]]: called by
+- [[NookDriver · swift]]: imports
