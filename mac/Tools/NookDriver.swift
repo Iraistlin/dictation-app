@@ -457,6 +457,22 @@ final class Wallpaper: NSView {
             (NSColor(srgbRed: 0.80, green: 0.78, blue: 0.95, alpha: 1), 0.55),
             (NSColor(srgbRed: 0.62, green: 0.60, blue: 0.88, alpha: 1), 1))
         g?.draw(in: bounds, angle: -90)
+        // With NOOK_BUSY_WALLPAPER=1, bold shapes behind the notch, so glass has something to show through.
+        guard ProcessInfo.processInfo.environment["NOOK_BUSY_WALLPAPER"] == "1" else { return }
+        let colors: [NSColor] = [.systemOrange, .systemPink, .systemTeal, .systemYellow, .systemBlue, .systemGreen]
+        for i in 0..<9 {
+            let x = bounds.midX - 400 + CGFloat(i) * 100
+            let y = bounds.maxY - 260 + CGFloat(i % 3) * 70
+            colors[i % colors.count].setFill()
+            NSBezierPath(ovalIn: NSRect(x: x, y: y, width: 120, height: 120)).fill()
+        }
+        NSColor.white.setFill()
+        for i in 0..<12 {
+            NSRect(x: bounds.midX - 420 + CGFloat(i) * 72, y: bounds.maxY - 200, width: 26, height: 190).fill()
+        }
+        let text = "Nook Liquid Glass" as NSString
+        text.draw(at: NSPoint(x: bounds.midX - 200, y: bounds.maxY - 150),
+                  withAttributes: [.font: NSFont.systemFont(ofSize: 44, weight: .heavy), .foregroundColor: NSColor.black])
     }
 }
 

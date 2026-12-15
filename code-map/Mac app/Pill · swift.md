@@ -13,9 +13,9 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×3
 - [[DictateTab · swift]]: called by ×2
 - [[Demo · swift]]: called by, used by
+- [[NotchGlass · swift]]: called by, calls
 - [[ToolsTab · swift]]: imports ×2
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[NotchGlass · swift]]: called by
 - [[Screens · swift]]: called by

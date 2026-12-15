@@ -70,8 +70,13 @@ struct PillView: View {
             .frame(height: 36)
             .background(
                 ZStack {
-                    VisualEffect(material: glass ? .popover : .hudWindow)
-                    Color.black.opacity(glass ? 0.25 : themed ? 0.92 : 0.55)
+                    if glass {
+                        // The same glass as the open notch, at the same Glass setting.
+                        GlassFill(opacity: notch.glassOpacity, radius: 18)
+                    } else {
+                        VisualEffect(material: .hudWindow)
+                        Color.black.opacity(themed ? 0.92 : 0.55)
+                    }
                 }
                 .clipShape(Capsule())
             )

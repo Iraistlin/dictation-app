@@ -222,6 +222,9 @@ final class NotchSettings: ObservableObject {
     @Published var haptics: Bool { didSet { d.set(haptics, forKey: "notch.haptics") } }
     @Published var hapticStrength: HapticStrength { didSet { d.set(hapticStrength.rawValue, forKey: "notch.hapticStrength") } }
     @Published var style: Style { didSet { d.set(style.rawValue, forKey: "notch.style") } }
+    /// How solid Liquid Glass looks, 0 to 1. 1 is the glass as it was in build 67;
+    /// lower lets more of what's behind show through.
+    @Published var glassOpacity: Double { didSet { d.set(glassOpacity, forKey: "notch.glassOpacity") } }
     @Published var accent: Accent { didSet { d.set(accent.rawValue, forKey: "notch.accent") } }
     /// Every tab in the order you arranged them. Settings is always last.
     @Published var order: [NotchModel.Tab] { didSet { d.set(order.map(\.rawValue), forKey: "notch.tabOrder") } }
@@ -322,6 +325,7 @@ final class NotchSettings: ObservableObject {
         haptics = d.bool(forKey: "notch.haptics")
         hapticStrength = HapticStrength(rawValue: d.string(forKey: "notch.hapticStrength") ?? "") ?? .medium
         style = Style(rawValue: d.string(forKey: "notch.style") ?? "") ?? .black
+        glassOpacity = d.object(forKey: "notch.glassOpacity") == nil ? 0.75 : min(1, max(0, d.double(forKey: "notch.glassOpacity")))
         accent = Accent(rawValue: d.string(forKey: "notch.accent") ?? "") ?? .violet
         order = Self.normalized((d.stringArray(forKey: "notch.tabOrder") ?? []).compactMap(NotchModel.Tab.init(rawValue:)))
         hidden = Set((d.stringArray(forKey: "notch.tabsHidden") ?? []).compactMap(NotchModel.Tab.init(rawValue:))).subtracting([.settings])

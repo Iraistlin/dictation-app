@@ -28,7 +28,8 @@ struct NotchRoot: View {
         let s = model.size
         let glass = model.isOpen && settings.style == .glass
         ZStack(alignment: .top) {
-            NotchFill(glass: glass, cameraHeight: model.geometry.notch.height)
+            NotchFill(glass: glass, opacity: settings.glassOpacity, cameraHeight: model.geometry.notch.height,
+                      inset: flare, radius: radius)
             Group {
                 if model.isOpen {
                     OpenNotch(model: model)

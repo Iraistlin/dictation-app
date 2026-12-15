@@ -336,7 +336,7 @@ jobs:
 
       - name: Record the notch moving, before and after, and each gentle animation
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 13
         run: |
           set -x
           rec() {
@@ -350,6 +350,7 @@ jobs:
             case "$name" in
               before|after) ./nookdriver motion "$PID" ;;
               after-slow) NOOK_SLOW_MOTION=4 ./nookdriver motion "$PID" ;;
+              glass-*) ./nookdriver motion "$PID" ;;
             esac
             wait "$REC" || echo "recording $name failed"
             kill "$PID" || true
@@ -379,7 +380,20 @@ jobs:
           rec pill-black 9 NOOK_DEMO_PILL=1
           defaults write app.dictation.mac notch.style -string glass
           rec pill-glass 9 NOOK_DEMO_PILL=1
+          # The open notch in Glass at three settings, over a busy wallpaper so the glass shows.
+          # (The build machine runs macOS 15, so this is the frosted fallback, not macOS 26's Liquid Glass.)
+          pkill -f "nookdriver backdrop" || true
+          NOOK_BUSY_WALLPAPER=1 ./nookdriver backdrop > motion/backdrop-busy.log 2>&1 &
+          sleep 2
+          for o in 100 75 30; do
+            defaults write app.dictation.mac notch.glassOpacity -float "$(echo "$o" | awk '{print $1/100}')"
+            rec "glass-$o" 16
+          done
+          defaults delete app.dictation.mac notch.glassOpacity || true
           defaults delete app.dictation.mac notch.style || true
+          pkill -f "nookdriver backdrop" || true
+          ./nookdriver backdrop > motion/backdrop.log 2>&1 &
+          sleep 2
           ls -la motion
 
       - name: Click through every tab, setting and control

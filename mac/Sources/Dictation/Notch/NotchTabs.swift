@@ -169,6 +169,24 @@ private struct NotchLookOptions: View {
                 }
                 .pickerStyle(.segmented)
                 Text(notch.style.detail).font(.caption).foregroundColor(.secondary)
+                if notch.style == .glass {
+                    HStack(spacing: 10) {
+                        Text("Glass")
+                        Slider(value: $notch.glassOpacity, in: 0...1, step: 0.05) {
+                            Text("Glass")
+                        } minimumValueLabel: {
+                            Image(systemName: "circle.dashed").foregroundColor(.secondary)
+                        } maximumValueLabel: {
+                            Image(systemName: "circle.fill").foregroundColor(.secondary)
+                        }
+                        .labelsHidden()
+                        Text("\(Int((notch.glassOpacity * 100).rounded()))%")
+                            .monospacedDigit()
+                            .frame(width: 40, alignment: .trailing)
+                    }
+                    Text("Lower is clearer, so more of what's behind shows through. 100% is the frosted look from build 67.")
+                        .font(.caption).foregroundColor(.secondary)
+                }
                 HStack {
                     Text("Accent")
                     Spacer()
