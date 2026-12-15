@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×5
 - [[Engine · swift]]: calls ×3, uses
 - [[LLM · swift]]: calls
-- [[Demo · swift]]: imports
+- [[ModelStore · swift]]: imports
 - [[StatusItems · swift]]: imports
 - [[ToolsTab · swift]]: imports
 - [[SetupCard · swift]]: imports

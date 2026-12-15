@@ -9,5 +9,5 @@ Part of [[Phone app]].
 ## Connects to
 
 - [[MainActivity · kt]]: called by ×4, used by ×3
-- [[Mics · kt]]: calls ×3, uses ×2
+- [[Mics · kt]]: calls ×3
 - [[SettingsActivity · kt]]: called by ×2, used by

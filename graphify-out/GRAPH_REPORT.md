@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-15)
 
 ## Corpus Check
-- 142 files · ~118,451 words
+- 142 files · ~118,446 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
 ## Summary
-- 2894 nodes · 5696 edges · 164 communities (130 shown, 34 thin omitted)
+- 2895 nodes · 5696 edges · 169 communities (127 shown, 42 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 401 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2361f0d1`
+- Built from commit: `b628cefa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,10 +32,9 @@
 - Equatable
 - NookDriver.swift
 - LLM
-- Tab
+- .runMic
 - Test
 - CardLabel
-- .fillIn
 - steps
 - Engine
 - with
@@ -57,7 +56,7 @@
 - mac.yml
 - .missingNumbers
 - dictllm.c
-- FakeModel
+- ModelHost
 - NookTimer
 - rewrite-retry-eval.yml
 - publish-text-model.yml
@@ -73,14 +72,14 @@
 - NotchPanel
 - Dictation for Mac
 - Package.swift
-- DictationText
+- SwiftUI
 - .shootNotch
 - publish
-- ModelHost
+- ControlButton
 - on
 - cleanup_eval.py
 - SettingsActivity
-- LockedFlag
+- re
 - env
 - look
 - NookNotes
@@ -88,7 +87,7 @@
 - Leftovers
 - ClipboardHistory
 - TextTask
-- steps
+- os
 - OpenDelay
 - GlowView
 - House UI checklist
@@ -98,10 +97,9 @@
 - NowPlaying
 - steps
 - inputs
-- ControlCard
 - rewrite-train.yml
 - gen_rewrites.py
-- rewrite_eval.py
+- json
 - Dictator
 - .entries
 - Motion
@@ -109,16 +107,16 @@
 - with
 - build.yml
 - jobs
-- Command
+- EngineError
 - .render
 - publish
-- Page
+- ClosedNotch
 - on
 - Engine
 - .swiftlint.yml
 - env
 - PageHeader
-- Bool
+- Audio.swift
 - env
 - Mics
 - .isRequest
@@ -128,33 +126,38 @@
 - Ear
 - SettingsScreen
 - SettingsPage
-- Mode
+- DictationText
 - Kind
-- NoteEditor
-- CameraView
-- API
+- Mover
+- Snippets
+- LLMError
 - Updater
 - Tone
-- Status
-- NotchShape
+- Hotkey
+- SettingsTab
+- Type
 - model
 - Design.swift
-- VisualEffect
 - Palette
 - with
 - Permissions
 - Identifiable
-- GlassFill
+- TrayStore.swift
+- Haptics
+- ButtonKind
+- NotchShape
+- SidebarFooter
 - ObservableObject
 - View
-- DS
+- CGFloat
 - Foundation
-- ControlsPanel
+- ControlCard
 - GlowStrength
-- CleanupGuardTests
+- Outcome
 - StatusButtonStyle
 - OtherCopies
 - Track
+- ApplicationServices
 - teacher
 - baselines
 - Accent
@@ -168,9 +171,9 @@
 ## God Nodes (most connected - your core abstractions)
 1. `NotchSettings` - 91 edges
 2. `NotchModel` - 56 edges
-3. `MainActivity` - 38 edges
-4. `DictationScreen` - 38 edges
-5. `ModelStore` - 38 edges
+3. `ModelStore` - 38 edges
+4. `MainActivity` - 38 edges
+5. `DictationScreen` - 38 edges
 6. `Dictator` - 37 edges
 7. `LLM` - 36 edges
 8. `MenuReader` - 35 edges
@@ -178,29 +181,29 @@
 10. `Engine` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Known gaps` --references--> `ModelHost`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/DictationText/ModelHost.swift
-- `One component system, every state` --references--> `Waveform`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Pill.swift
-- `Notes for Copilot` --references--> `Inserter`  [INFERRED]
-  .github/copilot-instructions.md → mac/Sources/Dictation/Inserter.swift
+- `Adding things` --references--> `ModelStore`  [INFERRED]
+  docs/ARCHITECTURE.md → mac/Sources/Dictation/ModelStore.swift
 - `One component system, every state` --references--> `Panel`  [INFERRED]
   docs/ui-checklist.md → mac/Sources/Dictation/Components.swift
-- `Layers` --references--> `SettingsTab`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/SettingsTab.swift
+- `House UI checklist` --references--> `Palette`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
+- `House UI checklist` --references--> `RecordButton`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
+- `One component system, every state` --references--> `RecordButton`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (164 total, 34 thin omitted)
+## Communities (169 total, 42 thin omitted)
 
 ### Community 0 - ".fix"
 Cohesion: 0.12
 Nodes (8): .body, CommonWords, NameFixer, Piece, WordLearner, Suggestion, .entry, NameFixerTests
 
 ### Community 1 - "AppSettings"
-Cohesion: 0.09
-Nodes (12): Notes for Copilot, Hotkey, HotkeyChoice, .deviceMask, .flag, fn, .id, .keyCode (+4 more)
+Cohesion: 0.14
+Nodes (10): HotkeyChoice, .deviceMask, .flag, fn, .id, .keyCode, .label, rightCommand (+2 more)
 
 ### Community 3 - "DictationFormatter"
 Cohesion: 0.09
@@ -211,16 +214,16 @@ Cohesion: 0.36
 Nodes (10): steps, steps, continue-on-error, id, if, name, run, shell (+2 more)
 
 ### Community 5 - "HistoryEntry"
-Cohesion: 0.06
-Nodes (16): History, .stats, .url, HistoryEntry, .item, HistoryRow, .body, .meta (+8 more)
+Cohesion: 0.05
+Nodes (24): Layers, History, .stats, .url, HistoryEntry, .item, HistoryRow, .body (+16 more)
 
 ### Community 6 - "NotchView.swift"
-Cohesion: 0.09
-Nodes (24): ClosedNotch, .musicEars, .musicShared, .rightEar, .timerEars, CoverArt, .body, EarView (+16 more)
+Cohesion: 0.14
+Nodes (13): CoverArt, .body, EarWidthKey, NotchChips, .body, NotchRoot, .body, .flare (+5 more)
 
 ### Community 8 - "Ui.kt"
-Cohesion: 0.07
-Nodes (25): afterTextChanged(), TextWatcher, ButtonKind, FILLED, OUTLINED, TEXT, TONAL, face() (+17 more)
+Cohesion: 0.11
+Nodes (6): afterTextChanged(), TextWatcher, face(), iconButton(), oval(), pressGrow()
 
 ### Community 9 - "Dictation"
 Cohesion: 0.29
@@ -235,36 +238,32 @@ Cohesion: 0.33
 Nodes (5): Speech engine and model, Text cleanup and voice commands, Things learned on the phone, What doesn't carry over, What the Mac version can reuse
 
 ### Community 16 - "Equatable"
-Cohesion: 0.06
-Nodes (32): SidebarFooter, .body, .dot, .line, DictationFormatter, Command, Config, Kind (+24 more)
+Cohesion: 0.08
+Nodes (25): DictationFormatter, Command, Config, Kind, dash, join, mark, newline (+17 more)
 
 ### Community 17 - "NookDriver.swift"
 Cohesion: 0.12
 Nodes (39): act(), alive(), all(), attr(), backdrop(), chips(), click(), clickThrough() (+31 more)
 
 ### Community 18 - "LLM"
-Cohesion: 0.14
-Nodes (7): LLM, .hasModel, .hostName, .isLoaded, .isLoadedNow, .modelURL, .residentBytes
-
-### Community 19 - "Tab"
-Cohesion: 0.15
-Nodes (11): Tab, dictation, home, .icon, .id, menus, settings, .size (+3 more)
+Cohesion: 0.10
+Nodes (9): .usualRewrite, LLM, API, .hasModel, .hostName, .isLoaded, .isLoadedNow, .modelURL (+1 more)
 
 ### Community 20 - "Test"
 Cohesion: 0.06
 Nodes (13): HistoryTools, Item, Stats, CommonWords, NameFixer, Piece, WordLearner, Suggestion (+5 more)
 
 ### Community 21 - "CardLabel"
-Cohesion: 0.11
-Nodes (19): BatteryCard, .body, CardLabel, .body, ControlButton, .body, HomeTab, .body (+11 more)
+Cohesion: 0.18
+Nodes (14): BatteryCard, .body, CardLabel, .body, HomeTab, .body, MeetingCard, .body (+6 more)
 
 ### Community 23 - "steps"
 Cohesion: 0.23
 Nodes (16): steps, steps, steps, steps, continue-on-error, id, if, name (+8 more)
 
 ### Community 24 - "Engine"
-Cohesion: 0.05
-Nodes (20): Phase, idle, .isRecording, recording, working, Engine, API, EngineError (+12 more)
+Cohesion: 0.09
+Nodes (7): Engine, API, .hostName, .isLoaded, .isLoadedNow, .residentBytes, Result
 
 ### Community 25 - "with"
 Cohesion: 0.06
@@ -272,23 +271,19 @@ Nodes (42): concurrency, cancel-in-progress, group, env, KTLINT_SHA256, KTLINT_V
 
 ### Community 26 - "ModelStore"
 Cohesion: 0.09
-Nodes (14): .lastRecordingURL, ModelStore, .fileSize, .hasModel, .isDownloading, .modelSizeText, .modelURL, .progress (+6 more)
+Nodes (15): .lastRecordingURL, MainView, ModelStore, .fileSize, .hasModel, .isDownloading, .modelSizeText, .modelURL (+7 more)
 
 ### Community 27 - "AppDelegate"
-Cohesion: 0.08
-Nodes (5): AppDelegate, LoginItem, .isOn, MicWatcher, MainView
+Cohesion: 0.10
+Nodes (3): AppDelegate, LoginItem, .isOn
 
 ### Community 30 - "Recorder"
-Cohesion: 0.08
-Nodes (10): Recorder, .isRecording, Link, .peakLevel, RecorderError, .errorDescription, noMic, startFailed (+2 more)
+Cohesion: 0.11
+Nodes (4): Recorder, .isRecording, Link, .peakLevel
 
 ### Community 31 - "String"
-Cohesion: 0.22
-Nodes (7): CleanupGuard, Rejection, changedWords, cutTooMuch, droppedLineBreak, droppedSymbol, empty
-
-### Community 32 - "SystemControls"
-Cohesion: 0.15
-Nodes (6): .sound, SystemControls, .canSetBluetooth, Device, .id, Output
+Cohesion: 0.14
+Nodes (8): CleanupGuard, Rejection, changedWords, cutTooMuch, droppedLineBreak, droppedSymbol, empty, CleanupGuardTests
 
 ### Community 33 - "Recorder.kt"
 Cohesion: 0.10
@@ -296,31 +291,23 @@ Nodes (4): Recorder, Listener, AudioRecordingCallback, Take
 
 ### Community 34 - "PillModel"
 Cohesion: 0.09
-Nodes (23): .body, .keySymbol, .leftEar, .peek, KeyCap, .body, PillModel, Phase (+15 more)
+Nodes (22): .body, .keySymbol, .peek, KeyCap, .body, PillModel, Phase, hidden (+14 more)
 
 ### Community 35 - "FileTray"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (10): FileTray, Item, FilesCard, .body, .dropHint, FileTile, .body, TrayTab (+2 more)
 
 ### Community 36 - "NotchSettings"
 Cohesion: 0.06
-Nodes (27): NotchSettings, .batteryAlert, .clipboardKeep, .clipboardOn, .clock24, .dictationInNotch, .glassOpacity, .haptics (+19 more)
-
-### Community 37 - "Inserter"
-Cohesion: 0.16
-Nodes (7): ApplicationServices, Inserter, .hasAccessibility, Outcome, copied, pasted, pastedAndCopied
+Nodes (32): NotchSettings, .batteryAlert, .clipboardKeep, .clipboardOn, .clock24, .dictationInNotch, FocusLength, .id (+24 more)
 
 ### Community 38 - "Task"
 Cohesion: 0.13
 Nodes (14): Task, casual, cleanup, formal, friendly, instruct, .instruction, keypoints (+6 more)
 
-### Community 39 - "FlowLayout"
-Cohesion: 0.18
-Nodes (3): FlowLayout, Row, HoverGrow
-
 ### Community 40 - "graph.yml"
-Cohesion: 0.17
-Nodes (11): concurrency, cancel-in-progress, group, name, on, push, workflow_dispatch, permissions (+3 more)
+Cohesion: 0.09
+Nodes (22): concurrency, cancel-in-progress, group, jobs, map, runs-on, steps, timeout-minutes (+14 more)
 
 ### Community 41 - "mac.yml"
 Cohesion: 0.18
@@ -330,13 +317,13 @@ Nodes (9): concurrency, cancel-in-progress, group, name, collect(), build-engine
 Cohesion: 0.17
 Nodes (8): main(), read_all(), read_line(), dictllm_close(), dictllm_free_string(), dictllm_generate(), dictllm_open(), verbose()
 
-### Community 44 - "FakeModel"
-Cohesion: 0.22
-Nodes (3): FakeModel, .isLoadedNow, ModelHostTests
+### Community 44 - "ModelHost"
+Cohesion: 0.08
+Nodes (16): Adding things, Architecture, Checks, Known gaps, Rules that keep it healthy, Training, HostedModel, LockedFlag (+8 more)
 
 ### Community 45 - "NookTimer"
-Cohesion: 0.11
-Nodes (14): NookTimer, .isActive, .isRunning, Kind, focus, .icon, rest, timer (+6 more)
+Cohesion: 0.13
+Nodes (10): NookTimer, .isActive, .isRunning, Kind, focus, .icon, rest, timer (+2 more)
 
 ### Community 46 - "rewrite-retry-eval.yml"
 Cohesion: 0.05
@@ -347,60 +334,60 @@ Cohesion: 0.06
 Nodes (33): env, GH_TOKEN, TAG, TRAIN_RUN, tag, train_run, jobs, publish (+25 more)
 
 ### Community 48 - ".body"
-Cohesion: 0.19
-Nodes (7): ClockText, .body, .body, SystemStatus, .macOSMajor, WiFiBars, .body
+Cohesion: 0.16
+Nodes (10): .body, BluetoothGlyph, .body, ClockText, .body, .body, SystemStatus, .macOSMajor (+2 more)
 
 ### Community 49 - "ToolsTab"
-Cohesion: 0.32
-Nodes (5): MirrorCard, .body, NoteCard, ToolsTab, .body
+Cohesion: 0.23
+Nodes (7): MirrorCard, .body, NoteEditor, .body, NoteWindow, ToolsTab, .body
 
 ### Community 50 - "DictateTab"
-Cohesion: 0.16
-Nodes (8): DictateTab, .askBox, .notesShown, .recording, .usualRewrite, .wordCount, Tip, .body
+Cohesion: 0.15
+Nodes (7): DictateTab, .askBox, .notesShown, .recording, .wordCount, Tip, .body
 
 ### Community 51 - "gen_data.py"
 Cohesion: 0.12
 Nodes (23): build(), damage(), fetch_soda(), ins_correction(), ins_false_start(), ins_filler(), ins_i_mean(), ins_like() (+15 more)
 
 ### Community 52 - "MenuReader"
-Cohesion: 0.10
-Nodes (12): MenuItem, MenuReader, .query, TopMenu, MenuRow, .body, MenusTab, .body (+4 more)
+Cohesion: 0.08
+Nodes (17): MenuItem, MenuReader, .query, Status, loading, noAccess, noMenus, ready (+9 more)
 
 ### Community 53 - "NotchModel"
-Cohesion: 0.09
-Nodes (13): NotchModel, .earWidth, Flash, charging, lowBattery, timerDone, .sharesMusic, .showsEars (+5 more)
+Cohesion: 0.06
+Nodes (26): NotchModel, .earWidth, Flash, charging, lowBattery, timerDone, .sharesMusic, .showsEars (+18 more)
 
 ### Community 54 - "train.py"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (7): answer_index(), batches(), encode(), loss_fn(), Picked, read(), val_loss()
 
 ### Community 55 - "GlowView"
-Cohesion: 0.17
-Nodes (5): .rest, BreathingGlow, MusicBars, BarsView, .intrinsicContentSize
+Cohesion: 0.29
+Nodes (3): MusicBars, BarsView, .intrinsicContentSize
 
 ### Community 56 - "SetupCard"
-Cohesion: 0.13
-Nodes (13): Layers, HistoryTab, .groups, .body, .body, SetupCard, .allSet, .doneCount (+5 more)
+Cohesion: 0.17
+Nodes (8): TimeLeft, SetupCard, .allSet, .doneCount, .downloadFraction, .modelDetail, StepRow, .body
 
 ### Community 57 - "NotchPanel"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (7): NotchGeometry, .summary, FirstClickHostingView, NotchPanel, .canBecomeKey, .canBecomeMain, .screenFrame
 
-### Community 60 - "DictationText"
-Cohesion: 0.19
-Nodes (4): AVFoundation, DictationText, SwiftUI, XCTest
+### Community 60 - "SwiftUI"
+Cohesion: 0.29
+Nodes (3): AVFoundation, ServiceManagement, SwiftUI
 
 ### Community 61 - ".shootNotch"
-Cohesion: 0.20
+Cohesion: 0.16
 Nodes (6): ActiveWindow, .canBecomeKey, .canBecomeMain, .isKeyWindow, .isMainWindow, Screens
 
 ### Community 62 - "publish"
 Cohesion: 0.17
 Nodes (12): publish, publish-look, permissions, contents, if, if, needs, permissions (+4 more)
 
-### Community 63 - "ModelHost"
-Cohesion: 0.20
-Nodes (5): HostedModel, ModelHost, Entry, .oneAtATime, NSLock
+### Community 63 - "ControlButton"
+Cohesion: 0.13
+Nodes (10): ControlButton, .body, PressGrow, NoteCard, .body, TimerCard, .body, .idle (+2 more)
 
 ### Community 65 - "on"
 Cohesion: 0.29
@@ -410,9 +397,9 @@ Nodes (7): on, pull_request, push, workflow_dispatch, paths, branches, paths
 Cohesion: 0.17
 Nodes (10): ask(), guarded(), key(), layout(), main(), norm_numbers(), only_deletions(), parse_cases() (+2 more)
 
-### Community 68 - "LockedFlag"
-Cohesion: 0.20
-Nodes (8): Adding things, Architecture, Checks, Known gaps, Rules that keep it healthy, Training, LockedFlag, .value
+### Community 68 - "re"
+Cohesion: 0.27
+Nodes (7): check(), has(), names(), numbers(), shape(), spelled(), tokens()
 
 ### Community 69 - "env"
 Cohesion: 0.33
@@ -423,7 +410,7 @@ Cohesion: 0.25
 Nodes (8): runs-on, timeout-minutes, jobs, build, look, needs, runs-on, timeout-minutes
 
 ### Community 71 - "NookNotes"
-Cohesion: 0.26
+Cohesion: 0.28
 Nodes (9): NookNotes, .note, .openCount, Saved, Todo, TodoRow, .body, TodosCard (+1 more)
 
 ### Community 72 - "Side by side: our app vs Wispr Flow vs Eloquent"
@@ -431,32 +418,32 @@ Cohesion: 0.40
 Nodes (4): Cleanup, Rewrites (in-app only), Side by side: our app vs Wispr Flow vs Eloquent, What to note for each line
 
 ### Community 73 - "Leftovers"
-Cohesion: 0.14
-Nodes (5): Leftovers, Item, Scan, Mover, .realBundleURL
+Cohesion: 0.24
+Nodes (3): Leftovers, Item, Scan
 
 ### Community 74 - "ClipboardHistory"
-Cohesion: 0.11
-Nodes (8): ClipboardHistory, Clip, NookData, .folder, ClipboardCard, .body, ClipRow, .body
+Cohesion: 0.15
+Nodes (6): ClipboardHistory, Clip, ClipboardCard, .body, ClipRow, .body
 
 ### Community 75 - "TextTask"
 Cohesion: 0.05
 Nodes (22): TextModel, Failed, CleanupGuard, Rejection, CHANGED_WORDS, CUT_TOO_MUCH, DROPPED_LINE_BREAK, DROPPED_SYMBOL (+14 more)
 
-### Community 76 - "steps"
-Cohesion: 0.18
-Nodes (11): jobs, map, runs-on, steps, timeout-minutes, name, run, uses (+3 more)
+### Community 76 - "os"
+Cohesion: 0.22
+Nodes (4): rows(), area(), main(), note_names()
 
 ### Community 77 - "OpenDelay"
 Cohesion: 0.14
 Nodes (13): OpenDelay, .id, instant, relaxed, .seconds, short, .title, StayOpen (+5 more)
 
 ### Community 78 - "GlowView"
-Cohesion: 0.16
-Nodes (9): GlowView, .barWidth, .color, .edge, .full, .isFlipped, .motion, .sparkWidth (+1 more)
+Cohesion: 0.13
+Nodes (10): BreathingGlow, GlowView, .barWidth, .color, .edge, .full, .isFlipped, .motion (+2 more)
 
 ### Community 79 - "House UI checklist"
-Cohesion: 0.20
-Nodes (9): FlowRow, hangQuote(), Before you ship a UI change, House UI checklist, How UI work is done, More rules (from the design videos Zach watched), The rules, HangingQuote (+1 more)
+Cohesion: 0.13
+Nodes (12): divider(), FlowRow, hangQuote(), LevelMeter, Before you ship a UI change, House UI checklist, How UI work is done, More rules (from the design videos Zach watched) (+4 more)
 
 ### Community 80 - "NotchMotion"
 Cohesion: 0.18
@@ -471,8 +458,8 @@ Cohesion: 0.25
 Nodes (10): ask(), ask_filler(), classify_case(), delete_like(), main(), mark(), only_deletions(), parse_cases() (+2 more)
 
 ### Community 83 - "NowPlaying"
-Cohesion: 0.20
-Nodes (5): NowPlaying, .available, .framework, .isPlaying, .script
+Cohesion: 0.11
+Nodes (11): NowPlaying, .available, Command, next, pause, play, previous, toggle (+3 more)
 
 ### Community 84 - "steps"
 Cohesion: 0.27
@@ -482,10 +469,6 @@ Nodes (11): steps, RESUME, continue-on-error, env, if, name, run, timeout-minute
 Cohesion: 0.14
 Nodes (14): default, description, required, default, description, required, extra_run, extra_run2 (+6 more)
 
-### Community 86 - "ControlCard"
-Cohesion: 0.21
-Nodes (9): ControlCard, .body, DeviceRow, .body, OutputRow, .body, RowButtonStyle, BluetoothGlyph (+1 more)
-
 ### Community 87 - "rewrite-train.yml"
 Cohesion: 0.12
 Nodes (16): concurrency, cancel-in-progress, group, env, SECOND_JUDGE, TEACHER, jobs, train (+8 more)
@@ -494,17 +477,17 @@ Nodes (16): concurrency, cancel-in-progress, group, env, SECOND_JUDGE, TEACHER, 
 Cohesion: 0.23
 Nodes (7): chat(), main(), note_prompt(), rewrite_prompt(), run(), target(), user_text()
 
-### Community 89 - "rewrite_eval.py"
-Cohesion: 0.15
-Nodes (15): check(), has(), names(), numbers(), shape(), spelled(), tokens(), app_problem() (+7 more)
+### Community 89 - "json"
+Cohesion: 0.26
+Nodes (8): app_problem(), ask(), cmd_judge(), cmd_run(), main(), missing_numbers(), read_dictations(), retry_request()
 
 ### Community 90 - "Dictator"
-Cohesion: 0.12
-Nodes (4): Dictator, PillPanel, .canBecomeKey, .canBecomeMain
+Cohesion: 0.10
+Nodes (9): Dictator, Phase, idle, .isRecording, recording, working, PillPanel, .canBecomeKey (+1 more)
 
 ### Community 92 - "Motion"
-Cohesion: 0.20
-Nodes (10): Motion, bars, breathe, .detail, .glows, .id, off, pulse (+2 more)
+Cohesion: 0.12
+Nodes (13): MenuBarHider, .isHidden, Motion, bars, breathe, .detail, .glows, .id (+5 more)
 
 ### Community 93 - "resume_run"
 Cohesion: 0.50
@@ -522,21 +505,21 @@ Nodes (5): concurrency, cancel-in-progress, group, name, build-android.sh script
 Cohesion: 0.29
 Nodes (7): runs-on, timeout-minutes, jobs, build, text-helper, runs-on, timeout-minutes
 
-### Community 97 - "Command"
-Cohesion: 0.25
-Nodes (6): Command, next, pause, play, previous, toggle
+### Community 97 - "EngineError"
+Cohesion: 0.15
+Nodes (12): RecorderError, .errorDescription, noMic, startFailed, timedOut, EngineError, .errorDescription, libraryMissing (+4 more)
 
 ### Community 98 - ".render"
-Cohesion: 0.29
-Nodes (5): History, Entry, HistoryActivity, dp(), rounded()
+Cohesion: 0.20
+Nodes (9): History, Entry, HistoryActivity, dp(), label(), pill(), rounded(), style() (+1 more)
 
 ### Community 99 - "publish"
 Cohesion: 0.29
 Nodes (7): publish, permissions, contents, if, needs, permissions, runs-on
 
-### Community 100 - "Page"
-Cohesion: 0.25
-Nodes (8): Page, dictate, history, .icon, .id, settings, snippets, words
+### Community 100 - "ClosedNotch"
+Cohesion: 0.18
+Nodes (13): ClosedNotch, .leftEar, .musicEars, .musicShared, .rightEar, .timerEars, EarView, .body (+5 more)
 
 ### Community 101 - "on"
 Cohesion: 0.33
@@ -558,9 +541,9 @@ Nodes (5): env, CRISPASR_SHA, ENGINE_FLAGS, LLAMA_TAG, TEXT_MODEL_URL
 Cohesion: 0.27
 Nodes (7): PageHeader, .body, Panel, Token, .body, .body, .body
 
-### Community 106 - "Bool"
-Cohesion: 0.43
-Nodes (3): MenuBarHider, .isHidden, .body
+### Community 106 - "Audio.swift"
+Cohesion: 0.18
+Nodes (6): AudioToolbox, CoreAudio, CoreWLAN, IOBluetooth, MicWatcher, Wav
 
 ### Community 107 - "env"
 Cohesion: 0.67
@@ -571,60 +554,56 @@ Cohesion: 0.28
 Nodes (7): Mics, Kind, BLUETOOTH, PHONE, USB, WIRED, Mic
 
 ### Community 110 - "AppKit"
-Cohesion: 0.15
-Nodes (6): AppKit, Combine, EventKit, Haptics, Actuator, ServiceManagement
+Cohesion: 0.20
+Nodes (4): AppKit, Combine, EventKit, Security
 
 ### Community 111 - "AppSettings"
 Cohesion: 0.11
 Nodes (17): AppSettings, .cleanMode, .hotkey, .liveText, .micUID, .oneModelAtATime, .playSounds, .restoreClipboard (+9 more)
 
 ### Community 112 - "test_helper.py"
-Cohesion: 0.11
-Nodes (7): ask(), prompt(), read_line(), rows(), area(), main(), note_names()
+Cohesion: 0.14
+Nodes (3): ask(), prompt(), read_line()
 
 ### Community 113 - "Ear"
 Cohesion: 0.18
 Nodes (11): Ear, battery, date, .icon, .id, meeting, music, none (+3 more)
 
 ### Community 116 - "SettingsScreen"
-Cohesion: 0.17
+Cohesion: 0.19
 Nodes (3): Page, SettingsScreen, TestActions
 
 ### Community 120 - "SettingsPage"
-Cohesion: 0.12
-Nodes (15): SettingsPage, closed, dictation, general, home, menuBar, notch, tabs (+7 more)
-
-### Community 122 - "Mode"
-Cohesion: 0.33
-Nodes (6): Mode, DISABLED, IDLE, LISTENING, STARTING, WORKING
+Cohesion: 0.08
+Nodes (23): Page, dictate, history, .icon, .id, settings, snippets, words (+15 more)
 
 ### Community 125 - "Kind"
 Cohesion: 0.23
 Nodes (5): StrayFiles, Kind, model, releaseZip, StrayFilesTests
 
-### Community 126 - "NoteEditor"
-Cohesion: 0.47
-Nodes (3): NoteEditor, .body, NoteWindow
+### Community 127 - "Snippets"
+Cohesion: 0.35
+Nodes (3): Snippets, Entry, SnippetsTests
 
-### Community 130 - "API"
-Cohesion: 0.15
-Nodes (7): API, LLMError, .errorDescription, generateFailed, libraryMissing, modelMissing, openFailed
+### Community 130 - "LLMError"
+Cohesion: 0.33
+Nodes (6): LLMError, .errorDescription, generateFailed, libraryMissing, modelMissing, openFailed
 
 ### Community 131 - "Updater"
-Cohesion: 0.06
-Nodes (23): .body, .detail, .body, UpdateCheck, Updater, .automatic, Build, .currentBuild (+15 more)
+Cohesion: 0.07
+Nodes (23): UpdateRow, .body, .detail, .title, UpdateCheck, Updater, .automatic, Build (+15 more)
 
 ### Community 132 - "Tone"
 Cohesion: 0.40
 Nodes (5): Tone, GOOD, LIVE, NORMAL, WARN
 
-### Community 133 - "Status"
-Cohesion: 0.40
-Nodes (5): Status, loading, noAccess, noMenus, ready
+### Community 134 - "SettingsTab"
+Cohesion: 0.22
+Nodes (5): LevelBar, .body, SettingsTab, .body, .textModelStatus
 
-### Community 134 - "NotchShape"
-Cohesion: 0.33
-Nodes (3): NotchShape, .animatableData, .body
+### Community 135 - "Type"
+Cohesion: 0.20
+Nodes (10): Type, BODY, BODY_SMALL, CAPTION, DISPLAY, HEADLINE, LABEL, TITLE (+2 more)
 
 ### Community 136 - "model"
 Cohesion: 0.25
@@ -636,50 +615,62 @@ Nodes (4): AdaptiveLabelStyle, View, StatsRow, .body
 
 ### Community 139 - "Palette"
 Cohesion: 0.13
-Nodes (6): divider(), LevelMeter, Palette, RecordButton, Spring, One component system, every state
+Nodes (9): Palette, RecordButton, Mode, DISABLED, IDLE, LISTENING, STARTING, WORKING (+1 more)
 
 ### Community 140 - "with"
 Cohesion: 0.22
 Nodes (9): with, github-token, key, merge-multiple, name, path, pattern, retention-days (+1 more)
 
 ### Community 141 - "Permissions"
-Cohesion: 0.11
-Nodes (8): Permissions, .micStatus, done, LevelBar, .body, SettingsTab, .body, .body
+Cohesion: 0.18
+Nodes (4): Permissions, .micStatus, done, .body
 
 ### Community 142 - "Identifiable"
 Cohesion: 0.06
-Nodes (38): DictationPlace, bottom, .detail, .id, notch, pointer, .title, FocusLength (+30 more)
+Nodes (35): DictationPlace, bottom, .detail, .id, notch, pointer, .title, HapticStrength (+27 more)
 
-### Community 146 - "GlassFill"
-Cohesion: 0.17
-Nodes (11): AppKitGlass, BottomRounded, FrostedBlur, .body, GlassFill, .body, .k, .olderGlass (+3 more)
+### Community 145 - "ButtonKind"
+Cohesion: 0.40
+Nodes (5): ButtonKind, FILLED, OUTLINED, TEXT, TONAL
+
+### Community 146 - "NotchShape"
+Cohesion: 0.07
+Nodes (16): NotchShape, .animatableData, AppKitGlass, BottomRounded, FrostedBlur, .body, GlassFill, .body (+8 more)
+
+### Community 148 - "SidebarFooter"
+Cohesion: 0.40
+Nodes (4): SidebarFooter, .body, .dot, .line
 
 ### Community 149 - "ObservableObject"
-Cohesion: 0.13
-Nodes (6): IOKit.ps, BatteryMonitor, BatteryState, .detail, .symbol, .body
+Cohesion: 0.18
+Nodes (5): IOKit.ps, BatteryMonitor, BatteryState, .detail, .symbol
 
 ### Community 150 - "View"
-Cohesion: 0.13
-Nodes (29): AccentSwatches, .body, ClosedOptions, .body, ClosedPreview, EarPicker, .body, GeneralOptions (+21 more)
+Cohesion: 0.10
+Nodes (28): AccentSwatches, .body, ClosedOptions, .body, ClosedPreview, .body, EarPicker, .body (+20 more)
 
-### Community 151 - "DS"
-Cohesion: 0.18
-Nodes (5): DS, TimeLeft, .body, .textModelStatus, .modelDetail
+### Community 151 - "CGFloat"
+Cohesion: 0.21
+Nodes (3): DS, HoverGrow, .body
 
 ### Community 152 - "Foundation"
-Cohesion: 0.14
-Nodes (6): AudioToolbox, CoreAudio, CoreWLAN, Foundation, IOBluetooth, LLMCheck
+Cohesion: 0.15
+Nodes (3): Foundation, LLMCheck, Demo
 
-### Community 153 - "ControlsPanel"
-Cohesion: 0.22
-Nodes (8): ControlsPanel, .bluetooth, .body, .power, .wifi, .wifiIcon, PaneLink, .body
+### Community 153 - "ControlCard"
+Cohesion: 0.20
+Nodes (15): ControlCard, ControlsPanel, .bluetooth, .body, .power, .sound, .wifi, .wifiIcon (+7 more)
 
 ### Community 154 - "GlowStrength"
 Cohesion: 0.18
 Nodes (10): GlowStrength, bold, .core, .id, normal, .radius, .rim, .spill (+2 more)
 
+### Community 155 - "Outcome"
+Cohesion: 0.50
+Nodes (4): Outcome, copied, pasted, pastedAndCopied
+
 ### Community 158 - "Track"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (3): .body, Track, trackTime()
 
 ### Community 160 - "teacher"
@@ -715,24 +706,24 @@ Cohesion: 0.33
 Nodes (6): Pane, battery, bluetooth, sound, .url, wifi
 
 ## Knowledge Gaps
-- **430 isolated node(s):** `.k`, `peek`, `hover`, `.id`, `.title` (+425 more)
+- **430 isolated node(s):** `missing`, `downloading`, `ready`, `failed`, `.supportDir` (+425 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1034 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Dictator` connect `Dictator` to `AppSettings`, `Equatable`, `DictateTab`, `ObservableObject`, `Engine`, `NotchPanel`, `ModelStore`, `AppDelegate`, `DictationText`, `.shootNotch`, `Recorder`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+- **Why does `Dictator` connect `Dictator` to `Hotkey`, `AppKit`, `DictateTab`, `SidebarFooter`, `ObservableObject`, `.shootNotch`, `Engine`, `NotchPanel`, `ModelStore`, `AppDelegate`, `.shootNotch`, `Recorder`?**
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchSettings` (e.g. with `.init()` and `.startReaders()`) actually correct?**
   _`NotchSettings` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.k`, `peek`, `hover` to the rest of the system?**
+- **What connects `missing`, `downloading`, `ready` to the rest of the system?**
   _430 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `.fix` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
-- **Why does `MainActivity` connect `MainActivity` to `Recorder.kt`, `DictationScreen`, `.render`, `AppSettings`, `Engine`, `MainActivity.kt`, `TextTask`, `Mics`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+- **Why does `MainActivity` connect `MainActivity` to `Recorder.kt`, `DictationScreen`, `.render`, `Hotkey`, `Engine`, `MainActivity.kt`, `TextTask`, `Mics`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchModel` (e.g. with `.init()` and `.order`) actually correct?**
   _`NotchModel` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AppSettings` be split into smaller, more focused modules?**
-  _Cohesion score 0.09 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._

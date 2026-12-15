@@ -12,10 +12,9 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by, used by ×3
 - [[Dictator · swift]]: called by ×4
 - [[LLMCheck · swift]]: called by ×2, used by
+- [[ModelStore · swift]]: called by, imports
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[ModelStore · swift]]: called by
-- [[Demo · swift]]: imports
 - [[SelfCheck · swift]]: called by
 - [[SetupCard · swift]]: imports
 - [[CleanupGuard · swift]]: calls
