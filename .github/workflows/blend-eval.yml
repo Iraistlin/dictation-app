@@ -26,9 +26,12 @@ env:
   APP_MODEL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf
 
 jobs:
-  blend:
-    runs-on: macos-15
-    timeout-minutes: 330
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      run_a: ${{ steps.plan.outputs.run_a }}
+      run_b: ${{ steps.plan.outputs.run_b }}
+      runner: ${{ steps.plan.outputs.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Read the plan
@@ -39,8 +42,19 @@ jobs:
           p = json.load(open("tools/cleanup-train/blend.json"))
           print("run_a=" + str(int(p["run_a"])))
           print("run_b=" + str(int(p["run_b"])))
+          # GitHub's Mac machines are sometimes too busy to take a job, so the
+          # plan can send the cleanup scoring to Linux (CPU only, no rewrite judge).
+          print("runner=" + ("ubuntu-latest" if p.get("runner") == "ubuntu-latest" else "macos-15"))
           PY
+
+  blend:
+    needs: plan
+    runs-on: ${{ needs.plan.outputs.runner }}
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
       - name: Install MLX and llama.cpp
+        if: runner.os == 'macOS'
         run: |
           set -eux
           python3 -m venv "$RUNNER_TEMP/mlx"
@@ -51,6 +65,21 @@ jobs:
             || git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
           python3 -m venv "$RUNNER_TEMP/conv"
           "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
+          echo "MERGE_PY=$RUNNER_TEMP/mlx/bin/python" >> "$GITHUB_ENV"
+      - name: Build llama.cpp and the converter (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -eux
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q time cmake > /dev/null
+          git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          cmake -S "$RUNNER_TEMP/llama.cpp" -B "$RUNNER_TEMP/llama.cpp/build" -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build "$RUNNER_TEMP/llama.cpp/build" -j "$(nproc)" --target llama-server llama-quantize > /dev/null
+          echo "$RUNNER_TEMP/llama.cpp/build/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/conv"
+          "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
+          "$RUNNER_TEMP/conv/bin/pip" install -q safetensors huggingface_hub
+          echo "MERGE_PY=$RUNNER_TEMP/conv/bin/python" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         with:
           path: |
@@ -61,13 +90,13 @@ jobs:
         with:
           name: rewrite-train
           path: a
-          run-id: ${{ steps.plan.outputs.run_a }}
+          run-id: ${{ needs.plan.outputs.run_a }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           name: rewrite-train
           path: b
-          run-id: ${{ steps.plan.outputs.run_b }}
+          run-id: ${{ needs.plan.outputs.run_b }}
           github-token: ${{ github.token }}
 
       - name: Score the model in the apps (round 8) on all three sets
@@ -83,7 +112,7 @@ jobs:
           set -u
           for x in $(python3 -I -c 'import json; print(" ".join(str(v) for v in json.load(open("tools/cleanup-train/blend.json"))["weights_b"]))'); do
             y=$(python3 -I -c "print(round(1 - $x, 4))")
-            "$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B "a/adapter=$y" merged "b/adapter=$x"
+            "$MERGE_PY" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B "a/adapter=$y" merged "b/adapter=$x"
             "$RUNNER_TEMP/conv/bin/python" "$RUNNER_TEMP/llama.cpp/convert_hf_to_gguf.py" merged --outtype f16 --outfile f16.gguf
             llama-quantize f16.gguf "blend-$x-Q4_K_M.gguf" Q4_K_M > /dev/null 2>&1
             rm -rf merged f16.gguf
@@ -94,12 +123,14 @@ jobs:
           ls -la *.gguf
 
       - name: Write the rewrites for the blends named in the plan
+        if: runner.os == 'macOS'
         run: |
           for x in $(python3 -I -c 'import json; print(" ".join(str(v) for v in json.load(open("tools/cleanup-train/blend.json")).get("rewrites_for", [])))'); do
             tools/cleanup-train/rewrite_gguf.sh "Blend $x rewrites" "blend-$x-Q4_K_M.gguf"
           done
 
       - name: Judge the rewrites
+        if: runner.os == 'macOS'
         run: |
           ls rewrites-out-*.json && "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER" || echo "no rewrites to judge"
 

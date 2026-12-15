@@ -8,12 +8,50 @@ weight and the changes are added up, so "r8=0.5 r10=0.5" is the average of the
 two models (a weight-space blend, as in model soups and WiSE-FT).
 """
 import glob, json, os, shutil, sys
-import mlx.core as mx
-
-# Merging is light work, and the GPU on GitHub's runners can time out while
-# saving, so do it on the CPU.
-mx.set_default_device(mx.cpu)
 from huggingface_hub import snapshot_download
+
+try:  # MLX on a Mac
+    import mlx.core as mx
+
+    # Merging is light work, and the GPU on GitHub's runners can time out
+    # while saving, so do it on the CPU.
+    mx.set_default_device(mx.cpu)
+
+    def load(path):
+        return mx.load(path)
+
+    def load_with_meta(path):
+        return mx.load(path, return_metadata=True)
+
+    def f32(x):
+        return x.astype(mx.float32)
+
+    def cast(x, like):
+        return x.astype(like.dtype)
+
+    def save(path, w, meta):
+        mx.save_safetensors(path, w, metadata=meta)
+except ImportError:  # PyTorch anywhere else (Linux build machines)
+    import torch
+    from safetensors import safe_open
+    from safetensors.torch import load_file, save_file
+
+    def load(path):
+        return load_file(path)
+
+    def load_with_meta(path):
+        with safe_open(path, "pt") as f:
+            meta = f.metadata()
+        return load_file(path), meta
+
+    def f32(x):
+        return x.to(torch.float32)
+
+    def cast(x, like):
+        return x.to(like.dtype).contiguous()
+
+    def save(path, w, meta):
+        save_file({k: v.contiguous() for k, v in w.items()}, path, metadata=meta)
 
 repo, first, out = sys.argv[1:4]
 specs = []
@@ -29,7 +67,7 @@ adapters = []
 for adir, wt in specs:
     cfg = json.load(open(os.path.join(adir, "adapter_config.json")))
     scale = cfg["lora_parameters"]["scale"]
-    ad = mx.load(os.path.join(adir, "adapters.safetensors"))
+    ad = load(os.path.join(adir, "adapters.safetensors"))
     pairs = {}
     for k, v in ad.items():
         base, _, part = k.rpartition(".")
@@ -43,18 +81,18 @@ for scale, pairs in adapters:
         todo.setdefault(b + ".weight", []).append((scale, p_))
 done = set()
 for path in sorted(glob.glob(os.path.join(out, "*.safetensors"))):
-    w, meta = mx.load(path, return_metadata=True)
+    w, meta = load_with_meta(path)
     hit = False
     for k, p in todo.items():
         if k in w:
             W = w[k]
-            delta = sum(s * (q["lora_a"].astype(mx.float32) @ q["lora_b"].astype(mx.float32)) for s, q in p).T
-            assert delta.shape == W.shape, (k, delta.shape, W.shape)
-            w[k] = (W.astype(mx.float32) + delta).astype(W.dtype)
+            delta = sum(s * (f32(q["lora_a"]) @ f32(q["lora_b"])) for s, q in p).T
+            assert tuple(delta.shape) == tuple(W.shape), (k, delta.shape, W.shape)
+            w[k] = cast(f32(W) + delta, W)
             done.add(k); hit = True
     if hit:
         os.remove(path)
-        mx.save_safetensors(path, w, metadata=meta or {"format": "pt"})
+        save(path, w, meta or {"format": "pt"})
         print("updated", os.path.basename(path))
 missing = set(todo) - done
 if missing:
