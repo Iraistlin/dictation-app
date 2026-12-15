@@ -218,6 +218,7 @@ struct NoteCard: View {
         .contentShape(Rectangle())
         .onHover { hover = $0 }
         .onTapGesture(perform: write)
+        .onAppear { notes.pullFromVault() }
     }
 }
 

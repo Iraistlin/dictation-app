@@ -134,6 +134,17 @@ final class NookNotes: ObservableObject {
             note = s.note
             todos = s.todos
         }
+        pullFromVault()
+    }
+
+    /// Takes the note from Nook Note.md when it was changed in Obsidian since Nook last wrote it.
+    func pullFromVault() {
+        guard !previewing, let url = NoteMirror.url,
+              let changed = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+              changed > NoteMirror.lastWrite.addingTimeInterval(1),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return }
+        NoteMirror.lastWrite = changed
+        if text != note { note = text }
     }
 
     var openCount: Int { todos.filter { !$0.done }.count }
@@ -168,6 +179,7 @@ final class NookNotes: ObservableObject {
         let w = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
             NookData.save(Saved(note: self.note, todos: self.todos), to: self.file)
+            NoteMirror.write(self.note)
         }
         saveWork = w
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: w)
@@ -181,5 +193,31 @@ final class NookNotes: ObservableObject {
             Todo(text: "Record the demo video"),
             Todo(text: "Book the design review"),
         ]
+    }
+}
+
+/// The Note widget's copy in the Obsidian vault: Nook Note.md, beside Quick capture's inbox.
+enum NoteMirror {
+    /// When Nook last wrote the file, so a change made in Obsidian can be told apart.
+    static var lastWrite: Date {
+        get { UserDefaults.standard.object(forKey: "x.noteMirrorWrite") as? Date ?? .distantPast }
+        set { UserDefaults.standard.set(newValue, forKey: "x.noteMirrorWrite") }
+    }
+
+    /// Where the note goes, while it's switched on and a vault is chosen.
+    static var url: URL? {
+        guard FeatureSettings.shared.noteInObsidian, let folder = WidgetSettings.shared.obsidianFolder else { return nil }
+        return URL(fileURLWithPath: folder).appendingPathComponent("Nook Note.md")
+    }
+
+    static func write(_ text: String) {
+        guard let url = url else { return }
+        if let old = try? String(contentsOf: url, encoding: .utf8), old == text { return }
+        do {
+            try Data(text.utf8).write(to: url, options: .atomic)
+            lastWrite = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date()
+        } catch {
+            NSLog("Nook: couldn't write Nook Note.md: \(error.localizedDescription)")
+        }
     }
 }

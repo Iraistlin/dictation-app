@@ -76,6 +76,7 @@ struct WidgetOptions: View {
                         .font(.caption).foregroundColor(.secondary)
                 }
             }
+            NoteVaultSection()
             Section("Calendar") {
                 Toggle(isOn: Binding(get: { settings.calendarDots }, set: { on in
                     settings.calendarDots = on
@@ -117,5 +118,32 @@ struct WidgetOptions: View {
                 }
             }
         }
+    }
+}
+
+/// Settings > Widgets > Note: keep the note in Obsidian too.
+private struct NoteVaultSection: View {
+    @ObservedObject var features = FeatureSettings.shared
+    @ObservedObject var settings = WidgetSettings.shared
+
+    var body: some View {
+        Section("Note") {
+            Toggle(isOn: $features.noteInObsidian) {
+                Text("Keep the note in Obsidian too")
+                Text("Saved as Nook Note.md in your vault as you type. Edits made in Obsidian show up here.")
+            }
+            if features.noteInObsidian && settings.obsidianFolder == nil {
+                LabeledContent("Vault") {
+                    HStack {
+                        Text("Not chosen").foregroundColor(.secondary)
+                        Button("Choose…") {
+                            Capture.chooseVault()
+                            NoteMirror.write(NookNotes.shared.note)
+                        }
+                    }
+                }
+            }
+        }
+        .onChange(of: features.noteInObsidian) { on in if on { NoteMirror.write(NookNotes.shared.note) } }
     }
 }

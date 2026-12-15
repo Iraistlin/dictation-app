@@ -48,6 +48,8 @@ final class FeatureSettings: ObservableObject {
     @Published var focusLog: Bool { didSet { d.set(focusLog, forKey: "x.focusLog") } }
     /// Where the focus log's daily notes go. Nil means the Quick capture vault.
     @Published var focusLogFolder: String? { didSet { d.set(focusLogFolder, forKey: "x.focusLogFolder") } }
+    /// The Note widget also lives in the Obsidian vault, as Nook Note.md.
+    @Published var noteInObsidian: Bool { didSet { d.set(noteInObsidian, forKey: "x.noteInObsidian") } }
 
     private init() {
         let d = UserDefaults.standard
@@ -63,5 +65,6 @@ final class FeatureSettings: ObservableObject {
         focusDND = flag("x.focusDND", false)
         focusLog = flag("x.focusLog", false)
         focusLogFolder = d.string(forKey: "x.focusLogFolder")
+        noteInObsidian = flag("x.noteInObsidian", true)
     }
 }
