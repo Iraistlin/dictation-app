@@ -389,6 +389,10 @@ struct BreathingGlow: NSViewRepresentable {
         private let halo = CALayer()
         /// A thin bright line right along the notch's bottom edge.
         private let rim = CALayer()
+        /// Light washing down from the edge and fading out, faded at both ends too.
+        /// The halo's shadow alone was too faint on a light wallpaper (build 65).
+        private let spill = CAGradientLayer()
+        private let spillEnds = CAGradientLayer()
 
         var color: NSColor = .systemPurple { didSet { paint() } }
         var edge: CGFloat = 32 { didSet { if edge != oldValue { needsLayout = true } } }
@@ -407,6 +411,12 @@ struct BreathingGlow: NSViewRepresentable {
             let host = CALayer()
             layer = host
             wantsLayer = true
+            spillEnds.colors = [NSColor.clear.cgColor, NSColor.white.cgColor, NSColor.white.cgColor, NSColor.clear.cgColor]
+            spillEnds.locations = [0, 0.22, 0.78, 1]
+            spillEnds.startPoint = CGPoint(x: 0, y: 0.5)
+            spillEnds.endPoint = CGPoint(x: 1, y: 0.5)
+            spill.mask = spillEnds
+            group.addSublayer(spill)
             for l in [halo, rim] {
                 l.shadowOpacity = 1
                 l.shadowOffset = .zero
@@ -438,8 +448,10 @@ struct BreathingGlow: NSViewRepresentable {
             halo.backgroundColor = color.withAlphaComponent(k.core).cgColor
             halo.shadowColor = color.cgColor
             halo.shadowRadius = k.radius
-            // The rim is the accent lifted toward white, so it reads as light, not paint.
-            let bright = color.blended(withFraction: 0.45, of: .white) ?? color
+            // The rim is the accent lifted a little toward white: light, but still clearly the
+            // accent. (Lifted further it turned pastel and vanished on a light wallpaper.)
+            let bright = color.blended(withFraction: 0.15, of: .white) ?? color
+            spill.colors = [color.withAlphaComponent(k.spill).cgColor, color.withAlphaComponent(0).cgColor]
             rim.backgroundColor = bright.cgColor
             rim.shadowColor = color.cgColor
             rim.shadowRadius = 3
@@ -460,7 +472,14 @@ struct BreathingGlow: NSViewRepresentable {
             halo.frame = down(CGRect(x: x + 6, y: edge - 6, width: max(4, w - 12), height: 6))
             halo.cornerRadius = 3
             halo.shadowPath = CGPath(roundedRect: halo.bounds.insetBy(dx: -4, dy: 0), cornerWidth: 3, cornerHeight: 3, transform: nil)
-            rim.frame = down(CGRect(x: x, y: edge - strength.rim / 2, width: w, height: strength.rim))
+            rim.frame = down(CGRect(x: x, y: edge - 0.5, width: w, height: strength.rim))
+            let drop = strength.radius * 1.5
+            spill.frame = down(CGRect(x: x - 10, y: edge, width: w + 20, height: drop))
+            spillEnds.frame = spill.bounds
+            // Brightest at the notch's edge, whichever way up the layers run.
+            let top = group.contentsAreFlipped()
+            spill.startPoint = CGPoint(x: 0.5, y: top ? 0 : 1)
+            spill.endPoint = CGPoint(x: 0.5, y: top ? 1 : 0)
             rim.cornerRadius = strength.rim / 2
             CATransaction.commit()
             if motion == .shimmer { animate() }

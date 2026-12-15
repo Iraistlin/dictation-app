@@ -159,6 +159,14 @@ final class NotchSettings: ObservableObject {
             case .bold: return 22
             }
         }
+        /// How strong the light washing down from the edge starts out.
+        var spill: CGFloat {
+            switch self {
+            case .subtle: return 0.35
+            case .normal: return 0.6
+            case .bold: return 0.85
+            }
+        }
         /// How strong the light's core is.
         var core: CGFloat {
             switch self {
@@ -170,9 +178,9 @@ final class NotchSettings: ObservableObject {
         /// How thick the bright line along the edge is.
         var rim: CGFloat {
             switch self {
-            case .subtle: return 1
-            case .normal: return 1.5
-            case .bold: return 2
+            case .subtle: return 1.5
+            case .normal: return 2
+            case .bold: return 3
             }
         }
     }
