@@ -318,7 +318,7 @@ jobs:
     # so the test build isn't held up. Uses NOOK_DEMO (see mac/Sources/Dictation/Notch/Demo.swift).
     needs: build
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -410,6 +410,46 @@ jobs:
           cp ~/Library/Logs/DiagnosticReports/*Dictation* clickthrough/ 2>/dev/null || true
           ls clickthrough | head -50
 
+      - name: Memory with use over time (fresh, after opening every tab again and again, then idle)
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -x
+          mkdir -p memory
+          snap() {
+            footprint "$2" > "memory/footprint-$1.txt" 2>&1 || true
+            vmmap -summary "$2" > "memory/vmmap-$1.txt" 2>&1 || true
+            F=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "memory/footprint-$1.txt")
+            R=$(ps -o rss= -p "$2" | awk '{printf "%d", $1/1024}')
+            echo "$1: ${F:-?} memory, ${R:-?} MB resident" | tee -a memory/summary.txt
+          }
+          run() {
+            style=$1
+            defaults write app.dictation.mac notch.style -string "$style"
+            defaults write app.dictation.mac notch.glassOpacity -float 0.75
+            defaults write app.dictation.mac notch.motion -string breathe
+            NOOK_DEMO=1 NOOK_DEMO_STATUS=1 Nook.app/Contents/MacOS/Dictation > "memory/app-$style.log" 2>&1 &
+            PID=$!
+            sleep 20
+            snap "$style-0-fresh" "$PID"
+            ./nookdriver cycle "$PID" memory 12 || true
+            sleep 40
+            snap "$style-1-after-12-opens" "$PID"
+            ./nookdriver cycle "$PID" memory 12 || true
+            sleep 40
+            snap "$style-2-after-24-opens" "$PID"
+            sleep 90
+            snap "$style-3-idle-90s-later" "$PID"
+            kill "$PID" || true
+            sleep 2
+          }
+          run black
+          run glass
+          defaults delete app.dictation.mac notch.style || true
+          defaults delete app.dictation.mac notch.glassOpacity || true
+          defaults delete app.dictation.mac notch.motion || true
+          cat memory/summary.txt
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -417,11 +457,13 @@ jobs:
           path: |
             motion
             clickthrough
+            memory
           if-no-files-found: ignore
 
   publish:
-    # Only this job can write to the repo, and it never runs for pull requests.
-    if: github.event_name != 'pull_request'
+    # Only this job can write to the repo. It runs for pushes to the working
+    # branches only, so a manual run on any other branch never becomes a release.
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -466,7 +508,7 @@ jobs:
   publish-look:
     # Puts the look job's recordings and click-through on the build's release.
     # The updater only takes Nook-mac-*.zip, so this zip is never offered as an update.
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push'
     needs: [look, publish]
     runs-on: ubuntu-latest
     permissions:

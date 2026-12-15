@@ -48,6 +48,7 @@ enum LLMCheck {
             print(String(format: "round %d: %.2f s including load", round, Date().timeIntervalSince(t0)))
             llm.queue.sync { llm.unload() }
             print("unloaded: \(!llm.isLoaded)")
+            print("memory after unloading the text model: \(SelfCheck.footprintMB()) MB")
         }
         return failed ? 4 : 0
     }

@@ -508,6 +508,20 @@ func backdrop() {
     a.run()
 }
 
+/// Opens the notch, visits every tab, closes it; `count` times. For measuring
+/// whether memory keeps growing with use.
+func cycle(_ count: Int) {
+    move(to: CGPoint(x: screen.width / 2 + 200, y: 420), over: 0.1)
+    pause(1)
+    for _ in 0..<count {
+        guard openNotch() else { pause(1); continue }
+        pause(0.8)
+        for t in tabs() { click(t.center); pause(0.9) }
+        closeNotch()
+        pause(1.2)
+    }
+}
+
 let mode = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
-if mode == "motion" { motion() } else if mode == "click" { clickThrough() } else if mode == "backdrop" { backdrop() }
+if mode == "cycle" { cycle(CommandLine.arguments.count > 4 ? Int(CommandLine.arguments[4]) ?? 10 : 10) } else if mode == "motion" { motion() } else if mode == "click" { clickThrough() } else if mode == "backdrop" { backdrop() }
 try? report.joined(separator: "\n").write(to: out.appendingPathComponent("report.md"), atomically: true, encoding: .utf8)
