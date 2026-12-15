@@ -1,0 +1,7 @@
+{
+  "note": "run_a = round 8, run_b = round 10. Each weight is round 10's share; round 8 gets the rest.",
+  "run_a": 49121024949,
+  "run_b": 49582384513,
+  "weights_b": [0.5, 0.75, 1.0],
+  "rewrites_for": [0.5, 0.75]
+}

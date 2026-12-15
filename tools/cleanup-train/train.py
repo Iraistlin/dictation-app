@@ -25,6 +25,9 @@ ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--resume", default="", help="adapter folder from an earlier run to keep training from")
 ap.add_argument("--minutes", type=float, default=0,
                 help="if set, stop early and save after this long, so a slow machine still leaves an adapter")
+ap.add_argument("--time-schedule", action="store_true",
+                help="with --minutes: the learning rate cools down by whichever runs out first, steps or time, "
+                     "so a run cut short by the time budget still finishes its cool-down")
 a = ap.parse_args()
 random.seed(a.seed); mx.random.seed(a.seed)
 
@@ -158,7 +161,24 @@ def loss_fn(m, arr, offs, lens):
 warm = 30
 sched = optim.join_schedules([optim.linear_schedule(1e-6, a.lr, warm),
                               optim.cosine_decay(a.lr, a.iters - warm, a.lr * 0.05)], [warm])
-opt = optim.AdamW(learning_rate=sched, weight_decay=0.0)
+opt = optim.AdamW(learning_rate=a.lr if a.time_schedule else sched, weight_decay=0.0)
+LR_MIN = a.lr * 0.05
+
+
+def timed_lr(i, elapsed, t_warm):
+    """Warm up by steps, then a cosine cool-down over progress, where progress is
+    the larger of the share of steps done and the share of the time budget used.
+    Each round has stopped on time at 300 to 350 of 480 steps, with the cosine
+    schedule still near half its peak; finishing the cool-down is what turns
+    those last steps into gains (WSD and WSM schedules, 2024 and 2025)."""
+    if i <= warm:
+        return 1e-6 + (a.lr - 1e-6) * i / warm
+    p = (i - warm) / max(1, a.iters - warm)
+    if a.minutes:
+        budget = a.minutes * 60 - t_warm
+        p = max(p, (elapsed - t_warm) / max(1.0, budget))
+    p = min(p, 1.0)
+    return LR_MIN + 0.5 * (a.lr - LR_MIN) * (1 + math.cos(math.pi * p)), p
 step = nn.value_and_grad(model, loss_fn)
 
 
@@ -178,11 +198,23 @@ def val_loss():
 
 print(f"start val loss {val_loss()}")
 it = batches(train, a.batch)
-t0 = time.time(); run = []
+t0 = time.time(); run = []; t_warm = None
 for i in range(1, a.iters + 1):
     if a.minutes and time.time() - t0 > a.minutes * 60:
         print(f"stopping at iter {i - 1} of {a.iters}: time budget reached")
         break
+    if a.time_schedule:
+        r = timed_lr(i, time.time() - t0, t_warm or 0.0)
+        if i <= warm:
+            opt.learning_rate = mx.array(r)
+            if i == warm:
+                t_warm = time.time() - t0
+        else:
+            lr_now, prog = r
+            if prog >= 1.0 and i > warm + 1:
+                print(f"stopping at iter {i - 1} of {a.iters}: cool-down finished")
+                break
+            opt.learning_rate = mx.array(lr_now)
     arr, offs, lens = next(it)
     (l, n), g = step(model, arr, offs, lens)
     opt.update(model, g)

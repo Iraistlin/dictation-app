@@ -1,0 +1,115 @@
+name: Blend two trained rounds and score them
+
+# Model soups and WiSE-FT (Wortsman et al. 2022) found that averaging the
+# weights of fine-tuned models often beats each one, and WSM (2025) found that
+# averaging checkpoints does the job of a finished learning-rate cool-down.
+# This folds two rounds' adapters into one model at each blend weight in
+# tools/cleanup-train/blend.json, scores cleanup on all three held-out sets
+# (with the old word check and the stricter one), and optionally the rewrites.
+# Nothing is published; results are run artifacts.
+
+on:
+  push:
+    branches: [research-r12]
+    paths: ["tools/cleanup-train/blend.json"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: blend-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TEACHER: mlx-community/Qwen3-4B-Instruct-2507-4bit
+  APP_MODEL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf
+
+jobs:
+  blend:
+    runs-on: macos-15
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the plan
+        id: plan
+        run: |
+          python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          p = json.load(open("tools/cleanup-train/blend.json"))
+          print("run_a=" + str(int(p["run_a"])))
+          print("run_b=" + str(int(p["run_b"])))
+          PY
+      - name: Install MLX and llama.cpp
+        run: |
+          set -eux
+          python3 -m venv "$RUNNER_TEMP/mlx"
+          "$RUNNER_TEMP/mlx/bin/pip" install -q mlx-lm pyarrow
+          brew install llama.cpp
+          VER=$(llama-server --version 2>&1 | grep -oE 'version: [0-9]+' | grep -oE '[0-9]+' || true)
+          git clone -q --depth 1 --branch "b$VER" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp" \
+            || git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          python3 -m venv "$RUNNER_TEMP/conv"
+          "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/soda
+          key: hf-minicpm5-qwen3-4b-instruct-2507-soda
+      - uses: actions/download-artifact@v4
+        with:
+          name: rewrite-train
+          path: a
+          run-id: ${{ steps.plan.outputs.run_a }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: rewrite-train
+          path: b
+          run-id: ${{ steps.plan.outputs.run_b }}
+          github-token: ${{ github.token }}
+
+      - name: Score the model in the apps (round 8) on all three sets
+        run: |
+          curl -sfL -o app-model.gguf "$APP_MODEL"
+          for s in cases hard fresh; do
+            tools/cleanup-train/eval_gguf.sh "App model $s" app-model.gguf trained "testdata/cleanup-eval/$s.txt"
+          done
+          rm -f app-model.gguf
+
+      - name: Make, score and keep each blend
+        run: |
+          set -u
+          for x in $(python3 -I -c 'import json; print(" ".join(str(v) for v in json.load(open("tools/cleanup-train/blend.json"))["weights_b"]))'); do
+            y=$(python3 -I -c "print(round(1 - $x, 4))")
+            "$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B "a/adapter=$y" merged "b/adapter=$x"
+            "$RUNNER_TEMP/conv/bin/python" "$RUNNER_TEMP/llama.cpp/convert_hf_to_gguf.py" merged --outtype f16 --outfile f16.gguf
+            llama-quantize f16.gguf "blend-$x-Q4_K_M.gguf" Q4_K_M > /dev/null 2>&1
+            rm -rf merged f16.gguf
+            for s in cases hard fresh; do
+              tools/cleanup-train/eval_gguf.sh "Blend $x $s" "blend-$x-Q4_K_M.gguf" trained "testdata/cleanup-eval/$s.txt"
+            done
+          done
+          ls -la *.gguf
+
+      - name: Write the rewrites for the blends named in the plan
+        run: |
+          for x in $(python3 -I -c 'import json; print(" ".join(str(v) for v in json.load(open("tools/cleanup-train/blend.json")).get("rewrites_for", [])))'); do
+            tools/cleanup-train/rewrite_gguf.sh "Blend $x rewrites" "blend-$x-Q4_K_M.gguf"
+          done
+
+      - name: Judge the rewrites
+        run: |
+          ls rewrites-out-*.json && "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER" || echo "no rewrites to judge"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blend-eval
+          retention-days: 30
+          path: |
+            result-*.json
+            eval-*.txt
+            rewrites-out-*.json
+            blend-*-Q4_K_M.gguf
