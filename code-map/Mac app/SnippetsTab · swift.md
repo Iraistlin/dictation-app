@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[Screens · swift]]: imports
 - [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses
-- [[WidgetOptions · swift]]: imports

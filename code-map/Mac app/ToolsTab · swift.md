@@ -12,8 +12,6 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×9
 - [[WidgetView · swift]]: called by ×5
 - [[NotchSettings · swift]]: uses ×3
+- [[Screens · swift]]: called by, imports ×2
 - [[Audio · swift]]: imports
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: calls
-- [[Screens · swift]]: called by
-- [[WidgetOptions · swift]]: imports

@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by ×4, used by ×3
 - [[History · swift]]: calls
 - [[Inserter · swift]]: imported by
-- [[NotchTabs · swift]]: imports
+- [[Screens · swift]]: imports
 - [[DiscordWidget · swift]]: imported by
 - [[NookDriver · swift]]: imported by

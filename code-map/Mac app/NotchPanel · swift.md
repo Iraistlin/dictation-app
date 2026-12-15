@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×9, imported by, uses ×2
 - [[AppDelegate · swift]]: called by, imported by, used by ×2
 - [[NotchGeometry · swift]]: calls ×4
+- [[Screens · swift]]: imports ×2
 - [[WidgetBoard · swift]]: imported by, uses
 - [[Dictator · swift]]: uses
 - [[Features · swift]]: imported by
@@ -19,12 +20,10 @@ Part of [[Mac app]].
 - [[Demo · swift]]: calls
 - [[NextMeeting · swift]]: imported by
 - [[NotchSettings · swift]]: imported by
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: imported by
 - [[ToolsStore · swift]]: imported by
 - [[TrayStore · swift]]: imported by
 - [[Settings · swift]]: imported by
 - [[MessagesWidget · swift]]: imported by
-- [[WidgetOptions · swift]]: imports
 - [[WidgetSettings · swift]]: imported by

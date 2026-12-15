@@ -20,6 +20,6 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[Screens · swift]]: imports
 - [[SelfCheck · swift]]: imports
-- [[WidgetOptions · swift]]: imports
 - [[RewriteCheck · swift]]: calls

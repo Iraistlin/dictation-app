@@ -9,7 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×2, used by
-- [[NotchTabs · swift]]: calls, imports
 - [[NowPlaying · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
+- [[NotchTabs · swift]]: calls
+- [[Screens · swift]]: imports
 - [[TabWidgets · swift]]: uses

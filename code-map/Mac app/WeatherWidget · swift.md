@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[Audio · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[WidgetOptions · swift]]: imports
+- [[Screens · swift]]: imports
 - [[NookDriver · swift]]: called by

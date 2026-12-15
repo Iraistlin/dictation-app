@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
 - [[MenuReader · swift]]: imports
-- [[NotchTabs · swift]]: imports
+- [[Screens · swift]]: imports

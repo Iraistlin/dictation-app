@@ -10,6 +10,5 @@ Part of [[Mac app]].
 
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
+- [[Screens · swift]]: imports ×2
 - [[NotchGeometry · swift]]: calls
-- [[NotchTabs · swift]]: imports
-- [[WidgetOptions · swift]]: imports

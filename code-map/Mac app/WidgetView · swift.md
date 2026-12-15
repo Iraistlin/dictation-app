@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: calls ×5
 - [[TabWidgets · swift]]: called by, calls ×2
 - [[FocusLogWidget · swift]]: called by, calls
+- [[Screens · swift]]: imports ×2
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls
@@ -20,6 +21,4 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
 - [[NotchModel · swift]]: calls
-- [[NotchTabs · swift]]: imports
 - [[WidgetBoardView · swift]]: called by
-- [[WidgetOptions · swift]]: imports

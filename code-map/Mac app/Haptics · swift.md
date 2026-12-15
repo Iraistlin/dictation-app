@@ -9,4 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchSettings · swift]]: called by, uses
-- [[NotchTabs · swift]]: called by, imports
+- [[NotchTabs · swift]]: called by
+- [[Screens · swift]]: imports

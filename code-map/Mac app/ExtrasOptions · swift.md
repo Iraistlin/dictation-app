@@ -10,5 +10,6 @@ Part of [[Mac app]].
 
 - [[Focus · swift]]: calls ×3, uses
 - [[NotchTabs · swift]]: called by, calls
-- [[WidgetOptions · swift]]: called by, imports
+- [[Screens · swift]]: imports
 - [[WidgetBoard · swift]]: calls
+- [[WidgetOptions · swift]]: called by

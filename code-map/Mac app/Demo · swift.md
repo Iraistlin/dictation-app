@@ -16,7 +16,7 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
-- [[NotchTabs · swift]]: imports
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
+- [[Screens · swift]]: imports

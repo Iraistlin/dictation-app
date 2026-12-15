@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: calls ×4, uses ×4
 - [[WidgetKind · swift]]: calls, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
-- [[NotchTabs · swift]]: imports
+- [[Screens · swift]]: imports ×2
 - [[TrayTab · swift]]: imported by
-- [[WidgetOptions · swift]]: imports
 - [[WidgetView · swift]]: calls

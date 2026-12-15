@@ -16,14 +16,13 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
+- [[Screens · swift]]: imports ×2
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
-- [[NotchTabs · swift]]: imports
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by
 - [[DiscordWidget · swift]]: called by
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
-- [[WidgetOptions · swift]]: imports
 - [[WorldClockWidget · swift]]: called by

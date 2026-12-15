@@ -205,6 +205,13 @@ enum Screens {
             }, closed),
             ("notch-31-airpods", make { m, _ in m.previewFlash(.level(icon: "airpodspro", value: 0.8, text: "80%")) }, closed),
             ("notch-32-screenshot", make { m, _ in m.previewFlash(.notice(icon: "camera.viewfinder", text: "In Tray")) }, closed),
+            ("notch-33-settings-widgets", make { m, _ in m.settingsPage = .widgets; m.previewOpen(.settings) }, open),
+            // The real way in: a switch in Settings adds the widget, and Home shows it with the plus after it.
+            ("notch-34-added-from-settings", make { m, _ in
+                WidgetBoard.home.preview([.music, .meeting, .battery])
+                WidgetBoard.home.set(.calendar, on: true)
+                m.previewOpen(.home)
+            }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true

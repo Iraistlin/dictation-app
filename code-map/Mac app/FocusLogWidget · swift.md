@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: calls, uses
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[WidgetOptions · swift]]: imports
+- [[Screens · swift]]: imports

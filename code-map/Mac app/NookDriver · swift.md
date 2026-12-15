@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[MenuReader · swift]]: imports
-- [[NotchTabs · swift]]: imports
+- [[Screens · swift]]: imports
 - [[WeatherWidget · swift]]: calls

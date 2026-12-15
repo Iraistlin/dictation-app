@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: calls, uses
 - [[DownloadWatcher · swift]]: used by ×2
 - [[TrayTab · swift]]: calls ×2
+- [[Screens · swift]]: imports ×2
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by
@@ -20,6 +21,4 @@ Part of [[Mac app]].
 - [[FolderWatch · swift]]: used by
 - [[HomeTab · swift]]: calls
 - [[NotchSettings · swift]]: called by
-- [[NotchTabs · swift]]: imports
 - [[TrayStore · swift]]: calls
-- [[WidgetOptions · swift]]: imports

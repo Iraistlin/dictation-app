@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: used by ×9
 - [[MenuReader · swift]]: calls ×4, uses ×3
 - [[MenusTab · swift]]: called by ×3, used by
-- [[NotchTabs · swift]]: imports, used by ×3
 - [[TrayStore · swift]]: calls ×4
+- [[NotchTabs · swift]]: used by ×3
 - [[NowPlaying · swift]]: calls ×2, uses
 - [[Pill · swift]]: uses ×3
 - [[TabWidgets · swift]]: called by, used by ×2
@@ -32,6 +32,7 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: used by
 - [[SpotifyReader · swift]]: called by
 - [[SystemControls · swift]]: calls
+- [[Screens · swift]]: imports
 - [[Updater · swift]]: called by
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls

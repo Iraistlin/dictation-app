@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchTabs · swift]]: imports
+- [[Screens · swift]]: imports

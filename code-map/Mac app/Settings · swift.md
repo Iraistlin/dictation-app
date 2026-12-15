@@ -11,9 +11,10 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by ×2, used by
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
-- [[NotchTabs · swift]]: imports, used by
 - [[YourWords · swift]]: calls, uses
 - [[NotchPanel · swift]]: imports
+- [[NotchTabs · swift]]: used by
+- [[Screens · swift]]: imports
 - [[SelfCheck · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
