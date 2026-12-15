@@ -634,7 +634,7 @@ def main():
     rnd.shuffle(pool)
     held = set()
     eval_dir = os.path.join(os.path.dirname(__file__), "..", "..", "testdata", "cleanup-eval")
-    for name in ("cases.txt", "hard.txt"):
+    for name in ("cases.txt", "hard.txt", "fresh.txt"):
         path = os.path.join(eval_dir, name)
         if os.path.exists(path):
             held |= {l.split(": ", 1)[1].strip().lower() for l in open(path) if l.startswith(("in: ", "want: "))}

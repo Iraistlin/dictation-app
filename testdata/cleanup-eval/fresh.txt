@@ -1,0 +1,195 @@
+# Third held-out set, written Dec 15 2026 before any model or the stricter
+# word check had seen it, so it is a fair test of both. Never used in training;
+# gen_data.py drops any example that matches a line here. Same format as cases.txt.
+
+name: um at the start
+area: fillers
+kind: drop
+in: Um, can you send me the slides from this morning?
+want: Can you send me the slides from this morning?
+
+name: uh in the middle
+area: fillers
+kind: drop
+in: The dentist moved my appointment to, uh, Thursday afternoon.
+want: The dentist moved my appointment to Thursday afternoon.
+
+name: several fillers
+area: fillers
+kind: drop
+in: So, um, I was thinking we could, uh, paint the kitchen this weekend.
+want: I was thinking we could paint the kitchen this weekend.
+want: So I was thinking we could paint the kitchen this weekend.
+
+name: like before a number
+area: like
+kind: drop
+in: It took like twenty minutes to find parking.
+want: It took twenty minutes to find parking.
+want: It took 20 minutes to find parking.
+
+name: like between commas
+area: like
+kind: drop
+in: The hike was, like, way harder than I expected.
+want: The hike was way harder than I expected.
+
+name: like as a comparison
+area: like
+kind: keep
+in: The new office feels like a library.
+want: The new office feels like a library.
+
+name: like comparing two things
+area: like
+kind: keep
+in: This sauce is like the one my grandmother made.
+want: This sauce is like the one my grandmother made.
+
+name: like as a verb
+area: like
+kind: keep
+in: We would like to book a table for four.
+want: We would like to book a table for four.
+
+name: like meaning such as
+area: like
+kind: keep
+in: Pack light snacks like crackers and fruit.
+want: Pack light snacks like crackers and fruit.
+
+name: you know as a filler at the end
+area: you-know
+kind: drop
+in: I just need a few days off, you know.
+want: I just need a few days off.
+
+name: you know as a filler mid sentence
+area: you-know
+kind: drop
+in: I could, you know, ask my brother to help.
+want: I could ask my brother to help.
+
+name: you know as real words
+area: you-know
+kind: keep
+in: You know the way to the stadium, right?
+want: You know the way to the stadium, right?
+
+name: did you know
+area: you-know
+kind: keep
+in: Did you know the museum is free on Sundays?
+want: Did you know the museum is free on Sundays?
+
+name: I mean as a filler
+area: i-mean
+kind: drop
+in: I mean, we could always try again next year.
+want: We could always try again next year.
+
+name: I mean as real words
+area: i-mean
+kind: keep
+in: That's not what I mean by quiet.
+want: That's not what I mean by quiet.
+
+name: repeated word
+area: repeat
+kind: drop
+in: Can you pick up the the dry cleaning?
+want: Can you pick up the dry cleaning?
+
+name: repeated phrase
+area: repeat
+kind: drop
+in: I think, I think the package came yesterday.
+want: I think the package came yesterday.
+
+name: false start with a new subject
+area: false-start
+kind: drop
+in: Did you, did anyone feed the dog?
+want: Did anyone feed the dog?
+
+name: correction of a day
+area: correction
+kind: drop
+in: The party is on Saturday, no wait, Sunday.
+want: The party is on Sunday.
+
+name: correction of a number
+area: correction
+kind: drop
+in: Order six chairs, sorry, eight chairs for the patio.
+want: Order eight chairs for the patio.
+
+name: no as a real answer
+area: keep
+kind: keep
+in: No, I haven't heard back from the landlord.
+want: No, I haven't heard back from the landlord.
+
+name: sorry as real words
+area: keep
+kind: keep
+in: Sorry I missed your call this morning.
+want: Sorry I missed your call this morning.
+
+name: wait as a verb
+area: keep
+kind: keep
+in: Wait for me by the front door.
+want: Wait for me by the front door.
+
+name: actually as real words
+area: keep
+kind: keep
+in: The second option is actually cheaper.
+want: The second option is actually cheaper.
+
+name: an opening that stays
+area: keep
+kind: keep
+in: I guess we can try the other road.
+want: I guess we can try the other road.
+
+name: opening with a filler after it
+area: keep
+kind: mixed
+in: We might, um, need a bigger table.
+want: We might need a bigger table.
+
+name: plain sentence
+area: keep
+kind: keep
+in: The meeting starts at nine in the big conference room.
+want: The meeting starts at nine in the big conference room.
+want: The meeting starts at 9 in the big conference room.
+
+name: missing capitals and period
+area: capitals
+kind: fix
+in: my sister lands in boston at noon
+want: My sister lands in Boston at noon.
+
+name: missing question mark
+area: punctuation
+kind: fix
+in: did you remember to lock the car
+want: Did you remember to lock the car?
+
+name: two sentences run together
+area: punctuation
+kind: fix
+in: the oven is preheated put the bread in now
+want: The oven is preheated. Put the bread in now.
+want: The oven is preheated, put the bread in now.
+want: The oven is preheated; put the bread in now.
+
+name: basically as a filler
+area: fillers
+kind: unsure
+in: It's basically done, I just need to check the spelling.
+want: It's done, I just need to check the spelling.
+want: It's basically done, I just need to check the spelling.

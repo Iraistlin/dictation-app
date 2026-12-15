@@ -10,7 +10,10 @@ output stands.
 Usage: cleanup_eval.py CASES [--server URL] [--mode rules|model]
        [--prompt trained|fewshot] [--label NAME] [--json OUT]
 """
-import argparse, json, re, statistics, sys, time, urllib.request
+import argparse, json, os, re, statistics, sys, time, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import strict_guard  # noqa: E402
 
 TRAINED_SYSTEM = ("Clean up this dictation. Remove filler words, repeated words, false starts and words "
                   "the speaker corrected. Fix punctuation and capitals, write money, times, dates and "
@@ -244,6 +247,16 @@ def parse_cases(path):
     return cases
 
 
+def judge(c, out):
+    if c.get("exact") == "yes":
+        ok = any(layout(out) == layout(w) for w in c["want"])
+    else:
+        ok = any(words(out) == words(w) for w in c["want"])
+    # content lost: a word every acceptable answer has is missing from the result
+    need = set.intersection(*[set(words(w)) for w in c["want"]])
+    return ok, sorted(need - set(words(out)))
+
+
 def ask(server, text, prompt):
     if prompt == "trained":
         messages = [{"role": "system", "content": TRAINED_SYSTEM}]
@@ -285,28 +298,36 @@ def main():
             out, why = guarded(base, raw)
             if why:
                 guard[why] = guard.get(why, 0) + 1
-        if c.get("exact") == "yes":
-            ok = any(layout(out) == layout(w) for w in c["want"])
-        else:
-            ok = any(words(out) == words(w) for w in c["want"])
-        # content lost: a word every acceptable answer has is missing from the result
-        need = set.intersection(*[set(words(w)) for w in c["want"]])
-        lost = sorted(need - set(words(out)))
+        # The stricter word check (strict_guard.py): every deleted span must be
+        # filler, a repeat or a spoken correction, or its words go back in.
+        sout = out
+        if a.mode == "model" and not why and out != base:
+            bad = strict_guard.check(base, out)
+            if bad:
+                sout = strict_guard.restore(base, out, bad)
+        ok, lost = judge(c, out)
+        sok, slost = judge(c, sout)
         rows.append({"name": c["name"], "area": c["area"], "kind": c["kind"], "in": c["in"], "out": out,
-                     "raw": raw, "guard": why, "ok": ok, "lost": lost})
+                     "raw": raw, "guard": why, "ok": ok, "lost": lost, "strict_out": sout,
+                     "strict_ok": sok, "strict_lost": slost})
         mark = "ok  " if ok else ("LOST" if lost else "miss")
         print(f"{mark} [{c['area']}/{c['kind']}] {c['in']!r}\n     -> {out!r}" + (f"  (guard: {why}; model said {raw!r})" if why else ""))
+        if sout != out:
+            print(f"     strict check -> {sout!r} ({'ok' if sok else 'miss'})")
     scored = [r for r in rows if r["kind"] != "unsure"]
     total = sum(r["ok"] for r in scored)
     by = lambda f: {k: f"{sum(r['ok'] for r in scored if r[f] == k)}/{sum(1 for r in scored if r[f] == k)}"
                     for k in sorted({r[f] for r in scored})}
     keep_changed = sum(1 for r in scored if r["kind"] == "keep" and not r["ok"])
+    strict = {"score": f"{sum(r['strict_ok'] for r in scored)}/{len(scored)}",
+              "content_lost": sum(1 for r in scored if r["strict_lost"]),
+              "changed": sum(1 for r in scored if r["strict_out"] != r["out"])}
     rules_lost = 0
     lost = sum(1 for r in scored if r["lost"])
     med = statistics.median(times) if times else 0
     summary = {"label": a.label or a.mode, "score": f"{total}/{len(scored)}", "by_kind": by("kind"),
                "by_area": by("area"), "keep_changed": keep_changed, "content_lost": lost,
-               "guard": guard, "median_ms": round(med)}
+               "guard": guard, "median_ms": round(med), "strict": strict}
     print("RESULT " + json.dumps(summary))
     if a.json:
         json.dump({"summary": summary, "rows": rows}, open(a.json, "w"), indent=1)
