@@ -481,7 +481,40 @@ JOIN = [("the {s} is ready", "so", "we can eat"), ("it started raining", "so", "
         ("the bus was late", "so", "I walked"), ("we finished early", "and", "everyone went home")]
 
 
+# Round 11: round 10 learned to cut whole openings ("We could, you know, just
+# order pizza" lost "We could"; "I mean it, you did great" lost "mean it, you").
+# These keep the opening and drop only the filler, or keep everything.
+LEADS = ["We could", "We should", "I think we should", "You could", "They might", "I guess we can",
+         "Maybe we should", "I was going to", "We might"]
+TAILS = ["just take the train", "head out after lunch", "ask the landlord first", "skip the meeting",
+         "wait until the weekend", "call the store", "split the bill", "bring the dog along"]
+REAL_LEADS = ["I mean it, {x}.", "You know more about {t} than I do.", "I think {c}.", "We should {v}.",
+              "You know what, {v2}.", "I guess {c}.", "Do you know if {c}?"]
+REAL_X = ["thank you for coming", "you were a huge help", "this is the best one yet", "I'm proud of you"]
+REAL_T = ["cars", "taxes", "gardening", "this game", "the old house", "wine"]
+REAL_C = ["the store closes early today", "I left my wallet in the car", "she already paid", "the bus is late again"]
+REAL_V = ["leave before it rains", "book the table now", "check the mail first", "call your sister back"]
+REAL_V2 = ["let's just order in", "I'll drive", "forget the receipt", "we can do it tomorrow"]
+
+
+def keep_opening_example(rnd):
+    k = rnd.random()
+    if k < 0.5:   # filler in the middle: the words before it stay
+        lead, tail = rnd.choice(LEADS), rnd.choice(TAILS)
+        fill = rnd.choice(["you know,", "I mean,", "like,", "uh,", "um,"])
+        t = f"{lead} {tail}."
+        return f"{lead}, {fill} {tail}.", t, "hard-keep-opening"
+    t = rnd.choice(REAL_LEADS).format(x=rnd.choice(REAL_X), t=rnd.choice(REAL_T), c=rnd.choice(REAL_C),
+                                      v=rnd.choice(REAL_V), v2=rnd.choice(REAL_V2))
+    src = t
+    if rnd.random() < 0.4:   # the speech model's caps and punctuation are gone, the words stay
+        src = re.sub(r"[.,!?]", "", t).lower()
+    return src, t, "hard-keep-real"
+
+
 def hard_example(rnd):
+    if rnd.random() < KEEP_OPENING_SHARE:
+        return keep_opening_example(rnd)
     k = rnd.random()
     if k < 0.22:   # filler "like," before an amount or degree: drop it
         if rnd.random() < 0.5:
@@ -522,6 +555,7 @@ def multiline_example(utts, rnd):
 
 
 HARD_SHARE = 0.0
+KEEP_OPENING_SHARE = 0.0
 
 
 def build(utts, n, rnd):
@@ -581,9 +615,12 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--hard", type=float, default=0.0,
                     help="share of targeted smart-cleanup examples (round 10 used 0.10)")
+    ap.add_argument("--keep-opening", type=float, default=0.0,
+                    help="share of the targeted examples that keep a sentence's opening words (round 11 used 0.5)")
     a = ap.parse_args()
-    global HARD_SHARE
-    HARD_SHARE = a.hard
+    ap_keep = a.keep_opening
+    global HARD_SHARE, KEEP_OPENING_SHARE
+    HARD_SHARE, KEEP_OPENING_SHARE = a.hard, ap_keep
     rnd = random.Random(a.seed)
     utts = fetch_soda(os.path.expanduser("~/.cache/soda"))
     rnd.shuffle(utts)
