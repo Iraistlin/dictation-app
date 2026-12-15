@@ -12,6 +12,9 @@ Usage: cleanup_eval.py CASES [--server URL] [--mode rules|model]
 """
 
 import argparse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import strict_guard  # noqa: E402
 import json
 import re
 import statistics
@@ -292,7 +295,8 @@ def guarded(src, reply):
         return src, "dropped a line break"
     if any(sum(c in g for c in reply) < sum(c in g for c in src) for g in KEPT_SYMBOLS):
         return src, "dropped a symbol"
-    return reply, None
+    # The stricter word check, as in the apps: real words the model dropped go back in.
+    return strict_guard.apply(src, reply), None
 
 
 def parse_cases(path):
