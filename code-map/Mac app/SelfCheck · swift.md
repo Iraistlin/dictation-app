@@ -10,10 +10,10 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5, imported by
 - [[Engine · swift]]: calls ×3, uses
+- [[AppDelegate · swift]]: imports
 - [[LLM · swift]]: calls
 - [[StatusItems · swift]]: imported by
 - [[SystemControls · swift]]: imported by
-- [[WordsTab · swift]]: imports
 - [[DictationFormatter · swift]]: calls
 - [[YourWords · swift]]: imports
 - [[YourWordsTests · swift]]: imports

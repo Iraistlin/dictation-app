@@ -21,6 +21,11 @@ struct DockView: View {
     static let reach: CGFloat = 2.6
     static let dividerWidth: CGFloat = 9
 
+    init(model: DockModel, state: DockController.State) {
+        self.model = model
+        self.state = state
+    }
+
     private var side: CGFloat { settings.size.icon }
 
     /// Everything in the dock, left to right.
@@ -216,7 +221,9 @@ private struct DockIcon: View {
             }
             if item.pinned, p.canLoadObject(ofClass: NSString.self) {
                 _ = p.loadObject(ofClass: NSString.self) { s, _ in
-                    guard let s = s as? String, s.hasPrefix(DockController.dragPrefix) else { return }
+                    guard let ns = s as? NSString else { return }
+                    let s = ns as String
+                    guard s.hasPrefix(DockController.dragPrefix) else { return }
                     let id = String(s.dropFirst(DockController.dragPrefix.count))
                     DispatchQueue.main.async { model.move(id, to: item.id) }
                 }
@@ -261,7 +268,9 @@ private struct DockTrash: View {
                 } else if p.canLoadObject(ofClass: NSString.self) {
                     // A kept app dragged here leaves the dock, as in the macOS Dock.
                     _ = p.loadObject(ofClass: NSString.self) { s, _ in
-                        guard let s = s as? String, s.hasPrefix(DockController.dragPrefix) else { return }
+                        guard let ns = s as? NSString else { return }
+                        let s = ns as String
+                        guard s.hasPrefix(DockController.dragPrefix) else { return }
                         let id = String(s.dropFirst(DockController.dragPrefix.count))
                         DispatchQueue.main.async { DockSettings.shared.pins.removeAll { $0 == id } }
                     }
@@ -297,7 +306,7 @@ private struct RightClick: NSViewRepresentable {
     let menu: () -> NSMenu
 
     final class Catcher: NSView {
-        var menu: () -> NSMenu = { NSMenu() }
+        var makeMenu: () -> NSMenu = { NSMenu() }
         override func hitTest(_ point: NSPoint) -> NSView? {
             guard let e = NSApp.currentEvent else { return nil }
             let right = e.type == .rightMouseDown
@@ -308,15 +317,15 @@ private struct RightClick: NSViewRepresentable {
         override func mouseDown(with event: NSEvent) { pop(event) }
         private func pop(_ event: NSEvent) {
             DockController.shared.state.menuOpen = true
-            NSMenu.popUpContextMenu(menu(), with: event, for: self)
+            NSMenu.popUpContextMenu(makeMenu(), with: event, for: self)
             DockController.shared.state.menuOpen = false
         }
     }
 
     func makeNSView(context: Context) -> Catcher {
         let v = Catcher()
-        v.menu = menu
+        v.makeMenu = menu
         return v
     }
-    func updateNSView(_ v: Catcher, context: Context) { v.menu = menu }
+    func updateNSView(_ v: Catcher, context: Context) { v.makeMenu = menu }
 }

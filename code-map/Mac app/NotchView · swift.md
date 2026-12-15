@@ -21,11 +21,11 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by, calls
 - [[Design · swift]]: calls
 - [[ControlsPanel · swift]]: calls
+- [[NotchGeometry · swift]]: imports
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
 - [[Updater · swift]]: calls
-- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

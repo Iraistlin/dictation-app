@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockView · swift]]: called by ×7, used by ×6
+- [[DockView · swift]]: called by ×7, used by ×7
 - [[DockController · swift]]: called by ×9, used by ×2
 - [[DockAccess · swift]]: calls
-- [[Settings · swift]]: imports
-- [[WordsTab · swift]]: imports
+- [[NotchGeometry · swift]]: imports
+- [[NowPlaying · swift]]: imports
 - [[NookDriver · swift]]: imports

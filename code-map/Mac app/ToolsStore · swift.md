@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
-- [[Settings · swift]]: imports
+- [[NowPlaying · swift]]: imports
 - [[YourWords · swift]]: imports
 - [[NookDriver · swift]]: imports

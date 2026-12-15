@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
 - [[Battery · swift]]: uses
+- [[NotchGeometry · swift]]: imports
 - [[NotchModel · swift]]: uses
-- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

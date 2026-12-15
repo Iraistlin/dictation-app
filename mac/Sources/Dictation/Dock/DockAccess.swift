@@ -67,7 +67,7 @@ enum AppWindows {
     static func raise(_ w: Window, of app: NSRunningApplication) {
         if w.minimized { AXUIElementSetAttributeValue(w.element, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
         AXUIElementPerformAction(w.element, kAXRaiseAction as CFString)
-        app.activate()
+        app.activate(options: [])
     }
 }
 

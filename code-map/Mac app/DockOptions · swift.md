@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[DockSettings · swift]]: calls, uses
 - [[AppDelegate · swift]]: calls
+- [[NotchGeometry · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

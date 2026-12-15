@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[NotchGeometry · swift]]: calls, imports
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
 - [[DockView · swift]]: called by
-- [[NotchGeometry · swift]]: calls
-- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

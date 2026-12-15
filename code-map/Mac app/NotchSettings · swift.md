@@ -20,7 +20,7 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[ControlsPanel · swift]]: used by
 - [[Demo · swift]]: called by
+- [[NotchGeometry · swift]]: imports
 - [[NotchPanel · swift]]: used by
-- [[Settings · swift]]: imports
-- [[WordsTab · swift]]: imports
+- [[NowPlaying · swift]]: imports
 - [[NookDriver · swift]]: imports

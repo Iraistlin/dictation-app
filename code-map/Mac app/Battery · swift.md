@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[HomeTab · swift]]: used by
 - [[NotchTabs · swift]]: called by
+- [[NowPlaying · swift]]: imports
 - [[StatusItems · swift]]: used by
-- [[Settings · swift]]: imports
 - [[YourWords · swift]]: imports

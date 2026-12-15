@@ -68,7 +68,7 @@ enum DockHider {
             NSLog("Nook dock: couldn't save the Dock's settings, so it stays as it is: \(error)")
             return
         }
-        for (key, value) in hidden { CFPreferencesSetAppValue(key as CFString, value as CFPropertyList, domain) }
+        for (key, value) in hidden { CFPreferencesSetAppValue(key as CFString, value as AnyObject, domain) }
         CFPreferencesAppSynchronize(domain)
         restartDock()
     }
@@ -83,7 +83,7 @@ enum DockHider {
         let missing = plist["missing"] as? [String] ?? []
         for (key, _) in hidden {
             if let v = saved[key] {
-                CFPreferencesSetAppValue(key as CFString, v as CFPropertyList, domain)
+                CFPreferencesSetAppValue(key as CFString, v as AnyObject, domain)
             } else if missing.contains(key) {
                 CFPreferencesSetAppValue(key as CFString, nil, domain)
             }
@@ -129,7 +129,7 @@ enum DockHider {
         let kq = kqueue()
         guard kq >= 0 else { restore(); return 1 }
         var change = kevent(ident: UInt(pid), filter: Int16(EVFILT_PROC), flags: UInt16(EV_ADD | EV_ONESHOT),
-                            fflags: NOTE_EXIT, data: 0, udata: nil)
+                            fflags: UInt32(NOTE_EXIT), data: 0, udata: nil)
         var event = kevent()
         // If Nook is already gone, kevent fails with ESRCH: restore at once.
         if kevent(kq, &change, 1, nil, 0, nil) == 0 {

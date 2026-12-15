@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by ×2
 - [[NotchView · swift]]: used by ×2
 - [[Demo · swift]]: called by
+- [[NowPlaying · swift]]: imports
 - [[Screens · swift]]: called by
-- [[Settings · swift]]: imports
 - [[NookDriver · swift]]: imports

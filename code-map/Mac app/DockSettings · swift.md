@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[DockOptions · swift]]: called by, used by
 - [[NotchSettings · swift]]: calls, uses
 - [[HistoryTab · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[NotchGeometry · swift]]: imports
 - [[NookDriver · swift]]: imports

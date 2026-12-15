@@ -12,17 +12,16 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×3
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
+- [[NotchGeometry · swift]]: calls, imports
 - [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
-- [[NotchGeometry · swift]]: calls
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
-- [[WordsTab · swift]]: imports
 - [[StrayFiles · swift]]: calls
 - [[NookDriver · swift]]: imports

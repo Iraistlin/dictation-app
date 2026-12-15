@@ -8,6 +8,8 @@ struct DockOptions: View {
     @ObservedObject var notch = NotchSettings.shared
     @State private var trusted = AXIsProcessTrusted()
 
+    init() {}
+
     var body: some View {
         Form {
             Section("Dock") {

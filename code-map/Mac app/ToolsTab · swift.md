@@ -13,7 +13,8 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: uses ×4
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
-- [[WordsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports
+- [[NotchGeometry · swift]]: imports
 - [[Screens · swift]]: called by
 - [[CleanupGuard · swift]]: called by
 - [[NookDriver · swift]]: imports
