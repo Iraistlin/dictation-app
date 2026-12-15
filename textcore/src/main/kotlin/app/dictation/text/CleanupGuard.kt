@@ -34,10 +34,13 @@ object CleanupGuard {
         return null
     }
 
-    /** The model's reply if it passes, otherwise the source. */
+    /**
+     * The model's reply if it passes, otherwise the source. A passing reply then
+     * goes through [RealWordCheck], which puts back any real words it dropped.
+     */
     fun choose(source: String, reply: String): Pair<String, Rejection?> {
         val why = check(source, reply)
-        return if (why != null) source to why else reply.trim() to null
+        return if (why != null) source to why else RealWordCheck.apply(source, reply.trim()) to null
     }
 
     private val numberWords: Map<String, Int> = buildMap {

@@ -6,7 +6,8 @@ import Foundation
 /// numbers are written. If the model changed or added a word, cut too much, or
 /// lost a line break, the rules' text is used instead. This is a port of
 /// `guarded()` in tools/cleanup-train/cleanup_eval.py, the check the model was
-/// scored with; keep the two the same.
+/// scored with; keep the two the same. A passing reply then goes through
+/// `RealWordCheck` (strict_guard.py).
 public enum CleanupGuard {
 
     public enum Rejection: String, Equatable {
@@ -34,10 +35,11 @@ public enum CleanupGuard {
     /// Marks people say out loud ("open paren", "slash"); the model may not take them out or turn them into words.
     static let keptSymbols = ["(", ")", "[", "]", "{", "}", "/", "\"“”"]
 
-    /// The model's reply if it passes, otherwise the source.
+    /// The model's reply if it passes, otherwise the source. A passing reply then
+    /// goes through `RealWordCheck`, which puts back any real words it dropped.
     public static func choose(source: String, reply: String) -> (text: String, rejection: Rejection?) {
         if let why = check(source: source, reply: reply) { return (source, why) }
-        return (reply.trimmingCharacters(in: .whitespacesAndNewlines), nil)
+        return (RealWordCheck.apply(source: source, reply: reply.trimmingCharacters(in: .whitespacesAndNewlines)), nil)
     }
 
     // MARK: Words for comparing
