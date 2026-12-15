@@ -18,8 +18,8 @@ Part of [[Mac app]].
 - [[Commands · swift]]: used by
 - [[Focus · swift]]: used by
 - [[FolderWatch · swift]]: used by
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: imports
 - [[NotchSettings · swift]]: called by
 - [[TrayStore · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

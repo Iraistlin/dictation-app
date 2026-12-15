@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by, used by ×2
 - [[NextMeeting · swift]]: imports ×2
 - [[Dictator · swift]]: uses
-- [[HistoryTab · swift]]: imports
 - [[Demo · swift]]: calls
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

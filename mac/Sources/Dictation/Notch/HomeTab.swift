@@ -92,15 +92,16 @@ struct MusicCard: View {
     }
 
     private func controls(_ t: NowPlaying.Track) -> some View {
-        HStack(spacing: 20) {
-            Spacer(minLength: 0)
+        // No spacers inside the row: their gaps made the card wider than its widget
+        // and it pushed into the widget beside it.
+        HStack(spacing: 14) {
             ControlButton(icon: "backward.fill", size: 14, label: "Previous") { music.send(.previous) }
             ControlButton(icon: t.playing ? "pause.fill" : "play.fill", size: 20, label: t.playing ? "Pause" : "Play") {
                 music.send(.toggle)
             }
             ControlButton(icon: "forward.fill", size: 14, label: "Next") { music.send(.next) }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity)
         .padding(.top, 4)
     }
 

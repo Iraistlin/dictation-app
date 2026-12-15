@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[Focus · swift]]: calls ×2, uses
 - [[Dictator · swift]]: calls, uses
 - [[WidgetView · swift]]: called by, calls
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

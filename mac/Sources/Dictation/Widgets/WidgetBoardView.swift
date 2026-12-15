@@ -19,7 +19,11 @@ struct WidgetBoardView: View {
                     ForEach(board.kinds) { kind in
                         WidgetTile(board: board, kind: kind, host: host, close: close, edit: setEditing)
                     }
-                    if board.kinds.isEmpty { emptyBoard }
+                    if board.kinds.isEmpty {
+                        emptyBoard
+                    } else if !board.editing && !board.available.isEmpty {
+                        addButton
+                    }
                 }
                 .padding(.horizontal, 20)
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -41,6 +45,23 @@ struct WidgetBoardView: View {
     private func setEditing(_ on: Bool) {
         board.editing = on
         keepOpen(on)
+    }
+
+    /// A quiet plus at the end of the row, so the other widgets are one click away.
+    private var addButton: some View {
+        Button { setEditing(true) } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(NotchStyle.secondary)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(NotchStyle.row))
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressGrow())
+        .hoverGrow(1.15)
+        .help("Add widgets: \(board.available.count) more to pick from")
+        .accessibilityLabel("Add widgets")
+        .frame(maxHeight: .infinity)
     }
 
     private var emptyBoard: some View {

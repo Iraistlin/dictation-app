@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by ×2, calls
 - [[WidgetSettings · swift]]: uses ×2
 - [[ExtrasOptions · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[CaptureWidget · swift]]: calls
+- [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses

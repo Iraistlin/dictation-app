@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[WidgetView · swift]]: called by, calls
 - [[FolderWatch · swift]]: imports
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[WidgetBoardView · swift]]: imports
 - [[NookDriver · swift]]: called by

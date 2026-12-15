@@ -13,5 +13,4 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: used by ×2
 - [[Brightness · swift]]: imported by
 - [[NotchModel · swift]]: uses
-- [[NotchView · swift]]: called by
 - [[WidgetOptions · swift]]: used by

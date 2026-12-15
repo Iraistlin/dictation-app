@@ -9,10 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: calls ×3
-- [[HistoryTab · swift]]: imports ×3
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
+- [[HistoryTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
+- [[WidgetBoardView · swift]]: imports

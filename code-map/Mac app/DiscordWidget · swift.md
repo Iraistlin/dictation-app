@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetView · swift]]: called by, calls
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[MenuReader · swift]]: imports
 - [[NextMeeting · swift]]: imports
+- [[WidgetBoardView · swift]]: imports

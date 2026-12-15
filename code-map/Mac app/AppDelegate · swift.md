@@ -12,10 +12,10 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×3
 - [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
-- [[HistoryTab · swift]]: imports ×2
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
 - [[NextMeeting · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
@@ -26,3 +26,4 @@ Part of [[Mac app]].
 - [[OtherCopies · swift]]: calls
 - [[SettingsTab · swift]]: called by
 - [[Updater · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

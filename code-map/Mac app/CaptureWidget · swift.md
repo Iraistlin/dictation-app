@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls ×2
 - [[WidgetView · swift]]: called by, calls
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: imports
+- [[WidgetBoardView · swift]]: imports
 - [[WidgetOptions · swift]]: called by
 - [[WidgetSettings · swift]]: uses

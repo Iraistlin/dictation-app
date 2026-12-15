@@ -13,11 +13,11 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses ×3
 - [[WidgetOptions · swift]]: called by, calls ×2
 - [[ExtrasOptions · swift]]: called by, calls
-- [[HistoryTab · swift]]: calls, imports
 - [[NotchGeometry · swift]]: calls ×2
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[Commands · swift]]: called by
+- [[HistoryTab · swift]]: calls
 - [[Haptics · swift]]: calls
 - [[NextMeeting · swift]]: imports
 - [[NotchSettings · swift]]: calls
@@ -26,4 +26,5 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
+- [[WidgetBoardView · swift]]: imports
 - [[WordsTab · swift]]: calls

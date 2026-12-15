@@ -2,7 +2,7 @@
 
 File: [[mac/Sources/Dictation/Notch/NotchView.swift]] · Mac app
 
-**Defines:** BarsView, BreathingGlow, ClosedNotch, CoverArt, EarView, EarWidthKey, EasedBubble, GlowView, MusicBars, NotchChips, NotchMotion, NotchRoot and 4 more
+**Defines:** BarsView, BreathingGlow, ClosedNotch, CoverArt, EarView, EarWidthKey, EasedBubble, GlowView, MeasuredWidthKey, MusicBars, NotchChips, NotchMotion and 5 more
 
 Part of [[Mac app]].
 
@@ -18,7 +18,6 @@ Part of [[Mac app]].
 - [[NotchGlass · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[LevelEar · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
@@ -27,4 +26,4 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
 - [[Updater · swift]]: calls
-- [[WidgetKind · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

@@ -17,7 +17,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[Focus · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[NotchGeometry · swift]]: calls
 - [[NotchView · swift]]: calls
@@ -25,3 +24,4 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
 - [[WidgetBoard · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

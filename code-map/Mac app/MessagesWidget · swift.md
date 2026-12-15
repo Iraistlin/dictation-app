@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

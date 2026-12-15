@@ -374,6 +374,20 @@ extension View {
     }
 }
 
+/// A width measured for one view only, kept apart from the closed notch's own.
+private struct MeasuredWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+extension View {
+    /// Hands this view's drawn width to `report` whenever it changes.
+    func measured(_ report: @escaping (CGFloat) -> Void) -> some View {
+        background(GeometryReader { g in Color.clear.preference(key: MeasuredWidthKey.self, value: g.size.width) })
+            .onPreferenceChange(MeasuredWidthKey.self, perform: report)
+    }
+}
+
 /// Time left on a timer. The system ticks a running countdown itself, so the app stays asleep.
 struct TimerText: View {
     @ObservedObject var timer: NookTimer
@@ -685,6 +699,8 @@ private struct OpenNotch: View {
     @ObservedObject var model: NotchModel
     @EnvironmentObject var notchSettings: NotchSettings
     @Namespace private var tabSpace
+    @State private var titledWidth: CGFloat = 0
+    @State private var iconsWidth: CGFloat = 0
 
     var body: some View {
         let n = model.geometry.notch
@@ -696,6 +712,7 @@ private struct OpenNotch: View {
                 tabBar(fit: tabFit(in: side))
                     .frame(width: side, alignment: .leading)
                     .clipped()
+                    .background(alignment: .leading) { tabMeasures }
                 Spacer(minLength: 0)
                 Group {
                     if notchSettings.menuBarHidden {
@@ -730,18 +747,31 @@ private struct OpenNotch: View {
         .animation(NotchMotion.fade, value: model.controls)
     }
 
-    /// How roomy the tabs can be beside the camera: the chosen one's name when it fits, then tighter icons.
+    /// The tabs' real widths, measured off screen: with the chosen tab's name, and icons only.
+    /// Guessing from letter counts left the last tab under the camera on some Macs.
+    private var tabMeasures: some View {
+        ZStack(alignment: .leading) {
+            tabBar(fit: (true, 12), matched: false).fixedSize().measured { titledWidth = $0 }
+            tabBar(fit: (false, 10), matched: false).fixedSize().measured { iconsWidth = $0 }
+        }
+        .hidden()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// How roomy the tabs can be beside the camera: the chosen one's name when it fits,
+    /// then icons, then icons packed tighter until every tab clears the camera.
     private func tabFit(in side: CGFloat) -> (titles: Bool, pad: CGFloat) {
-        let count = CGFloat(notchSettings.tabs.count)
-        func width(_ pad: CGFloat) -> CGFloat { count * (12 + 2 * pad) + 4 * (count - 1) }
-        let title = CGFloat(model.tab.title.count) * 7.5 + 6
-        if width(12) + title <= side { return (true, 12) }
-        if width(10) <= side { return (false, 10) }
-        return (false, 7)
+        guard titledWidth > 0, iconsWidth > 0 else { return (false, 7) }
+        if titledWidth <= side { return (true, 12) }
+        if iconsWidth <= side { return (false, 10) }
+        // Each tab carries two pads, so shave them evenly until it fits.
+        let count = CGFloat(max(1, notchSettings.tabs.count))
+        return (false, max(3, 10 - (iconsWidth - side) / (2 * count)))
     }
 
     /// The tabs: the chosen one with its name when there's room, icons only when tight.
-    private func tabBar(fit: (titles: Bool, pad: CGFloat)) -> some View {
+    private func tabBar(fit: (titles: Bool, pad: CGFloat), matched: Bool = true) -> some View {
         let titles = fit.titles, pad = fit.pad
         return HStack(spacing: 4) {
             ForEach(notchSettings.tabs) { t in
@@ -759,7 +789,7 @@ private struct OpenNotch: View {
                             Capsule()
                                 .fill(notchSettings.accent.color.opacity(0.32))
                                 .overlay(Capsule().strokeBorder(notchSettings.accent.color.opacity(0.35), lineWidth: 0.5))
-                                .matchedGeometryEffect(id: "tab", in: tabSpace)
+                                .matchedGeometryEffect(id: "tab", in: tabSpace, isSource: matched)
                         }
                     }
                     .contentShape(Capsule())
