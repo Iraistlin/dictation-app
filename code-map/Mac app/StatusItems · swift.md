@@ -8,11 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchView · swift]]: called by ×4, imports
 - [[SystemControls · swift]]: called by ×2, imported by ×3
+- [[NotchSettings · swift]]: imports ×2, uses ×2
+- [[NotchView · swift]]: called by ×4
 - [[Audio · swift]]: imported by ×2
 - [[ControlsPanel · swift]]: called by ×2
-- [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[NextMeeting · swift]]: imports
 - [[SelfCheck · swift]]: imported by

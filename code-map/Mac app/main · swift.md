@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NextMeeting · swift]]: imports
+- [[NotchSettings · swift]]: imports

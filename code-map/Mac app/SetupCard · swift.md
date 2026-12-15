@@ -22,8 +22,8 @@ Part of [[Mac app]].
 - [[LLM · swift]]: imported by
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
+- [[NotchSettings · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[NotchView · swift]]: imports
 - [[ToolsTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[SettingsTab · swift]]: imported by

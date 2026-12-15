@@ -16,7 +16,7 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
-- [[NotchView · swift]]: imports
+- [[NotchSettings · swift]]: imports
 - [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls

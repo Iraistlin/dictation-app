@@ -229,17 +229,6 @@ final class NotchSettings: ObservableObject {
         }
     }
 
-    /// Saves a color as "r,g,b" in sRGB, the way UserDefaults can keep it.
-    static func encode(_ c: Color) -> String {
-        let n = NSColor(c).usingColorSpace(.sRGB) ?? .systemPurple
-        return String(format: "%.4f,%.4f,%.4f", n.redComponent, n.greenComponent, n.blueComponent)
-    }
-
-    static func decode(_ s: String?) -> Color? {
-        guard let parts = s?.split(separator: ",").compactMap({ Double($0) }), parts.count == 3 else { return nil }
-        return Color(.sRGB, red: parts[0], green: parts[1], blue: parts[2])
-    }
-
     /// The notch is the app: its panel replaces the menu bar icon and the Dictation window.
     /// Off brings back the old menu bar app (a fallback, not shown in Settings).
     let useNotch: Bool
@@ -257,7 +246,7 @@ final class NotchSettings: ObservableObject {
     @Published var customAccent: Color {
         didSet {
             Accent.customColor = customAccent
-            d.set(Self.encode(customAccent), forKey: "notch.customAccent")
+            d.set(Accent.encode(customAccent), forKey: "notch.customAccent")
         }
     }
     /// Every tab in the order you arranged them. Settings is always last.
@@ -361,8 +350,9 @@ final class NotchSettings: ObservableObject {
         style = Style(rawValue: d.string(forKey: "notch.style") ?? "") ?? .black
         glassOpacity = d.object(forKey: "notch.glassOpacity") == nil ? 0.75 : min(1, max(0, d.double(forKey: "notch.glassOpacity")))
         accent = Accent(rawValue: d.string(forKey: "notch.accent") ?? "") ?? .violet
-        customAccent = Self.decode(d.string(forKey: "notch.customAccent")) ?? Accent.violet.color
-        Accent.customColor = customAccent
+        let custom = Accent.decode(d.string(forKey: "notch.customAccent")) ?? Accent.violet.color
+        customAccent = custom
+        Accent.customColor = custom
         order = Self.normalized((d.stringArray(forKey: "notch.tabOrder") ?? []).compactMap(NotchModel.Tab.init(rawValue:)))
         hidden = Set((d.stringArray(forKey: "notch.tabsHidden") ?? []).compactMap(NotchModel.Tab.init(rawValue:))).subtracting([.settings])
         openTo = NotchModel.Tab(rawValue: d.string(forKey: "notch.openTo") ?? "")
@@ -463,5 +453,18 @@ enum MenuBarHider {
         if let u = URL(string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension") {
             NSWorkspace.shared.open(u)
         }
+    }
+}
+
+extension NotchSettings.Accent {
+    /// Saves a color as "r,g,b" in sRGB, the way UserDefaults can keep it.
+    static func encode(_ c: Color) -> String {
+        let n = NSColor(c).usingColorSpace(.sRGB) ?? .systemPurple
+        return String(format: "%.4f,%.4f,%.4f", n.redComponent, n.greenComponent, n.blueComponent)
+    }
+
+    static func decode(_ s: String?) -> Color? {
+        guard let parts = s?.split(separator: ",").compactMap({ Double($0) }), parts.count == 3 else { return nil }
+        return Color(.sRGB, red: parts[0], green: parts[1], blue: parts[2])
     }
 }

@@ -8,8 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchSettings · swift]]: calls ×5, uses ×13
-- [[NotchView · swift]]: called by ×2, calls ×3, imports
+- [[NotchSettings · swift]]: calls ×5, imports ×2, uses ×13
+- [[NotchView · swift]]: called by ×2, calls ×3
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
 - [[NotchGeometry · swift]]: calls ×2
@@ -18,7 +18,6 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: calls
 - [[Battery · swift]]: calls
 - [[Haptics · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[TrayStore · swift]]: calls
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls

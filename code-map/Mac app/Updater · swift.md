@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[UpdateCheck · swift]]: called by ×3
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls
+- [[NotchSettings · swift]]: imports
 - [[NotchView · swift]]: called by

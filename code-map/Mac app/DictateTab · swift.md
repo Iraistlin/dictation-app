@@ -18,8 +18,8 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchSettings · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[NotchView · swift]]: imports
 - [[ToolsTab · swift]]: imports
 - [[SetupCard · swift]]: imports
 - [[RewriteCheck · swift]]: calls

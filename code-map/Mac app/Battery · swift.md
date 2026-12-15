@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[ModelStore · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NextMeeting · swift]]: imports
+- [[NotchSettings · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[StatusItems · swift]]: used by

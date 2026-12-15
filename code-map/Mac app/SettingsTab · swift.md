@@ -15,8 +15,8 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchSettings · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[NotchView · swift]]: imports
 - [[ToolsTab · swift]]: imports
 - [[Settings · swift]]: uses
 - [[SetupCard · swift]]: imports

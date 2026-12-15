@@ -8,6 +8,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchSettings · swift]]: called by, uses
-- [[NextMeeting · swift]]: imports
+- [[NotchSettings · swift]]: called by, imports, uses
 - [[NotchTabs · swift]]: called by
