@@ -14,9 +14,9 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[ModelStore · swift]]: imports
 - [[NextMeeting · swift]]: calls
+- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[ToolsTab · swift]]: imports

@@ -1,7 +1,7 @@
 # Graph Report - dictation-app  (2026-12-15)
 
 ## Corpus Check
-- 142 files · ~118,446 words
+- 142 files · ~118,464 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b628cefa`
+- Built from commit: `2d4e67d6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -171,9 +171,9 @@
 ## God Nodes (most connected - your core abstractions)
 1. `NotchSettings` - 91 edges
 2. `NotchModel` - 56 edges
-3. `ModelStore` - 38 edges
-4. `MainActivity` - 38 edges
-5. `DictationScreen` - 38 edges
+3. `MainActivity` - 38 edges
+4. `DictationScreen` - 38 edges
+5. `ModelStore` - 38 edges
 6. `Dictator` - 37 edges
 7. `LLM` - 36 edges
 8. `MenuReader` - 35 edges
@@ -181,15 +181,15 @@
 10. `Engine` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Adding things` --references--> `ModelStore`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/ModelStore.swift
 - `One component system, every state` --references--> `Panel`  [INFERRED]
   docs/ui-checklist.md → mac/Sources/Dictation/Components.swift
+- `Layers` --references--> `SettingsTab`  [INFERRED]
+  docs/ARCHITECTURE.md → mac/Sources/Dictation/SettingsTab.swift
+- `House UI checklist` --references--> `Type`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 - `House UI checklist` --references--> `Palette`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 - `House UI checklist` --references--> `RecordButton`  [INFERRED]
-  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
-- `One component system, every state` --references--> `RecordButton`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 
 ## Import Cycles
@@ -706,7 +706,7 @@ Cohesion: 0.33
 Nodes (6): Pane, battery, bluetooth, sound, .url, wifi
 
 ## Knowledge Gaps
-- **430 isolated node(s):** `missing`, `downloading`, `ready`, `failed`, `.supportDir` (+425 more)
+- **430 isolated node(s):** `.k`, `.entry`, `.deviceMask`, `.flag`, `fn` (+425 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1034 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -714,15 +714,15 @@ Nodes (6): Pane, battery, bluetooth, sound, .url, wifi
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `Hotkey`, `AppKit`, `DictateTab`, `SidebarFooter`, `ObservableObject`, `.shootNotch`, `Engine`, `NotchPanel`, `ModelStore`, `AppDelegate`, `.shootNotch`, `Recorder`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchSettings` (e.g. with `.init()` and `.startReaders()`) actually correct?**
   _`NotchSettings` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `missing`, `downloading`, `ready` to the rest of the system?**
+- **What connects `.k`, `.entry`, `.deviceMask` to the rest of the system?**
   _430 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `.fix` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
 - **Why does `MainActivity` connect `MainActivity` to `Recorder.kt`, `DictationScreen`, `.render`, `Hotkey`, `Engine`, `MainActivity.kt`, `TextTask`, `Mics`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchModel` (e.g. with `.init()` and `.order`) actually correct?**
   _`NotchModel` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `AppSettings` be split into smaller, more focused modules?**

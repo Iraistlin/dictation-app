@@ -14,11 +14,11 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: imported by
 - [[Battery · swift]]: imported by
 - [[Demo · swift]]: called by
+- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: imported by
 - [[NotchSettings · swift]]: imported by
 - [[NowPlaying · swift]]: imported by
 - [[ToolsStore · swift]]: imported by
-- [[ToolsTab · swift]]: imports
 - [[TrayStore · swift]]: imported by
 - [[Screens · swift]]: called by
 - [[Settings · swift]]: imported by

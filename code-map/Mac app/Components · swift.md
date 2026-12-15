@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by ×2
 - [[ui-checklist · md]]: used by
 - [[HistoryTab · swift]]: called by
-- [[ToolsTab · swift]]: imports
+- [[NotchGlass · swift]]: imports
 - [[Pill · swift]]: calls
 - [[SettingsTab · swift]]: called by

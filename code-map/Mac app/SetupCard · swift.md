@@ -12,7 +12,6 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
 - [[MainView · swift]]: called by, imported by
-- [[ToolsTab · swift]]: imports ×2
 - [[Settings · swift]]: imported by, uses
 - [[ARCHITECTURE · md]]: used by
 - [[DictateTab · swift]]: imported by
@@ -23,7 +22,9 @@ Part of [[Mac app]].
 - [[LLM · swift]]: imported by
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
+- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[ToolsTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by

@@ -63,12 +63,13 @@ struct GlassFill: View {
         }
     }
 
-    /// Before macOS 26 there's no Liquid Glass to fall back on, so the frost never fades
-    /// all the way; an edge light stands in for the glass's own.
+    /// Before macOS 26 there's no Liquid Glass to fall back on. What's behind always stays
+    /// blurred, as glass would (fading the blur let sharp text show through the notch);
+    /// the slider sets how much tint sits on top. An edge light stands in for the glass's own.
     private var olderGlass: some View {
         ZStack {
-            FrostedBlur(darken: 0.08 + 0.17 * k)
-                .opacity(0.55 + 0.45 * k)
+            FrostedBlur(darken: 0.25 * k)
+            Color.white.opacity(0.05 * (1 - k))
             BottomRounded(radius: radius)
                 .stroke(LinearGradient(colors: [.white.opacity(0.05), .white.opacity(0.28)],
                                        startPoint: .top, endPoint: .bottom), lineWidth: 1)

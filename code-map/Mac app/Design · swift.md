@@ -18,7 +18,7 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[NotchGlass · swift]]: imports ×2
 - [[SetupCard · swift]]: called by ×2
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
