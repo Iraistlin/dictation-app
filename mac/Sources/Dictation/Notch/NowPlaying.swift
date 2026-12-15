@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import ImageIO
 
 /// What's playing on this Mac, from any app that shows in Control Center.
 ///
@@ -214,7 +215,7 @@ final class NowPlaying: ObservableObject {
         let key = art.isEmpty ? "" : "\(art.count):\(art.prefix(64)):\(art.suffix(64))"
         let changed = key != artworkKey
         artworkKey = key
-        let image: NSImage? = changed ? Data(base64Encoded: art).flatMap { NSImage(data: $0) } : nil
+        let image: NSImage? = changed ? Data(base64Encoded: art).flatMap { Self.cover(from: $0) } : nil
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.restarts = 0
@@ -263,6 +264,23 @@ final class NowPlaying: ObservableObject {
     /// For pictures of the app: the sample song, paused.
     func previewStop() {
         track?.playing = false
+    }
+}
+
+extension NowPlaying {
+    /// A cover small enough for the notch. Players hand over covers up to
+    /// 3000 pixels square, which take 36 MB once drawn; the notch shows at
+    /// most 92 points, so 256 pixels is plenty and takes a quarter of a MB.
+    static func cover(from data: Data, maxPixels: Int = 256) -> NSImage? {
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
     }
 }
 

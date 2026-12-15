@@ -143,7 +143,7 @@ final class SpotifyReader {
         else { return }
         coverFor = id
         session.dataTask(with: url) { [weak self] data, _, _ in
-            let image = data.flatMap { NSImage(data: $0) }
+            let image = data.flatMap { NowPlaying.cover(from: $0) }
             DispatchQueue.main.async {
                 guard let self = self, self.trackID == id, let image = image else { return }
                 self.cover = image
