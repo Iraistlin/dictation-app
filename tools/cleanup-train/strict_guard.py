@@ -19,9 +19,11 @@ def toks(s):
             continue
         after = s[m.end():m.end() + 2]
         before = s[max(0, m.start() - 2):m.start()]
+        lead = s[:m.start()].rstrip(" \t")
         out.append({"w": w, "s": m.start(), "e": m.end(),
                     "comma": "," in after or "," in before or "..." in s[m.end():m.end() + 4],
-                    "num": w.isdigit()})
+                    "trail": s[m.end():m.end() + 3] == "..." or s[m.end():m.end() + 1] == "\u2026",
+                    "start": not lead or lead[-1] in ".!?\n"})
     return out
 
 
@@ -63,7 +65,7 @@ def all_filler(ws, src_span, at_start):
     return True
 
 
-def span_ok(src, a, b, kept_set):
+def span_ok(src, a, b):
     """Deleted src[a:b]."""
     ws = [t["w"] for t in src[a:b]]
     span = [dict(t) for t in src[a:b]]
@@ -75,12 +77,14 @@ def span_ok(src, a, b, kept_set):
     after = [t["w"] for t in src[b:b + n]]
     if ws == before or ws == after:  # repeat
         return True
-    if b < len(src) and ws[0] == src[b]["w"] and n <= 4 and src[b - 1]["comma"]:  # restart: "can you, can we"
-        return True
+    if b < len(src) and n <= 4 and src[b - 1]["comma"] and src[b]["w"] in (ws[0], ws[-1]):
+        return True  # restart after a pause: "can you, can we", "so what I, I was"
+    if src[a]["start"] and src[b - 1]["trail"] and n <= 5:
+        return True  # a sentence opening that trails off: "My plan was... "
     pairs = list(zip(ws, ws[1:]))
     has_cue = any(w in CUES1 for w in ws) or any(p in CUES2 for p in pairs)
     if has_cue:
-        if a == 0 and n <= 2:  # a bare "No," or "Sorry," opening is real speech
+        if src[a]["start"] and all(w in CUES1 for w in ws):  # a bare "No," or "Sorry," opening is real speech
             return False
         return True
     return False
@@ -110,7 +114,7 @@ def spans(src, kept):
         j = i
         while j < len(src) and j not in ks:
             j += 1
-        if not span_ok(src, i, j, ks):
+        if not span_ok(src, i, j):
             bad.append((i, j))
         i = j
     return bad
@@ -137,7 +141,8 @@ def restore(src_text, out_text, bad):
             at = o["s"]
             nxt = res[at:o["e"]]
             lower_next = src_text[src[b]["s"]:src[b]["e"]]
-            sent_start = at == 0 or res[:at].rstrip()[-1:] in ".!?\n"
+            prev = res[:at].rstrip(" \t")
+            sent_start = not prev or prev[-1] in ".!?\n"
             if sent_start:
                 piece = piece[:1].upper() + piece[1:]
                 if lower_next[:1].islower() and nxt[:1].isupper() and nxt.lower() != "i":
@@ -148,3 +153,9 @@ def restore(src_text, out_text, bad):
             m = re.search(r"[.!?]*\s*$", res)
             res = res[:m.start()] + " " + piece + res[m.start():]
     return res
+
+
+def apply(src_text, out_text):
+    """The model's text with any wrongly deleted words put back (unchanged if none)."""
+    bad = check(src_text, out_text)
+    return restore(src_text, out_text, bad) if bad else out_text

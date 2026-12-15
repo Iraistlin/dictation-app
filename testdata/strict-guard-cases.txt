@@ -1,0 +1,488 @@
+# Shared cases for the stricter word check: the model's cleanup (reply) of the rules' text
+# (source), and what the check should leave (want). Made from tools/cleanup-train/strict_guard.py,
+# the reference; the Mac (CleanupGuard.swift) and phone (CleanupGuard.kt) tests run every case.
+
+source: I need two pounds of ground beef.
+reply: I need 2 pounds of ground beef.
+want: I need 2 pounds of ground beef.
+
+source: That movie was, like, totally worth it.
+reply: That movie was totally worth it.
+want: That movie was totally worth it.
+
+source: Like, how long is this going to take?
+reply: How long is this going to take?
+want: How long is this going to take?
+
+source: There were like so many people at the park.
+reply: There were so many people at the park.
+want: There were so many people at the park.
+
+source: I kind of, like, forgot to call the bank.
+reply: I kind of forgot to call the bank.
+want: I kind of forgot to call the bank.
+
+source: This is like that.
+reply: This is that.
+want: This is like that.
+
+source: The new contract is like the old one, just shorter.
+reply: The new contract is the old one, just shorter.
+want: The new contract is like the old one, just shorter.
+
+source: It's, like, just like the one we had before.
+reply: It's just like the one we had before.
+want: It's just like the one we had before.
+
+source: Like, do you like the color or not?
+reply: Do you like the color or not?
+want: Do you like the color or not?
+
+source: It's been a long week, you know.
+reply: It's been a long week.
+want: It's been a long week.
+
+source: We could, you know, just order pizza tonight.
+reply: We could just order pizza tonight.
+want: We could just order pizza tonight.
+
+source: You know, I never liked that restaurant.
+reply: I never liked that restaurant.
+want: I never liked that restaurant.
+
+source: I mean, it's not the worst idea.
+reply: It's not the worst idea.
+want: It's not the worst idea.
+
+source: The food was good, I mean, the service was slow though.
+reply: The food was good, the service was slow though.
+want: The food was good, the service was slow though.
+
+source: We should, we should leave by six.
+reply: We should leave by six.
+want: We should leave by six.
+
+source: She, she said the store was closed.
+reply: She said the store was closed.
+want: She said the store was closed.
+
+source: Can you, can you grab the mail on your way in?
+reply: Can you grab the mail on your way in?
+want: Can you grab the mail on your way in?
+
+source: Let's meet Tuesday, no, Wednesday at noon.
+reply: Let's meet Wednesday at noon.
+want: Let's meet Wednesday at noon.
+
+source: Send it to Mark, sorry, to Mike.
+reply: Send it to Mike.
+want: Send it to Mike.
+
+source: The call is at three, I mean four.
+reply: The call is at 4.
+want: The call is at 4.
+
+source: Get two loaves, actually three loaves of bread.
+reply: Get three loaves of bread.
+want: Get three loaves of bread.
+
+source: Turn left on Main, wait, turn right on Main.
+reply: Turn right on Main.
+want: Turn right on Main.
+
+source: So the plan is to leave at eight.
+reply: So the plan is to leave at 8.
+want: So the plan is to leave at 8.
+
+source: So I was, like, thinking we could, you know, push the launch to Friday, no, Monday.
+reply: So I was thinking we could push the launch to Monday.
+want: So I was thinking we could push the launch to Monday.
+
+source: I'd like to, like, book a table for two.
+reply: I'd like to book a table for two.
+want: I'd like to book a table for two.
+
+source: I, I don't know if you know her.
+reply: I don't know if you know her.
+want: I don't know if you know her.
+
+source: We got to the hotel late the room wasn't ready so we went to dinner first
+reply: We got to the hotel late. The room wasn't ready. So, we went to dinner first.
+want: We got to the hotel late. The room wasn't ready. So, we went to dinner first.
+
+source: Hi Sam thanks for the notes I'll look at them tonight
+reply: Hi Sam, thanks for the notes. I'll look at them tonight.
+want: Hi Sam, thanks for the notes. I'll look at them tonight.
+
+source: The printer is fixed thanks for waiting
+reply: The printer is fixed. Thanks for waiting.
+want: The printer is fixed. Thanks for waiting.
+
+source: I think i left my charger at work.
+reply: I think I left my charger at work.
+want: I think I left my charger at work.
+
+source: Tell priya we're flying to denver on monday.
+reply: Tell Priya, we're flying to Denver on Monday.
+want: Tell Priya, we're flying to Denver on Monday.
+
+source: The store closes at nine. We should leave soon.
+reply: The store closes at 9. We should leave soon.
+want: The store closes at 9. We should leave soon.
+
+source: Can you pick up milk on the way home.
+reply: Can you pick up milk on the way home?
+want: Can you pick up milk on the way home?
+
+source: What time does the game start
+reply: What time does the game start?
+want: What time does the game start?
+
+source: Did you call the vet. What did they say
+reply: Did you call the vet? What did they say?
+want: Did you call the vet? What did they say?
+
+source: The tickets were twenty five dollars each.
+reply: The tickets were $25 each.
+want: The tickets were $25 each.
+
+source: Let's meet at three thirty pm.
+reply: Let's meet at 3:30 PM.
+want: Let's meet at 3:30 PM.
+
+source: The deadline is December fifth.
+reply: The deadline is December 5.
+want: The deadline is December 5.
+
+source: Sales went up twelve percent last quarter.
+reply: Sales went up 12% last quarter.
+want: Sales went up 12% last quarter.
+
+source: The house sold for four hundred fifty thousand dollars.
+reply: The house sold for $450,000.
+want: The house sold for $450,000.
+
+source: Things to pack one passport two charger three sunscreen
+reply: Things to pack:\n1. Passport\n2. Charger\n3. Sunscreen
+want: Things to pack:\n1. Passport\n2. Charger\n3. Sunscreen
+
+source: Here's the plan first book the hall second send invites third order the cake
+reply: Here's the plan:\n1. Book the hall\n2. Send invites\n3. Order the cake
+want: Here's the plan:\n1. Book the hall\n2. Send invites\n3. Order the cake
+
+source: Lol that's amazing, see you at 7
+reply: Lol that's amazing, see you at 7.
+want: Lol that's amazing, see you at 7.
+
+source: I was going to, actually let's just meet at the cafe.
+reply: Let's just meet at the cafe.
+want: Let's just meet at the cafe.
+
+source: The thing is, the problem is that the server is slow.
+reply: The problem is that the server is slow.
+want: The problem is that the server is slow.
+
+source: We were like, halfway home when it started raining.
+reply: We were halfway home when it started raining.
+want: We were halfway home when it started raining.
+
+source: The new contract is like the old one, just shorter.
+reply: The new contract is shorter.
+want: The new contract is like the old one, just shorter.
+
+source: We could, you know, just order pizza tonight.
+reply: Just order pizza tonight.
+want: We could just order pizza tonight.
+
+source: I mean it, you did a great job.
+reply: I did a great job.
+want: I mean it, you did a great job.
+
+source: We got to the hotel late the room wasn't ready so we went to dinner first
+reply: We got to the hotel late. The room wasn't ready, so we went to dinner first.
+want: We got to the hotel late. The room wasn't ready, so we went to dinner first.
+
+source: The printer is fixed thanks for waiting
+reply: The printer is fixed, thanks for waiting.
+want: The printer is fixed, thanks for waiting.
+
+source: I think i left my charger at work.
+reply: I left my charger at work.
+want: I think I left my charger at work.
+
+source: Tell priya we're flying to denver on monday.
+reply: Tell Priya we're flying to Denver on Monday.
+want: Tell Priya we're flying to Denver on Monday.
+
+source: See you Friday.\n\nLove, Mom
+reply: See you Friday.\n\nLove, Mom.
+want: See you Friday.\n\nLove, Mom.
+
+source: The new contract is like the old one, just shorter.
+reply: The new contract is just shorter.
+want: The new contract is like the old one, just shorter.
+
+source: The trail was like, three miles longer than the sign said.
+reply: The trail was three miles longer than the sign said.
+want: The trail was three miles longer than the sign said.
+
+source: By then the battery was like, almost dead.
+reply: By then the battery was almost dead.
+want: By then the battery was almost dead.
+
+source: She waited like, forty minutes for the bus.
+reply: She waited forty minutes for the bus.
+want: She waited forty minutes for the bus.
+
+source: Like, I don't even know where the keys went.
+reply: I don't even know where the keys went.
+want: I don't even know where the keys went.
+
+source: The coffee there is, like, really strong.
+reply: The coffee there is really strong.
+want: The coffee there is really strong.
+
+source: It tastes like chicken, but it's, like, way too salty.
+reply: It tastes like chicken, but it's way too salty.
+want: It tastes like chicken, but it's way too salty.
+
+source: We should, you know, leave before the traffic starts.
+reply: Leave before the traffic starts.
+want: We should leave before the traffic starts.
+
+source: You know more about engines than I do.
+reply: More about engines than I do.
+want: You know more about engines than I do.
+
+source: I mean, the plan is fine, we just need more people.
+reply: The plan is fine, we just need more people.
+want: The plan is fine, we just need more people.
+
+source: Pick me up at six, sorry, six thirty.
+reply: Pick me up at 6:30.
+want: Pick me up at 6:30.
+
+source: Send the invoice to Marcus, no wait, to Elena.
+reply: Send the invoice to Elena.
+want: Send the invoice to Elena.
+
+source: We need two boxes, actually make that three boxes.
+reply: We need three boxes.
+want: We need three boxes.
+
+source: Let's meet at the library, I mean the cafe next to it.
+reply: Let's meet at the cafe next to it.
+want: Let's meet at the cafe next to it.
+
+source: Can you, can we push the call to Friday?
+reply: Can we push the call to Friday?
+want: Can we push the call to Friday?
+
+source: So I was, like, thinking we could try the new place.
+reply: So I was thinking we could try the new place.
+want: So I was thinking we could try the new place.
+
+source: The oven is preheated but the dough still needs to rise
+reply: The oven is preheated, but the dough still needs to rise.
+want: The oven is preheated, but the dough still needs to rise.
+
+source: Thanks for coming tonight drive home safe
+reply: Thanks for coming tonight, drive home safe
+want: Thanks for coming tonight, drive home safe
+
+source: Are you still coming to dinner on sunday
+reply: Are you still coming to dinner on Sunday?
+want: Are you still coming to dinner on Sunday?
+
+source: Ask marcus if he's driving to chicago on friday.
+reply: Ask Marcus if he's driving to Chicago on Friday.
+want: Ask Marcus if he's driving to Chicago on Friday.
+
+source: She waited like, forty minutes for the bus.
+reply: She waited like, 40 minutes for the bus.
+want: She waited like, 40 minutes for the bus.
+
+source: We should, you know, leave before the traffic starts.
+reply: We should leave before the traffic starts.
+want: We should leave before the traffic starts.
+
+source: Thanks for coming tonight drive home safe
+reply: Thanks for coming tonight, drive home safe.
+want: Thanks for coming tonight, drive home safe.
+
+source: Haha no way, that's perfect
+reply: Haha, no way! That's perfect.
+want: Haha, no way! That's perfect.
+
+source: The party is on Saturday, no wait, Sunday.
+reply: The party is on Sunday.
+want: The party is on Sunday.
+
+source: No, I haven't heard back.
+reply: I haven't heard back.
+want: No, I haven't heard back.
+
+source: We were, um, like, halfway there.
+reply: We were halfway there.
+want: We were halfway there.
+
+source: I think the the meeting got moved.
+reply: I think the meeting got moved.
+want: I think the meeting got moved.
+
+source: Here's the plan one eggs two pay the electric bill
+reply: Here's the plan:\n1. Eggs\n2. Pay the electric bill
+want: Here's the plan:\n1. Eggs\n2. Pay the electric bill
+
+source: You know more about cars than i do
+reply: You know more about cars than I do.
+want: You know more about cars than I do.
+
+source: Here's the plan one pick up the dry cleaning two bread three walk the dog
+reply: Here's the plan:\n1. Pick up the dry cleaning\n2. Bread\n3. Walk the dog
+want: Here's the plan:\n1. Pick up the dry cleaning\n2. Bread\n3. Walk the dog
+
+source: Here's the plan one bread two sunscreen three pay the electric bill
+reply: Here's the plan:\n1. Bread\n2. Sunscreen\n3. Pay the electric bill
+want: Here's the plan:\n1. Bread\n2. Sunscreen\n3. Pay the electric bill
+
+source: Each, each is scored on every\nSide by side: our app vs Wispr Flow vs Eloquent
+reply: Each is scored on every\nSide by side: our app vs Wispr Flow vs Eloquent
+want: Each is scored on every\nSide by side: our app vs Wispr Flow vs Eloquent
+
+source: The shop was closed but the bakery was open
+reply: The shop was closed, but the bakery was open.
+want: The shop was closed, but the bakery was open.
+
+source: Well well look who's here
+reply: Well, well, look who's here.
+want: Well, well, look who's here.
+
+source: Sarah is, like, going to tell the marketing agency.\nWe'll, we'll meet again Thursday at 2 to check where things are.
+reply: Sarah is going to tell the marketing agency.\nWe'll meet again Thursday at 2 to check where things are.
+want: Sarah is going to tell the marketing agency.\nWe'll meet again Thursday at 2 to check where things are.
+
+source: Pay the $86 water bill.\n\nThe tests still fail.\nI mean, I already made the lemon chicken twice and the kids loved it.
+reply: Pay the $86 water bill.\n\nThe tests still fail.\nI already made the lemon chicken twice and the kids loved it.
+want: Pay the $86 water bill.\n\nThe tests still fail.\nI already made the lemon chicken twice and the kids loved it.
+
+source: To do today one finish the report, two fix the leaky faucet three pick up the dry cleaning four schedule a dentist visit
+reply: To do today:\n1. Finish the report\n2. Fix the leaky faucet\n3. Pick up the dry cleaning\n4. Schedule a dentist visit
+want: To do today:\n1. Finish the report\n2. Fix the leaky faucet\n3. Pick up the dry cleaning\n4. Schedule a dentist visit
+
+source: I guess we can, I mean, split the bill.
+reply: I guess we can split the bill.
+want: I guess we can split the bill.
+
+source: The pizza is ready so we can eat
+reply: The pizza is ready, so we can eat.
+want: The pizza is ready, so we can eat.
+
+source: I'd like a decision by the 20th, you know.\n\nInputs are written the way Nano's clean mode returns text, after the
+reply: I'd like a decision by the 20th.\n\nInputs are written the way Nano's clean mode returns text, after the
+want: I'd like a decision by the 20th.\n\nInputs are written the way Nano's clean mode returns text, after the
+
+source: The options are one pay the electric bill two water the plants three book the hall
+reply: The options are:\n1. Pay the electric bill\n2. Water the plants\n3. Book the hall
+want: The options are:\n1. Pay the electric bill\n2. Water the plants\n3. Book the hall
+
+source: Steps for setup one pick up the dry cleaning, two review the budget three back up my laptop four water the plants
+reply: Steps for setup:\n1. Pick up the dry cleaning\n2. Review the budget\n3. Back up my laptop\n4. Water the plants
+want: Steps for setup:\n1. Pick up the dry cleaning\n2. Review the budget\n3. Back up my laptop\n4. Water the plants
+
+source: We could, you know, ask the landlord first.
+reply: We could ask the landlord first.
+want: We could ask the landlord first.
+
+source: Also Ben might come if he gets off work in time.\nPaste what each app wrote under it.\nIf that's too early, early we can do 7:30.
+reply: Also Ben might come if he gets off work in time.\nPaste what each app wrote under it.\nIf that's too early we can do 7:30.
+want: Also Ben might come if he gets off work in time.\nPaste what each app wrote under it.\nIf that's too early we can do 7:30.
+
+source: Things to pack one charger two book the hall three review the budget four pay the electric bill five bread
+reply: Things to pack:\n1. Charger\n2. Book the hall\n3. Review the budget\n4. Pay the electric bill\n5. Bread
+want: Things to pack:\n1. Charger\n2. Book the hall\n3. Review the budget\n4. Pay the electric bill\n5. Bread
+
+source: This is the third time since September, sorry, October.\nI was thinking that Thai place on Elm Street around 17, wait, 7.\n\nAlso Ben might come if he gets off work in time.
+reply: This is the third time since October.\nI was thinking that Thai place on Elm Street around 7.\n\nAlso Ben might come if he gets off work in time.
+want: This is the third time since October.\nI was thinking that Thai place on Elm Street around 7.\n\nAlso Ben might come if he gets off work in time.
+
+source: Maybe we should, I mean, bring the dog along.
+reply: Maybe we should bring the dog along.
+want: Maybe we should bring the dog along.
+
+source: Ask sara if the package went to austin.
+reply: Ask Sara if the package went to Austin.
+want: Ask Sara if the package went to Austin.
+
+source: Dinner is at eight thirty pm on Friday.
+reply: Dinner is at 8:30 PM on Friday.
+want: Dinner is at 8:30 PM on Friday.
+
+source: We should, I mean, call the store.
+reply: We should call the store.
+want: We should call the store.
+
+source: I ran one hundred miles this week.
+reply: I ran 100 miles this week.
+want: I ran 100 miles this week.
+
+source: Agenda for Monday first back up my laptop second clean the garage
+reply: Agenda for Monday:\n1. Back up my laptop\n2. Clean the garage
+want: Agenda for Monday:\n1. Back up my laptop\n2. Clean the garage
+
+source: The new office sounds like a library
+reply: The new office sounds like a library.
+want: The new office sounds like a library.
+
+source: I guess the bus is late again
+reply: I guess the bus is late again.
+want: I guess the bus is late again.
+
+source: Budget stays at $40,000.\n\nJordan said the grocery store out town closes, I mean, in town closes at 8, so we should stop on the way.
+reply: Budget stays at $40,000.\n\nJordan said the grocery store in town closes at 8, so we should stop on the way.
+want: Budget stays at $40,000.\n\nJordan said the grocery store in town closes at 8, so we should stop on the way.
+
+source: You could, like, split the bill.
+reply: You could split the bill.
+want: You could split the bill.
+
+source: I mean, it's, you know, not ready yet.\n\nLike, good: unchanged apart from\nI think we, we're hoping to visit you in June once school is out, maybe the second week.
+reply: It's, you know, not ready yet.\n\nGood: unchanged apart from\nWe're hoping to visit you in June once school is out, maybe the second week.
+want: It's, you know, not ready yet.\n\nGood: unchanged apart from\nI think we, we're hoping to visit you in June once school is out, maybe the second week.
+
+source: Let's meet at three, no wait, four, you know, PM at the cafe on Main Street.\n\nTime from letting go of, like, the key to the text appearing\nWe should, let's meet at 4 PM at the cafe on Main Street.
+reply: Let's meet at three, no wait, four PM at the cafe on Main Street.\n\nTime from letting go of the key to the text appearing\nLet's meet at 4 PM at the cafe on Main Street.
+want: Let's meet at three, no wait, four PM at the cafe on Main Street.\n\nTime from letting go of the key to the text appearing\nWe should, let's meet at 4 PM at the cafe on Main Street.
+
+source: We're hoping to visit you, you know, in June once school is out, maybe the second week.\n\nI was going to, I mean, the tests still fail.\n\nIf that's too early we can do do 7:30.
+reply: We're hoping to visit you in June once school is out, maybe the second week.\n\nI mean, the tests still fail.\n\nIf that's too early we can do 7:30.
+want: We're hoping to visit you know, in June once school is out, maybe the second week.\n\nI mean, the tests still fail.\n\nIf that's too early we can do 7:30.
+
+source: The one problem is that Safari users on iOS 17 can't see like the promo code box so Dev is like fixing that today
+reply: The one problem is that Safari users on iOS 17 can't see the promo code box, so Dev is fixing that today.
+want: The one problem is that Safari users on iOS 17 can't see like the promo code box, so Dev is like fixing that today.
+
+source: I wanted to, wispr Flow runs on, like, the Mac; Eloquent runs on iPhone.
+reply: Wispr Flow runs on the Mac; Eloquent runs on iPhone.
+want: I wanted to, wispr Flow runs on the Mac; Eloquent runs on iPhone.
+
+source: Let's meet at four no I mean let's meet at three no wait four PM at like the cafe on Main Street
+reply: Let's meet at three, no wait, four PM at the cafe on Main Street.
+want: Let's meet at three, no wait, four PM at like the cafe on Main Street.
+
+source: My plan was, you know, patel's office to move, my appointment.
+reply: Patel's office to move my appointment.
+want: My plan was patel's office to move my appointment.
+
+source: I was going to, sarah is going to tell the marketing agency, you know.
+reply: Sarah is going to tell the marketing agency.
+want: I was going to, sarah is going to tell the marketing agency.
+
+source: It's kind of, next week we start on the order history page, and Priya will lead it.\n\nLet's meet at, let's meet at 4 PM at the cafe on Main Street.
+reply: Next week we start on the order history page, and Priya will lead it.\n\nLet's meet at 4 PM at the cafe on Main Street.
+want: It's kind of, next week we start on the order history page, and Priya will lead it.\n\nLet's meet at 4 PM at the cafe on Main Street.
+
+source: Jordan said the grocery store in town closes at 13, I mean at 8, so we should stop on the way.\nWe should, we check out on the 18th and the flight home is at 6:15 PM.\nSo what I, words wrong, added or dropped
+reply: Jordan said the grocery store in town closes at 8, so we should stop on the way.\nWe check out on the 18th and the flight home is at 6:15 PM.\nWords wrong, added or dropped
+want: Jordan said the grocery store in town closes at 8, so we should stop on the way.\nWe check out on the 18th and the flight home is at 6:15 PM.\nSo what I, words wrong, added or dropped
+
