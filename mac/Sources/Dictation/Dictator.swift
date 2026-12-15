@@ -153,7 +153,10 @@ final class Dictator: ObservableObject {
         targetApp = NSWorkspace.shared.frontmostApplication
         intoWindow = nil
         selection = nil
-        if settings.voiceEdits, LLM.shared.hasModel, let sel = Inserter.selectedText(), sel.count <= 6000 {
+        if let field = NookField.active {
+            // A Nook text field has the keyboard: the words go there, not to the app in front.
+            intoWindow = field
+        } else if settings.voiceEdits, LLM.shared.hasModel, let sel = Inserter.selectedText(), sel.count <= 6000 {
             selection = sel
         }
         do {
@@ -365,5 +368,30 @@ final class Dictator: ObservableObject {
         case .copied:
             pill.show(.message("Copied. Turn on Accessibility for Nook to paste it for you.", isError: true), autoHideAfter: 4)
         }
+    }
+}
+
+/// The Nook text field that has the keyboard, if any. While one does, the
+/// dictation key types into it instead of pasting into the app in front
+/// (the notch never becomes the front app, so a paste would land elsewhere).
+enum NookField {
+    private(set) static var active: ((String) -> Void)?
+    private static var owner: String?
+
+    static func focus(_ id: String, _ deliver: @escaping (String) -> Void) {
+        owner = id
+        active = deliver
+    }
+
+    static func blur(_ id: String) {
+        guard owner == id else { return }
+        owner = nil
+        active = nil
+    }
+
+    /// Adds dictated words to what's already typed, with one space between.
+    static func join(_ old: String, _ said: String) -> String {
+        let trimmed = old.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty ? said : trimmed + " " + said
     }
 }

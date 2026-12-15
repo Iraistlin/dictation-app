@@ -9,8 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetBoard · swift]]: calls ×4, uses ×4
-- [[WidgetKind · swift]]: calls, uses ×4
+- [[WidgetKind · swift]]: calls ×3, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
-- [[AppDelegate · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports
+- [[MenuReader · swift]]: imports
 - [[TrayTab · swift]]: imported by
 - [[WidgetView · swift]]: calls

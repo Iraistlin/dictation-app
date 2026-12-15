@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[WidgetView · swift]]: called by, calls
 - [[AppDelegate · swift]]: imports
+- [[Features · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[ToolsStore · swift]]: imports
 - [[NookDriver · swift]]: called by

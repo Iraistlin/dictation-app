@@ -9,7 +9,7 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFiles · swift]]: calls ×3
-- [[SelfCheck · swift]]: imports
+- [[Dictator · swift]]: imports
 - [[CleanupGuardTests · swift]]: imported by
 - [[DictationFormatterTests · swift]]: imported by
 - [[HistoryToolsTests · swift]]: imported by

@@ -9,9 +9,10 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchModel · swift]]: calls ×9, uses ×2
-- [[AppDelegate · swift]]: called by, imports ×3, used by ×2
+- [[AppDelegate · swift]]: called by, imports ×2, used by ×2
 - [[NotchGeometry · swift]]: calls ×4
 - [[Dictator · swift]]: uses
 - [[Demo · swift]]: calls
+- [[MenuReader · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[WidgetBoard · swift]]: uses

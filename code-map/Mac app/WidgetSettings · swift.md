@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
 - [[AppDelegate · swift]]: imports
-- [[ToolsStore · swift]]: imports
+- [[Features · swift]]: imports
 - [[CaptureWidget · swift]]: used by

@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
+- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses

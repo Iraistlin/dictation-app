@@ -9,6 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[DictationFormatter · swift]]: calls ×2
+- [[Dictator · swift]]: imports
 - [[MainView · swift]]: calls
-- [[SelfCheck · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

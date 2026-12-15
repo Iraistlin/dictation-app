@@ -10,18 +10,20 @@ Part of [[Mac app]].
 
 - [[Battery · swift]]: calls ×4
 - [[ToolsStore · swift]]: calls ×3
-- [[AppDelegate · swift]]: imports ×2
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetBoard · swift]]: calls ×2
+- [[AppDelegate · swift]]: imports
 - [[Design · swift]]: calls
 - [[Focus · swift]]: calls
 - [[MainView · swift]]: calls
+- [[MenuReader · swift]]: imports
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
+- [[WidgetKind · swift]]: calls

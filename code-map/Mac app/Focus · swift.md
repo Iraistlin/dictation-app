@@ -9,12 +9,13 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ExtrasOptions · swift]]: called by ×3, used by
-- [[ToolsStore · swift]]: calls, imports, uses ×2
 - [[FocusLogWidget · swift]]: called by ×2, used by
-- [[AppDelegate · swift]]: imports ×2
+- [[ToolsStore · swift]]: calls, uses ×2
+- [[Features · swift]]: called by, imports
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
-- [[Features · swift]]: called by
+- [[AppDelegate · swift]]: imports
+- [[MenuReader · swift]]: imports
 - [[Screens · swift]]: called by
 - [[TabWidgets · swift]]: uses
 - [[YourWordsTests · swift]]: calls

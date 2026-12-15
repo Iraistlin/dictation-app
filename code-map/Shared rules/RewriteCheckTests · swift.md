@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheck · swift]]: calls ×5
-- [[SelfCheck · swift]]: imports
+- [[Dictator · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

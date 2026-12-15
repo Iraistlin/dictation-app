@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by ×3, imports
 - [[StatusItems · swift]]: imported by ×2
 - [[SystemControls · swift]]: imported by ×2
-- [[ToolsStore · swift]]: imports
+- [[Features · swift]]: imports

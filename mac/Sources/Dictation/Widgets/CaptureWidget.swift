@@ -4,6 +4,8 @@ import SwiftUI
 /// Type a line, press Return, and it lands in Obsidian or Apple Notes.
 struct CaptureWidget: View {
     @ObservedObject var settings = WidgetSettings.shared
+    @EnvironmentObject var dictator: Dictator
+    @FocusState private var typing: Bool
     @State private var draft = ""
     @State private var saved = false
     @State private var error: String?
@@ -32,12 +34,29 @@ struct CaptureWidget: View {
                         .lineLimit(2...3)
                         .padding(8)
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(NotchStyle.row))
+                        .focused($typing)
                         .onSubmit(send)
+                        .onChange(of: typing) { on in
+                            if on { NookField.focus("capture") { said in draft = NookField.join(draft, said) } }
+                            else { NookField.blur("capture") }
+                        }
+                        .onDisappear { NookField.blur("capture") }
                     HStack {
                         Text(status).font(.system(size: 11, weight: .medium))
                             .foregroundColor(error == nil ? (saved ? NotchStyle.green : NotchStyle.secondary) : NotchStyle.amber)
                             .lineLimit(1)
                         Spacer(minLength: 4)
+                        Button {
+                            dictator.toggleIntoWindow { said in draft = NookField.join(draft, said) }
+                        } label: {
+                            Image(systemName: dictator.phase.isRecording ? "stop.fill" : "mic.fill")
+                                .font(.system(size: 11, weight: .semibold))
+                                .frame(width: 24, height: 24)
+                                .background(Circle().fill(dictator.phase.isRecording ? Color.red.opacity(0.8) : NotchStyle.row))
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("Say it instead. The dictation key works here too while you're typing.")
                         Button("Save", action: send)
                             .buttonStyle(.borderedProminent).controlSize(.small)
                             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

@@ -8,70 +8,62 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: calls ×4, imported by, uses
-- [[NotchPanel · swift]]: calls, imported by ×3, uses ×2
+- [[Dictator · swift]]: calls ×4, uses
+- [[NotchPanel · swift]]: calls, imported by ×2, uses ×2
 - [[SetupCard · swift]]: called by ×3, imported by ×2
 - [[Audio · swift]]: calls ×3, imported by
-- [[Inserter · swift]]: calls ×2, imported by
-- [[Leftovers · swift]]: calls ×2, imported by
 - [[MainView · swift]]: calls, imported by ×2
-- [[MenusTab · swift]]: called by, imported by ×2
-- [[NotchModel · swift]]: calls, imported by ×2
-- [[NotchSettings · swift]]: imported by ×3
-- [[NotchTabs · swift]]: called by, imported by ×2
-- [[ToolsTab · swift]]: imported by ×3
 - [[SettingsTab · swift]]: called by, imported by ×2
-- [[MessagesWidget · swift]]: imported by ×3
-- [[Design · swift]]: imported by ×2
 - [[DictateTab · swift]]: imported by ×2
-- [[Focus · swift]]: imported by ×2
 - [[HistoryTab · swift]]: imported by ×2
-- [[Mover · swift]]: calls, imported by
-- [[Demo · swift]]: calls, imported by
-- [[HomeTab · swift]]: imported by ×2
-- [[NextMeeting · swift]]: imported by ×2
-- [[NotchGeometry · swift]]: imported by ×2
-- [[NotchGlass · swift]]: imported by ×2
-- [[NotchView · swift]]: imported by ×2
-- [[NowPlaying · swift]]: imported by ×2
-- [[StatusItems · swift]]: imported by ×2
-- [[ToolsStore · swift]]: imported by ×2
-- [[TrayStore · swift]]: imported by ×2
-- [[TrayTab · swift]]: imported by ×2
-- [[OtherCopies · swift]]: calls, imported by
-- [[Pill · swift]]: imported by ×2
-- [[Screens · swift]]: imported by ×2
-- [[Settings · swift]]: imported by ×2
+- [[Inserter · swift]]: calls ×2
+- [[Leftovers · swift]]: calls ×2
+- [[MenusTab · swift]]: called by, imported by
+- [[NotchModel · swift]]: calls, imported by
+- [[NotchSettings · swift]]: imported by ×2
+- [[NotchTabs · swift]]: called by, imported by
+- [[ToolsTab · swift]]: imported by ×2
 - [[SnippetsTab · swift]]: imported by ×2
-- [[Updater · swift]]: calls, imported by
-- [[CaptureWidget · swift]]: imported by ×2
-- [[DiscordWidget · swift]]: imported by ×2
-- [[TabWidgets · swift]]: imported by ×2
-- [[WidgetBoardView · swift]]: imported by ×2
-- [[WidgetView · swift]]: imported by ×2
+- [[MessagesWidget · swift]]: imported by ×2
 - [[WordsTab · swift]]: imported by ×2
-- [[FakePlayer · swift]]: imported by ×2
 - [[Components · swift]]: imported by
-- [[Brightness · swift]]: imported by
-- [[Commands · swift]]: imported by
+- [[Design · swift]]: imported by
 - [[ExtrasOptions · swift]]: imported by
 - [[Features · swift]]: imported by
+- [[Focus · swift]]: imported by
 - [[FocusLogWidget · swift]]: imported by
 - [[LevelEar · swift]]: imported by
-- [[Hotkey · swift]]: imported by
 - [[ModelStore · swift]]: calls
+- [[Mover · swift]]: calls
 - [[Battery · swift]]: imported by
 - [[ControlsPanel · swift]]: imported by
-- [[Haptics · swift]]: imported by
-- [[MenuReader · swift]]: imported by
-- [[SpotifyReader · swift]]: imported by
-- [[SystemControls · swift]]: imported by
+- [[Demo · swift]]: calls
+- [[HomeTab · swift]]: imported by
+- [[MenuReader · swift]]: imports
+- [[NextMeeting · swift]]: imported by
+- [[NotchGeometry · swift]]: imported by
+- [[NotchGlass · swift]]: imported by
+- [[NotchView · swift]]: imported by
+- [[NowPlaying · swift]]: imported by
+- [[StatusItems · swift]]: imported by
+- [[ToolsStore · swift]]: imported by
+- [[TrayStore · swift]]: imported by
+- [[TrayTab · swift]]: imported by
+- [[OtherCopies · swift]]: calls
+- [[Pill · swift]]: imported by
+- [[Screens · swift]]: imported by
 - [[SelfCheck · swift]]: imported by
+- [[Settings · swift]]: imported by
+- [[Updater · swift]]: calls
 - [[CalendarWidget · swift]]: imported by
+- [[CaptureWidget · swift]]: imported by
+- [[DiscordWidget · swift]]: imported by
+- [[TabWidgets · swift]]: imported by
 - [[WeatherWidget · swift]]: imported by
 - [[WidgetBoard · swift]]: imported by
+- [[WidgetBoardView · swift]]: imported by
 - [[WidgetOptions · swift]]: imported by
 - [[WidgetSettings · swift]]: imported by
+- [[WidgetView · swift]]: imported by
 - [[WorldClockWidget · swift]]: imported by
-- [[main · swift]]: imported by
-- [[NookDriver · swift]]: imported by
+- [[FakePlayer · swift]]: imported by

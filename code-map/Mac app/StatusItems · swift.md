@@ -10,8 +10,9 @@ Part of [[Mac app]].
 
 - [[NotchView · swift]]: called by ×4
 - [[SystemControls · swift]]: called by ×2, imported by
-- [[AppDelegate · swift]]: imports ×2
 - [[Audio · swift]]: imports ×2
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
+- [[AppDelegate · swift]]: imports
 - [[Battery · swift]]: uses
+- [[MenuReader · swift]]: imports

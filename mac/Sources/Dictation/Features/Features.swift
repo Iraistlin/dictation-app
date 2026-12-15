@@ -50,6 +50,11 @@ final class FeatureSettings: ObservableObject {
     @Published var focusLogFolder: String? { didSet { d.set(focusLogFolder, forKey: "x.focusLogFolder") } }
     /// The Note widget also lives in the Obsidian vault, as Nook Note.md.
     @Published var noteInObsidian: Bool { didSet { d.set(noteInObsidian, forKey: "x.noteInObsidian") } }
+    /// How big the open notch is on Home.
+    @Published var homeWidth: Double { didSet { d.set(homeWidth, forKey: "x.homeWidth") } }
+    @Published var homeHeight: Double { didSet { d.set(homeHeight, forKey: "x.homeHeight") } }
+    /// Each widget's size, by kind; medium when it isn't listed.
+    @Published var widgetSizes: [String: String] { didSet { d.set(widgetSizes, forKey: "x.widgetSizes") } }
 
     private init() {
         let d = UserDefaults.standard
@@ -66,5 +71,8 @@ final class FeatureSettings: ObservableObject {
         focusLog = flag("x.focusLog", false)
         focusLogFolder = d.string(forKey: "x.focusLogFolder")
         noteInObsidian = flag("x.noteInObsidian", true)
+        homeWidth = d.object(forKey: "x.homeWidth") as? Double ?? 720
+        homeHeight = d.object(forKey: "x.homeHeight") as? Double ?? 248
+        widgetSizes = d.dictionary(forKey: "x.widgetSizes") as? [String: String] ?? [:]
     }
 }

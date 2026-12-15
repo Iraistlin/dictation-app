@@ -8,9 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsStore · swift]]: calls ×10, uses ×6
+- [[ToolsStore · swift]]: calls ×10, uses ×7
 - [[HomeTab · swift]]: calls ×9
 - [[WidgetView · swift]]: called by ×5
-- [[AppDelegate · swift]]: imports ×3
+- [[AppDelegate · swift]]: imports ×2
+- [[Dictator · swift]]: calls, uses
+- [[MenuReader · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by

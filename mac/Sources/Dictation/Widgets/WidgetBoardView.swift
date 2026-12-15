@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 /// Right-click it (or use Settings) to add, remove and reorder widgets.
 struct WidgetBoardView: View {
     @ObservedObject var board: WidgetBoard
+    /// Widget sizes live here; watching it redraws the row when one changes.
+    @ObservedObject private var features = FeatureSettings.shared
     let host: WidgetHost
     /// Closes whatever holds the board (the notch), for widgets that open a window.
     var close: () -> Void = {}
@@ -102,6 +104,22 @@ private struct WidgetTile: View {
                         )
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                if board.editing {
+                    // Small, medium, large: one click steps to the next size.
+                    let size = WidgetSize.of(kind)
+                    Button { WidgetSize.set(size.next, for: kind) } label: {
+                        Text(size.letter)
+                            .font(.system(size: 11, weight: .bold))
+                            .frame(width: 22, height: 22)
+                            .background(Circle().fill(Color.white.opacity(0.18)))
+                    }
+                    .buttonStyle(.plain)
+                    .help("\(kind.title): \(size.title). Click for \(size.next.title.lowercased()).")
+                    .offset(x: 6, y: -6)
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                }
+            }
             .overlay(alignment: .topLeading) {
                 if board.editing {
                     Button { board.remove(kind) } label: {
@@ -117,6 +135,7 @@ private struct WidgetTile: View {
                 }
             }
             .scaleEffect(board.editing ? 0.97 : 1)
+            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: host.width(kind))
             .onDrag {
                 NSItemProvider(object: kind.rawValue as NSString)
             }

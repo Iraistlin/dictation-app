@@ -35,6 +35,11 @@ struct FocusLogWidget: View {
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(NotchStyle.row))
                     .focused($typing)
                     .onSubmit { save() }
+                    .onChange(of: typing) { on in
+                        if on { NookField.focus("focuslog") { said in text = NookField.join(text, said) } }
+                        else { NookField.blur("focuslog") }
+                    }
+                    .onDisappear { NookField.blur("focuslog") }
                 Button {
                     dictator.toggleIntoWindow { said in text = text.isEmpty ? said : text + " " + said }
                 } label: {

@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: called by ×4, used by ×2
-- [[SelfCheck · swift]]: called by ×4, imports, used by
+- [[Dictator · swift]]: called by ×4, imports, used by ×2
+- [[SelfCheck · swift]]: called by ×4, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[ModelStore · swift]]: called by ×2
+- [[Features · swift]]: imports
 - [[MemoryRelief · swift]]: calls
-- [[ToolsStore · swift]]: imports

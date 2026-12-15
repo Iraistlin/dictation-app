@@ -70,7 +70,7 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
         case .worldClock: return "The time in up to four cities. Works offline."
         case .weather: return "Uses the internet: checks every 30 minutes while it's on the board."
         case .messages: return "New iMessages, with replies. Needs Full Disk Access."
-        case .discord: return "Unread count, and opens Discord."
+        case .discord: return "Unread count, mute and deafen, and opens Discord."
         case .tray: return "Files and clipboard. While it's on Home, the Tray tab hides."
         case .dictation: return "Dictate and copy your last text. While it's on Home, the Dictation tab hides."
         case .focusLog: return "Today's focus time, and what you did in each round."
@@ -87,13 +87,66 @@ enum WidgetKind: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// How big a widget is on the board. Medium is the size it was made for.
+enum WidgetSize: String, CaseIterable, Identifiable {
+    case small, medium, large
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .small: return "Small"
+        case .medium: return "Medium"
+        case .large: return "Large"
+        }
+    }
+    var letter: String { String(title.prefix(1)) }
+    var factor: CGFloat {
+        switch self {
+        case .small: return 0.8
+        case .medium: return 1
+        case .large: return 1.3
+        }
+    }
+    var next: WidgetSize {
+        switch self {
+        case .small: return .medium
+        case .medium: return .large
+        case .large: return .small
+        }
+    }
+
+    static func of(_ kind: WidgetKind) -> WidgetSize {
+        FeatureSettings.shared.widgetSizes[kind.rawValue].flatMap(WidgetSize.init(rawValue:)) ?? .medium
+    }
+
+    static func set(_ size: WidgetSize, for kind: WidgetKind) {
+        FeatureSettings.shared.widgetSizes[kind.rawValue] = size == .medium ? nil : size.rawValue
+    }
+}
+
 /// Where a widget is shown. Each place sets the widget's size; the widget's
 /// own view fills whatever size it gets.
 enum WidgetHost {
     case notch
     case dock
 
+    /// The widget's width at the size picked for it. Never narrower than its content
+    /// needs, so a small widget doesn't spill into the one beside it.
     func width(_ kind: WidgetKind) -> CGFloat {
+        guard self == .notch else { return baseWidth(kind) }
+        return max(minWidth(kind), (baseWidth(kind) * WidgetSize.of(kind).factor).rounded())
+    }
+
+    private func minWidth(_ kind: WidgetKind) -> CGFloat {
+        switch kind {
+        case .music: return 272
+        case .tray: return 360
+        case .messages: return 220
+        case .discord: return 156
+        default: return 120
+        }
+    }
+
+    private func baseWidth(_ kind: WidgetKind) -> CGFloat {
         switch self {
         case .notch:
             switch kind {
@@ -103,7 +156,8 @@ enum WidgetHost {
             case .messages: return 260
             case .worldClock: return 180
             case .weather: return 160
-            case .battery, .discord: return 148
+            case .battery: return 148
+            case .discord: return 172
             case .mirror: return 128
             case .tray: return 420
             case .dictation: return 240

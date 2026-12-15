@@ -184,6 +184,7 @@ private struct TodoRow: View {
 /// reliable and the notch doesn't close on you.
 struct NoteCard: View {
     @ObservedObject var notes: NookNotes
+    @EnvironmentObject var dictator: Dictator
     let write: () -> Void
     @State private var hover = false
 
@@ -192,6 +193,13 @@ struct NoteCard: View {
             HStack {
                 CardLabel(icon: "note.text", text: "Note")
                 Spacer()
+                ControlButton(icon: dictator.phase.isRecording ? "stop.fill" : "mic.fill", size: 12,
+                              label: "Say it: the words go at the end of the note") {
+                    dictator.toggleIntoWindow { said in
+                        let old = notes.note.trimmingCharacters(in: .whitespacesAndNewlines)
+                        notes.note = old.isEmpty ? said : old + "\n" + said
+                    }
+                }
                 ControlButton(icon: "square.and.pencil", size: 12, label: "Write in a window", action: write)
             }
             if notes.note.isEmpty {

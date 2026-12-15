@@ -11,14 +11,14 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: called by ×9, used by ×2
 - [[NotchView · swift]]: called by ×6, used by ×4
 - [[NotchSettings · swift]]: used by ×9
-- [[MenuReader · swift]]: calls ×4, uses ×3
+- [[MenuReader · swift]]: calls ×4, imports, uses ×3
 - [[MenusTab · swift]]: called by ×3, used by
 - [[TrayStore · swift]]: calls ×4
-- [[AppDelegate · swift]]: called by, imports ×2
 - [[NotchTabs · swift]]: used by ×3
 - [[NowPlaying · swift]]: calls ×2, uses
 - [[Pill · swift]]: uses ×3
 - [[TabWidgets · swift]]: called by, used by ×2
+- [[AppDelegate · swift]]: called by, imports
 - [[Focus · swift]]: called by ×2
 - [[Battery · swift]]: uses ×2
 - [[HomeTab · swift]]: called by, used by

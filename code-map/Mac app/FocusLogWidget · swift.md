@@ -8,8 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[Dictator · swift]]: calls ×4, uses
 - [[Focus · swift]]: calls ×2, uses
-- [[Dictator · swift]]: calls, uses
 - [[WidgetView · swift]]: called by, calls
 - [[AppDelegate · swift]]: imports
 - [[HomeTab · swift]]: calls

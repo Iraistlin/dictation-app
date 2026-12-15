@@ -41,14 +41,13 @@ enum DockBadge {
     }
 }
 
-/// Discord's unread count, and a button to open it. Reads the Dock badge only
-/// while the widget is showing, every few seconds.
+/// Discord's unread count, mute and deafen, and a button to open it. Reads
+/// the Dock badge only while the widget is showing, every few seconds.
 struct DiscordWidget: View {
     @State private var badge: String?
-    @State private var installed = DiscordWidget.appURL != nil
-
-    static let bundleID = "com.hnc.Discord"
-    static var appURL: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) }
+    @State private var running: NSRunningApplication?
+    @State private var sent: String?
+    @State private var installed = DiscordKeys.appURL != nil
 
     var body: some View {
         NotchCard {
@@ -61,12 +60,42 @@ struct DiscordWidget: View {
                     TimelineView(.periodic(from: .now, by: 5)) { ctx in
                         count.onChange(of: ctx.date) { _ in refresh() }
                     }
-                    Button("Open Discord") { open() }
-                        .buttonStyle(.borderedProminent).controlSize(.small)
+                    HStack(spacing: 8) {
+                        if let app = running {
+                            voiceButton("Mute", icon: "mic.slash.fill") { DiscordKeys.toggleMute(app) }
+                            voiceButton("Deafen", icon: "headphones") { DiscordKeys.toggleDeafen(app) }
+                        }
+                        Button(running == nil ? "Open Discord" : "Open") { open() }
+                            .buttonStyle(.borderedProminent).controlSize(.small)
+                    }
+                    if let s = sent {
+                        Text(s).font(.system(size: 11, weight: .medium)).foregroundColor(NotchStyle.green)
+                            .transition(.opacity)
+                    }
                 }
             }
         }
         .onAppear(perform: refresh)
+    }
+
+    /// Discord doesn't say whether you're muted, so these are toggles, the
+    /// same as Discord's own Cmd+Shift+M and Cmd+Shift+D.
+    private func voiceButton(_ title: String, icon: String, _ press: @escaping () -> Void) -> some View {
+        Button {
+            press()
+            withAnimation(.easeOut(duration: 0.2)) { sent = "\(title) toggled in Discord" }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                withAnimation(.easeOut(duration: 0.3)) { sent = nil }
+            }
+        } label: {
+            Label(title, systemImage: icon).labelStyle(.iconOnly)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(NotchStyle.row))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help("\(title) on or off (Discord's own shortcut)")
     }
 
     @ViewBuilder private var count: some View {
@@ -84,6 +113,7 @@ struct DiscordWidget: View {
     }
 
     private func refresh() {
+        running = DiscordKeys.running
         DispatchQueue.global(qos: .utility).async {
             let b = DockBadge.read("Discord")
             DispatchQueue.main.async { badge = b }
@@ -91,7 +121,35 @@ struct DiscordWidget: View {
     }
 
     private func open() {
-        guard let url = Self.appURL else { return }
+        if let app = running { app.activate(options: []); return }
+        guard let url = DiscordKeys.appURL else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+}
+
+/// Sends Discord its own mute and deafen shortcuts, straight to its process,
+/// so it works while Discord is in the background. Needs Accessibility,
+/// which Nook already has for the Menus tab.
+enum DiscordKeys {
+    static let bundleIDs = ["com.hnc.Discord", "com.hnc.DiscordPTB", "com.hnc.DiscordCanary"]
+
+    static var appURL: URL? {
+        bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+    }
+
+    static var running: NSRunningApplication? {
+        NSWorkspace.shared.runningApplications.first { bundleIDs.contains($0.bundleIdentifier ?? "") }
+    }
+
+    static func toggleMute(_ app: NSRunningApplication) { press(46, app) }   // M
+    static func toggleDeafen(_ app: NSRunningApplication) { press(2, app) }  // D
+
+    private static func press(_ key: CGKeyCode, _ app: NSRunningApplication) {
+        let src = CGEventSource(stateID: .hidSystemState)
+        for down in [true, false] {
+            guard let e = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: down) else { continue }
+            e.flags = [.maskCommand, .maskShift]
+            e.postToPid(app.processIdentifier)
+        }
     }
 }

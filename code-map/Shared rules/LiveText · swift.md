@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Dictator · swift]]: called by
-- [[ToolsStore · swift]]: imports
+- [[Features · swift]]: imports
 - [[LiveTextTests · swift]]: called by

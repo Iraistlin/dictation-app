@@ -4,6 +4,7 @@ import SwiftUI
 /// right-clicking the board, for anyone who'd rather not drag.
 struct WidgetListSection: View {
     @ObservedObject var board: WidgetBoard
+    @ObservedObject private var features = FeatureSettings.shared
 
     private var ordered: [WidgetKind] { board.kinds + board.available }
 
@@ -17,6 +18,14 @@ struct WidgetListSection: View {
                         Text(kind.blurb)
                     }
                     if board.contains(kind) {
+                        Picker("", selection: Binding(get: { WidgetSize.of(kind) }, set: { WidgetSize.set($0, for: kind) })) {
+                            ForEach(WidgetSize.allCases) { Text($0.letter).help($0.title).tag($0) }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .controlSize(.small)
+                        .fixedSize()
+                        .help("Size on Home")
                         ControlGroup {
                             Button { board.move(kind, by: -1) } label: { Image(systemName: "chevron.left") }
                                 .help("Move left")
@@ -31,7 +40,8 @@ struct WidgetListSection: View {
         } header: {
             Text("Widgets on Home")
         } footer: {
-            Text("Widgets that are off use no memory at all. You can also click the plus at the end of Home, or right-click Home, to add, remove and drag widgets.")
+            Text("Widgets that are off use no memory at all. You can also click the plus at the end of Home, "
+                 + "or right-click Home, to add, remove, resize and drag widgets.")
                 .font(.caption).foregroundColor(.secondary)
         }
     }
@@ -46,6 +56,7 @@ struct WidgetOptions: View {
     var body: some View {
         OptionsForm {
             WidgetListSection(board: WidgetBoard.home)
+            HomeSizeSection()
             Section("Timer and focus") {
                 Picker("Focus session", selection: $notch.focusLength) {
                     ForEach(NotchSettings.FocusLength.allCases) { Text($0.title).tag($0) }
@@ -145,5 +156,37 @@ private struct NoteVaultSection: View {
             }
         }
         .onChange(of: features.noteInObsidian) { on in if on { NoteMirror.write(NookNotes.shared.note) } }
+    }
+}
+
+/// Settings > Widgets: how big Home opens.
+private struct HomeSizeSection: View {
+    @ObservedObject var features = FeatureSettings.shared
+
+    var body: some View {
+        Section {
+            LabeledContent("Width") {
+                HStack {
+                    Slider(value: $features.homeWidth, in: 560...860, step: 20)
+                    Text("\(Int(features.homeWidth))").monospacedDigit().foregroundColor(.secondary).frame(width: 36)
+                }
+            }
+            LabeledContent("Height") {
+                HStack {
+                    Slider(value: $features.homeHeight, in: 200...380, step: 10)
+                    Text("\(Int(features.homeHeight))").monospacedDigit().foregroundColor(.secondary).frame(width: 36)
+                }
+            }
+            Button("Back to the usual size") {
+                features.homeWidth = 720
+                features.homeHeight = 248
+            }
+            .disabled(features.homeWidth == 720 && features.homeHeight == 248)
+        } header: {
+            Text("Home size")
+        } footer: {
+            Text("Widgets that don't fit scroll sideways. Taller gives each widget more room.")
+                .font(.caption).foregroundColor(.secondary)
+        }
     }
 }

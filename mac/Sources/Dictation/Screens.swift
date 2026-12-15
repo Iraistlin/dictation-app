@@ -212,6 +212,14 @@ enum Screens {
                 WidgetBoard.home.set(.calendar, on: true)
                 m.previewOpen(.home)
             }, open),
+            // Sizes: quick capture large, battery small, while editing (the S/M/L dot on each).
+            ("notch-35-widget-sizes", make { m, _ in
+                WidgetBoard.home.preview([.capture, .discord, .battery])
+                WidgetSize.set(.large, for: .capture)
+                WidgetSize.set(.small, for: .battery)
+                WidgetBoard.home.editing = true
+                m.previewOpen(.home)
+            }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true
@@ -219,6 +227,7 @@ enum Screens {
         defer { notch.previewMenuBarHidden(MenuBarHider.isHidden) }
         let musicWas = notch.musicSides
         defer { notch.musicSides = musicWas }
+        defer { FeatureSettings.shared.widgetSizes = [:]; WidgetBoard.home.editing = false }
         for (name, model, size) in shots {
             prepare(name)
             let view = ZStack(alignment: .top) {

@@ -9,6 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
-- [[SelfCheck · swift]]: calls, imports
-- [[ToolsStore · swift]]: imports
+- [[Dictator · swift]]: imports
+- [[Features · swift]]: imports
+- [[SelfCheck · swift]]: calls
 - [[CleanupGuard · swift]]: calls

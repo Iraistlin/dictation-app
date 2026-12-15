@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by ×2, imports
+- [[AppDelegate · swift]]: called by ×2
 - [[Dictator · swift]]: called by ×2
+- [[MenuReader · swift]]: imports ×2
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
-- [[MenuReader · swift]]: imports

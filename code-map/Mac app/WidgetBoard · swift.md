@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[AppDelegate · swift]]: imports
 - [[ExtrasOptions · swift]]: called by
+- [[Features · swift]]: imports
 - [[NotchPanel · swift]]: used by
-- [[ToolsStore · swift]]: imports

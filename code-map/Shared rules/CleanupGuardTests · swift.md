@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[CleanupGuard · swift]]: calls ×3
-- [[SelfCheck · swift]]: imports
+- [[Dictator · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

@@ -141,6 +141,9 @@ final class NotchModel: ObservableObject {
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
             .store(in: &bag)
         $controls.removeDuplicates().sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }.store(in: &bag)
+        Publishers.CombineLatest(FeatureSettings.shared.$homeWidth, FeatureSettings.shared.$homeHeight)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
+            .store(in: &bag)
         Publishers.CombineLatest4(settings.$leftEar, settings.$rightEar, settings.$sidesAlways, settings.$timerLive)
             .combineLatest(NextMeeting.shared.$next.map { $0 != nil }.removeDuplicates())
             .sink { [weak self] _ in DispatchQueue.main.async { self?.resize() } }
@@ -363,6 +366,10 @@ final class NotchModel: ObservableObject {
         var new: CGSize
         if isOpen {
             new = controls ? ControlsPanel.size : tab.size
+            if !controls && tab == .home {
+                let f = FeatureSettings.shared
+                new = CGSize(width: min(860, max(560, f.homeWidth)), height: min(380, max(200, f.homeHeight)))
+            }
         } else if showsEars {
             new = CGSize(width: n.width + 2 * earWidth, height: n.height + (showsPeek ? Self.peekLine : 0))
         } else {

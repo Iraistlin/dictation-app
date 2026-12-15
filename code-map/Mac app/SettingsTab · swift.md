@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[Components · swift]]: calls
+- [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses

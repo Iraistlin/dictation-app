@@ -11,4 +11,4 @@ Part of [[Shared rules]].
 - [[RewriteCheckTests · swift]]: called by ×5
 - [[LLM · swift]]: called by ×2
 - [[DictateTab · swift]]: called by
-- [[ToolsStore · swift]]: imports
+- [[Features · swift]]: imports
