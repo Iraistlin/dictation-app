@@ -34,6 +34,10 @@ on:
         description: "Optional fourth run id whose extra-shard-* artifacts are added"
         required: false
         default: ""
+      wait_run:
+        description: "Optional run id to wait for before training (e.g. the extra examples still being written)"
+        required: false
+        default: ""
       mix_args:
         description: "Extra options for mix.py, e.g. --boost summary=3 --tight-summaries 0.45"
         required: false
@@ -96,6 +100,24 @@ jobs:
           name: rewrites-shard-${{ matrix.shard }}
           path: rewrites-${{ matrix.shard }}.jsonl
 
+  wait:
+    # Lets a round be dispatched while its extra examples are still being written.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.wait_run != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Wait for the run to finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.wait_run }}
+        run: |
+          while true; do
+            s=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '.status + " " + (.conclusion // "")')
+            echo "$(date -u +%H:%M) $s"
+            case "$s" in completed*) break;; esac
+            sleep 120
+          done
+
   baselines:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.baselines }}
     runs-on: macos-15
@@ -128,8 +150,8 @@ jobs:
           path: rewrites-out-*.json
 
   train:
-    needs: [teacher, baselines]
-    if: ${{ !cancelled() }}
+    needs: [teacher, baselines, wait]
+    if: ${{ !cancelled() && needs.wait.result != 'failure' }}
     runs-on: macos-15
     timeout-minutes: 330
     steps:
