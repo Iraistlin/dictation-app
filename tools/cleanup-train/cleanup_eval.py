@@ -12,14 +12,16 @@ Usage: cleanup_eval.py CASES [--server URL] [--mode rules|model]
 """
 
 import argparse
+import json
+import os
+import re
+import statistics
+import sys
+import time
+import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import strict_guard  # noqa: E402
-import json
-import re
-import statistics
-import time
-import urllib.request
 
 TRAINED_SYSTEM = (
     "Clean up this dictation. Remove filler words, repeated words, false starts and words "
