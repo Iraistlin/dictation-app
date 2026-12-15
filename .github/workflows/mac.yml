@@ -331,6 +331,7 @@ jobs:
           set -eux
           ditto -x -k out/Nook-mac-*.zip .
           swiftc -O mac/Tools/NookDriver.swift -o nookdriver
+          swiftc -O mac/Tools/FakePlayer.swift -o fakeplayer || true
           mkdir -p motion clickthrough
           system_profiler SPDisplaysDataType | grep -iE "resolution|retina|ui looks" | tee motion/display.txt || true
 
@@ -449,6 +450,39 @@ jobs:
           defaults delete app.dictation.mac notch.glassOpacity || true
           defaults delete app.dictation.mac notch.motion || true
           cat memory/summary.txt
+
+      - name: Memory with many song changes (Nook and its music reader)
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -x
+          mkdir -p memory
+          [ -x fakeplayer ] || { echo "no fakeplayer" | tee -a memory/music.txt; exit 0; }
+          snapm() {
+            for who in nook reader; do
+              P=$NOOK; [ "$who" = reader ] && P=$(pgrep -f mediaremote-adapter.pl | head -1)
+              [ -n "$P" ] || { echo "$1 $who: not running" | tee -a memory/music.txt; continue; }
+              footprint "$P" > "memory/music-footprint-$who-$1.txt" 2>&1 || true
+              F=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "memory/music-footprint-$who-$1.txt")
+              R=$(ps -o rss= -p "$P" | awk '{printf "%d", $1/1024}')
+              echo "$1 $who: ${F:-?} memory, ${R:-?} MB resident" | tee -a memory/music.txt
+            done
+          }
+          defaults write app.dictation.mac notch.music -bool true
+          Nook.app/Contents/MacOS/Dictation > memory/app-music.log 2>&1 &
+          NOOK=$!
+          sleep 20
+          snapm 0-events
+          ./fakeplayer 240 > memory/fakeplayer.log 2>&1 &
+          FP=$!
+          sleep 82; snapm about-80-events
+          sleep 80; snapm about-160-events
+          wait "$FP" || true
+          sleep 5; snapm 240-events
+          sleep 60; snapm 240-events-then-60s-idle
+          head -c 600 memory/app-music.log > /dev/null
+          kill "$NOOK" || true
+          cat memory/music.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
