@@ -14,6 +14,8 @@ final class DockController {
     /// What the view needs to know about showing and hiding.
     final class State: ObservableObject {
         @Published var shown = false
+        /// Icon size after fitting the dock to the screen; never bigger than the chosen size.
+        @Published var side: CGFloat = 48
         var menuOpen = false { didSet { if !menuOpen { DockController.shared.pointerMoved() } } }
         private(set) var inside = false
         func pointerInside(_ on: Bool) {
@@ -112,9 +114,11 @@ final class DockController {
     /// Sized once for the dock fully magnified, so hovering never resizes the window.
     private func place() {
         guard let panel, let screen, let model else { return }
-        let side = DockSettings.shared.size.icon
         let icons = model.pinned.count + model.others.count + 1
         let dividers = model.others.isEmpty ? 1 : 2
+        // Shrink the icons when they would not fit across the screen, as the macOS Dock does.
+        let side = Self.fittedSide(icons: icons, dividers: dividers, width: screen.frame.width - Self.edgeMargin * 2)
+        if state.side != side { state.side = side }
         let base = DockView.baseWidth(icons: icons, dividers: dividers, side: side)
         // Room for the magnified icons beside each other, and their names above them.
         let width = min(screen.frame.width, base + side * DockView.magnifyBy * 4 + 120)
@@ -123,6 +127,16 @@ final class DockController {
         panel.setFrame(NSRect(x: f.midX - width / 2, y: f.minY, width: width, height: height), display: true)
         strip?.setFrame(NSRect(x: f.midX - base / 2, y: f.minY, width: base, height: 2), display: false)
         strip?.orderFrontRegardless()
+    }
+
+    static let edgeMargin: CGFloat = 12
+
+    static func fittedSide(icons: Int, dividers: Int, width: CGFloat) -> CGFloat {
+        let chosen = DockSettings.shared.size.icon
+        let fixed = DockView.baseWidth(icons: 0, dividers: dividers, side: 0)
+            + DockView.gap * CGFloat(icons)
+        let fit = floor((width - fixed) / CGFloat(max(icons, 1)))
+        return max(20, min(chosen, fit))
     }
 
     // MARK: Showing at the bottom edge

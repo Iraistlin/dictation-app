@@ -78,7 +78,9 @@ final class DockSettings: ObservableObject {
             guard let path = url?.path, FileManager.default.fileExists(atPath: path) else { return nil }
             return path
         }
-        return paths.isEmpty ? defaultApps() : paths
+        // The macOS Dock always shows Finder first without listing it, so put it first here too.
+        let finder = "/System/Library/CoreServices/Finder.app"
+        return paths.isEmpty ? defaultApps() : [finder] + paths.filter { $0 != finder }
     }
 
     private static func defaultApps() -> [String] {

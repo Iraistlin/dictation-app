@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NookDriver · swift]]: imports
+- [[NotchGeometry · swift]]: imports

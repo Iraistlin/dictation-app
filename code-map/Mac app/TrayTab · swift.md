@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×8, uses ×7
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
+- [[NotchGeometry · swift]]: imports ×2
 - [[DockView · swift]]: imports
-- [[NotchGeometry · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[NookDriver · swift]]: imports

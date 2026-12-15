@@ -9,7 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockSettings · swift]]: calls, uses
+- [[NotchGeometry · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
-- [[NotchGeometry · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[NookDriver · swift]]: imports

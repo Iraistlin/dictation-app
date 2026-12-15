@@ -26,7 +26,7 @@ struct DockView: View {
         self.state = state
     }
 
-    private var side: CGFloat { settings.size.icon }
+    private var side: CGFloat { state.side }
 
     /// Everything in the dock, left to right.
     private enum Slot: Identifiable {

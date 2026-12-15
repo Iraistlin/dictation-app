@@ -10,7 +10,6 @@ Part of [[Mac app]].
 
 - [[DockController · swift]]: used by ×2
 - [[DockOptions · swift]]: called by, used by
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchSettings · swift]]: calls, uses
 - [[HistoryTab · swift]]: calls
-- [[NotchGeometry · swift]]: imports
-- [[NookDriver · swift]]: imports

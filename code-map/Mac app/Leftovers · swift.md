@@ -10,5 +10,6 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[NookDriver · swift]]: called by, imports
+- [[NotchGeometry · swift]]: imports
 - [[YourWordsTests · swift]]: imports
+- [[NookDriver · swift]]: called by

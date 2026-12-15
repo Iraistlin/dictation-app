@@ -9,5 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockController · swift]]: called by ×5
-- [[NookDriver · swift]]: imports ×2
 - [[DockModel · swift]]: called by
+- [[NotchGeometry · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -16,11 +16,10 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: used by ×3
 - [[DockSettings · swift]]: called by, used by
 - [[Haptics · swift]]: calls, used by
+- [[NotchGeometry · swift]]: imports ×2
 - [[StatusItems · swift]]: used by ×2
 - [[Screens · swift]]: called by ×2
+- [[AppDelegate · swift]]: imports
 - [[ControlsPanel · swift]]: used by
 - [[Demo · swift]]: called by
-- [[NotchGeometry · swift]]: imports
 - [[NotchPanel · swift]]: used by
-- [[NowPlaying · swift]]: imports
-- [[NookDriver · swift]]: imports

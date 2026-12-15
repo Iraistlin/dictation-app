@@ -13,8 +13,7 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: uses ×3
 - [[TrayTab · swift]]: called by ×3
 - [[NextMeeting · swift]]: calls, uses
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchView · swift]]: called by, calls
 - [[Battery · swift]]: uses
-- [[NotchGeometry · swift]]: imports
 - [[NotchModel · swift]]: uses
-- [[NookDriver · swift]]: imports

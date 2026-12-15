@@ -24,7 +24,7 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
+- [[NotchGeometry · swift]]: imports
 - [[NotchPanel · swift]]: used by
 - [[LiveText · swift]]: calls
 - [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports

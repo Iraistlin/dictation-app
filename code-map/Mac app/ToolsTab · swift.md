@@ -11,10 +11,9 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×9, uses ×6
 - [[HomeTab · swift]]: calls ×9
 - [[NotchSettings · swift]]: uses ×4
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: imports
-- [[NotchGeometry · swift]]: imports
 - [[Screens · swift]]: called by
 - [[CleanupGuard · swift]]: called by
-- [[NookDriver · swift]]: imports

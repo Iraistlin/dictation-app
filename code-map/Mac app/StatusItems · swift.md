@@ -11,8 +11,7 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×4
 - [[SystemControls · swift]]: called by ×2, imports ×2
 - [[ControlsPanel · swift]]: called by ×2
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[NotchGeometry · swift]]: imports
 - [[SelfCheck · swift]]: imports
-- [[NookDriver · swift]]: imports

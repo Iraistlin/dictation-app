@@ -9,10 +9,10 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Battery · swift]]: calls ×4
+- [[NotchGeometry · swift]]: calls, imports ×2
 - [[ToolsStore · swift]]: calls ×3
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
-- [[NotchGeometry · swift]]: calls, imports
 - [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
@@ -24,4 +24,3 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
 - [[StrayFiles · swift]]: calls
-- [[NookDriver · swift]]: imports

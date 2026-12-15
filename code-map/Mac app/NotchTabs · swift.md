@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[NotchSettings · swift]]: calls ×5, uses ×13
 - [[NotchView · swift]]: called by ×2, calls ×3
+- [[NotchGeometry · swift]]: calls ×2, imports ×2
 - [[Updater · swift]]: calls ×3, uses
-- [[NotchGeometry · swift]]: calls ×2, imports
 - [[NotchModel · swift]]: uses ×3
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
@@ -25,4 +25,3 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
 - [[WordsTab · swift]]: calls
-- [[NookDriver · swift]]: imports

@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×3
 - [[NotchModel · swift]]: used by ×2
 - [[TrayStore · swift]]: calls ×2
+- [[AppDelegate · swift]]: imports
 - [[Demo · swift]]: called by
+- [[NotchGeometry · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[NowPlaying · swift]]: imports
 - [[YourWords · swift]]: imports
-- [[NookDriver · swift]]: imports

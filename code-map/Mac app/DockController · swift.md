@@ -10,11 +10,9 @@ Part of [[Mac app]].
 
 - [[DockModel · swift]]: calls ×9, uses ×2
 - [[DockHider · swift]]: calls ×7
-- [[DockView · swift]]: called by ×2, calls ×2, used by ×2
+- [[DockView · swift]]: called by ×2, calls ×3, used by ×2
 - [[DockAccess · swift]]: calls ×5
-- [[AppDelegate · swift]]: called by, calls
+- [[AppDelegate · swift]]: called by, calls, imports
 - [[DockSettings · swift]]: uses ×2
-- [[NotchGeometry · swift]]: imports
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchPanel · swift]]: calls
-- [[NowPlaying · swift]]: imports
-- [[NookDriver · swift]]: imports

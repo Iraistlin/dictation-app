@@ -12,11 +12,11 @@ Part of [[Mac app]].
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
+- [[AppDelegate · swift]]: imports
+- [[NotchGeometry · swift]]: imports
 - [[NotchTabs · swift]]: used by
-- [[NowPlaying · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
 - [[WordsTab · swift]]: used by
 - [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports

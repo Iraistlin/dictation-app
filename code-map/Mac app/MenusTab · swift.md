@@ -10,7 +10,6 @@ Part of [[Mac app]].
 
 - [[MenuReader · swift]]: calls ×2, uses ×7
 - [[NotchModel · swift]]: calls ×3, uses
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[NotchGeometry · swift]]: imports
-- [[NookDriver · swift]]: imports

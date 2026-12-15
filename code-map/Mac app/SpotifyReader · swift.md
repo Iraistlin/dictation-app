@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NowPlaying · swift]]: called by ×5, calls ×2, uses
+- [[NotchGeometry · swift]]: imports
 - [[NotchModel · swift]]: calls
-- [[NookDriver · swift]]: imports

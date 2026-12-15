@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[StatusItems · swift]]: calls ×2, imported by ×2
 - [[Audio · swift]]: imported by
 - [[Demo · swift]]: called by
+- [[NotchGeometry · swift]]: imports
 - [[NotchModel · swift]]: called by
 - [[Screens · swift]]: called by
 - [[SelfCheck · swift]]: imports
-- [[NookDriver · swift]]: imports

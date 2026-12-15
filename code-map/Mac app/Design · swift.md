@@ -11,12 +11,11 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by ×6
 - [[DictateTab · swift]]: called by ×3
 - [[HistoryTab · swift]]: called by ×2
+- [[NotchGeometry · swift]]: imports ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
 - [[SnippetsTab · swift]]: called by ×2
 - [[WordsTab · swift]]: called by ×2
-- [[NotchGeometry · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
-- [[NookDriver · swift]]: imports

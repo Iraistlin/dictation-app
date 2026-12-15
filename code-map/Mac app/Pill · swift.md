@@ -13,10 +13,9 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×3
 - [[DictateTab · swift]]: called by ×2
 - [[Demo · swift]]: called by, used by
+- [[NotchGeometry · swift]]: imports ×2
 - [[NotchGlass · swift]]: called by, calls
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[NotchGeometry · swift]]: imports
 - [[Screens · swift]]: called by
-- [[NookDriver · swift]]: imports
