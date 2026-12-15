@@ -108,8 +108,8 @@ let interactive: Set<String> = ["AXButton", "AXCheckBox", "AXRadioButton", "AXSl
                                 "AXTextField", "AXTextArea", "AXMenuButton", "AXLink", "AXIncrementor", "AXComboBox"]
 
 func windows() -> [AXUIElement] { (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? [] }
-/// The notch's own window: 820 wide, at the very top of the screen.
-func isPanel(_ w: AXUIElement) -> Bool { let f = frame(w); return f.minY < 1 && abs(f.width - 820) < 2 }
+/// The notch's own window: 900 wide, at the very top of the screen.
+func isPanel(_ w: AXUIElement) -> Bool { let f = frame(w); return f.minY < 1 && abs(f.width - 900) < 2 }
 
 /// Everything on screen in the notch (or in all of Nook's windows), top to bottom, left to right.
 func all(panelOnly: Bool = true) -> [Item] {

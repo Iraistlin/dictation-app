@@ -17,14 +17,13 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls ×2, imports
 - [[NotchTabs · swift]]: used by ×3
 - [[NowPlaying · swift]]: calls ×2, uses
+- [[ToolsTab · swift]]: called by, imports, used by
 - [[Pill · swift]]: uses ×3
 - [[Battery · swift]]: uses ×2
 - [[NotchGeometry · swift]]: uses ×2
 - [[ToolsStore · swift]]: uses ×2
-- [[ToolsTab · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
 - [[ControlsPanel · swift]]: used by
 - [[HomeTab · swift]]: used by
-- [[NotchGlass · swift]]: imports
 - [[SystemControls · swift]]: calls
 - [[Updater · swift]]: called by

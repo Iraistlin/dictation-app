@@ -22,7 +22,8 @@ final class NotchPanel: NSPanel {
     /// The drag pasteboard's count when the mouse last went down, so a file
     /// dragged onto the closed notch can open the Tray.
     private var dragCountAtDown = NSPasteboard(name: .drag).changeCount
-    private static let canvas = CGSize(width: 820, height: 560)
+    /// Roomy enough that the widest tab's overshoot (Tools, about 835 wide) never reaches the edge.
+    private static let canvas = CGSize(width: 900, height: 600)
 
     init(dictator: Dictator) {
         let screen = NotchGeometry.preferredScreen()
@@ -44,13 +45,17 @@ final class NotchPanel: NSPanel {
         becomesKeyOnlyIfNeeded = true
         ignoresMouseEvents = true
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-        contentView = FirstClickHostingView(rootView: NotchRoot(model: model)
+        let host = FirstClickHostingView(rootView: NotchRoot(model: model)
             .environmentObject(dictator)
             .environmentObject(AppSettings.shared)
             .environmentObject(ModelStore.shared)
             .environmentObject(History.shared)
             .environmentObject(NotchSettings.shared)
             .environment(\.colorScheme, .dark))
+        // The window's frame is set by place() alone; never let the notch's size resize it,
+        // or the window grows from its bottom corner and the notch slides off the top edge.
+        host.sizingOptions = []
+        contentView = host
         place()
 
         NotificationCenter.default.addObserver(

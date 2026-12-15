@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: imports, used by
 - [[YourWords · swift]]: calls, uses
 - [[NextMeeting · swift]]: imports
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: used by
+- [[ToolsTab · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SnippetsTab · swift]]: used by
 - [[WordsTab · swift]]: used by

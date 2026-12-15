@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
-- [[NotchGlass · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

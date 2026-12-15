@@ -44,10 +44,8 @@ struct NotchRoot: View {
             .padding(.horizontal, flare)
             .compositingGroup()
         }
-        .frame(width: s.width + 2 * flare, height: s.height)
-        .clipShape(NotchShape(top: flare, bottom: radius))
-        .contentShape(NotchShape(top: flare, bottom: radius))
-        .onTapGesture { if !model.isOpen { model.open() } }
+        .modifier(PinnedTop(size: CGSize(width: s.width + 2 * flare, height: s.height),
+                            top: flare, bottom: radius) { if !model.isOpen { model.open() } })
         .background(alignment: .top) {
             // The Brim: a soft accent glow under the closed notch, breathing slowly. Optional.
             if settings.motion.glows && !model.isOpen {
@@ -61,7 +59,6 @@ struct NotchRoot: View {
         .shadow(color: .black.opacity(model.isOpen && !glass ? 0.4 : 0), radius: 24, y: 12)
         .animation(model.grew ? NotchMotion.grow : NotchMotion.shrink, value: s)
         .animation(model.grew ? NotchMotion.grow : NotchMotion.shrink, value: model.isOpen)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .foregroundColor(.white)
         .tint(settings.accent.color)
         .accentColor(settings.accent.color)
@@ -744,6 +741,34 @@ private struct OpenNotch: View {
             }
         }
         .animation(NotchMotion.tabSlide, value: model.tab)
+    }
+}
+
+/// Sizes the notch and keeps its top on the screen's top edge at every frame.
+///
+/// Before build 69 the size animated on its own while SwiftUI placed the shape by its
+/// middle with a separate move, so mid-animation the two disagreed: the notch rode up past
+/// the top edge, then dropped a few points below it and showed a strip of menu bar (Zach:
+/// "detaches the nook when it opens"). Here the in-between size is worked out first and the
+/// top is pinned from it, so the overshoot only ever grows the notch down and out.
+private struct PinnedTop: AnimatableModifier {
+    var size: CGSize
+    var top: CGFloat
+    var bottom: CGFloat
+    var tap: () -> Void
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(size.width, size.height) }
+        set { size = CGSize(width: newValue.first, height: newValue.second) }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .frame(width: max(size.width, 0), height: max(size.height, 0))
+            .clipShape(NotchShape(top: top, bottom: bottom))
+            .contentShape(NotchShape(top: top, bottom: bottom))
+            .onTapGesture(perform: tap)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 

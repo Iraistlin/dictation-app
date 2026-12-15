@@ -51,6 +51,9 @@ struct GlassFill: View {
                 FrostedBlur(darken: 0.25 * k)
                     .opacity(pow(k, 1.5))
                 AppKitGlass(tint: 0.3 * k, radius: radius)
+                    // The glass rounds all four corners; reach past the top so only the
+                    // bottom two show and the glass meets the screen's top edge squarely.
+                    .padding(.top, -(radius + 2))
                     .padding(.horizontal, inset)
                 // A touch of shade, so white text stays readable on a bright wallpaper even at 0%.
                 Color.black.opacity(0.08 * (1 - k))
