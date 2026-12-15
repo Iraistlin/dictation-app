@@ -57,6 +57,27 @@ final class NextMeeting: ObservableObject {
         }
     }
 
+    /// Day numbers in `month` that have at least one event, for the calendar widget's dots.
+    /// Reads only when asked (when the widget shows or the month changes).
+    func daysWithEvents(in month: Date) -> Set<Int> {
+        guard access == .granted else { return [] }
+        let cal = Calendar.current
+        guard let start = cal.date(from: cal.dateComponents([.year, .month], from: month)),
+              let end = cal.date(byAdding: .month, value: 1, to: start) else { return [] }
+        let events = store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: nil))
+        var days = Set<Int>()
+        for e in events {
+            var d = max(e.startDate, start)
+            let last = min(e.endDate, end)
+            while d < last {
+                days.insert(cal.component(.day, from: d))
+                guard let next = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: d)) else { break }
+                d = next
+            }
+        }
+        return days
+    }
+
     func stop() {
         if let o = observer { NotificationCenter.default.removeObserver(o) }
         observer = nil

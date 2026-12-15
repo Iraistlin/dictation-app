@@ -2,33 +2,8 @@ import AppKit
 import AVFoundation
 import SwiftUI
 
-/// Tools: a timer and focus sessions, to-dos, a note, and a mirror.
-struct ToolsTab: View {
-    @ObservedObject var model: NotchModel
-    @EnvironmentObject var notch: NotchSettings
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            TimerCard(timer: NookTimer.shared).frame(width: 196)
-            TodosCard(notes: NookNotes.shared)
-            NoteCard(notes: NookNotes.shared) { writeNote() }
-            if notch.showMirror { MirrorCard().frame(width: 128) }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-
-    /// Closes the notch first, so it hands the keyboard back, then opens the note's window.
-    private func writeNote() {
-        model.close()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { NoteWindow.show() }
-    }
-}
-
-/// The card look shared by the Tools tab.
-private struct ToolCard<Content: View>: View {
+/// The card look shared by the tool widgets (timer, to-dos, note).
+struct ToolCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -41,7 +16,7 @@ private struct ToolCard<Content: View>: View {
 
 // MARK: Timer and focus
 
-private struct TimerCard: View {
+struct TimerCard: View {
     @ObservedObject var timer: NookTimer
     @EnvironmentObject var notch: NotchSettings
 
@@ -123,7 +98,7 @@ private struct TimerCard: View {
 
 // MARK: To-dos
 
-private struct TodosCard: View {
+struct TodosCard: View {
     @ObservedObject var notes: NookNotes
     @State private var draft = ""
 
@@ -207,7 +182,7 @@ private struct TodoRow: View {
 
 /// The note shows here; writing happens in its own window, where typing is
 /// reliable and the notch doesn't close on you.
-private struct NoteCard: View {
+struct NoteCard: View {
     @ObservedObject var notes: NookNotes
     let write: () -> Void
     @State private var hover = false
@@ -287,7 +262,7 @@ private struct NoteEditor: View {
 
 /// A quick look at yourself. The camera runs only after a click, and stops as
 /// soon as the card goes away (another tab, or the notch closes).
-private struct MirrorCard: View {
+struct MirrorCard: View {
     @EnvironmentObject var notch: NotchSettings
     @State private var on = false
     @State private var denied = AVCaptureDevice.authorizationStatus(for: .video) == .denied

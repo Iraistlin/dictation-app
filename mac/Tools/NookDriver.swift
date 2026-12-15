@@ -194,8 +194,8 @@ func motion() {
     pause(1.0 * slow)
     if !isOpen() { click(notchPoint) }       // click to open (or it opened on hover)
     pause(1.4 * slow)
-    // Tray, Tools, Settings, then back to Home: each is a different size, so the shape springs.
-    for (name, index) in [("Tray", 2), ("Tools", 3), ("Settings", 5), ("Home", 0)] {
+    // Tray, Menus, Settings, then back to Home: each is a different size, so the shape springs.
+    for (name, index) in [("Tray", 2), ("Menus", 1), ("Settings", 4), ("Home", 0)] {
         let all = tabs()
         let t = all.first { $0.label.localizedCaseInsensitiveContains(name) } ?? (index < all.count ? all[index] : nil)
         if let t = t { click(t.center) }

@@ -14,12 +14,12 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: implemented by ×5, used by
 - [[Components · swift]]: implemented by ×3
 - [[MenusTab · swift]]: implemented by ×2, used by
-- [[SettingsTab · swift]]: called by ×2, imports
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
+- [[NotchGlass · swift]]: imports ×2
+- [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
-- [[NookDriver · swift]]: imports

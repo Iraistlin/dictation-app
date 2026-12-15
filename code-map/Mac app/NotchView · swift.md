@@ -10,21 +10,20 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls ×6, uses ×4
 - [[Pill · swift]]: calls ×6, uses ×3
-- [[NotchSettings · swift]]: calls, uses ×6
+- [[NotchSettings · swift]]: uses ×6
 - [[NotchTabs · swift]]: called by ×3, calls ×2
+- [[NotchGlass · swift]]: calls ×2, imports ×2
 - [[StatusItems · swift]]: calls ×4
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
-- [[NotchGlass · swift]]: calls ×2
-- [[ToolsTab · swift]]: called by, calls
 - [[Design · swift]]: calls
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses
+- [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
-- [[SettingsTab · swift]]: imports
 - [[Updater · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[WidgetKind · swift]]: calls

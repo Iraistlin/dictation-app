@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[NotchGlass · swift]]: imports

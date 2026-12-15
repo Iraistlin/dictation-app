@@ -120,13 +120,14 @@ private struct ClosedNotch: View {
     private var musicShared: Bool { model.flash == nil && model.activity == .hidden && model.sharesMusic && !model.showsTimer }
     /// Where a click on the sides goes: the tab behind what they show.
     private var tapTarget: NotchModel.Tab? {
-        if timerEars { return .tools }
+        if case .newMessage = model.flash { return .home }
+        if timerEars { return .home }
         if musicEars || musicShared { return .home }
         guard model.flash == nil, model.activity == .hidden else { return nil }
         for e in [notch.leftEar, notch.rightEar] where model.hasContent(e) {
             switch e {
             case .music, .meeting, .battery: return .home
-            case .timer: return .tools
+            case .timer: return .home
             default: continue
             }
         }
@@ -148,6 +149,8 @@ private struct ClosedNotch: View {
                     Image(systemName: "battery.25").foregroundColor(NotchStyle.amber)
                 case .timerDone(let k):
                     Image(systemName: k.icon).foregroundColor(notch.accent.color)
+                case .newMessage:
+                    Image(systemName: "message.fill").foregroundColor(notch.accent.color)
                 }
             }
             .font(.system(size: 15, weight: .semibold))
@@ -198,6 +201,9 @@ private struct ClosedNotch: View {
                 Text("\(p)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
             case .timerDone(let k):
                 Text(k == .focus ? "Break" : "Done").font(.system(size: 12, weight: .semibold))
+            case .newMessage(let from):
+                Text(from).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                    .frame(maxWidth: 70)
             }
         } else {
             switch model.activity {
@@ -698,7 +704,6 @@ private struct OpenNotch: View {
                 case .home: HomeTab(model: model)
                 case .menus: MenusTab(model: model, menus: model.menus)
                 case .tray: TrayTab()
-                case .tools: ToolsTab(model: model)
                 case .dictation: NotchDictationTab()
                 case .settings: NotchSettingsTab(model: model)
                 }

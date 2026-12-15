@@ -41,7 +41,7 @@
 	<key>NSCalendarsUsageDescription</key>
     <string>Nook shows your next meeting in the notch. Your calendar stays on this Mac.</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Nook reads the song and cover from Spotify and sends it play, pause and skip, so the notch shows Spotify even when a browser is playing too.</string>
+    <string>Nook reads the song and cover from Spotify and sends it play, pause and skip. If you use them, it also saves quick captures to Notes and sends your replies through Messages.</string>
     <key>NSHumanReadableCopyright</key>
     <string>Speech model: Cohere Transcribe 2 Nano (Apache 2.0). Engine: CrispASR (MIT). Music reader: mediaremote-adapter (BSD 3-Clause).</string>
 </dict>

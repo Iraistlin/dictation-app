@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×11, used by ×2
 - [[StatusItems · swift]]: calls ×2, imports ×3
 - [[Demo · swift]]: called by
+- [[NotchGlass · swift]]: imports
 - [[NotchModel · swift]]: called by
 - [[Screens · swift]]: called by
-- [[NookDriver · swift]]: imports

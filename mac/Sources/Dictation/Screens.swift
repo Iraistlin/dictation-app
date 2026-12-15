@@ -173,13 +173,21 @@ enum Screens {
             }, closed),
             ("notch-15-tray", make { m, _ in m.previewOpen(.tray) }, open),
             ("notch-16-settings-tray", make { m, _ in m.settingsPage = .tray; m.previewOpen(.settings) }, open),
-            ("notch-17-tools", make { m, _ in m.previewOpen(.tools) }, open),
-            ("notch-18-timer-beside-notch", make { _, _ in }, closed),
+            ("notch-17-widgets-editing", make { m, _ in WidgetBoard.home.editing = true; m.previewOpen(.home) }, open),
+            ("notch-18-timer-beside-notch", make { _, _ in WidgetBoard.home.editing = false }, closed),
             ("notch-19-settings-closed", make { m, _ in m.settingsPage = .closed; m.previewOpen(.settings) }, open),
             ("notch-20-controls", make { m, _ in m.previewControls() }, open),
             ("notch-21-music-shared", make { _, _ in }, closed),
             ("notch-22-home-menu-bar-hidden", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-23-closed-charging", make { _, _ in }, closed),
+            ("notch-24-new-widgets", make { m, _ in
+                WidgetBoard.home.preview([.calendar, .worldClock, .capture])
+                m.previewOpen(.home)
+            }, open),
+            ("notch-25-more-widgets", make { m, _ in
+                WidgetBoard.home.preview([.timer, .todos, .discord])
+                m.previewOpen(.home)
+            }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true

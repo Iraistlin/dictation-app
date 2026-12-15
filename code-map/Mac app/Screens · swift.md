@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×3
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
+- [[NotchGlass · swift]]: imports ×2
 - [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
@@ -23,5 +24,4 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
-- [[SettingsTab · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[WidgetBoard · swift]]: calls

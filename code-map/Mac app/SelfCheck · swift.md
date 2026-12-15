@@ -10,8 +10,9 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5
 - [[Engine · swift]]: calls ×3, uses
-- [[LLMCheck · swift]]: called by, imports
+- [[AppDelegate · swift]]: imports
 - [[LLM · swift]]: calls
+- [[LLMCheck · swift]]: called by
 - [[StatusItems · swift]]: imports
 - [[SettingsTab · swift]]: imports
-- [[FakePlayer · swift]]: imports
+- [[WidgetSettings · swift]]: imports

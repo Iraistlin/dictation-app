@@ -41,7 +41,7 @@ for i in 0..<count {
         MPMediaItemPropertyPlaybackDuration: 200.0,
         MPNowPlayingInfoPropertyElapsedPlaybackTime: Double(i % 200),
         MPNowPlayingInfoPropertyPlaybackRate: i % 2 == 0 ? 1.0 : 0.0,
-        MPMediaItemPropertyArtwork: MPMediaItemArtwork(boundsSize: art.size) { _ in art },
+        MPMediaItemPropertyArtwork: MPMediaItemArtwork(boundsSize: art.size) { _ in art }
     ]
     info.playbackState = i % 2 == 0 ? .playing : .paused
     RunLoop.current.run(until: Date().addingTimeInterval(1))

@@ -1,25 +1,17 @@
 import AppKit
 import SwiftUI
 
-/// Home: what's playing, your next meeting and the battery, side by side.
+/// Home: a board of widgets you pick. Right-click it to add, remove or reorder.
 struct HomeTab: View {
     @ObservedObject var model: NotchModel
-    @EnvironmentObject var notch: NotchSettings
-    @ObservedObject var battery = BatteryMonitor.shared
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            if notch.showMusic { MusicCard(music: model.music) }
-            MeetingCard(meetings: NextMeeting.shared)
-                .frame(width: notch.showMusic ? 200 : nil)
-            if let b = battery.state {
-                BatteryCard(state: b).frame(width: 148)
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        WidgetBoardView(board: WidgetBoard.home, host: .notch,
+                        close: { model.close() },
+                        keepOpen: { model.pinned = $0 })
+            .padding(.top, 8)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 
@@ -54,7 +46,7 @@ struct CardLabel: View {
 
 // MARK: Music
 
-private struct MusicCard: View {
+struct MusicCard: View {
     @ObservedObject var music: NowPlaying
     @EnvironmentObject var notch: NotchSettings
 
@@ -187,7 +179,7 @@ struct PressGrow: ButtonStyle {
 
 // MARK: Next meeting
 
-private struct MeetingCard: View {
+struct MeetingCard: View {
     @ObservedObject var meetings: NextMeeting
     @EnvironmentObject var notch: NotchSettings
 
@@ -243,7 +235,7 @@ private struct MeetingCard: View {
 
 // MARK: Battery
 
-private struct BatteryCard: View {
+struct BatteryCard: View {
     let state: BatteryState
 
     var body: some View {

@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[UpdateCheck · swift]]: called by ×3
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
+- [[NotchGlass · swift]]: imports
 - [[NotchModel · swift]]: calls
 - [[NotchView · swift]]: called by
-- [[NookDriver · swift]]: imports

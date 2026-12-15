@@ -4,14 +4,13 @@ import Combine
 /// What the notch shows and how big it is. The panel and the view both read it.
 final class NotchModel: ObservableObject {
     enum Tab: String, CaseIterable, Identifiable {
-        case home, menus, tray, tools, dictation, settings
+        case home, menus, tray, dictation, settings
         var id: String { rawValue }
         var title: String {
             switch self {
             case .home: return "Home"
             case .menus: return "Menus"
             case .tray: return "Tray"
-            case .tools: return "Tools"
             case .dictation: return "Dictation"
             case .settings: return "Settings"
             }
@@ -21,7 +20,6 @@ final class NotchModel: ObservableObject {
             case .home: return "house.fill"
             case .menus: return "menubar.rectangle"
             case .tray: return "tray.full.fill"
-            case .tools: return "square.grid.2x2.fill"
             case .dictation: return "mic.fill"
             case .settings: return "gearshape.fill"
             }
@@ -32,7 +30,6 @@ final class NotchModel: ObservableObject {
             case .home: return CGSize(width: 720, height: 248)
             case .menus: return CGSize(width: 720, height: 360)
             case .tray: return CGSize(width: 720, height: 292)
-            case .tools: return CGSize(width: 760, height: 300)
             case .dictation: return CGSize(width: 720, height: 500)
             case .settings: return CGSize(width: 720, height: 480)
             }
@@ -47,7 +44,7 @@ final class NotchModel: ObservableObject {
         case menuBar = "Menu bar"
         case home = "Home"
         case tray = "Tray"
-        case tools = "Tools"
+        case widgets = "Widgets"
         case tabs = "Tabs"
         case dictation = "Dictation"
     }
@@ -62,6 +59,8 @@ final class NotchModel: ObservableObject {
         case lowBattery(Int)
         /// A timer, focus session or break ended.
         case timerDone(NookTimer.Kind)
+        /// An iMessage came in (the Messages widget is on Home). Who sent it.
+        case newMessage(String)
     }
 
     @Published var geometry: NotchGeometry
@@ -151,7 +150,14 @@ final class NotchModel: ObservableObject {
                 self.tab = self.settings.tabs.first ?? .settings
             }
         }.store(in: &bag)
-        if live { startReaders() }
+        if live {
+            startReaders()
+            WidgetServices.start()
+            MessagesReader.shared.arrived.receive(on: DispatchQueue.main).sink { [weak self] m in
+                guard let self = self, self.activity == .hidden, !self.isOpen else { return }
+                self.setFlash(.newMessage(m.from), for: 5)
+            }.store(in: &bag)
+        }
         resize()
     }
 

@@ -16,5 +16,5 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: used by
 - [[History · swift]]: used by
 - [[LLM · swift]]: calls
-- [[LLMCheck · swift]]: imports
 - [[MainView · swift]]: used by
+- [[WidgetSettings · swift]]: imports

@@ -10,10 +10,11 @@ Part of [[Mac app]].
 
 - [[Design · swift]]: calls ×2, implements ×3, uses
 - [[History · swift]]: calls ×3, uses ×3
-- [[SettingsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: imports
 - [[Components · swift]]: calls
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[FakePlayer · swift]]: imports
+- [[SettingsTab · swift]]: imports

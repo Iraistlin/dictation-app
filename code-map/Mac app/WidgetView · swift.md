@@ -1,0 +1,23 @@
+# WidgetView · swift
+
+File: [[mac/Sources/Dictation/Widgets/WidgetView.swift]] · Mac app
+
+**Defines:** BatteryWidget, MusicWidget, WidgetHeader, WidgetView
+
+Part of [[Mac app]].
+
+## Connects to
+
+- [[HomeTab · swift]]: calls ×8
+- [[ToolsTab · swift]]: calls ×5
+- [[NotchGlass · swift]]: imports ×2
+- [[CalendarWidget · swift]]: called by, calls
+- [[CaptureWidget · swift]]: called by, calls
+- [[DiscordWidget · swift]]: called by, calls
+- [[MessagesWidget · swift]]: called by, calls
+- [[WeatherWidget · swift]]: called by, calls
+- [[WidgetKind · swift]]: uses ×2
+- [[WorldClockWidget · swift]]: called by, calls
+- [[NotchModel · swift]]: calls
+- [[NotchSettings · swift]]: uses
+- [[WidgetBoardView · swift]]: called by

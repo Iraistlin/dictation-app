@@ -23,8 +23,8 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
+- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: used by
 - [[SettingsTab · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls
-- [[NookDriver · swift]]: imports

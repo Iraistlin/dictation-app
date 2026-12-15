@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[NookDriver · swift]]: called by, imports
+- [[NotchGlass · swift]]: imports
 - [[SettingsTab · swift]]: imports

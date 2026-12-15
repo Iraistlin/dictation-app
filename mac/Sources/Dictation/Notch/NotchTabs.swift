@@ -58,7 +58,7 @@ struct NotchSettingsTab: View {
                 case .home: HomeOptions()
                 case .closed: ClosedOptions()
                 case .tray: TrayOptions()
-                case .tools: ToolsOptions()
+                case .widgets: WidgetOptions()
                 case .tabs: TabOptions()
                 case .dictation: SettingsTab(showsLogin: false)
                 }
@@ -72,7 +72,7 @@ struct NotchSettingsTab: View {
 }
 
 /// The look shared by every settings page.
-private struct OptionsForm<Content: View>: View {
+struct OptionsForm<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -288,7 +288,8 @@ private struct HomeOptions: View {
 
     var body: some View {
         OptionsForm {
-            Section("Home") {
+            WidgetListSection(board: WidgetBoard.home)
+            Section("Music and meetings") {
                 Toggle(isOn: $notch.showMusic) {
                     Text("Show what's playing")
                     Text("Works with Music, Spotify, browsers and most other players.")
@@ -467,30 +468,6 @@ private struct ClosedPreview: View {
         .background(NotchShape(top: 6, bottom: 12).fill(Color.black))
         .animation(.easeOut(duration: 0.2), value: notch.leftEar)
         .animation(.easeOut(duration: 0.2), value: notch.rightEar)
-    }
-}
-
-private struct ToolsOptions: View {
-    @EnvironmentObject var notch: NotchSettings
-
-    var body: some View {
-        OptionsForm {
-            Section("Timer and focus") {
-                Picker("Focus session", selection: $notch.focusLength) {
-                    ForEach(NotchSettings.FocusLength.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                Toggle("Play a sound when time is up", isOn: $notch.timerSound)
-                Text("Time left shows beside the notch while it runs. Click it to come back here.")
-                    .font(.caption).foregroundColor(.secondary)
-            }
-            Section("Mirror") {
-                Toggle(isOn: $notch.showMirror) {
-                    Text("Show the mirror")
-                    Text("The camera turns on only when you click the mirror, and off when you leave the tab.")
-                }
-            }
-        }
     }
 }
 

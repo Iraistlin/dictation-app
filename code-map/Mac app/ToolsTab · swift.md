@@ -2,7 +2,7 @@
 
 File: [[mac/Sources/Dictation/Notch/ToolsTab.swift]] · Mac app
 
-**Defines:** CameraPreview, CameraView, MirrorCard, NoteCard, NoteEditor, NoteWindow, TimerCard, TodoRow, TodosCard, ToolCard, ToolsTab
+**Defines:** CameraPreview, CameraView, MirrorCard, NoteCard, NoteEditor, NoteWindow, TimerCard, TodoRow, TodosCard, ToolCard
 
 Part of [[Mac app]].
 
@@ -10,10 +10,9 @@ Part of [[Mac app]].
 
 - [[ToolsStore · swift]]: calls ×9, uses ×6
 - [[HomeTab · swift]]: calls ×9
-- [[NotchSettings · swift]]: uses ×4
-- [[NotchModel · swift]]: calls, uses
-- [[NotchView · swift]]: called by, calls
+- [[WidgetView · swift]]: called by ×5
+- [[NotchSettings · swift]]: uses ×3
+- [[NotchGlass · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports
+- [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by
-- [[SettingsTab · swift]]: imports
-- [[FakePlayer · swift]]: imports
-- [[NookDriver · swift]]: imports

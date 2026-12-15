@@ -11,7 +11,8 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: called by, used by
 - [[NotchModel · swift]]: called by ×2
 - [[NotchView · swift]]: used by ×2
+- [[AppDelegate · swift]]: imports
 - [[Demo · swift]]: called by
-- [[NowPlaying · swift]]: imports
+- [[NotchGlass · swift]]: imports
 - [[Screens · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[CalendarWidget · swift]]: called by
