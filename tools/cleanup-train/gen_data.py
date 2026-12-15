@@ -455,6 +455,62 @@ def keep_example(rnd):
     return src, t
 
 
+# Round 10: targeted cases for the smart-cleanup misses that survived rounds 7-9.
+# Every sentence is built from these parts, none copied from the eval sets.
+SUBJ = ["The drive", "The show", "My shift", "The flight", "His speech", "The wait", "The hike", "Our call"]
+QTY = ["two hours long", "four miles away", "half over", "almost done", "nearly empty", "about done",
+       "twenty minutes late", "completely sold out", "barely started", "over by then"]
+LIKE_VERB = [("I slept like, {q}.", "I slept {q}.", ["five hours", "maybe four hours", "almost all day"]),
+             ("We drove like, {q}.", "We drove {q}.", ["six hours straight", "halfway there", "most of the night"]),
+             ("It took like, {q}.", "It took {q}.", ["a whole week", "three tries", "forever"]),
+             ("There were like, {q}.", "There were {q}.", ["fifty people there", "a hundred cars", "nine of us"])]
+COMPARE = ["{a} is like {b}.", "{a} looks just like {b}.", "{a} sounds like {b}.", "{a} is a lot like {b}.",
+           "{a} feels like {b}.", "{a} was like {b}, only louder."]
+PAIRS = [("This laptop", "my old one"), ("The new office", "a library"), ("His voice", "his brother's"),
+         ("That song", "the one from last summer"), ("The sequel", "the original"), ("This sauce", "my grandma's"),
+         ("The kitchen", "an oven today"), ("Her plan", "ours")]
+TELL = ["Tell {n} {c}.", "Remind {n} {c}.", "Ask {n} if {c}.", "Let {n} know {c}."]
+CLAUSES = ["the movers come on {d}", "we land in {p} on {d}", "the dentist moved to {d}",
+           "dinner is in {p} on {d}", "the package went to {p}"]
+CITY = ["Denver", "Austin", "Boston", "Seattle", "Phoenix", "Dallas", "Atlanta", "Portland"]
+CASUAL = ["Lol {x}", "Haha {x}", "Omg {x}", "Lmao {x}", "lol {x}", "haha {x}"]
+CASUAL_X = ["that's so true", "yes please, see you there", "same, I'm exhausted", "ok see you in a bit",
+            "you're the best", "no rush, whenever works"]
+JOIN = [("the {s} is ready", "so", "we can eat"), ("it started raining", "so", "we stayed in"),
+        ("the shop was closed", "but", "the bakery was open"), ("I called twice", "but", "nobody picked up"),
+        ("the bus was late", "so", "I walked"), ("we finished early", "and", "everyone went home")]
+
+
+def hard_example(rnd):
+    k = rnd.random()
+    if k < 0.22:   # filler "like," before an amount or degree: drop it
+        if rnd.random() < 0.5:
+            q = rnd.choice(QTY); s = rnd.choice(SUBJ)
+            be = "was" if rnd.random() < 0.7 else "is"
+            return f"{s} {be} like, {q}.", f"{s} {be} {q}.", "hard-like-amount"
+        src, tgt, qs = rnd.choice(LIKE_VERB); q = rnd.choice(qs)
+        return src.format(q=q), tgt.format(q=q), "hard-like-amount"
+    if k < 0.44:   # "like" as a comparison, no commas: keep every word
+        a, b = rnd.choice(PAIRS)
+        t = rnd.choice(COMPARE).format(a=a, b=b)
+        src = t if rnd.random() < 0.7 else t[0] + t[1:].lower().rstrip(".")
+        return src, t, "hard-like-compare"
+    if k < 0.62:   # names and places after a verb: capitals, no added comma
+        d = rnd.choice(DAYS)
+        c = rnd.choice(CLAUSES).format(d=d, p=rnd.choice(CITY))
+        t = rnd.choice(TELL).format(n=rnd.choice(NAMES), c=c)
+        src = re.sub(r"\b[A-Z][a-z]+\b", lambda m: m.group(0).lower(), t)
+        src = src[0].upper() + src[1:] if rnd.random() < 0.5 else src
+        return src, t, "hard-names"
+    if k < 0.78:   # casual messages: leave the style alone, add no period
+        t = rnd.choice(CASUAL).format(x=rnd.choice(CASUAL_X))
+        return t, t, "hard-casual"
+    a, j, b = rnd.choice(JOIN)
+    a = a.format(s=rnd.choice(["soup", "pizza", "rice", "bread"]))
+    t = a[0].upper() + a[1:] + ("," if j != "and" else "") + f" {j} {b}."
+    return f"{a} {j} {b}", t, "hard-run-on"
+
+
 def multiline_example(utts, rnd):
     """Text that already has line breaks from voice commands: the breaks must stay."""
     parts = rnd.sample(utts, rnd.randint(2, 3))
@@ -463,6 +519,9 @@ def multiline_example(utts, rnd):
     noisy_parts = [noisy(p, rnd, 1)[0] if rnd.random() < 0.6 else p for p in parts]
     src = noisy_parts[0] + "".join(j + p for j, p in zip(joints, noisy_parts[1:]))
     return src, tgt
+
+
+HARD_SHARE = 0.0
 
 
 def build(utts, n, rnd):
@@ -476,6 +535,9 @@ def build(utts, n, rnd):
         out.append(multiline_example(short, rnd)); kinds["line-breaks"] = kinds.get("line-breaks", 0) + 1
     for _ in range(int(n * 0.03)):
         out.append(keep_example(rnd)); kinds["keep-template"] = kinds.get("keep-template", 0) + 1
+    for _ in range(int(n * HARD_SHARE)):
+        src, tgt, kind = hard_example(rnd)
+        out.append((src, tgt)); kinds[kind] = kinds.get(kind, 0) + 1
     for u in utts:
         if len(out) >= n:
             break
@@ -517,7 +579,11 @@ def main():
     ap.add_argument("--train", type=int, default=4000)
     ap.add_argument("--valid", type=int, default=200)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--hard", type=float, default=0.0,
+                    help="share of targeted smart-cleanup examples (round 10 used 0.10)")
     a = ap.parse_args()
+    global HARD_SHARE
+    HARD_SHARE = a.hard
     rnd = random.Random(a.seed)
     utts = fetch_soda(os.path.expanduser("~/.cache/soda"))
     rnd.shuffle(utts)
@@ -530,11 +596,16 @@ def main():
     pool = real + rest
     rnd.shuffle(pool)
     held = set()
-    eval_path = os.path.join(os.path.dirname(__file__), "..", "..", "testdata", "cleanup-eval", "cases.txt")
-    if os.path.exists(eval_path):
-        held = {l[4:].strip().lower() for l in open(eval_path) if l.startswith("in: ")}
+    eval_dir = os.path.join(os.path.dirname(__file__), "..", "..", "testdata", "cleanup-eval")
+    for name in ("cases.txt", "hard.txt"):
+        path = os.path.join(eval_dir, name)
+        if os.path.exists(path):
+            held |= {l.split(": ", 1)[1].strip().lower() for l in open(path) if l.startswith(("in: ", "want: "))}
     pool = [u for u in pool if u.lower() not in held]
     pairs, kinds = build(pool, a.train + a.valid, rnd)
+    before = len(pairs)
+    pairs = [(s_, t_) for s_, t_ in pairs if s_.lower() not in held and t_.lower() not in held]
+    print("dropped", before - len(pairs), "examples that match an eval line")
     rnd.shuffle(pairs)
     print("examples:", len(pairs), "by kind:", json.dumps(kinds, sort_keys=True))
     if len(pairs) < a.train // 2:

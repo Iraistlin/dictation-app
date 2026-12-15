@@ -1,0 +1,222 @@
+# Second held-out set: harder smart-cleanup cases, written Dec 15 2026 for
+# round 10. Never used in training; gen_data.py drops any example that matches
+# a line here or in cases.txt. Same format as cases.txt.
+
+name: like before a distance
+area: like
+kind: drop
+in: The trail was like, three miles longer than the sign said.
+want: The trail was three miles longer than the sign said.
+
+name: like before almost
+area: like
+kind: drop
+in: By then the battery was like, almost dead.
+want: By then the battery was almost dead.
+
+name: like before an amount of time
+area: like
+kind: drop
+in: She waited like, forty minutes for the bus.
+want: She waited forty minutes for the bus.
+want: She waited 40 minutes for the bus.
+
+name: like at the start of a clause
+area: like
+kind: drop
+in: Like, I don't even know where the keys went.
+want: I don't even know where the keys went.
+
+name: like with commas mid sentence
+area: like
+kind: drop
+in: The coffee there is, like, really strong.
+want: The coffee there is really strong.
+
+name: comparison with is like
+area: like
+kind: keep
+in: Her handwriting is like her father's.
+want: Her handwriting is like her father's.
+
+name: comparison with just like
+area: like
+kind: keep
+in: The second draft is just like the first, only longer.
+want: The second draft is just like the first, only longer.
+
+name: comparison with felt like
+area: like
+kind: keep
+in: The meeting felt like it would never end.
+want: The meeting felt like it would never end.
+
+name: like as a verb
+area: like
+kind: keep
+in: My kids like the new teacher a lot.
+want: My kids like the new teacher a lot.
+
+name: like meaning such as
+area: like
+kind: keep
+in: Pack warm things like gloves and a hat.
+want: Pack warm things like gloves and a hat.
+
+name: reported speech with was like
+area: like
+kind: keep
+in: And my boss was like, take the rest of the day off.
+want: And my boss was like, take the rest of the day off.
+
+name: mixed real and filler like
+area: like
+kind: mixed
+in: It tastes like chicken, but it's, like, way too salty.
+want: It tastes like chicken, but it's way too salty.
+
+name: you know as filler
+area: you-know
+kind: drop
+in: We should, you know, leave before the traffic starts.
+want: We should leave before the traffic starts.
+
+name: you know as a real question
+area: you-know
+kind: keep
+in: Do you know where the spare tire is?
+want: Do you know where the spare tire is?
+
+name: you know as real words
+area: you-know
+kind: keep
+in: You know more about engines than I do.
+want: You know more about engines than I do.
+
+name: i mean as a restart
+area: i-mean
+kind: drop
+in: I mean, the plan is fine, we just need more people.
+want: The plan is fine, we just need more people.
+
+name: i mean it
+area: i-mean
+kind: keep
+in: Thank you, I mean it.
+want: Thank you, I mean it.
+
+name: correction of a time
+area: correction
+kind: drop
+in: Pick me up at six, sorry, six thirty.
+want: Pick me up at six thirty.
+want: Pick me up at 6:30.
+
+name: correction of a name
+area: correction
+kind: drop
+in: Send the invoice to Marcus, no wait, to Elena.
+want: Send the invoice to Elena.
+
+name: correction with actually
+area: correction
+kind: drop
+in: We need two boxes, actually make that three boxes.
+want: We need three boxes.
+want: We need 3 boxes.
+
+name: correction of a place
+area: correction
+kind: drop
+in: Let's meet at the library, I mean the cafe next to it.
+want: Let's meet at the cafe next to it.
+
+name: no that is a real answer
+area: correction
+kind: keep
+in: No, the store doesn't open until ten.
+want: No, the store doesn't open until ten.
+want: No, the store doesn't open until 10.
+
+name: actually as a real word
+area: correction
+kind: keep
+in: The test was actually easier than I expected.
+want: The test was actually easier than I expected.
+
+name: false start
+area: repeat
+kind: drop
+in: Can you, can we push the call to Friday?
+want: Can we push the call to Friday?
+
+name: stutter repeat
+area: repeat
+kind: drop
+in: I think the the printer is out of paper.
+want: I think the printer is out of paper.
+
+name: real doubled word
+area: repeat
+kind: keep
+in: It was a long, long day.
+want: It was a long, long day.
+
+name: several fillers at once
+area: mixed
+kind: drop
+in: So um, I was, like, thinking we could, uh, try the new place.
+want: So I was thinking we could try the new place.
+want: I was thinking we could try the new place.
+
+name: run-on with but
+area: punctuation
+kind: fix
+in: the oven is preheated but the dough still needs to rise
+want: The oven is preheated, but the dough still needs to rise.
+exact: yes
+
+name: run-on two sentences
+area: punctuation
+kind: fix
+in: thanks for coming tonight drive home safe
+want: Thanks for coming tonight. Drive home safe.
+want: Thanks for coming tonight, drive home safe.
+exact: yes
+
+name: missing question mark
+area: question
+kind: fix
+in: are you still coming to dinner on sunday
+want: Are you still coming to dinner on Sunday?
+exact: yes
+
+name: names and places after a verb
+area: capitals
+kind: fix
+in: Ask marcus if he's driving to chicago on friday.
+want: Ask Marcus if he's driving to Chicago on Friday.
+exact: yes
+
+name: casual text stays casual
+area: none
+kind: keep
+in: haha no way, that's perfect
+want: haha no way, that's perfect
+want: Haha no way, that's perfect
+want: Haha, no way, that's perfect.
+want: haha no way, that's perfect.
+exact: yes
+
+name: clean sentence stays
+area: none
+kind: keep
+in: The report is due at noon on Thursday.
+want: The report is due at noon on Thursday.
+
+name: basically as filler is unsure
+area: filler
+kind: unsure
+in: Basically, the meeting got moved to next week.
+want: The meeting got moved to next week.
+want: Basically, the meeting got moved to next week.

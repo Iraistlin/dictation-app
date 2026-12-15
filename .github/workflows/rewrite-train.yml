@@ -42,6 +42,10 @@ on:
         description: "Extra options for mix.py, e.g. --boost summary=3 --tight-summaries 0.45"
         required: false
         default: ""
+      cleanup_args:
+        description: "Options for gen_data.py (the cleanup examples)"
+        required: false
+        default: "--train 5000 --valid 200"
       baselines:
         description: "Score MiniCPM5 as it is and Qwen3 4B too (the train job waits about 80 minutes for them)"
         type: boolean
@@ -234,9 +238,10 @@ jobs:
       - name: Make the training set
         env:
           MIX_ARGS: ${{ github.event_name == 'workflow_dispatch' && inputs.mix_args || '' }}
+          CLEANUP_ARGS: ${{ github.event_name == 'workflow_dispatch' && inputs.cleanup_args || '--train 5000 --valid 200' }}
         run: |
           set -eux
-          "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py cleanup-data --train 5000 --valid 200
+          "$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/gen_data.py cleanup-data $CLEANUP_ARGS
           # Each extra run downloads into its own folder, because every run
           # names its files rewrites-extra-1..4.jsonl and they would overwrite.
           find . -maxdepth 2 -name 'rewrites-*.jsonl' \( -path './rewrites-*' -o -path './extra[0-9]/*' \) | sort > parts.txt
@@ -265,6 +270,16 @@ jobs:
           for q in Q4_K_M Q5_K_M; do
             tools/cleanup-train/eval_gguf.sh "MiniCPM5 cleanup+rewrites $q" "all-$q.gguf" trained
           done
+
+      - name: Score the harder cleanup cases, this round and the model in the apps
+        env:
+          APP_MODEL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf
+        run: |
+          tools/cleanup-train/eval_gguf.sh "Hard cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/hard.txt
+          if curl -sfL -o app-model.gguf "$APP_MODEL"; then
+            tools/cleanup-train/eval_gguf.sh "Hard cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/hard.txt
+            rm -f app-model.gguf
+          fi
 
       - name: Write the rewrites
         run: tools/cleanup-train/rewrite_gguf.sh "MiniCPM5 cleanup+rewrites Q4_K_M" all-Q4_K_M.gguf

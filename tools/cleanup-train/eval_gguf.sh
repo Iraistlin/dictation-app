@@ -1,9 +1,9 @@
 #!/bin/bash
-# eval_gguf.sh LABEL MODEL.gguf PROMPT(trained|fewshot)
+# eval_gguf.sh LABEL MODEL.gguf PROMPT(trained|fewshot) [CASES]
 # Serves one GGUF with llama.cpp (Metal), scores it on the held-out cases,
 # and adds file size, load time and peak memory to the result.
 set -u
-LABEL=$1; MODEL=$2; PROMPT=$3
+LABEL=$1; MODEL=$2; PROMPT=$3; CASES=${4:-testdata/cleanup-eval/cases.txt}
 SAFE=$(echo "$LABEL" | tr -c 'A-Za-z0-9._-' '_')
 START=$(python3 -c 'import time; print(time.time())')
 /usr/bin/time -l llama-server -m "$MODEL" -c 1024 --jinja --port 8080 -ngl 99 \
@@ -13,7 +13,7 @@ for i in $(seq 1 180); do
   sleep 1
 done
 LOAD=$(python3 -c "import time; print(round(time.time()-$START,1))")
-python3 -I tools/cleanup-train/cleanup_eval.py testdata/cleanup-eval/cases.txt \
+python3 -I tools/cleanup-train/cleanup_eval.py "$CASES" \
   --mode model --prompt "$PROMPT" --label "$LABEL" --json "result-$SAFE.json" | tee "eval-$SAFE.txt"
 pkill -INT -f llama-server; sleep 3
 python3 -I - "result-$SAFE.json" "time-$SAFE.txt" "$MODEL" "$LOAD" <<'PY'
