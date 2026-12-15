@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings > Home: every widget with a switch, in board order. The same as
+/// Settings > Widgets: every widget with a switch, in board order. The same as
 /// right-clicking the board, for anyone who'd rather not drag.
 struct WidgetListSection: View {
     @ObservedObject var board: WidgetBoard
@@ -31,7 +31,7 @@ struct WidgetListSection: View {
         } header: {
             Text("Widgets on Home")
         } footer: {
-            Text("Widgets that are off use no memory at all. You can also right-click Home to add, remove and drag widgets.")
+            Text("Widgets that are off use no memory at all. You can also click the plus at the end of Home, or right-click Home, to add, remove and drag widgets.")
                 .font(.caption).foregroundColor(.secondary)
         }
     }
@@ -45,6 +45,7 @@ struct WidgetOptions: View {
 
     var body: some View {
         OptionsForm {
+            WidgetListSection(board: WidgetBoard.home)
             Section("Timer and focus") {
                 Picker("Focus session", selection: $notch.focusLength) {
                     ForEach(NotchSettings.FocusLength.allCases) { Text($0.title).tag($0) }

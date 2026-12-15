@@ -185,6 +185,13 @@ final class NotchPanel: NSPanel {
             item.target = self
             menu.addItem(item)
         }
+        // Right-clicking Home: the widget list first. (This menu takes every right-click,
+        // so the board's own menu never showed, and Edit Widgets was out of reach.)
+        if model.isOpen, model.tab == .home, !model.controls {
+            let board = WidgetBoard.home
+            add(board.editing ? "Done Editing Widgets" : "Edit Widgets…", #selector(editWidgets))
+            menu.addItem(.separator())
+        }
         // Pick what each side of the closed notch shows, right here.
         let s = model.settings
         for (title, side, current) in [("Left Side", "left", s.leftEar), ("Right Side", "right", s.rightEar)] {
@@ -210,6 +217,11 @@ final class NotchPanel: NSPanel {
         if let view = contentView { NSMenu.popUpContextMenu(menu, with: event, for: view) }
     }
 
+    @objc private func editWidgets() {
+        let board = WidgetBoard.home
+        board.editing.toggle()
+        model.pinned = board.editing
+    }
     @objc private func editTabs() { model.openSettings(.tabs) }
     @objc private func editClosed() { model.openSettings(.closed) }
     @objc private func setEar(_ sender: NSMenuItem) {

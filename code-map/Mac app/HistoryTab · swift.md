@@ -17,4 +17,4 @@ Part of [[Mac app]].
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[SelfCheck · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

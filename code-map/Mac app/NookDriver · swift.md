@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[MenuReader · swift]]: imports
-- [[NextMeeting · swift]]: imports
+- [[NotchTabs · swift]]: imports
 - [[WeatherWidget · swift]]: calls

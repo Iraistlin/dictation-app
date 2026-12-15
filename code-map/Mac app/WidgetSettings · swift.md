@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
 - [[Audio · swift]]: imports
-- [[NextMeeting · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[CaptureWidget · swift]]: used by

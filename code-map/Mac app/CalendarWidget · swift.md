@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

@@ -26,8 +26,8 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
-- [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: used by
+- [[NotchTabs · swift]]: imports
 - [[SelfCheck · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

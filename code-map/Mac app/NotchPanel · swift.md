@@ -8,12 +8,23 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchModel · swift]]: calls ×9, uses ×2
+- [[NotchModel · swift]]: calls ×9, imported by, uses ×2
+- [[AppDelegate · swift]]: called by, imported by, used by ×2
 - [[NotchGeometry · swift]]: calls ×4
-- [[AppDelegate · swift]]: called by, used by ×2
-- [[NextMeeting · swift]]: imports ×2
+- [[WidgetBoard · swift]]: imported by, uses
 - [[Dictator · swift]]: uses
+- [[Features · swift]]: imported by
+- [[Focus · swift]]: imported by
+- [[Battery · swift]]: imported by
 - [[Demo · swift]]: calls
-- [[NotchSettings · swift]]: uses
+- [[NextMeeting · swift]]: imported by
+- [[NotchSettings · swift]]: imported by
+- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: calls
-- [[WidgetBoardView · swift]]: imports
+- [[NowPlaying · swift]]: imported by
+- [[ToolsStore · swift]]: imported by
+- [[TrayStore · swift]]: imported by
+- [[Settings · swift]]: imported by
+- [[MessagesWidget · swift]]: imported by
+- [[WidgetOptions · swift]]: imports
+- [[WidgetSettings · swift]]: imported by

@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[MenuReader · swift]]: imports
-- [[NextMeeting · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
+- [[NotchTabs · swift]]: imports
+- [[WidgetOptions · swift]]: imports

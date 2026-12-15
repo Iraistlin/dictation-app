@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[FolderWatch · swift]]: calls ×2
 - [[Audio · swift]]: imports
 - [[Focus · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: called by
+- [[NotchPanel · swift]]: imports

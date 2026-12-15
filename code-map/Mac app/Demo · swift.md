@@ -9,13 +9,14 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Battery · swift]]: calls ×2
-- [[NextMeeting · swift]]: calls, imports
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
 - [[AppDelegate · swift]]: called by
 - [[Audio · swift]]: imports
+- [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
+- [[NotchTabs · swift]]: imports
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls

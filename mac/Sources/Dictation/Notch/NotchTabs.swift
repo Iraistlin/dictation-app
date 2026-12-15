@@ -289,7 +289,6 @@ private struct HomeOptions: View {
 
     var body: some View {
         OptionsForm {
-            WidgetListSection(board: WidgetBoard.home)
             Section("Music and meetings") {
                 Toggle(isOn: $notch.showMusic) {
                     Text("Show what's playing")

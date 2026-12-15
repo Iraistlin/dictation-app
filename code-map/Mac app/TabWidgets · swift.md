@@ -19,7 +19,7 @@ Part of [[Mac app]].
 - [[Focus · swift]]: used by
 - [[FolderWatch · swift]]: used by
 - [[HomeTab · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchSettings · swift]]: called by
+- [[NotchTabs · swift]]: imports
 - [[TrayStore · swift]]: calls
-- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

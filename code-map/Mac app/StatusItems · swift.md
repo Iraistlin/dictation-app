@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[NextMeeting · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
+- [[NotchTabs · swift]]: imports
+- [[WidgetOptions · swift]]: imports

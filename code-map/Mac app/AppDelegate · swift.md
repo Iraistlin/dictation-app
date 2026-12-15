@@ -10,19 +10,18 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: calls ×4, uses
 - [[Audio · swift]]: calls ×3, imports
-- [[NotchPanel · swift]]: calls, uses ×2
+- [[NotchPanel · swift]]: calls, imports, uses ×2
 - [[SetupCard · swift]]: called by ×3
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[NextMeeting · swift]]: imports ×2
+- [[NotchTabs · swift]]: called by, imports
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
 - [[Demo · swift]]: calls
 - [[MenusTab · swift]]: called by
 - [[NotchModel · swift]]: calls
-- [[NotchTabs · swift]]: called by
 - [[OtherCopies · swift]]: calls
 - [[SettingsTab · swift]]: called by
 - [[Updater · swift]]: calls
-- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

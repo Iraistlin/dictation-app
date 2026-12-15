@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: called by
-- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

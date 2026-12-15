@@ -9,9 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchModel · swift]]: calls ×2
+- [[WidgetOptions · swift]]: called by, imports
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[NextMeeting · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
-- [[WidgetOptions · swift]]: called by
+- [[NotchTabs · swift]]: imports
 - [[WidgetSettings · swift]]: uses

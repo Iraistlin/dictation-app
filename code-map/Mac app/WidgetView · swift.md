@@ -17,8 +17,9 @@ Part of [[Mac app]].
 - [[DiscordWidget · swift]]: called by, calls
 - [[MessagesWidget · swift]]: called by, calls
 - [[WeatherWidget · swift]]: called by, calls
-- [[WidgetBoardView · swift]]: called by, imports
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
-- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls
+- [[NotchTabs · swift]]: imports
+- [[WidgetBoardView · swift]]: called by
+- [[WidgetOptions · swift]]: imports

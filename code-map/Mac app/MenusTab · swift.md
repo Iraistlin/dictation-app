@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[Design · swift]]: implements ×2, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[NextMeeting · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
+- [[NotchTabs · swift]]: imports
+- [[WidgetOptions · swift]]: imports

@@ -16,4 +16,4 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: called by
 - [[Pill · swift]]: calls
 - [[SettingsTab · swift]]: called by
-- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

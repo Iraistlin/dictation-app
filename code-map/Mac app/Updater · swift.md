@@ -8,10 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchTabs · swift]]: called by ×3, used by
+- [[NotchTabs · swift]]: called by ×3, imports, used by
 - [[UpdateCheck · swift]]: called by ×3
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls
 - [[NotchView · swift]]: called by

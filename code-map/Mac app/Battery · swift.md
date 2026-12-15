@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[Audio · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NextMeeting · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[StatusItems · swift]]: used by
