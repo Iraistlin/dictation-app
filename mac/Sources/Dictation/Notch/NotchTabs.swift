@@ -60,7 +60,7 @@ struct NotchSettingsTab: View {
                 case .tray: TrayOptions()
                 case .tools: ToolsOptions()
                 case .tabs: TabOptions()
-                case .dictation: SettingsTab()
+                case .dictation: SettingsTab(showsLogin: false)
                 }
             }
             .id(model.settingsPage)
@@ -87,14 +87,21 @@ private struct GeneralOptions: View {
     @EnvironmentObject var settings: AppSettings
     @ObservedObject var updater = Updater.shared
     @State private var loginOn = LoginItem.isOn
+    @State private var loginError = ""
 
     var body: some View {
         OptionsForm {
             Section("Nook") {
                 Toggle("Open Nook when you log in", isOn: Binding(get: { loginOn }, set: { on in
-                    try? LoginItem.set(on)
+                    do {
+                        try LoginItem.set(on)
+                        loginError = ""
+                    } catch {
+                        loginError = "Couldn't change that: \(error.localizedDescription). Moving Nook to Applications can help."
+                    }
                     loginOn = LoginItem.isOn
                 }))
+                if !loginError.isEmpty { Text(loginError).font(.caption).foregroundColor(.red) }
                 Picker("Open to", selection: $notch.openTo) {
                     Text("The tab you used last").tag(NotchModel.Tab?.none)
                     ForEach(notch.tabs) { t in Text(t.title).tag(NotchModel.Tab?.some(t)) }

@@ -3,6 +3,8 @@ import DictationText
 import SwiftUI
 
 struct SettingsTab: View {
+    /// False inside the notch, where opening at log in lives under General.
+    var showsLogin = true
     @EnvironmentObject var settings: AppSettings
     @EnvironmentObject var model: ModelStore
     @State private var mics: [Mic] = Mics.all()
@@ -89,17 +91,19 @@ struct SettingsTab: View {
                     .disabled(!textModel.hasModel)
                 }
 
-                Section("General") {
-                    Toggle("Open Nook when you log in", isOn: Binding(get: { loginOn }, set: { on in
-                        do {
-                            try LoginItem.set(on)
-                            loginError = ""
-                        } catch {
-                            loginError = "Couldn't change that: \(error.localizedDescription). Moving Nook to Applications can help."
-                        }
-                        loginOn = LoginItem.isOn
-                    }))
-                    if !loginError.isEmpty { Text(loginError).font(.caption).foregroundColor(.red) }
+                if showsLogin {
+                    Section("General") {
+                        Toggle("Open Nook when you log in", isOn: Binding(get: { loginOn }, set: { on in
+                            do {
+                                try LoginItem.set(on)
+                                loginError = ""
+                            } catch {
+                                loginError = "Couldn't change that: \(error.localizedDescription). Moving Nook to Applications can help."
+                            }
+                            loginOn = LoginItem.isOn
+                        }))
+                        if !loginError.isEmpty { Text(loginError).font(.caption).foregroundColor(.red) }
+                    }
                 }
 
                 Section("Speech model") {
