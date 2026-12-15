@@ -10,10 +10,9 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2, implements
+- [[AppDelegate · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Audio · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[Screens · swift]]: imports
 - [[SelfCheck · swift]]: imports
 - [[Settings · swift]]: uses

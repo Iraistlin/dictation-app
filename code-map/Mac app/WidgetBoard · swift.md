@@ -11,8 +11,9 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: uses ×10
 - [[WidgetBoardView · swift]]: called by ×4, used by ×4
 - [[WidgetOptions · swift]]: called by ×3, used by
-- [[NotchPanel · swift]]: imports, used by
 - [[TrayStore · swift]]: calls ×2
 - [[Screens · swift]]: called by ×2
-- [[Audio · swift]]: imports
+- [[AppDelegate · swift]]: imports
 - [[ExtrasOptions · swift]]: called by
+- [[NotchPanel · swift]]: used by
+- [[ToolsStore · swift]]: imports

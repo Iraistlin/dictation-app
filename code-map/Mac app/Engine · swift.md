@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×4, imports, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[ModelStore · swift]]: called by ×2
-- [[Audio · swift]]: imports
 - [[MemoryRelief · swift]]: calls
+- [[ToolsStore · swift]]: imports

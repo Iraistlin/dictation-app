@@ -6,5 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: imports
-- [[Screens · swift]]: imports
+- [[AppDelegate · swift]]: imports ×2

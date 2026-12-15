@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
-- [[Audio · swift]]: imports
-- [[NotchPanel · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[ToolsStore · swift]]: imports
 - [[CaptureWidget · swift]]: used by

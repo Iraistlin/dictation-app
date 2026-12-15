@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×2, used by
 - [[NowPlaying · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
+- [[AppDelegate · swift]]: imports
 - [[NotchTabs · swift]]: calls
-- [[Screens · swift]]: imports
 - [[TabWidgets · swift]]: uses

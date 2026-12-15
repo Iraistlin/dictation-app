@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetView · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[Screens · swift]]: imports

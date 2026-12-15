@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[Brightness · swift]]: calls ×2
 - [[DownloadWatcher · swift]]: calls ×2
 - [[FolderWatch · swift]]: calls ×2
-- [[Audio · swift]]: imports
+- [[AppDelegate · swift]]: imports
 - [[Focus · swift]]: calls
 - [[NotchModel · swift]]: called by
-- [[NotchPanel · swift]]: imports
+- [[ToolsStore · swift]]: imports

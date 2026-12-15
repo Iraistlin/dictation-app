@@ -8,16 +8,18 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5, imports ×3
+- [[Audio · swift]]: calls ×5, imports
 - [[Engine · swift]]: calls ×4, imported by, uses
 - [[LLM · swift]]: calls ×2, imported by
 - [[LLMCheck · swift]]: called by, imported by
+- [[AppDelegate · swift]]: imports
 - [[DictateTab · swift]]: imported by
 - [[Dictator · swift]]: imported by
 - [[History · swift]]: imported by
 - [[HistoryTab · swift]]: imported by
 - [[Leftovers · swift]]: imported by
 - [[MainView · swift]]: imported by
+- [[ToolsStore · swift]]: imports
 - [[Settings · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by

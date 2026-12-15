@@ -8,5 +8,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by
-- [[Screens · swift]]: imports
+- [[AppDelegate · swift]]: called by, imports

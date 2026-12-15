@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×6, uses ×3
 - [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
-- [[Screens · swift]]: called by, imports ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
@@ -25,4 +25,5 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: uses
 - [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
+- [[Screens · swift]]: called by
 - [[Updater · swift]]: calls

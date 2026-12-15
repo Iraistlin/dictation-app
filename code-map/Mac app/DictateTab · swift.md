@@ -11,15 +11,14 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×3, implements ×2, uses
 - [[LLM · swift]]: calls, uses ×3
 - [[Settings · swift]]: calls ×2, uses
+- [[AppDelegate · swift]]: imports ×2
 - [[Components · swift]]: calls ×2
 - [[Dictator · swift]]: calls, uses
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
-- [[Audio · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[Screens · swift]]: imports
 - [[SelfCheck · swift]]: imports
 - [[RewriteCheck · swift]]: calls

@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[LLM · swift]]: calls ×2, uses
 - [[SelfCheck · swift]]: calls, imports
-- [[Audio · swift]]: imports
+- [[ToolsStore · swift]]: imports
 - [[CleanupGuard · swift]]: calls

@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[Audio · swift]]: imports
 - [[SystemControls · swift]]: imported by
+- [[ToolsStore · swift]]: imports
 - [[TabWidgets · swift]]: uses

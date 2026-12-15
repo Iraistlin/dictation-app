@@ -10,10 +10,10 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls, uses ×2
 - [[WidgetView · swift]]: called by ×2, calls
+- [[AppDelegate · swift]]: imports ×2
 - [[Dictator · swift]]: calls, uses
 - [[DownloadWatcher · swift]]: used by ×2
 - [[TrayTab · swift]]: calls ×2
-- [[Screens · swift]]: imports ×2
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by

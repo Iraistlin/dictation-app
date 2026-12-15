@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Screens · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[MenuReader · swift]]: imports

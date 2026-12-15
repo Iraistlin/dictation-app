@@ -11,7 +11,8 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×11, used by ×2
 - [[StatusItems · swift]]: calls ×2, imports
 - [[Audio · swift]]: imports ×2
-- [[Screens · swift]]: called by, imports
+- [[AppDelegate · swift]]: imports
 - [[AirPods · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
+- [[Screens · swift]]: called by

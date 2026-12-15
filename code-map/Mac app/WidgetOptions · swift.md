@@ -2,7 +2,7 @@
 
 File: [[mac/Sources/Dictation/Widgets/WidgetOptions.swift]] · Mac app
 
-**Defines:** WidgetListSection, WidgetOptions
+**Defines:** NoteVaultSection, WidgetListSection, WidgetOptions
 
 Part of [[Mac app]].
 
@@ -10,8 +10,9 @@ Part of [[Mac app]].
 
 - [[WidgetBoard · swift]]: calls ×3, uses
 - [[NotchTabs · swift]]: called by, calls
+- [[CaptureWidget · swift]]: calls ×2
 - [[WidgetSettings · swift]]: uses ×2
+- [[AppDelegate · swift]]: imports
 - [[ExtrasOptions · swift]]: calls
-- [[Screens · swift]]: imports
-- [[CaptureWidget · swift]]: calls
+- [[ToolsStore · swift]]: calls
 - [[WidgetKind · swift]]: uses
