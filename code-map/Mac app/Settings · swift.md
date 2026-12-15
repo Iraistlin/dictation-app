@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[YourWords · swift]]: calls, uses
 - [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: used by
-- [[ToolsTab · swift]]: imports
+- [[StatusItems · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SnippetsTab · swift]]: used by
 - [[WordsTab · swift]]: used by

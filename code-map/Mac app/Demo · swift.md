@@ -17,6 +17,6 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
+- [[StatusItems · swift]]: imports
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[ToolsTab · swift]]: imports

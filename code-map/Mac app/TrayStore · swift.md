@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[ToolsTab · swift]]: imports
+- [[StatusItems · swift]]: imports

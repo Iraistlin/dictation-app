@@ -79,6 +79,11 @@ struct StatusStrip: View {
             StatusStrip(level: 3, open: open)   // no battery percent
             StatusStrip(level: 4, open: open)   // battery and time
         }
+        // Swap versions instantly. While the notch springs open the room beside the camera
+        // can change mid-animation; animating that swap faded one version out over the next
+        // for about half a second, so two strips showed on top of each other (Zach's photo
+        // after build 67: "96%" twice, the clock over the battery).
+        .transaction { $0.animation = nil }
     }
 
     private var volume: Bool { notch.showVolume && level < 2 }

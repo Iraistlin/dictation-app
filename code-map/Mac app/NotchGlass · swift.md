@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: imports ×2
+- [[StatusItems · swift]]: imports ×2
 - [[Pill · swift]]: called by, calls
 - [[NotchView · swift]]: called by

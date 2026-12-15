@@ -11,11 +11,11 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by ×5, used by ×12
 - [[NotchModel · swift]]: called by ×2, used by ×3, uses ×9
 - [[NotchView · swift]]: used by ×6
-- [[ToolsTab · swift]]: imports ×2, used by ×4
+- [[StatusItems · swift]]: imports ×2, used by ×2
+- [[ToolsTab · swift]]: used by ×4
 - [[HomeTab · swift]]: used by ×3
 - [[TrayTab · swift]]: used by ×3
 - [[Haptics · swift]]: calls, used by
-- [[StatusItems · swift]]: used by ×2
 - [[Screens · swift]]: called by ×2
 - [[ControlsPanel · swift]]: used by
 - [[Demo · swift]]: called by

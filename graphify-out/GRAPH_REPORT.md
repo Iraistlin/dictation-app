@@ -1,7 +1,7 @@
 # Graph Report - dictation-app  (2026-12-15)
 
 ## Corpus Check
-- 142 files · ~118,715 words
+- 142 files · ~118,777 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3340cbad`
+- Built from commit: `d830a1ec`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -174,18 +174,18 @@
 7. `LLM` - 36 edges
 8. `MenuReader` - 35 edges
 9. `AppSettings` - 34 edges
-10. `Engine` - 31 edges
+10. `SystemControls` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Known gaps` --references--> `ModelHost`  [INFERRED]
   docs/ARCHITECTURE.md → mac/Sources/DictationText/ModelHost.swift
 - `One component system, every state` --references--> `Panel`  [INFERRED]
   docs/ui-checklist.md → mac/Sources/Dictation/Components.swift
-- `Layers` --references--> `SettingsTab`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/SettingsTab.swift
 - `House UI checklist` --references--> `Type`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 - `House UI checklist` --references--> `Palette`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
+- `House UI checklist` --references--> `RecordButton`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 
 ## Import Cycles
@@ -694,7 +694,7 @@ Cohesion: 0.67
 Nodes (3): GH_REPO, GH_TOKEN, env
 
 ## Knowledge Gaps
-- **432 isolated node(s):** `.k`, `.canBecomeKey`, `.canBecomeMain`, `.flare`, `.radius` (+427 more)
+- **432 isolated node(s):** `.macOSMajor`, `.volume`, `.bluetooth`, `.wifi`, `.percent` (+427 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1035 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -702,15 +702,15 @@ Nodes (3): GH_REPO, GH_TOKEN, env
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `Hotkey`, `PillPanel`, `AppKit`, `Phase`, `DictateTab`, `Page`, `NotchModel`, `.applicationDidFinishLaunching`, `NotchPanel`, `ModelStore`, `AppDelegate`, `.shootNotch`, `Recorder`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchSettings` (e.g. with `.init()` and `.startReaders()`) actually correct?**
   _`NotchSettings` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.k`, `.canBecomeKey`, `.canBecomeMain` to the rest of the system?**
+- **What connects `.macOSMajor`, `.volume`, `.bluetooth` to the rest of the system?**
   _432 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `AppSettings` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
-- **Why does `Notes for Copilot` connect `Hotkey` to `Dictator`, `Inserter`, `MainActivity`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+- **Why does `MainActivity` connect `MainActivity` to `Recorder.kt`, `DictationScreen`, `.render`, `Hotkey`, `Engine`, `MainActivity.kt`, `TextTask`, `Mics`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchModel` (e.g. with `.init()` and `.order`) actually correct?**
   _`NotchModel` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `DictationScreen` be split into smaller, more focused modules?**

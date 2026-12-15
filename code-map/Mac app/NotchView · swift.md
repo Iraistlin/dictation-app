@@ -11,12 +11,12 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×6, uses ×4
 - [[Pill · swift]]: calls ×6, uses ×3
 - [[NotchSettings · swift]]: uses ×6
+- [[StatusItems · swift]]: calls ×4, imports ×2
 - [[NotchTabs · swift]]: called by ×3, calls ×2
-- [[StatusItems · swift]]: calls ×4
-- [[ToolsTab · swift]]: called by, calls, imports ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
+- [[ToolsTab · swift]]: called by, calls
 - [[Design · swift]]: calls
 - [[ControlsPanel · swift]]: calls
 - [[NotchGeometry · swift]]: calls
