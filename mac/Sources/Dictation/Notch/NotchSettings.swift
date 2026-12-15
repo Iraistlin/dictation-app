@@ -200,17 +200,44 @@ final class NotchSettings: ObservableObject {
     }
 
     enum Accent: String, CaseIterable, Identifiable {
-        case violet, blue, graphite, system
+        case violet, blue, teal, green, yellow, orange, red, pink, graphite, system, custom
         var id: String { rawValue }
-        var title: String { rawValue.capitalized }
+        var title: String {
+            switch self {
+            case .system: return "Match macOS"
+            case .custom: return "Custom"
+            default: return rawValue.capitalized
+            }
+        }
+        /// The color you picked for Custom. NotchSettings keeps it in step.
+        static var customColor = Color(red: 0.55, green: 0.47, blue: 1.0)
+        /// Softer tones that read well on the black and glass notch.
         var color: Color {
             switch self {
             case .violet: return Color(red: 0.55, green: 0.47, blue: 1.0)
             case .blue: return Color(red: 0.35, green: 0.6, blue: 1.0)
+            case .teal: return Color(red: 0.24, green: 0.78, blue: 0.8)
+            case .green: return Color(red: 0.36, green: 0.82, blue: 0.5)
+            case .yellow: return Color(red: 1.0, green: 0.8, blue: 0.3)
+            case .orange: return Color(red: 1.0, green: 0.6, blue: 0.3)
+            case .red: return Color(red: 1.0, green: 0.42, blue: 0.42)
+            case .pink: return Color(red: 1.0, green: 0.5, blue: 0.76)
             case .graphite: return Color(white: 0.78)
             case .system: return Color(nsColor: .controlAccentColor)
+            case .custom: return Self.customColor
             }
         }
+    }
+
+    /// Saves a color as "r,g,b" in sRGB, the way UserDefaults can keep it.
+    static func encode(_ c: Color) -> String {
+        let n = NSColor(c).usingColorSpace(.sRGB) ?? .systemPurple
+        return String(format: "%.4f,%.4f,%.4f", n.redComponent, n.greenComponent, n.blueComponent)
+    }
+
+    static func decode(_ s: String?) -> Color? {
+        guard let parts = s?.split(separator: ",").compactMap({ Double($0) }), parts.count == 3 else { return nil }
+        return Color(.sRGB, red: parts[0], green: parts[1], blue: parts[2])
     }
 
     /// The notch is the app: its panel replaces the menu bar icon and the Dictation window.
@@ -226,6 +253,13 @@ final class NotchSettings: ObservableObject {
     /// lower lets more of what's behind show through.
     @Published var glassOpacity: Double { didSet { d.set(glassOpacity, forKey: "notch.glassOpacity") } }
     @Published var accent: Accent { didSet { d.set(accent.rawValue, forKey: "notch.accent") } }
+    /// The color behind the Custom accent.
+    @Published var customAccent: Color {
+        didSet {
+            Accent.customColor = customAccent
+            d.set(Self.encode(customAccent), forKey: "notch.customAccent")
+        }
+    }
     /// Every tab in the order you arranged them. Settings is always last.
     @Published var order: [NotchModel.Tab] { didSet { d.set(order.map(\.rawValue), forKey: "notch.tabOrder") } }
     /// Tabs you turned off. Settings can't be turned off.
@@ -327,6 +361,8 @@ final class NotchSettings: ObservableObject {
         style = Style(rawValue: d.string(forKey: "notch.style") ?? "") ?? .black
         glassOpacity = d.object(forKey: "notch.glassOpacity") == nil ? 0.75 : min(1, max(0, d.double(forKey: "notch.glassOpacity")))
         accent = Accent(rawValue: d.string(forKey: "notch.accent") ?? "") ?? .violet
+        customAccent = Self.decode(d.string(forKey: "notch.customAccent")) ?? Accent.violet.color
+        Accent.customColor = customAccent
         order = Self.normalized((d.stringArray(forKey: "notch.tabOrder") ?? []).compactMap(NotchModel.Tab.init(rawValue:)))
         hidden = Set((d.stringArray(forKey: "notch.tabsHidden") ?? []).compactMap(NotchModel.Tab.init(rawValue:))).subtracting([.settings])
         openTo = NotchModel.Tab(rawValue: d.string(forKey: "notch.openTo") ?? "")

@@ -11,9 +11,8 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×9, uses ×2
 - [[NotchGeometry · swift]]: calls ×4
 - [[AppDelegate · swift]]: called by, used by ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[NextMeeting · swift]]: imports ×2
+- [[NotchView · swift]]: calls, imports
 - [[Dictator · swift]]: uses
 - [[Demo · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchSettings · swift]]: uses
-- [[NotchView · swift]]: calls

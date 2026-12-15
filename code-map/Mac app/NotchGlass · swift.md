@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchView · swift]]: called by ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[NotchView · swift]]: called by ×2, imports
 - [[Pill · swift]]: called by, calls
+- [[NextMeeting · swift]]: imports
 - [[NotchGeometry · swift]]: calls

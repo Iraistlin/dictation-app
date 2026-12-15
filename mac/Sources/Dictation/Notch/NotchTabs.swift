@@ -192,6 +192,9 @@ private struct NotchLookOptions: View {
                     Spacer()
                     AccentSwatches(selection: $notch.accent)
                 }
+                if notch.accent == .custom {
+                    ColorPicker("Custom color", selection: $notch.customAccent, supportsOpacity: false)
+                }
                 Text("What shows beside the camera while it's closed is under Closed notch.")
                     .font(.caption).foregroundColor(.secondary)
             }
@@ -199,29 +202,40 @@ private struct NotchLookOptions: View {
     }
 }
 
-/// One circle per accent color; a tap picks it.
+/// One circle per accent color; a tap picks it. The last circle, ringed with
+/// every hue, is Custom: picking it shows a color well underneath.
 private struct AccentSwatches: View {
     @Binding var selection: NotchSettings.Accent
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             ForEach(NotchSettings.Accent.allCases) { a in
                 let on = a == selection
                 Button { selection = a } label: {
-                    Circle()
-                        .fill(a.color)
-                        .frame(width: 20, height: 20)
-                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.9 : 0), lineWidth: 2))
-                        .padding(2)
+                    swatch(a)
+                        .frame(width: 18, height: 18)
+                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.9 : 0), lineWidth: 2).padding(-3))
+                        .padding(3)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .help(a.title)
                 .accessibilityLabel(a.title)
+                .accessibilityAddTraits(on ? .isSelected : [])
                 .hoverGrow(1.15)
             }
         }
         .animation(.easeOut(duration: 0.15), value: selection)
+    }
+
+    @ViewBuilder private func swatch(_ a: NotchSettings.Accent) -> some View {
+        if a == .custom {
+            Circle()
+                .fill(AngularGradient(colors: [.red, .orange, .yellow, .green, .teal, .blue, .purple, .pink, .red], center: .center))
+                .overlay(Circle().fill(a.color).padding(4))
+        } else {
+            Circle().fill(a.color)
+        }
     }
 }
 

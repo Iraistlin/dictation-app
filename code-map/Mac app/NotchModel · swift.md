@@ -13,15 +13,15 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×6, used by ×4
 - [[MenuReader · swift]]: calls ×4, uses ×3
 - [[MenusTab · swift]]: called by ×3, used by
+- [[NextMeeting · swift]]: calls ×2, imports ×2
 - [[TrayStore · swift]]: calls ×4
-- [[NextMeeting · swift]]: calls ×2, imports
 - [[NotchTabs · swift]]: used by ×3
 - [[NowPlaying · swift]]: calls ×2, uses
-- [[ToolsTab · swift]]: called by, imports, used by
 - [[Pill · swift]]: uses ×3
 - [[Battery · swift]]: uses ×2
 - [[NotchGeometry · swift]]: uses ×2
 - [[ToolsStore · swift]]: uses ×2
+- [[ToolsTab · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
 - [[ControlsPanel · swift]]: used by
 - [[HomeTab · swift]]: used by

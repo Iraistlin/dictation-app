@@ -10,16 +10,16 @@ Part of [[Mac app]].
 
 - [[Battery · swift]]: calls ×4
 - [[ToolsStore · swift]]: calls ×3
-- [[ToolsTab · swift]]: calls, imports ×2
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
+- [[NextMeeting · swift]]: calls, imports
 - [[NotchSettings · swift]]: calls ×2
+- [[NotchView · swift]]: calls, imports
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Design · swift]]: calls
 - [[MainView · swift]]: calls
-- [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
-- [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
+- [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls

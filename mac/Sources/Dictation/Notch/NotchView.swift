@@ -774,8 +774,8 @@ enum NotchMotion {
     /// Getting bigger: eases out of rest, goes a little past the mark, then settles back.
     static var grow: Animation {
         if classic { return spring(0.36, 0.82) }
-        if #available(macOS 14, *) { return Animation(EasedBubble(out: 0.42 * k, back: 0.2 * k)) }
-        return spring(0.42, 0.62)
+        if #available(macOS 14, *) { return Animation(EasedBubble(out: 0.48 * k, back: 0.34 * k)) }
+        return spring(0.5, 0.62)
     }
     /// Getting smaller: eased, with no dip below the mark (that would show the camera).
     static let shrink = classic ? spring(0.36, 0.82) : eased(0.4)
@@ -843,8 +843,8 @@ struct NotchChips<Item: Hashable>: View {
 @available(macOS 14, *)
 struct EasedBubble: CustomAnimation {
     /// Time to reach the furthest point, and to settle back from it.
-    var out = 0.42
-    var back = 0.2
+    var out = 0.48
+    var back = 0.34
     var past = 0.08
 
     func animate<V: VectorArithmetic>(value: V, time: TimeInterval, context: inout AnimationContext<V>) -> V? {

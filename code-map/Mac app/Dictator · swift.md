@@ -23,8 +23,8 @@ Part of [[Mac app]].
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
+- [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: used by
-- [[ToolsTab · swift]]: imports
 - [[SetupCard · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

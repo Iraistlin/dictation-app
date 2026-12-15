@@ -18,8 +18,8 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[MainView · swift]]: implemented by ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[NotchView · swift]]: called by, imports
 - [[SetupCard · swift]]: called by ×2
-- [[NotchView · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
