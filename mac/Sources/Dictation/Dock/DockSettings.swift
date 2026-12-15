@@ -1,0 +1,89 @@
+import AppKit
+import SwiftUI
+
+/// Settings for Nook's dock. Everything is off until you turn the dock on.
+final class DockSettings: ObservableObject {
+    static let shared = DockSettings()
+    private let d = UserDefaults.standard
+
+    enum Show: String, CaseIterable, Identifiable {
+        case always, atBottom
+        var id: String { rawValue }
+        var title: String { self == .always ? "Always" : "At the bottom edge" }
+        var detail: String {
+            self == .always
+                ? "Always on screen. Windows can sit under it, since macOS only makes room for its own Dock."
+                : "Slides up when the pointer reaches the bottom of the screen, like the macOS Dock's auto-hide."
+        }
+    }
+
+    enum Size: String, CaseIterable, Identifiable {
+        case small, medium, large
+        var id: String { rawValue }
+        var title: String { rawValue.capitalized }
+        /// Icon size in points.
+        var icon: CGFloat { self == .small ? 40 : self == .medium ? 48 : 56 }
+    }
+
+    /// Nook's dock is on screen.
+    @Published var enabled: Bool { didSet { d.set(enabled, forKey: "dock.enabled") } }
+    /// The macOS Dock is hidden while Nook's dock is on.
+    @Published var hideSystemDock: Bool { didSet { d.set(hideSystemDock, forKey: "dock.hideSystemDock") } }
+    @Published var show: Show { didSet { d.set(show.rawValue, forKey: "dock.show") } }
+    @Published var size: Size { didSet { d.set(size.rawValue, forKey: "dock.size") } }
+    /// Icons grow under the pointer.
+    @Published var magnify: Bool { didSet { d.set(magnify, forKey: "dock.magnify") } }
+    /// Use the notch's style and glass slider. Off gives the dock a slider of its own.
+    @Published var matchNotch: Bool { didSet { d.set(matchNotch, forKey: "dock.matchNotch") } }
+    @Published var style: NotchSettings.Style { didSet { d.set(style.rawValue, forKey: "dock.style") } }
+    @Published var glassOpacity: Double { didSet { d.set(glassOpacity, forKey: "dock.glassOpacity") } }
+    /// Apps kept in the dock, by path, in order.
+    @Published var pins: [String] { didSet { d.set(pins, forKey: "dock.pins") } }
+
+    private init() {
+        d.register(defaults: [
+            "dock.enabled": false,
+            "dock.hideSystemDock": false,
+            "dock.magnify": true,
+            "dock.matchNotch": true,
+        ])
+        enabled = d.bool(forKey: "dock.enabled")
+        hideSystemDock = d.bool(forKey: "dock.hideSystemDock")
+        show = Show(rawValue: d.string(forKey: "dock.show") ?? "") ?? .atBottom
+        size = Size(rawValue: d.string(forKey: "dock.size") ?? "") ?? .medium
+        magnify = d.bool(forKey: "dock.magnify")
+        matchNotch = d.bool(forKey: "dock.matchNotch")
+        style = NotchSettings.Style(rawValue: d.string(forKey: "dock.style") ?? "") ?? .glass
+        glassOpacity = d.object(forKey: "dock.glassOpacity") == nil ? 0.75 : min(1, max(0, d.double(forKey: "dock.glassOpacity")))
+        pins = d.stringArray(forKey: "dock.pins") ?? []
+        if d.object(forKey: "dock.pins") == nil { pins = Self.systemDockApps() }
+    }
+
+    /// The look in use: the notch's, or the dock's own.
+    var effectiveStyle: NotchSettings.Style { matchNotch ? NotchSettings.shared.style : style }
+    var effectiveOpacity: Double { matchNotch ? NotchSettings.shared.glassOpacity : glassOpacity }
+
+    /// Starts the kept apps over from the ones in the macOS Dock.
+    func copySystemDock() { pins = Self.systemDockApps() }
+
+    /// The apps kept in the macOS Dock, in its order, read from its own settings.
+    static func systemDockApps() -> [String] {
+        guard let apps = CFPreferencesCopyAppValue("persistent-apps" as CFString, "com.apple.dock" as CFString)
+                as? [[String: Any]] else { return defaultApps() }
+        let paths: [String] = apps.compactMap { tile in
+            guard let data = tile["tile-data"] as? [String: Any],
+                  let file = data["file-data"] as? [String: Any],
+                  let s = file["_CFURLString"] as? String else { return nil }
+            let url = s.hasPrefix("file://") ? URL(string: s) : URL(fileURLWithPath: s)
+            guard let path = url?.path, FileManager.default.fileExists(atPath: path) else { return nil }
+            return path
+        }
+        return paths.isEmpty ? defaultApps() : paths
+    }
+
+    private static func defaultApps() -> [String] {
+        ["/System/Library/CoreServices/Finder.app", "/System/Applications/Safari.app", "/Applications/Safari.app",
+         "/System/Applications/Messages.app", "/System/Applications/Notes.app", "/System/Applications/System Settings.app"]
+            .filter { FileManager.default.fileExists(atPath: $0) }
+    }
+}

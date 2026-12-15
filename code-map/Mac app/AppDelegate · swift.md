@@ -12,18 +12,20 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×3
 - [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
+- [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[NotchTabs · swift]]: called by, imports
+- [[WordsTab · swift]]: imports ×2
+- [[DockOptions · swift]]: called by
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
 - [[Demo · swift]]: calls
 - [[MenusTab · swift]]: called by
 - [[NotchModel · swift]]: calls
-- [[NowPlaying · swift]]: imports
-- [[SpotifyReader · swift]]: imports
-- [[ToolsTab · swift]]: imports
+- [[NotchTabs · swift]]: called by
 - [[OtherCopies · swift]]: calls
+- [[Settings · swift]]: imports
 - [[SettingsTab · swift]]: called by
 - [[Updater · swift]]: calls
+- [[NookDriver · swift]]: imports

@@ -48,6 +48,7 @@ final class NotchModel: ObservableObject {
         case home = "Home"
         case tray = "Tray"
         case tools = "Tools"
+        case dock = "Dock"
         case tabs = "Tabs"
         case dictation = "Dictation"
     }

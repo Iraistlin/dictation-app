@@ -9,5 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[SetupCard · swift]]: imports
-- [[StrayFilesTests · swift]]: imports
+- [[YourWordsTests · swift]]: imports ×2

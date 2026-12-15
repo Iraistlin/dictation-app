@@ -19,9 +19,10 @@ Part of [[Mac app]].
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
-- [[NotchTabs · swift]]: imports
 - [[NotchView · swift]]: calls
-- [[SpotifyReader · swift]]: imports
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[StrayFiles · swift]]: calls
+- [[NookDriver · swift]]: imports

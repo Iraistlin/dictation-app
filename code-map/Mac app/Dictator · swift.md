@@ -19,12 +19,12 @@ Part of [[Mac app]].
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
 - [[Screens · swift]]: used by ×2
+- [[Snippets · swift]]: calls ×2
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
-- [[SpotifyReader · swift]]: imports
-- [[SetupCard · swift]]: imports
 - [[LiveText · swift]]: calls
-- [[Snippets · swift]]: calls
+- [[YourWordsTests · swift]]: imports
+- [[NookDriver · swift]]: imports

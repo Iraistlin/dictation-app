@@ -9,13 +9,13 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Audio · swift]]: calls ×6
-- [[Design · swift]]: calls ×2, implements ×2
 - [[ModelStore · swift]]: calls ×3, uses
-- [[NotchTabs · swift]]: called by, imports
+- [[Design · swift]]: calls ×2
+- [[WordsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
-- [[ToolsTab · swift]]: imports
+- [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[SetupCard · swift]]: imports
+- [[YourWordsTests · swift]]: imports

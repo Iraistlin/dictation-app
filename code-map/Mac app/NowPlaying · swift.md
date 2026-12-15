@@ -8,17 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[SpotifyReader · swift]]: called by ×2, calls ×5, imports, used by
+- [[SpotifyReader · swift]]: called by ×2, calls ×5, used by
 - [[HomeTab · swift]]: called by ×3, used by ×4
-- [[NotchModel · swift]]: called by ×2, imported by, used by
+- [[NotchModel · swift]]: called by ×2, used by
 - [[Screens · swift]]: called by ×2
-- [[AppDelegate · swift]]: imported by
-- [[Battery · swift]]: imported by
 - [[Demo · swift]]: called by
-- [[NextMeeting · swift]]: imported by
-- [[NotchPanel · swift]]: imported by
-- [[NotchSettings · swift]]: imported by
 - [[NotchView · swift]]: used by
-- [[ToolsStore · swift]]: imported by
-- [[TrayStore · swift]]: imported by
-- [[Settings · swift]]: imported by
+- [[Settings · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -10,6 +10,7 @@ Part of [[Mac app]].
 
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
+- [[DockView · swift]]: called by
 - [[NotchGeometry · swift]]: calls
-- [[NotchTabs · swift]]: imports
-- [[SpotifyReader · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

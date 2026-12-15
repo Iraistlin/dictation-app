@@ -9,6 +9,8 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[CleanupGuardTests · swift]]: called by ×3
+- [[DockView · swift]]: calls
 - [[LLM · swift]]: called by
 - [[LLMCheck · swift]]: called by
-- [[ModelStore · swift]]: imports
+- [[ToolsTab · swift]]: calls
+- [[YourWords · swift]]: imports

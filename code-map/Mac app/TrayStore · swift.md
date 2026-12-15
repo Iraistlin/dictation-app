@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
 - [[NotchTabs · swift]]: called by
-- [[NowPlaying · swift]]: imports
-- [[SpotifyReader · swift]]: imports
+- [[Settings · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[SpotifyReader · swift]]: imports
+- [[NookDriver · swift]]: imports

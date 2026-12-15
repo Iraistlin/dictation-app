@@ -10,9 +10,10 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls ×6, uses ×4
 - [[Pill · swift]]: calls ×6, uses ×3
-- [[NotchSettings · swift]]: calls, uses ×6
-- [[NotchTabs · swift]]: called by ×3, calls ×2, imports
+- [[NotchSettings · swift]]: uses ×6
+- [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
+- [[DockView · swift]]: calls ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
@@ -22,8 +23,9 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
-- [[SpotifyReader · swift]]: imports
 - [[ToolsStore · swift]]: uses
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
 - [[Updater · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

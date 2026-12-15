@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
-- [[ModelStore · swift]]: imports
-- [[SetupCard · swift]]: imports
 - [[CleanupGuard · swift]]: calls
+- [[YourWords · swift]]: imports
+- [[YourWordsTests · swift]]: imports
