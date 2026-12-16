@@ -10,7 +10,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         url: "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf",
         pathEnv: "DICTATION_MODEL_PATH",
         oldFilesPrefix: "cohere-transcribe-",
-        sha256: nil,
+        sha256: "190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037",
         beforeReplace: { Engine.shared.unload() },
         whenReady: { Engine.shared.preload() })
 
