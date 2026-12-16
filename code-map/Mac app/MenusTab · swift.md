@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[MenuReader · swift]]: calls ×2, uses ×7
 - [[NotchModel · swift]]: calls ×3, uses
 - [[Design · swift]]: implements ×2, uses
-- [[DockView · swift]]: imports ×2
-- [[NotchView · swift]]: called by, calls
+- [[NotchView · swift]]: called by, calls, imports
 - [[AppDelegate · swift]]: calls
+- [[NextMeeting · swift]]: imports

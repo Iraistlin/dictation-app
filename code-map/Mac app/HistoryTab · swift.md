@@ -23,13 +23,13 @@ Part of [[Mac app]].
 - [[Components · swift]]: calls
 - [[Dictator · swift]]: imported by
 - [[DockSettings · swift]]: called by
-- [[DockView · swift]]: imports
 - [[Engine · swift]]: imported by
 - [[Inserter · swift]]: calls
 - [[LLM · swift]]: imported by
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
 - [[NotchTabs · swift]]: called by
+- [[NotchView · swift]]: imports
 - [[ToolsTab · swift]]: imported by
 - [[Settings · swift]]: imported by
 - [[CleanupGuardTests · swift]]: imported by

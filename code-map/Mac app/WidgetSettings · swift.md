@@ -12,7 +12,6 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
 - [[Audio · swift]]: imported by
-- [[DockController · swift]]: imports
 - [[Engine · swift]]: imported by
 - [[History · swift]]: imported by
 - [[LLM · swift]]: imported by
@@ -20,6 +19,7 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: imported by
 - [[Battery · swift]]: imported by
 - [[Demo · swift]]: imported by
+- [[NextMeeting · swift]]: imports
 - [[ToolsStore · swift]]: imported by
 - [[SelfCheck · swift]]: imported by
 - [[UpdateCheck · swift]]: imported by

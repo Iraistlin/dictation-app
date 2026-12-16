@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchSettings · swift]]: called by, uses
-- [[DockView · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: called by

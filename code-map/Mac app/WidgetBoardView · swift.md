@@ -10,6 +10,8 @@ Part of [[Mac app]].
 
 - [[WidgetBoard · swift]]: calls ×4, uses ×4
 - [[WidgetKind · swift]]: calls, uses ×4
-- [[DockView · swift]]: imports ×3
 - [[HomeTab · swift]]: called by, calls ×2
+- [[DockView · swift]]: imports
+- [[NextMeeting · swift]]: imports
+- [[NotchView · swift]]: imports
 - [[WidgetView · swift]]: calls

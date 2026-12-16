@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×6, used by ×4
 - [[MenuReader · swift]]: calls ×4, uses ×3
 - [[MenusTab · swift]]: called by ×3, used by
+- [[NextMeeting · swift]]: calls ×2, imports ×2
 - [[TrayStore · swift]]: calls ×4
 - [[NotchTabs · swift]]: used by ×3
 - [[NowPlaying · swift]]: calls ×2, uses
@@ -20,14 +21,11 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by, calls, used by
 - [[Battery · swift]]: uses ×2
 - [[HomeTab · swift]]: called by, used by
-- [[NextMeeting · swift]]: calls ×2
 - [[NotchGeometry · swift]]: uses ×2
 - [[ToolsStore · swift]]: uses ×2
 - [[CaptureWidget · swift]]: called by ×2
 - [[MessagesWidget · swift]]: called by ×2
 - [[AppDelegate · swift]]: called by
-- [[DockController · swift]]: imports
-- [[DockView · swift]]: imports
 - [[ControlsPanel · swift]]: used by
 - [[SpotifyReader · swift]]: called by
 - [[SystemControls · swift]]: calls

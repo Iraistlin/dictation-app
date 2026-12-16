@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockView · swift]]: imports ×2
+- [[NextMeeting · swift]]: imports ×2
 - [[NotchModel · swift]]: calls ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
-- [[DockController · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[NotchView · swift]]: imports

@@ -11,11 +11,10 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: called by ×8, used by ×7
 - [[NotchModel · swift]]: called by ×4
 - [[Demo · swift]]: called by ×2
+- [[NextMeeting · swift]]: imports ×2
 - [[ToolsStore · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
-- [[DockController · swift]]: imports
-- [[DockView · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[TabWidgets · swift]]: called by

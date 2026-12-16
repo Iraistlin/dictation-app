@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2, implements
 - [[HistoryTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
-- [[DockView · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[NotchView · swift]]: imports
 - [[Settings · swift]]: uses

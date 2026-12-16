@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×2
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
-- [[DockView · swift]]: imports
 - [[HistoryTab · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[NookDriver · swift]]: imports

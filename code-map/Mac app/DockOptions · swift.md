@@ -9,5 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockSettings · swift]]: calls, uses
-- [[DockView · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
+- [[NextMeeting · swift]]: imports
+- [[NotchView · swift]]: imports

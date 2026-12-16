@@ -69,7 +69,7 @@ struct DockView: View {
                 Spacer(minLength: 0)
                 if state.shown {
                     dock(list, scales)
-                        .transition(.offset(y: 16).combined(with: .opacity))
+                        .transition(.offset(y: attached ? side + Self.pad * 2 + 24 : 16).combined(with: .opacity))
                 }
             }
             .padding(.bottom, DockController.bottomGap)
@@ -119,47 +119,76 @@ struct DockView: View {
         }
         .padding(.vertical, Self.pad)
         .padding(.horizontal, Self.hpad)
-        .background(alignment: .bottom) { background }
+        .background(alignment: .bottom) {
+            GeometryReader { g in background(width: g.size.width) }
+        }
         .onHover { state.pointerInside($0) }
         .animation(.easeOut(duration: 0.12), value: pointerX)
         .compositingGroup()
     }
 
-    /// A pill like the notch, lit from underneath in the accent color (the Brim look),
-    /// so it never reads as the macOS Dock. All static: nothing animates while idle.
-    private var background: some View {
+    private var attached: Bool { settings.shape == .attached }
+    private var glass: Bool { settings.effectiveStyle == .glass }
+    /// The flare where the sides curve into the screen's edge, as at the top of the notch.
+    /// Only in black: glass meets the edge squarely, as the open notch's glass does.
+    private var flare: CGFloat { attached && !glass ? 14 : 0 }
+    private func radius(_ h: CGFloat) -> CGFloat { attached ? min(22, h / 2) : h / 2 }
+
+    /// Drawn the way the notch is drawn: black or the notch's glass, with the notch's own glow
+    /// (the Brim) along the top edge. Joined to the bottom edge it is the notch upside down.
+    private func background(width w: CGFloat) -> some View {
         let h = side + Self.pad * 2
-        let shape = Capsule(style: .continuous)
-        let accent = notch.accent.color
-        return ZStack {
-            if settings.effectiveStyle == .glass {
-                GlassFill(opacity: settings.effectiveOpacity, radius: h / 2)
-                    .clipShape(shape)
+        let r = radius(h)
+        let shape = DockOutline(attached: attached, flare: flare, radius: r)
+        return ZStack(alignment: .top) {
+            if glass {
+                // Taller than the dock when joined to the edge, so its bottom corners sit off screen.
+                GlassFill(opacity: settings.effectiveOpacity, radius: r)
+                    .frame(width: w, height: attached ? h + r + 2 : h)
             } else {
-                shape.fill(Color.black.opacity(0.94))
+                Color.black
             }
-            // Rim: faint white on top, the accent along the bottom edge.
-            shape.strokeBorder(
-                LinearGradient(stops: [
-                    .init(color: .white.opacity(0.16), location: 0),
-                    .init(color: .white.opacity(0.04), location: 0.45),
-                    .init(color: accent.opacity(settings.glow ? 0.75 : 0.12), location: 1),
-                ], startPoint: .top, endPoint: .bottom),
-                lineWidth: 1)
         }
-        .frame(height: h)
-        .background(alignment: .bottom) {
-            if settings.glow {
+        .frame(width: w + 2 * flare, height: h, alignment: .top)
+        .clipShape(shape)
+        .overlay {
+            if glass {
+                // The glass's edge light, brightest on top.
+                shape.stroke(LinearGradient(colors: [.white.opacity(0.26), .white.opacity(attached ? 0 : 0.06)],
+                                            startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            }
+        }
+        .background(alignment: .bottom) { glow(width: w, height: h) }
+        .shadow(color: .black.opacity(glass ? 0 : 0.35), radius: 20, y: attached ? -2 : 8)
+        .frame(width: w, height: h, alignment: .bottom)
+    }
+
+    /// The notch's glow: same accent, strength and motion as under the notch. When the notch
+    /// is set to stay still, a still glow; nothing then animates at all.
+    @ViewBuilder private func glow(width w: CGFloat, height h: CGFloat) -> some View {
+        let accent = notch.accent.color
+        if settings.glow && attached && notch.motion.glows {
+            BreathingGlow(color: NSColor(accent), motion: notch.motion, strength: notch.glowStrength,
+                          edge: h, width: w, upward: true)
+                .frame(width: w + 60, height: h + 44)
+                .allowsHitTesting(false)
+        } else if settings.glow {
+            // Still light: a thin accent line along the outer edge, and a soft wash beyond it.
+            ZStack(alignment: attached ? .top : .bottom) {
                 Capsule()
-                    .fill(accent.opacity(0.55))
-                    .padding(.horizontal, h * 0.6)
-                    .frame(height: h * 0.45)
-                    .blur(radius: 14)
-                    .offset(y: 6)
-                    .allowsHitTesting(false)
+                    .fill(accent.opacity(0.5))
+                    .frame(width: max(20, w - radius(h) * 2), height: 10)
+                    .blur(radius: 12)
+                    .offset(y: attached ? -8 : 8)
+                Capsule()
+                    .fill(accent)
+                    .frame(width: max(20, w - radius(h) * 2), height: 1.5)
+                    .shadow(color: accent, radius: 3)
+                    .offset(y: attached ? -0.5 : 0.5)
             }
+            .frame(width: w, height: h, alignment: attached ? .top : .bottom)
+            .allowsHitTesting(false)
         }
-        .shadow(color: (settings.glow ? accent : .black).opacity(0.16), radius: 18, y: 8)
     }
 
     private var divider: some View {
@@ -167,6 +196,20 @@ struct DockView: View {
             .fill(Color.white.opacity(0.25))
             .frame(width: 1, height: side * 0.7)
             .frame(width: Self.dividerWidth, height: side, alignment: .center)
+    }
+}
+
+/// The dock's outline: the notch's shape turned upside down when it's joined to the bottom
+/// edge, or a pill when it floats.
+struct DockOutline: Shape {
+    var attached: Bool
+    var flare: CGFloat
+    var radius: CGFloat
+
+    func path(in r: CGRect) -> Path {
+        guard attached else { return Capsule(style: .continuous).path(in: r) }
+        let flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: r.minY + r.maxY)
+        return NotchShape(top: flare, bottom: radius).path(in: r).applying(flip)
     }
 }
 

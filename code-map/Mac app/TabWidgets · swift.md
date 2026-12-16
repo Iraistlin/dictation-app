@@ -12,8 +12,9 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by, calls, uses
 - [[WidgetView · swift]]: called by ×2, calls
 - [[Dictator · swift]]: calls, uses
-- [[DockView · swift]]: imports ×2
 - [[TrayTab · swift]]: calls ×2
 - [[HomeTab · swift]]: calls
+- [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[NotchView · swift]]: imports
 - [[TrayStore · swift]]: calls

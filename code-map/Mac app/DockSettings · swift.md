@@ -2,7 +2,7 @@
 
 File: [[mac/Sources/Dictation/Dock/DockSettings.swift]] · Mac app
 
-**Defines:** DockSettings, Show, Size
+**Defines:** DockSettings, Shape, Show, Size
 
 Part of [[Mac app]].
 
@@ -10,7 +10,9 @@ Part of [[Mac app]].
 
 - [[DockController · swift]]: used by ×2
 - [[DockOptions · swift]]: called by, used by
-- [[DockView · swift]]: imports ×2
 - [[NotchSettings · swift]]: calls, uses
+- [[DockView · swift]]: implemented by
 - [[HistoryTab · swift]]: calls
+- [[NextMeeting · swift]]: imports
+- [[NotchView · swift]]: imports
 - [[WidgetBoard · swift]]: calls

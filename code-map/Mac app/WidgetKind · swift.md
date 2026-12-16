@@ -12,5 +12,4 @@ Part of [[Mac app]].
 - [[WidgetBoardView · swift]]: called by, used by ×4
 - [[WidgetView · swift]]: used by ×2
 - [[NotchModel · swift]]: uses
-- [[NotchView · swift]]: called by
 - [[WidgetOptions · swift]]: used by

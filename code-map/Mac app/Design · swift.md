@@ -14,11 +14,11 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: implemented by ×2, used by
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
-- [[DockView · swift]]: imports ×2
 - [[HistoryTab · swift]]: called by ×2
 - [[MainView · swift]]: implemented by ×2
+- [[NotchView · swift]]: called by, imports
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
-- [[NotchView · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by

@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
-- [[DockView · swift]]: imports
 - [[ModelStore · swift]]: uses
+- [[NotchView · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls

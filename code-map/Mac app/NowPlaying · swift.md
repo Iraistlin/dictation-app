@@ -11,8 +11,7 @@ Part of [[Mac app]].
 - [[SpotifyReader · swift]]: called by ×3, calls ×5, used by
 - [[HomeTab · swift]]: called by ×3, used by ×4
 - [[NotchModel · swift]]: called by ×2, used by
+- [[NextMeeting · swift]]: imports ×2
 - [[Screens · swift]]: called by ×2
-- [[DockController · swift]]: imports
-- [[DockView · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by

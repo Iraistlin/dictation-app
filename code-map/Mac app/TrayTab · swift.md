@@ -9,8 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[TrayStore · swift]]: calls ×8, uses ×7
-- [[DockView · swift]]: imports ×3
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
+- [[NotchView · swift]]: called by, imports
 - [[TabWidgets · swift]]: called by ×2
-- [[NotchView · swift]]: called by
+- [[DockView · swift]]: imports
+- [[NextMeeting · swift]]: imports

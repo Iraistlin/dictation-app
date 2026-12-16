@@ -8,7 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockView · swift]]: called by, imports ×2
-- [[NotchView · swift]]: called by ×2
+- [[NotchView · swift]]: called by ×2, imports
 - [[Pill · swift]]: called by, calls
+- [[DockView · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[NotchGeometry · swift]]: calls

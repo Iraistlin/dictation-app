@@ -11,13 +11,12 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by ×9
 - [[WidgetView · swift]]: called by ×8
 - [[NowPlaying · swift]]: calls ×3, uses ×4
+- [[NextMeeting · swift]]: calls, imports, uses
+- [[NotchView · swift]]: called by, calls, imports
 - [[TrayTab · swift]]: called by ×3
 - [[WidgetBoardView · swift]]: called by ×2, calls
-- [[DockView · swift]]: imports ×2
-- [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchSettings · swift]]: uses ×2
-- [[NotchView · swift]]: called by, calls
 - [[Battery · swift]]: uses
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by

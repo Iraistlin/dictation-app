@@ -40,6 +40,11 @@ struct DockOptions: View {
                     ) { Permissions.openAccessibilitySettings() }
                 }
                 Section("Look") {
+                    Picker("Shape", selection: $dock.shape) {
+                        ForEach(DockSettings.Shape.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Text(dock.shape.detail).font(.caption).foregroundColor(.secondary)
                     Picker("Show the dock", selection: $dock.show) {
                         ForEach(DockSettings.Show.allCases) { Text($0.title).tag($0) }
                     }
@@ -50,7 +55,10 @@ struct DockOptions: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Icons grow under the pointer", isOn: $dock.magnify)
-                    Toggle("Glow underneath in your accent color", isOn: $dock.glow)
+                    Toggle(isOn: $dock.glow) {
+                        Text("Glow in your accent color")
+                        Text("The notch's glow, moving the same way you set for the notch (Notch > Look).")
+                    }
                     Toggle(isOn: $dock.matchNotch) {
                         Text("Use the notch's look")
                         Text("Same style, glass and accent as the notch (Notch > Look).")

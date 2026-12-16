@@ -17,6 +17,18 @@ final class DockSettings: ObservableObject {
         }
     }
 
+    /// How the dock sits on the screen.
+    enum Shape: String, CaseIterable, Identifiable {
+        case attached, floating
+        var id: String { rawValue }
+        var title: String { self == .attached ? "Like the notch" : "Floating" }
+        var detail: String {
+            self == .attached
+                ? "Joined to the bottom edge with the notch's curved corners, its mirror image."
+                : "A pill that floats a little above the bottom edge."
+        }
+    }
+
     enum Size: String, CaseIterable, Identifiable {
         case small, medium, large
         var id: String { rawValue }
@@ -30,10 +42,11 @@ final class DockSettings: ObservableObject {
     /// The macOS Dock is hidden while Nook's dock is on.
     @Published var hideSystemDock: Bool { didSet { d.set(hideSystemDock, forKey: "dock.hideSystemDock") } }
     @Published var show: Show { didSet { d.set(show.rawValue, forKey: "dock.show") } }
+    @Published var shape: Shape { didSet { d.set(shape.rawValue, forKey: "dock.shape") } }
     @Published var size: Size { didSet { d.set(size.rawValue, forKey: "dock.size") } }
     /// Icons grow under the pointer.
     @Published var magnify: Bool { didSet { d.set(magnify, forKey: "dock.magnify") } }
-    /// Nook's violet light spilling out from under the dock, like the Brim icon.
+    /// The notch's accent glow along the dock's edge (the Brim), moving as the notch's does.
     @Published var glow: Bool { didSet { d.set(glow, forKey: "dock.glow") } }
     /// Use the notch's style and glass slider. Off gives the dock a slider of its own.
     @Published var matchNotch: Bool { didSet { d.set(matchNotch, forKey: "dock.matchNotch") } }
@@ -53,6 +66,7 @@ final class DockSettings: ObservableObject {
         enabled = d.bool(forKey: "dock.enabled")
         hideSystemDock = d.bool(forKey: "dock.hideSystemDock")
         show = Show(rawValue: d.string(forKey: "dock.show") ?? "") ?? .atBottom
+        shape = Shape(rawValue: d.string(forKey: "dock.shape") ?? "") ?? .attached
         size = Size(rawValue: d.string(forKey: "dock.size") ?? "") ?? .medium
         magnify = d.bool(forKey: "dock.magnify")
         glow = d.bool(forKey: "dock.glow")

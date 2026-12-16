@@ -8,18 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockView · swift]]: called by ×2, calls ×3, imports ×2, used by ×2
-- [[AppDelegate · swift]]: calls, imported by
+- [[DockView · swift]]: called by ×2, calls ×3, used by ×2
 - [[DockSettings · swift]]: uses ×2
-- [[NotchPanel · swift]]: calls, imported by
-- [[Battery · swift]]: imported by
-- [[NextMeeting · swift]]: imported by
-- [[NotchModel · swift]]: imported by
-- [[NotchSettings · swift]]: imported by
-- [[NowPlaying · swift]]: imported by
-- [[ToolsStore · swift]]: imported by
-- [[TrayStore · swift]]: imported by
-- [[Settings · swift]]: imported by
-- [[MessagesWidget · swift]]: imported by
-- [[WidgetBoard · swift]]: imported by
-- [[WidgetSettings · swift]]: imported by
+- [[NextMeeting · swift]]: imports ×2
+- [[AppDelegate · swift]]: calls
+- [[NotchPanel · swift]]: calls
+- [[NotchView · swift]]: imports

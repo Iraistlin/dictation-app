@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockView · swift]]: imports
+- [[NextMeeting · swift]]: imports

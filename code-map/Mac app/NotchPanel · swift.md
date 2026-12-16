@@ -11,10 +11,10 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×9, uses ×2
 - [[NotchGeometry · swift]]: calls ×4
 - [[AppDelegate · swift]]: called by, used by ×2
-- [[DockController · swift]]: called by, imports
-- [[DockView · swift]]: imports ×2
+- [[NextMeeting · swift]]: imports ×2
+- [[NotchView · swift]]: calls, imports
 - [[Dictator · swift]]: uses
+- [[DockController · swift]]: called by
 - [[Demo · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[NotchView · swift]]: calls
 - [[WidgetBoard · swift]]: calls

@@ -8,7 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockView · swift]]: imports ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
+- [[NextMeeting · swift]]: imports
+- [[NotchView · swift]]: imports
 - [[NookDriver · swift]]: imports

@@ -8,14 +8,14 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[NotchView · swift]]: called by ×6, imports, used by ×3
 - [[Dictator · swift]]: called by ×6, used by ×3
-- [[NotchView · swift]]: called by ×6, used by ×3
 - [[NotchModel · swift]]: used by ×3
 - [[DictateTab · swift]]: called by ×2
-- [[DockView · swift]]: imports ×2
 - [[Demo · swift]]: called by, used by
 - [[NotchGlass · swift]]: called by, calls
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
+- [[NextMeeting · swift]]: imports
 - [[Screens · swift]]: called by

@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: calls ×3, uses
 - [[NotchTabs · swift]]: called by ×2, calls
 - [[WidgetSettings · swift]]: uses ×2
-- [[DockView · swift]]: imports
 - [[NotchSettings · swift]]: uses
+- [[NotchView · swift]]: imports
 - [[CaptureWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses

@@ -8,8 +8,8 @@ final class DockController {
     static let shared = DockController()
     /// Kept apps dragged inside the dock carry this before their path.
     static let dragPrefix = "nook-dock-app:"
-    /// Space between the dock and the bottom of the screen.
-    static let bottomGap: CGFloat = 10
+    /// Space between the dock and the bottom of the screen: none when it's joined to the edge like the notch.
+    static var bottomGap: CGFloat { DockSettings.shared.shape == .attached ? 0 : 10 }
 
     /// What the view needs to know about showing and hiding.
     final class State: ObservableObject {
@@ -68,6 +68,8 @@ final class DockController {
         let s = DockSettings.shared
         Publishers.CombineLatest4(s.$size, s.$show, model.$pinned, model.$others)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
+            .store(in: &running)
+        s.$shape.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
             .store(in: &running)
         s.$show.dropFirst().sink { [weak self] show in
             DispatchQueue.main.async {
