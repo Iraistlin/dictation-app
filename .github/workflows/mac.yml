@@ -25,6 +25,8 @@ env:
   # Public, untrained MiniCPM5 for the build's check. The app's own trained
   # model replaces it once its scores are reviewed.
   LLM_REPO: openbmb/MiniCPM5-1B-GGUF
+  # The trained text model the app downloads; the checks run this file.
+  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11/dictation-text-q4_k_m.gguf
 
 jobs:
   build:
@@ -138,13 +140,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: llm-model
-          key: llm-model-minicpm5-1b-q4_k_m
+          key: llm-model-${{ env.TEXT_MODEL_URL }}
 
       - name: Check the text model runs (load, clean up, rewrite, unload, reload)
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           set -eux
           mkdir -p llm-model
+          if [ ! -s llm-model/model.gguf ] && [ -n "$TEXT_MODEL_URL" ]; then
+            curl -fL --retry 3 -o llm-model/model.gguf "$TEXT_MODEL_URL"
+          fi
           if [ ! -s llm-model/model.gguf ]; then
             F=$(curl -sfL "https://huggingface.co/api/models/$LLM_REPO" | python3 -c "
           import json, sys
@@ -216,6 +221,7 @@ jobs:
           ZIP=$(ls -l out/Dictation-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
           printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
           grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
+          grep '^second try:' llm-check.txt | sed 's/^second try: /Summary check: /' | tee -a out/stats.txt || true
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 
       - uses: actions/upload-artifact@v4
