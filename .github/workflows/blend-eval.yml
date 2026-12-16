@@ -10,7 +10,7 @@ name: Blend trained rounds and score them
 
 on:
   push:
-    branches: [research-r12]
+    branches: [research-r12, research-r13]
     paths: ["tools/cleanup-train/blend.json"]
 
 permissions:

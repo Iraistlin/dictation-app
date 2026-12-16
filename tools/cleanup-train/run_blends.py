@@ -68,7 +68,7 @@ def make(b):
 
 
 def main():
-    if not os.environ.get("SKIP_APP"):
+    if not (os.environ.get("SKIP_APP") or P.get("skip_app")):
         sh("curl", "-sfL", "-o", "app-model.gguf", os.environ["APP_MODEL"])
         score("App model", "app-model.gguf", P.get("app_rewrites", []))
         os.remove("app-model.gguf")
