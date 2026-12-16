@@ -1,5 +1,5 @@
 #!/bin/bash
-# rewrite_gguf.sh LABEL MODEL.gguf [DICTATIONS]
+# rewrite_gguf.sh LABEL MODEL.gguf [DICTATIONS]   (RETRY=1 in the environment: second try for summaries that drop names)
 # Serves one GGUF with llama.cpp (Metal; on the free build machine the CPU is even slower) and writes every in-app
 # rewrite of the held-out dictations; rewrite_eval.py judge scores them later.
 set -u
@@ -11,5 +11,5 @@ for i in $(seq 1 180); do
   sleep 1
 done
 python3 -I tools/cleanup-train/rewrite_eval.py run "$DICT" \
-  --server http://127.0.0.1:8081 --label "$LABEL" --out "rewrites-out-$SAFE.json"
+  --server http://127.0.0.1:8081 --label "$LABEL" --out "rewrites-out-$SAFE.json" ${RETRY:+--retry}
 pkill -INT -f "llama-server.*8081"; sleep 2

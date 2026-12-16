@@ -31,13 +31,18 @@ def sh(*cmd, check=True):
     return subprocess.run(cmd, check=check)
 
 
-def score(label, model, rewrites):
+def score(label, model, rewrites, retry=False):
     for s in SETS:
         sh("tools/cleanup-train/eval_gguf.sh", f"{label} {s}", model, "trained", f"testdata/cleanup-eval/{s}.txt",
            check=False)
     if sys.platform == "darwin":
         for r in rewrites:
             sh("tools/cleanup-train/rewrite_gguf.sh", f"{label} rewrites {r}", model, REWRITE_FILES[r], check=False)
+            if retry:
+                os.environ["RETRY"] = "1"
+                sh("tools/cleanup-train/rewrite_gguf.sh", f"{label} rewrites {r} retry", model, REWRITE_FILES[r],
+                   check=False)
+                del os.environ["RETRY"]
 
 
 def calibration():
@@ -80,7 +85,7 @@ def main():
             continue
         finally:
             sh("rm", "-rf", *(os.path.abspath(p) for p in ("merged", "f16.gguf", "imatrix.gguf")))
-        score(f"Blend {b['name']}", out, b.get("rewrites", []))
+        score(f"Blend {b['name']}", out, b.get("rewrites", []), b.get("retry", False))
     sh("ls", "-la", *[f for f in os.listdir(".") if f.endswith(".gguf")])
 
 

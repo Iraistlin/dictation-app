@@ -48,6 +48,27 @@ def ask(server, system, text):
     return re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip()
 
 
+def hint(text, out, kind):
+    """What to add to the instructions for a second try at a summary, or None.
+
+    A check the apps can run too: if the summary leaves out a name or a date
+    from the dictation, or runs long, ask once more and say what to fix."""
+    if kind != "summary":
+        return None
+    asks = []
+    lost = [n for n in facts.names(text) if not re.search(r"\b" + re.escape(n) + r"\b", out.lower())]
+    if lost:
+        shown = []  # whole runs of capitalized words, so "Elm Street Thai" stays one name
+        for m in re.finditer(r"[A-Z][\w'-]*(?: [A-Z][\w'-]*)*", text):
+            words = {re.sub(r"'s$", "", w.lower()) for w in m.group(0).split()}
+            if words & set(lost) and m.group(0) not in shown:
+                shown.append(m.group(0))
+        asks.append("Be sure to mention " + ", ".join(shown) + ".")
+    if facts.shape(text, out, kind):
+        asks.append("Use one or two short sentences.")
+    return " ".join(asks) or None
+
+
 def cmd_run(a):
     rows = []
     for i, (name, text) in enumerate(read_dictations(a.dictations)):
@@ -57,9 +78,16 @@ def cmd_run(a):
         for t, req in jobs:
             kind = req[1] if req else t
             t0 = time.time()
-            out = ask(a.server, TASKS[t], spoken.user_text(req[0], text) if req else text)
-            ms = round((time.time() - t0) * 1000)
+            user = spoken.user_text(req[0], text) if req else text
+            out = ask(a.server, TASKS[t], user)
             probs, bad = facts.check(text, out, kind), facts.shape(text, out, kind)
+            h = hint(text, out, kind) if a.retry else None
+            if h:
+                again = ask(a.server, TASKS[t] + "\n" + h, user)
+                p2, b2 = facts.check(text, again, kind), facts.shape(text, again, kind)
+                if len(p2) + bool(b2) < len(probs) + bool(bad):
+                    out, probs, bad = again, p2, b2
+            ms = round((time.time() - t0) * 1000)
             rows.append({"name": name, "task": t, "kind": kind, "request": req[0] if req else None,
                          "in": text, "out": out, "ms": ms, "facts": probs, "shape": bad})
             flag = "" if not probs and not bad else "  <-- " + "; ".join(probs + ([bad] if bad else []))
@@ -129,6 +157,7 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
     r = sp.add_parser("run"); r.add_argument("dictations"); r.add_argument("--server", default="http://127.0.0.1:8080")
     r.add_argument("--label", required=True); r.add_argument("--out", required=True)
+    r.add_argument("--retry", action="store_true", help="ask once more when a summary leaves out names or runs long")
     j = sp.add_parser("judge"); j.add_argument("outputs", nargs="+"); j.add_argument("--judge", default="mlx-community/Qwen3-8B-4bit")
     a = ap.parse_args()
     cmd_run(a) if a.cmd == "run" else cmd_judge(a)
