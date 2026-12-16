@@ -15,7 +15,7 @@ enum ThemeShots {
         let name: String
         let notch: NotchState
         var home: [WidgetKind] = [.music, .meeting, .battery]
-        var dock: [WidgetKind] = [.music, .timer, .battery, .calendar, .worldClock, .weather]
+        var dock: [WidgetKind] = [.worldClock, .timer, .battery, .calendar]
         var popup: WidgetKind? = nil
     }
 
@@ -26,7 +26,8 @@ enum ThemeShots {
         Shot(name: "4-notch-timer-focus", notch: .home, home: [.timer, .focusLog, .worldClock]),
         Shot(name: "5-dock-widget-open", notch: .closed, popup: .calendar),
         Shot(name: "6-notch-tray", notch: .tray),
-        Shot(name: "7-dock-more-widgets", notch: .closed, dock: [.todos, .note, .focusLog, .messages, .timer]),
+        Shot(name: "7-dock-more-widgets", notch: .closed, dock: [.music, .todos, .focusLog]),
+        Shot(name: "8-dock-notes-weather", notch: .closed, dock: [.note, .messages, .weather]),
     ]
 
     static func run(dir: String) -> Int32 {
@@ -168,7 +169,13 @@ enum ThemeShots {
         RunLoop.main.run(until: Date().addingTimeInterval(1.2))
         defer { w.orderOut(nil) }
         host.layoutSubtreeIfNeeded()
-        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return false }
+        // Twice the points, like a Retina screen, so the pictures stay sharp when cropped.
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(screen.width * 2),
+                                         pixelsHigh: Int(screen.height * 2), bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return false }
+        rep.size = host.bounds.size
         host.cacheDisplay(in: host.bounds, to: rep)
         guard let png = rep.representation(using: .png, properties: [:]) else { return false }
         return (try? png.write(to: url)) != nil

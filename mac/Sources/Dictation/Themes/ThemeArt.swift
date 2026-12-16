@@ -495,7 +495,10 @@ struct PixelBattery: View {
                 Text((charging ? "+" : "") + "\(percent)%")
                     .font(.nook(size: r.height * 0.62))
                     .foregroundColor(.white)
-                    .shadow(color: ArtInk.pxOutline, radius: 0, x: L.px * 0.5, y: L.px * 0.5)
+                    // A dark plate behind the number so it reads over the cells.
+                    .padding(.horizontal, L.px * 2)
+                    .padding(.vertical, L.px)
+                    .background(Rectangle().fill(ArtInk.pxOutline))
                     .frame(width: r.width, height: r.height)
                     .offset(x: r.minX, y: r.minY)
             }

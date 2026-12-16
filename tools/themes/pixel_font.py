@@ -156,7 +156,7 @@ def draw(spec):
 
 def build(out):
     names = [".notdef", "space"]
-    cmap = {32: "space", 160: "space"}
+    cmap = {32: "space", 160: "space", 0x2007: "space", 0x2009: "space", 0x202F: "space"}
     glyphs, metrics = {}, {}
     pen = TTGlyphPen(None)
     pen.moveTo((0, 0)); pen.lineTo((0, 700)); pen.lineTo((500, 700)); pen.lineTo((500, 0)); pen.closePath()
