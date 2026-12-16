@@ -55,7 +55,7 @@ struct DiscordWidget: View {
                 WidgetHeader(icon: "bubble.left.and.bubble.right.fill", text: "Discord")
                 Spacer(minLength: 0)
                 if !installed {
-                    Text("Discord isn't installed").font(.system(size: 13, weight: .semibold))
+                    Text("Discord isn't installed").font(.nook(size: 13, weight: .semibold))
                 } else {
                     TimelineView(.periodic(from: .now, by: 5)) { ctx in
                         count.onChange(of: ctx.date) { _ in refresh() }
@@ -69,7 +69,7 @@ struct DiscordWidget: View {
                             .buttonStyle(.borderedProminent).controlSize(.small)
                     }
                     if let s = sent {
-                        Text(s).font(.system(size: 11, weight: .medium)).foregroundColor(NotchStyle.green)
+                        Text(s).font(.nook(size: 11, weight: .medium)).foregroundColor(NotchStyle.green)
                             .transition(.opacity)
                     }
                 }
@@ -89,7 +89,7 @@ struct DiscordWidget: View {
             }
         } label: {
             Label(title, systemImage: icon).labelStyle(.iconOnly)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nook(size: 12, weight: .semibold))
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(NotchStyle.row))
                 .contentShape(Circle())
@@ -101,13 +101,13 @@ struct DiscordWidget: View {
     @ViewBuilder private var count: some View {
         switch badge {
         case .none:
-            Text("All caught up").font(.system(size: 15, weight: .semibold)).tracking(-0.3)
+            Text("All caught up").font(.nook(size: 15, weight: .semibold)).tracking(-0.3)
         case .some(""):
-            Text("Open Discord to see unread").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+            Text("Open Discord to see unread").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
         case .some(let b):
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(b).font(.system(size: 30, weight: .semibold).monospacedDigit()).tracking(-0.8)
-                Text("unread").font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
+                Text(b).font(.nook(size: 30, weight: .semibold).monospacedDigit()).tracking(-0.8)
+                Text("unread").font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
             }
         }
     }

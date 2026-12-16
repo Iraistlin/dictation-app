@@ -32,14 +32,14 @@ struct ControlsPanel: View {
         ControlCard(icon: wifiIcon, title: "Wi-Fi", on: controls.wifiOn, toggle: { controls.setWiFi($0) }) {
             if controls.wifiOn {
                 Text(controls.wifiName ?? (controls.wifiBars == nil ? "Not connected" : "Connected"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nook(size: 13, weight: .semibold))
                     .lineLimit(1)
                 if let b = controls.wifiBars {
                     Text(["Weak", "Fair", "Good", "Strong"][min(b, 3)] + " signal")
-                        .font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                        .font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
                 }
             } else {
-                Text("Off").font(.system(size: 13, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+                Text("Off").font(.nook(size: 13, weight: .semibold)).foregroundColor(NotchStyle.secondary)
             }
             Spacer(minLength: 0)
             PaneLink(text: "Wi-Fi Settings") { controls.open(.wifi) }
@@ -55,7 +55,7 @@ struct ControlsPanel: View {
                     toggle: controls.bluetoothOn == nil ? nil : { controls.setBluetooth($0) }) {
             if controls.bluetoothOn == true {
                 if controls.devices.isEmpty {
-                    Text("No paired devices").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                    Text("No paired devices").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 2) {
@@ -67,7 +67,7 @@ struct ControlsPanel: View {
                 }
             } else {
                 Text(controls.bluetoothOn == nil ? "Not available" : "Off")
-                    .font(.system(size: 13, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+                    .font(.nook(size: 13, weight: .semibold)).foregroundColor(NotchStyle.secondary)
             }
             Spacer(minLength: 0)
             PaneLink(text: "Bluetooth Settings") { controls.open(.bluetooth) }
@@ -81,13 +81,13 @@ struct ControlsPanel: View {
                     on: !controls.muted, toggle: controls.hasVolume ? { controls.setMuted(!$0) } : nil) {
             if controls.hasVolume {
                 HStack(spacing: 8) {
-                    Image(systemName: "speaker.fill").font(.system(size: 10)).foregroundColor(NotchStyle.secondary)
+                    Image(systemName: "speaker.fill").font(.nook(size: 10)).foregroundColor(NotchStyle.secondary)
                     Slider(value: Binding(get: { Double(controls.volume) }, set: { controls.setVolume(Float($0)) }), in: 0...1)
                         .controlSize(.small)
-                    Image(systemName: "speaker.wave.3.fill").font(.system(size: 10)).foregroundColor(NotchStyle.secondary)
+                    Image(systemName: "speaker.wave.3.fill").font(.nook(size: 10)).foregroundColor(NotchStyle.secondary)
                 }
             } else {
-                Text("This output has no volume control").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                Text("This output has no volume control").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
             }
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 2) {
@@ -107,14 +107,14 @@ struct ControlsPanel: View {
         ControlCard(icon: battery.state?.symbol ?? "battery.100", title: "Battery", on: nil, toggle: nil) {
             if let b = battery.state {
                 Text("\(b.percent)%")
-                    .font(.system(size: 28, weight: .semibold).monospacedDigit())
-                Text(b.detail).font(.system(size: 12)).foregroundColor(NotchStyle.secondary).lineLimit(2)
+                    .font(.nook(size: 28, weight: .semibold).monospacedDigit())
+                Text(b.detail).font(.nook(size: 12)).foregroundColor(NotchStyle.secondary).lineLimit(2)
             } else {
-                Text("On power").font(.system(size: 13, weight: .semibold))
+                Text("On power").font(.nook(size: 13, weight: .semibold))
             }
             if controls.lowPower {
                 Label("Low Power Mode", systemImage: "leaf.fill")
-                    .font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.amber)
+                    .font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.amber)
             }
             Spacer(minLength: 0)
             PaneLink(text: "Battery Settings") { controls.open(.battery) }
@@ -137,14 +137,14 @@ private struct ControlCard<Content: View>: View {
             HStack(spacing: 8) {
                 Group {
                     if let icon = icon {
-                        Image(systemName: icon).font(.system(size: 13, weight: .semibold))
+                        Image(systemName: icon).font(.nook(size: 13, weight: .semibold))
                     } else {
                         BluetoothGlyph().frame(width: 8, height: 13)
                     }
                 }
                 .frame(width: 28, height: 28)
-                .background(Circle().fill((on ?? true) ? notch.accent.color.opacity(0.35) : Color.white.opacity(0.1)))
-                Text(title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                .background(Circle().fill((on ?? true) ? notch.accentColor.opacity(0.35) : Color.white.opacity(0.1)))
+                Text(title).font(.nook(size: 13, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 if let on = on, let toggle = toggle {
                     Toggle("", isOn: Binding(get: { on }, set: toggle))
@@ -158,7 +158,7 @@ private struct ControlCard<Content: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: NotchStyle.cardRadius, style: .continuous).fill(NotchStyle.card))
+        .background(CardFill())
     }
 }
 
@@ -173,13 +173,13 @@ private struct DeviceRow: View {
                 Circle()
                     .fill(device.connected ? NotchStyle.green : Color.white.opacity(0.25))
                     .frame(width: 6, height: 6)
-                Text(device.name).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.tail)
+                Text(device.name).font(.nook(size: 12, weight: .medium)).lineLimit(1).truncationMode(.tail)
                 Spacer(minLength: 4)
                 if busy {
                     ProgressView().controlSize(.mini)
                 } else {
                     Text(device.connected ? "Disconnect" : "Connect")
-                        .font(.system(size: 11)).foregroundColor(NotchStyle.secondary)
+                        .font(.nook(size: 11)).foregroundColor(NotchStyle.secondary)
                 }
             }
             .padding(.horizontal, 8)
@@ -200,9 +200,9 @@ private struct OutputRow: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.nook(size: 10, weight: .bold))
                     .opacity(on ? 1 : 0)
-                Text(name).font(.system(size: 12, weight: on ? .semibold : .medium)).lineLimit(1)
+                Text(name).font(.nook(size: 12, weight: on ? .semibold : .medium)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
@@ -234,9 +234,9 @@ private struct PaneLink: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text(text + "…")
-                Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
+                Image(systemName: "arrow.up.right").font(.nook(size: 9, weight: .semibold))
             }
-            .font(.system(size: 11, weight: .medium))
+            .font(.nook(size: 11, weight: .medium))
             .foregroundColor(NotchStyle.secondary)
             .contentShape(Rectangle())
         }

@@ -38,35 +38,35 @@ struct DictationWidget: View {
                 WidgetHeader(icon: "mic.fill", text: "Dictation") {
                     Button("All") { NotchActions.openDictation?() }
                         .buttonStyle(.plain)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nook(size: 12, weight: .semibold))
                         .foregroundColor(NotchStyle.secondary)
                         .help("History, your words and snippets")
                 }
                 HStack(spacing: 12) {
                     Button(action: talk) {
                         Image(systemName: dictator.phase.isRecording ? "stop.fill" : "mic.fill")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.nook(size: 16, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(width: 40, height: 40)
-                            .background(Circle().fill(dictator.phase.isRecording ? Self.red : notch.accent.color))
+                            .background(Circle().fill(dictator.phase.isRecording ? Self.red : notch.accentColor))
                     }
                     .buttonStyle(.plain)
                     .disabled(dictator.phase == .working)
                     .help(dictator.phase.isRecording ? "Finish and paste" : "Start talking. Words go into the app in front.")
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(status).font(.system(size: 14, weight: .semibold)).tracking(-0.2)
+                        Text(status).font(.nook(size: 14, weight: .semibold)).tracking(-0.2)
                         Text("Words go into the app in front")
-                            .font(.system(size: 12)).foregroundColor(NotchStyle.secondary).lineLimit(1)
+                            .font(.nook(size: 12)).foregroundColor(NotchStyle.secondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
                 if !last.isEmpty {
                     Button(action: copy) {
                         HStack(spacing: 8) {
-                            Text(last).font(.system(size: 12)).lineLimit(2).multilineTextAlignment(.leading)
+                            Text(last).font(.nook(size: 12)).lineLimit(2).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.nook(size: 12, weight: .semibold))
                                 .foregroundColor(copied ? NotchStyle.green : NotchStyle.secondary)
                         }
                         .padding(8)

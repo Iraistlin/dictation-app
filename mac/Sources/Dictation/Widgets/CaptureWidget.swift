@@ -24,13 +24,13 @@ struct CaptureWidget: View {
                 }
                 Spacer(minLength: 0)
                 if settings.capture == .obsidian && settings.obsidianFolder == nil {
-                    Text("Pick your Obsidian vault once").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                    Text("Pick your Obsidian vault once").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
                     Button("Choose vault…") { Capture.chooseVault() }
                         .buttonStyle(.borderedProminent).controlSize(.small)
                 } else {
                     TextField("A thought, a link, a to-do…", text: $draft, axis: .vertical)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 13))
+                        .font(.nook(size: 13))
                         .lineLimit(2...3)
                         .padding(8)
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(NotchStyle.row))
@@ -45,7 +45,7 @@ struct CaptureWidget: View {
                         }
                         .onDisappear { NookField.blur("capture") }
                     HStack {
-                        Text(status).font(.system(size: 11, weight: .medium))
+                        Text(status).font(.nook(size: 11, weight: .medium))
                             .foregroundColor(error == nil ? (saved ? NotchStyle.green : NotchStyle.secondary) : NotchStyle.amber)
                             .lineLimit(1)
                         Spacer(minLength: 4)
@@ -53,7 +53,7 @@ struct CaptureWidget: View {
                             dictator.toggleIntoWindow { said in draft = NookField.join(draft, said) }
                         } label: {
                             Image(systemName: dictator.phase.isRecording ? "stop.fill" : "mic.fill")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.nook(size: 11, weight: .semibold))
                                 .frame(width: 24, height: 24)
                                 .background(Circle().fill(dictator.phase.isRecording ? Color.red.opacity(0.8) : NotchStyle.row))
                                 .contentShape(Circle())

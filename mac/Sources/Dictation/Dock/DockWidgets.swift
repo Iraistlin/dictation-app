@@ -29,7 +29,7 @@ struct DockWidgetTile: View {
         let s = wide ? 1 : scale
         let w = DockView.unitWidth(kind.dockUnits, side) * s
         let h = side * s * 0.92
-        let r = min(w, h) * 0.26
+        let r = min(w, h) * ThemeStore.look.tileCorner
         return ZStack {
             RoundedRectangle(cornerRadius: r, style: .continuous)
                 .fill(open ? accent.opacity(0.28) : NotchStyle.card.opacity(1.6))
@@ -37,7 +37,7 @@ struct DockWidgetTile: View {
                 .frame(width: w, height: h)
                 .clipShape(RoundedRectangle(cornerRadius: r, style: .continuous))
             RoundedRectangle(cornerRadius: r, style: .continuous)
-                .strokeBorder(open ? accent.opacity(0.9) : Color.white.opacity(hovered ? 0.22 : 0.1),
+                .strokeBorder(open ? accent.opacity(0.9) : hovered ? Color.white.opacity(0.22) : ThemeStore.look.tileEdge,
                               lineWidth: open ? 1.5 : 1)
         }
         .frame(width: w, height: h)
@@ -174,21 +174,25 @@ final class DockWidgetPopup: ObservableObject {
 
 /// The open widget, drawn the way the open notch is drawn: the notch's black or glass,
 /// its corner radius and shadow, white text and the accent.
-private struct DockWidgetPanel: View {
+struct DockWidgetPanel: View {
     let kind: WidgetKind
     let content: CGSize
     @ObservedObject var notch = NotchSettings.shared
     @ObservedObject var dock = DockSettings.shared
+    @ObservedObject var themes = ThemeStore.shared
     @State private var shown = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: DockWidgetPopup.radius, style: .continuous)
-        let glass = dock.effectiveStyle == .glass
+        let theme = themes.theme
+        let glass = dock.effectiveStyle == .glass && theme == .standard
         WidgetView(kind: kind, host: .dock, close: { DockWidgetPopup.shared.close() })
             .frame(width: content.width, height: content.height)
             .padding(DockWidgetPopup.padding)
             .background {
-                if glass {
+                if theme != .standard {
+                    ThemeFill(theme: theme)
+                } else if glass {
                     GlassFill(opacity: dock.effectiveOpacity, radius: DockWidgetPopup.radius)
                 } else {
                     Color.black
@@ -196,20 +200,26 @@ private struct DockWidgetPanel: View {
             }
             .clipShape(shape)
             .overlay {
+                if theme != .standard {
+                    ThemeEdge(theme: theme, shape: shape)
+                    if theme == .fantasy { FantasyTrim(inner: shape).padding(6) }
+                }
+            }
+            .overlay {
                 if glass {
                     shape.stroke(LinearGradient(colors: [.white.opacity(0.26), .white.opacity(0.06)],
                                                 startPoint: .top, endPoint: .bottom), lineWidth: 1)
                 }
             }
-            .shadow(color: .black.opacity(glass ? 0.2 : 0.4), radius: 24, y: 12)
+            .shadow(color: themes.look.shadow.opacity(glass ? 0.2 : 0.4), radius: 24, y: 12)
             // Grows up out of the dock, eased, no bounce.
             .scaleEffect(shown ? 1 : 0.94, anchor: .bottom)
             .opacity(shown ? 1 : 0)
             .offset(y: shown ? 0 : 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .foregroundColor(.white)
-            .tint(notch.accent.color)
-            .accentColor(notch.accent.color)
+            .foregroundColor(themes.look.text)
+            .tint(notch.accentColor)
+            .accentColor(notch.accentColor)
             .onAppear { withAnimation(.easeOut(duration: 0.22)) { shown = true } }
     }
 }
@@ -286,14 +296,14 @@ struct DiscordVoiceTile: View {
     @State private var lit: String?
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: side * 0.26, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: side * ThemeStore.look.tileCorner, style: .continuous)
         HStack(spacing: side * 0.12) {
             button("Mute", icon: "mic.slash.fill") { DiscordControl.toggleMute($0) }
             button("Deafen", icon: "headphones") { DiscordControl.toggleDeafen($0) }
         }
         .frame(width: DockView.voiceWidth(side) * 0.94, height: side * 0.92)
         .background(shape.fill(NotchStyle.card.opacity(1.6)))
-        .overlay(shape.strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+        .overlay(shape.strokeBorder(ThemeStore.look.tileEdge, lineWidth: 1))
         .frame(width: DockView.voiceWidth(side), height: side, alignment: .bottom)
         .overlay(alignment: .top) {
             if let l = lit ?? (model.hovered?.hasPrefix("discord-") == true ? hoverText : nil) {
@@ -321,12 +331,12 @@ struct DiscordVoiceTile: View {
         } label: {
             VStack(spacing: 1) {
                 Image(systemName: icon)
-                    .font(.system(size: side * 0.3, weight: .semibold))
+                    .font(.nook(size: side * 0.3, weight: .semibold))
                     .foregroundColor(on ? .white : accent)
                     .frame(width: side * 0.56, height: side * 0.56)
                     .background(Circle().fill(on ? accent : Color.white.opacity(0.08)))
                 Text(title)
-                    .font(.system(size: max(8, side * 0.17), weight: .medium))
+                    .font(.nook(size: max(8, side * 0.17), weight: .medium))
                     .foregroundColor(NotchStyle.secondary)
                     .lineLimit(1)
             }

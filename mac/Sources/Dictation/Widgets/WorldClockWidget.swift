@@ -12,7 +12,7 @@ struct WorldClockWidget: View {
                     VStack(alignment: .leading, spacing: 7) {
                         ForEach(settings.cities) { city in row(city, now: ctx.date) }
                         if settings.cities.isEmpty {
-                            Text("Add a city with +").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                            Text("Add a city with +").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
                         }
                     }
                 }
@@ -26,7 +26,7 @@ struct WorldClockWidget: View {
                 Button(c.name) { settings.cities.append(c) }
             }
         } label: {
-            Image(systemName: "plus").font(.system(size: 10, weight: .semibold))
+            Image(systemName: "plus").font(.nook(size: 10, weight: .semibold))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -39,11 +39,11 @@ struct WorldClockWidget: View {
         let zone = TimeZone(identifier: city.zone) ?? .current
         return HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(city.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                Text(Self.dayNote(zone, now: now)).font(.system(size: 10)).foregroundColor(NotchStyle.secondary)
+                Text(city.name).font(.nook(size: 12, weight: .semibold)).lineLimit(1)
+                Text(Self.dayNote(zone, now: now)).font(.nook(size: 10)).foregroundColor(NotchStyle.secondary)
             }
             Spacer(minLength: 4)
-            Text(Self.time(now, zone)).font(.system(size: 15, weight: .semibold).monospacedDigit()).tracking(-0.3)
+            Text(Self.time(now, zone)).font(.nook(size: 15, weight: .semibold).monospacedDigit()).tracking(-0.3)
         }
         .contextMenu {
             Button("Remove \(city.name)") { settings.cities.removeAll { $0 == city } }

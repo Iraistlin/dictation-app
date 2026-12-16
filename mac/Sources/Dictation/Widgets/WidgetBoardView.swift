@@ -55,7 +55,7 @@ struct WidgetBoardView: View {
     private var addButton: some View {
         Button { setEditing(true) } label: {
             Image(systemName: "plus")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.nook(size: 14, weight: .semibold))
                 .foregroundColor(NotchStyle.secondary)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(NotchStyle.row))
@@ -73,7 +73,7 @@ struct WidgetBoardView: View {
             VStack(alignment: .leading, spacing: 8) {
                 CardLabel(icon: "square.grid.2x2", text: "Widgets")
                 Spacer(minLength: 0)
-                Text("Add your first widget").font(.system(size: 15, weight: .semibold)).tracking(-0.3)
+                Text("Add your first widget").font(.nook(size: 15, weight: .semibold)).tracking(-0.3)
                 Button("Add widgets") { setEditing(true) }
                     .buttonStyle(.borderedProminent).controlSize(.small)
             }
@@ -113,7 +113,7 @@ private struct WidgetTile: View {
                     let size = WidgetSize.of(kind)
                     Button { WidgetSize.set(size.next, for: kind) } label: {
                         Text(size.letter)
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.nook(size: 11, weight: .bold))
                             .frame(width: 22, height: 22)
                             .background(Circle().fill(Color.white.opacity(0.18)))
                     }
@@ -129,7 +129,7 @@ private struct WidgetTile: View {
                         Image(systemName: "minus.circle.fill")
                             .symbolRenderingMode(.palette)
                             .foregroundStyle(Color.white, Color.red.opacity(0.9))
-                            .font(.system(size: 18))
+                            .font(.nook(size: 18))
                     }
                     .buttonStyle(.plain)
                     .help("Remove \(kind.title)")
@@ -179,12 +179,12 @@ private struct EditStrip: View {
                 HStack(spacing: 6) {
                     if board.available.isEmpty {
                         Text("Every widget is on the board.")
-                            .font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
+                            .font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
                     }
                     ForEach(board.available) { kind in
                         Button { board.add(kind) } label: {
                             Label(kind.title, systemImage: "plus")
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.nook(size: 12, weight: .medium))
                                 .padding(.horizontal, 10)
                                 .frame(height: 26)
                                 .background(Capsule().fill(NotchStyle.row))

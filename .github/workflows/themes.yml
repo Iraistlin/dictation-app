@@ -1,0 +1,87 @@
+# Pictures and at-rest measurements of Nook's themes, from the themes branch only.
+# Nothing here publishes: results go on a draft release, which Nook's updater never
+# reads (Updater.swift skips drafts) and which holds no Nook-mac zip.
+name: Nook themes
+
+on:
+  push:
+    branches: [themes]
+    paths: ["mac/**", "tools/themes/**", ".github/workflows/themes.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: themes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          swift --version
+
+      - name: Tests
+        run: swift test --package-path mac
+
+      - name: Build the app (no speech engine needed for pictures)
+        run: swift build --package-path mac -c release --arch arm64 --product Dictation
+
+      - name: Draw every theme on a desktop
+        run: |
+          set -x
+          BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
+          mkdir -p themes
+          NOOK_THEMES_DIR="$PWD/mac/Support/Themes" "$BIN" --theme-shots "$PWD/themes"
+          ls -la themes
+
+      - name: Measure each theme at rest, with the dock on screen
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -x
+          BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
+          APP=out/Nook.app
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp "$BIN" "$APP/Contents/MacOS/Dictation"
+          cp -R mac/Support/Themes "$APP/Contents/Resources/Themes"
+          sed "s/__BUILD__/${GITHUB_RUN_NUMBER}/" mac/Support/Info.plist > "$APP/Contents/Info.plist"
+          codesign --force -s - "$APP" || true
+          defaults write app.dictation.mac dock.enabled -bool true
+          : > themes/at-rest.txt
+          for t in standard pixel fantasy; do
+            NOOK_DEMO=1 NOOK_DOCK_DEMO=1 NOOK_THEME=$t "$APP/Contents/MacOS/Dictation" > "themes/app-$t.log" 2>&1 &
+            PID=$!
+            sleep 25
+            screencapture -x "themes/$t-live.png" || true
+            top -l 4 -s 5 -pid "$PID" -stats pid,cpu,mem | tee "top-$t.txt"
+            CPU=$(awk -v p="$PID" '$1==p {v=$2} END {print v}' "top-$t.txt")
+            RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
+            footprint "$PID" > "foot-$t.txt" 2>&1 || true
+            FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "foot-$t.txt")
+            kill "$PID" || true
+            sleep 2
+            printf '%s: %s%% CPU, %s memory (%s MB resident), notch closed, dock shown, at rest\n' \
+              "$t" "${CPU:-?}" "${FOOT:-?}" "$RSS" | tee -a themes/at-rest.txt
+          done
+          defaults delete app.dictation.mac dock.enabled || true
+
+      - name: Put the pictures on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd themes && zip -q "../themes-${GITHUB_RUN_NUMBER}.zip" * && cd ..
+          gh release create "themes-test-${GITHUB_RUN_NUMBER}" --draft --target "${GITHUB_SHA}" \
+            --title "Themes test ${GITHUB_RUN_NUMBER} (draft, not a Nook release)" \
+            --notes "Pictures of the theme work on the themes branch. Draft only; never published." \
+            "themes-${GITHUB_RUN_NUMBER}.zip"

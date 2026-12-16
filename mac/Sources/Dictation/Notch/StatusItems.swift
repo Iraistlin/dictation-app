@@ -100,7 +100,7 @@ struct StatusStrip: View {
                         TimelineView(.periodic(from: .now, by: 5)) { _ in
                             HStack(spacing: 12) {
                                 if volume, let v = SystemStatus.volume() {
-                                    Image(systemName: SystemStatus.volumeSymbol(v)).font(.system(size: 12, weight: .medium))
+                                    Image(systemName: SystemStatus.volumeSymbol(v)).font(.nook(size: 12, weight: .medium))
                                 }
                                 if wifi {
                                     WiFiBars(bars: SystemStatus.wifiBars())
@@ -163,7 +163,7 @@ struct ClockText: View {
     var body: some View {
         TimelineView(.everyMinute) { ctx in
             Text(Self.format(ctx.date, h24: notch.clock24, weekday: weekday))
-                .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                .font(.nook(size: 12, weight: .semibold).monospacedDigit())
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -185,12 +185,12 @@ struct BatteryBadge: View {
         HStack(spacing: 4) {
             if percent {
                 Text("\(state.percent)%")
-                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .font(.nook(size: 12, weight: .semibold).monospacedDigit())
                     .lineLimit(1)
                     .fixedSize()
             }
             Image(systemName: state.symbol)
-                .font(.system(size: 13))
+                .font(.nook(size: 13))
                 .foregroundColor(state.percent <= 15 && !state.onPower ? NotchStyle.amber : .white)
         }
     }
@@ -203,9 +203,9 @@ struct WiFiBars: View {
     var body: some View {
         if let n = bars {
             Image(systemName: "wifi", variableValue: Double(n) / 3)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nook(size: 12, weight: .semibold))
         } else {
-            Image(systemName: "wifi.slash").font(.system(size: 12, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+            Image(systemName: "wifi.slash").font(.nook(size: 12, weight: .semibold)).foregroundColor(NotchStyle.secondary)
         }
     }
 }

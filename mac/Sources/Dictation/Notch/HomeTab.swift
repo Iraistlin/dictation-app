@@ -23,7 +23,7 @@ struct NotchCard<Content: View>: View {
         content
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: NotchStyle.cardRadius, style: .continuous).fill(NotchStyle.card))
+            .background(CardFill())
     }
 }
 
@@ -38,7 +38,7 @@ struct CardLabel: View {
         } icon: {
             Image(systemName: icon)
         }
-        .font(.system(size: 12, weight: .semibold))
+        .font(.nook(size: 12, weight: .semibold))
         .foregroundColor(NotchStyle.secondary)
         .labelStyle(.titleAndIcon)
     }
@@ -66,8 +66,8 @@ struct MusicCard: View {
         VStack(alignment: .leading, spacing: 8) {
             CardLabel(icon: "music.note", text: "Music")
             Spacer(minLength: 0)
-            Text(title).font(.system(size: 15, weight: .semibold)).tracking(-0.3)
-            Text(detail).font(.system(size: 12)).foregroundColor(NotchStyle.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(title).font(.nook(size: 15, weight: .semibold)).tracking(-0.3)
+            Text(detail).font(.nook(size: 12)).foregroundColor(NotchStyle.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -81,11 +81,11 @@ struct MusicCard: View {
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(t.title).font(.system(size: 15, weight: .semibold)).tracking(-0.3).lineLimit(1)
+                Text(t.title).font(.nook(size: 15, weight: .semibold)).tracking(-0.3).lineLimit(1)
                 Text(t.artist.isEmpty ? t.album : t.artist)
-                    .font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary).lineLimit(1)
+                    .font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary).lineLimit(1)
                 Spacer(minLength: 8)
-                TrackProgress(track: t, color: notch.accent.color)
+                TrackProgress(track: t, color: notch.accentColor)
                 controls(t)
             }
         }
@@ -140,7 +140,7 @@ private struct TrackProgress: View {
                     Spacer()
                     if track.duration > 0 { Text("-" + trackTime(track.duration - pos)) }
                 }
-                .font(.system(size: 12, weight: .medium).monospacedDigit())
+                .font(.nook(size: 12, weight: .medium).monospacedDigit())
                 .foregroundColor(NotchStyle.secondary)
             }
         }
@@ -157,7 +157,7 @@ struct ControlButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: size, weight: .semibold))
+                .font(.nook(size: size, weight: .semibold))
                 .frame(width: size + 18, height: size + 18)
                 .contentShape(Circle())
         }
@@ -196,24 +196,24 @@ struct MeetingCard: View {
 
     @ViewBuilder private var content: some View {
         if !notch.showCalendar {
-            Text("See your next meeting").font(.system(size: 14, weight: .semibold))
+            Text("See your next meeting").font(.nook(size: 14, weight: .semibold))
             Text("Reads the calendars on this Mac. Nothing leaves it.")
-                .font(.system(size: 12)).foregroundColor(NotchStyle.secondary).fixedSize(horizontal: false, vertical: true)
+                .font(.nook(size: 12)).foregroundColor(NotchStyle.secondary).fixedSize(horizontal: false, vertical: true)
             Button("Show meetings") { notch.showCalendar = true }
                 .buttonStyle(.borderedProminent).controlSize(.small)
         } else if meetings.access == .denied {
-            Text("Calendar access is off").font(.system(size: 14, weight: .semibold))
+            Text("Calendar access is off").font(.nook(size: 14, weight: .semibold))
             Button("Open Privacy Settings") { Self.openPrivacy() }
                 .buttonStyle(.bordered).controlSize(.small)
         } else if let m = meetings.next {
             HStack(spacing: 6) {
                 Circle().fill(Color(nsColor: m.color ?? .systemPurple)).frame(width: 8, height: 8)
-                Text(m.calendar).font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary).lineLimit(1)
+                Text(m.calendar).font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary).lineLimit(1)
             }
-            Text(m.title).font(.system(size: 15, weight: .semibold)).tracking(-0.3).lineLimit(2)
+            Text(m.title).font(.nook(size: 15, weight: .semibold)).tracking(-0.3).lineLimit(2)
             HStack {
                 TimelineView(.periodic(from: .now, by: 30)) { ctx in
-                    Text(NextMeeting.when(m, now: ctx.date)).font(.system(size: 12, weight: .medium)).monospacedDigit()
+                    Text(NextMeeting.when(m, now: ctx.date)).font(.nook(size: 12, weight: .medium)).monospacedDigit()
                 }
                 Spacer(minLength: 4)
                 if let link = m.link {
@@ -222,8 +222,8 @@ struct MeetingCard: View {
                 }
             }
         } else {
-            Text("Nothing coming up").font(.system(size: 14, weight: .semibold))
-            Text("No meetings in the next 18 hours.").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+            Text("Nothing coming up").font(.nook(size: 14, weight: .semibold))
+            Text("No meetings in the next 18 hours.").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
         }
     }
 
@@ -245,7 +245,7 @@ struct BatteryCard: View {
                 CardLabel(icon: state.charging ? "bolt.fill" : "battery.75", text: "Battery")
                 Spacer(minLength: 0)
                 Text("\(state.percent)%")
-                    .font(.system(size: 30, weight: .semibold).monospacedDigit())
+                    .font(.nook(size: 30, weight: .semibold).monospacedDigit())
                     .tracking(-0.8)
                     .foregroundColor(state.percent <= 15 && !state.onPower ? NotchStyle.amber : .white)
                 GeometryReader { g in
@@ -257,7 +257,7 @@ struct BatteryCard: View {
                     }
                 }
                 .frame(height: 4)
-                Text(state.detail).font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary).lineLimit(1)
+                Text(state.detail).font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary).lineLimit(1)
             }
         }
     }

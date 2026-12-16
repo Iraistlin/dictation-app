@@ -17,7 +17,7 @@ struct LevelEar: View {
                 .frame(width: 28, height: 5)
                 .animation(.easeOut(duration: 0.25), value: value)
             }
-            Text(text).font(.system(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1)
+            Text(text).font(.nook(size: 12, weight: .semibold).monospacedDigit()).lineLimit(1)
         }
     }
 }

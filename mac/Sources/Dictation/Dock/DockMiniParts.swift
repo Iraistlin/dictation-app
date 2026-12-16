@@ -7,7 +7,7 @@ import SwiftUI
 /// the notch and the widgets together by changing these.
 enum DockLook {
     /// The fill behind a date, a gauge or the focus bars.
-    static let block = Color.white.opacity(0.09)
+    static var block: Color { ThemeStore.look.block }
     /// The weekday on the calendar, as on a paper desk calendar.
     static let dayRed = Color(red: 1, green: 0.36, blue: 0.33)
     static let messagesGreen = Color(red: 0.2, green: 0.78, blue: 0.35)
@@ -17,7 +17,7 @@ enum DockLook {
     static let title: CGFloat = 0.25
     static let subtitle: CGFloat = 0.2
     /// Corner radius as a share of a block's width.
-    static let corner: CGFloat = 0.24
+    static var corner: CGFloat { ThemeStore.look.blockCorner }
 }
 
 /// The shape most previews share: a picture of the thing on the left, filling most of the
@@ -35,11 +35,11 @@ struct PreviewRow<Visual: View>: View {
             visual.frame(width: h * DockLook.visual, height: h * DockLook.visual)
             VStack(alignment: .leading, spacing: h * 0.02) {
                 title
-                    .font(.system(size: max(9, h * (h >= 30 ? DockLook.title : 0.36)), weight: .semibold).monospacedDigit())
+                    .font(.nook(size: max(9, h * (h >= 30 ? DockLook.title : 0.36)), weight: .semibold).monospacedDigit())
                     .foregroundColor(.white)
                 if h >= 30, let subtitle {
                     subtitle
-                        .font(.system(size: max(8, h * DockLook.subtitle), weight: .medium).monospacedDigit())
+                        .font(.nook(size: max(8, h * DockLook.subtitle), weight: .medium).monospacedDigit())
                         .foregroundColor(NotchStyle.secondary)
                 }
             }
@@ -66,11 +66,11 @@ struct SymbolTile: View {
                 RoundedRectangle(cornerRadius: w * 0.26, style: .continuous)
                     .fill(LinearGradient(colors: [tint.opacity(0.95), tint.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .overlay(Image(systemName: icon)
-                        .font(.system(size: w * 0.46, weight: .semibold))
+                        .font(.nook(size: w * 0.46, weight: .semibold))
                         .foregroundColor(.white))
                 if let badge, !badge.isEmpty {
                     Text(badge)
-                        .font(.system(size: w * 0.26, weight: .bold).monospacedDigit())
+                        .font(.nook(size: w * 0.26, weight: .bold).monospacedDigit())
                         .foregroundColor(.white)
                         .padding(.horizontal, w * 0.08)
                         .frame(minWidth: w * 0.4, minHeight: w * 0.4)
@@ -91,10 +91,10 @@ struct DateBlock: View {
             let w = g.size.width
             VStack(spacing: -w * 0.04) {
                 Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(.system(size: w * 0.2, weight: .bold))
+                    .font(.nook(size: w * 0.2, weight: .bold))
                     .foregroundColor(DockLook.dayRed)
                 Text(date.formatted(.dateTime.day()))
-                    .font(.system(size: w * 0.46, weight: .medium).monospacedDigit())
+                    .font(.nook(size: w * 0.46, weight: .medium).monospacedDigit())
                     .tracking(-0.5)
                     .foregroundColor(.white)
             }
@@ -137,7 +137,7 @@ struct MiniControl: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: size * (filled ? 0.42 : 0.38), weight: .bold))
+                .font(.nook(size: size * (filled ? 0.42 : 0.38), weight: .bold))
                 .foregroundColor(.white)
                 .frame(width: size, height: size)
                 .background(Circle().fill(Color.white.opacity(filled ? 0.16 : 0.0)))
@@ -177,12 +177,12 @@ struct CoffeeCup: View {
                         .overlay {
                             VStack(spacing: 0) {
                                 Text(time)
-                                    .font(.system(size: cupH * (line == nil ? 0.42 : 0.36), weight: .semibold).monospacedDigit())
+                                    .font(.nook(size: cupH * (line == nil ? 0.42 : 0.36), weight: .semibold).monospacedDigit())
                                     .tracking(-0.3)
                                     .foregroundColor(.white)
                                 if let line {
                                     Text(line)
-                                        .font(.system(size: cupH * 0.2, weight: .medium))
+                                        .font(.nook(size: cupH * 0.2, weight: .medium))
                                         .foregroundColor(NotchStyle.secondary)
                                 }
                             }
@@ -272,9 +272,9 @@ struct BatteryGlyph: View {
                         .padding(h * 0.12)
                     HStack(spacing: h * 0.04) {
                         if charging {
-                            Image(systemName: "bolt.fill").font(.system(size: h * 0.4, weight: .bold))
+                            Image(systemName: "bolt.fill").font(.nook(size: h * 0.4, weight: .bold))
                         }
-                        Text("\(percent)%").font(.system(size: h * 0.46, weight: .bold).monospacedDigit())
+                        Text("\(percent)%").font(.nook(size: h * 0.46, weight: .bold).monospacedDigit())
                     }
                     .foregroundColor(.white)
                     .shadow(color: .black.opacity(0.45), radius: 1.5)

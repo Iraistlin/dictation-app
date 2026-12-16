@@ -11,6 +11,7 @@ struct DockView: View {
     @ObservedObject var settings = DockSettings.shared
     @ObservedObject var notch = NotchSettings.shared
     @ObservedObject var widgets = WidgetBoard.dock
+    @ObservedObject var themes = ThemeStore.shared
     /// Shown, or slid away at the bottom edge.
     @ObservedObject var state: DockController.State
     /// Where the pointer is across the window, for magnification.
@@ -141,13 +142,13 @@ struct DockView: View {
             ForEach(Array(list.enumerated()), id: \.element.id) { i, slot in
                 switch slot {
                 case .app(let item):
-                    DockIcon(item: item, side: side, scale: scales[i], accent: notch.accent.color)
+                    DockIcon(item: item, side: side, scale: scales[i], accent: notch.accentColor)
                         .environmentObject(model)
                 case .widget(let kind):
-                    DockWidgetTile(kind: kind, side: side, scale: scales[i], accent: notch.accent.color)
+                    DockWidgetTile(kind: kind, side: side, scale: scales[i], accent: notch.accentColor)
                         .environmentObject(model)
                 case .discordVoice(let item):
-                    DiscordVoiceTile(side: side, accent: notch.accent.color,
+                    DiscordVoiceTile(side: side, accent: notch.accentColor,
                                      app: { model.runningApp(item) })
                         .environmentObject(model)
                 case .divider:
@@ -168,7 +169,8 @@ struct DockView: View {
     }
 
     private var attached: Bool { settings.shape == .attached }
-    private var glass: Bool { settings.effectiveStyle == .glass }
+    private var theme: NookTheme { themes.theme }
+    private var glass: Bool { settings.effectiveStyle == .glass && theme == .standard }
     /// The flare where the sides curve into the screen's edge, as at the top of the notch.
     /// Only in black: glass meets the edge squarely, as the open notch's glass does.
     private var flare: CGFloat { attached && !glass ? 14 : 0 }
@@ -181,7 +183,9 @@ struct DockView: View {
         let r = radius(h)
         let shape = DockOutline(attached: attached, flare: flare, radius: r)
         return ZStack(alignment: .top) {
-            if glass {
+            if theme != .standard {
+                ThemeFill(theme: theme)
+            } else if glass {
                 // Taller than the dock when joined to the edge, so its bottom corners sit off screen.
                 GlassFill(opacity: settings.effectiveOpacity, radius: r)
                     .frame(width: w, height: attached ? h + r + 2 : h)
@@ -192,6 +196,15 @@ struct DockView: View {
         .frame(width: w + 2 * flare, height: h, alignment: .top)
         .clipShape(shape)
         .overlay {
+            if theme != .standard {
+                ThemeEdge(theme: theme, shape: shape)
+                if theme == .fantasy {
+                    FantasyTrim(inner: shape).padding(6)
+                    GoldDiamond().frame(maxHeight: .infinity, alignment: .top).offset(y: -3.5)
+                }
+            }
+        }
+        .overlay {
             if glass {
                 // The glass's edge light, brightest on top.
                 shape.stroke(LinearGradient(colors: [.white.opacity(0.26), .white.opacity(attached ? 0 : 0.06)],
@@ -199,14 +212,14 @@ struct DockView: View {
             }
         }
         .background(alignment: .bottom) { glow(width: w, height: h) }
-        .shadow(color: .black.opacity(glass ? 0 : 0.35), radius: 20, y: attached ? -2 : 8)
+        .shadow(color: themes.look.shadow.opacity(glass ? 0 : 0.35), radius: 20, y: attached ? -2 : 8)
         .frame(width: w, height: h, alignment: .bottom)
     }
 
     /// The notch's glow: same accent, strength and motion as under the notch. When the notch
     /// is set to stay still, a still glow; nothing then animates at all.
     @ViewBuilder private func glow(width w: CGFloat, height h: CGFloat) -> some View {
-        let accent = notch.accent.color
+        let accent = notch.accentColor
         if settings.glow && attached && notch.motion.glows {
             BreathingGlow(color: NSColor(accent), motion: notch.motion, strength: notch.glowStrength,
                           edge: h, width: w, upward: true)
@@ -308,7 +321,7 @@ private struct DockIcon: View {
     @ViewBuilder private func badge(_ s: CGFloat) -> some View {
         if let b = item.badge {
             Text(b == "•" || b.isEmpty ? " " : b)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nook(size: 11, weight: .semibold))
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .fixedSize()
@@ -399,7 +412,7 @@ struct DockNameTag: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.system(size: 13, weight: .medium))
+            .font(.nook(size: 13, weight: .medium))
             .foregroundColor(.white)
             .lineLimit(1)
             .fixedSize()

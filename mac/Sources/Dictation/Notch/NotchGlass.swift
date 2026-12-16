@@ -16,16 +16,35 @@ struct NotchFill: View {
     /// The notch's outline, for the glass's own edge.
     var outline: NotchMask
 
+    /// The theme's panel, for the open notch; Nook's own look leaves black or glass.
+    var theme: NookTheme = .standard
+
     var body: some View {
         ZStack(alignment: .top) {
-            Color.black.opacity(glass ? 0 : 1)
-            if glass {
-                GlassFill(opacity: opacity, outline: outline)
+            if theme != .standard {
+                ThemeFill(theme: theme)
+                ThemeEdge(theme: theme, shape: NotchMask(width: outline.width, height: outline.height,
+                                                          top: outline.top, bottom: outline.bottom, edgeOnly: true))
+                if theme == .fantasy {
+                    let inset: CGFloat = 6
+                    FantasyTrim(inner: NotchMask(width: outline.width - 2 * inset, height: outline.height - inset,
+                                                 top: outline.top, bottom: max(outline.bottom - inset, 0), edgeOnly: true))
+                    GoldDiamond().offset(y: outline.height - 5)
+                }
+                // The camera's strip stays black, so the open notch still hides it.
                 LinearGradient(colors: [.black, .black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
                     .frame(height: cameraHeight + 14)
+            } else {
+                Color.black.opacity(glass ? 0 : 1)
+                if glass {
+                    GlassFill(opacity: opacity, outline: outline)
+                    LinearGradient(colors: [.black, .black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: cameraHeight + 14)
+                }
             }
         }
         .animation(.easeOut(duration: 0.2), value: glass)
+        .animation(.easeOut(duration: 0.2), value: theme)
     }
 }
 

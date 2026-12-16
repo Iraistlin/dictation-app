@@ -47,7 +47,7 @@ private struct MusicWidget: View {
                 VStack(alignment: .leading, spacing: 8) {
                     CardLabel(icon: "music.note", text: "Music")
                     Spacer(minLength: 0)
-                    Text("Music is off").font(.system(size: 15, weight: .semibold)).tracking(-0.3)
+                    Text("Music is off").font(.nook(size: 15, weight: .semibold)).tracking(-0.3)
                     Button("Show what's playing") { notch.showMusic = true }
                         .buttonStyle(.borderedProminent).controlSize(.small)
                 }
@@ -68,8 +68,8 @@ private struct BatteryWidget: View {
                 VStack(alignment: .leading, spacing: 8) {
                     CardLabel(icon: "powerplug.fill", text: "Power")
                     Spacer(minLength: 0)
-                    Text("No battery").font(.system(size: 15, weight: .semibold)).tracking(-0.3)
-                    Text("This Mac runs on mains power.").font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                    Text("No battery").font(.nook(size: 15, weight: .semibold)).tracking(-0.3)
+                    Text("This Mac runs on mains power.").font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
                 }
             }
         }

@@ -32,7 +32,7 @@ struct CalendarWidget: View {
 
     private func step(_ icon: String, _ by: Int) -> some View {
         Button { offset += by } label: {
-            Image(systemName: icon).font(.system(size: 10, weight: .semibold)).frame(width: 18, height: 18)
+            Image(systemName: icon).font(.nook(size: 10, weight: .semibold)).frame(width: 18, height: 18)
         }
         .buttonStyle(.plain)
         .foregroundColor(NotchStyle.secondary)
@@ -46,18 +46,18 @@ struct CalendarWidget: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
         return LazyVGrid(columns: columns, spacing: 2) {
             ForEach(Array(Self.weekdayInitials(calendar).enumerated()), id: \.offset) { _, d in
-                Text(d).font(.system(size: 9, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+                Text(d).font(.nook(size: 9, weight: .semibold)).foregroundColor(NotchStyle.secondary)
             }
             ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                 if let n = day {
                     let isToday = isThisMonth && n == todayNumber
                     VStack(spacing: 1) {
                         Text("\(n)")
-                            .font(.system(size: 10, weight: isToday ? .bold : .medium).monospacedDigit())
+                            .font(.nook(size: 10, weight: isToday ? .bold : .medium).monospacedDigit())
                             .foregroundColor(isToday ? .white : .white.opacity(0.86))
                             .frame(width: 18, height: 15)
-                            .background(Circle().fill(isToday ? notch.accent.color : .clear).frame(width: 18, height: 18))
-                        Circle().fill(busy.contains(n) ? notch.accent.color : .clear).frame(width: 3, height: 3)
+                            .background(Circle().fill(isToday ? notch.accentColor : .clear).frame(width: 18, height: 18))
+                        Circle().fill(busy.contains(n) ? notch.accentColor : .clear).frame(width: 3, height: 3)
                     }
                 } else {
                     Color.clear.frame(height: 19)

@@ -144,15 +144,15 @@ struct WeatherWidget: View {
                     HStack(alignment: .center, spacing: 8) {
                         Image(systemName: WeatherReader.symbol(r.code))
                             .symbolRenderingMode(.multicolor)
-                            .font(.system(size: 24))
+                            .font(.nook(size: 24))
                         Text("\(Int(r.temperature.rounded()))°")
-                            .font(.system(size: 30, weight: .semibold).monospacedDigit()).tracking(-0.8)
+                            .font(.nook(size: 30, weight: .semibold).monospacedDigit()).tracking(-0.8)
                     }
-                    Text(WeatherReader.words(r.code)).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                    Text(WeatherReader.words(r.code)).font(.nook(size: 12, weight: .medium)).lineLimit(1)
                     Text("H \(Int(r.high.rounded()))°  L \(Int(r.low.rounded()))°")
-                        .font(.system(size: 12).monospacedDigit()).foregroundColor(NotchStyle.secondary)
+                        .font(.nook(size: 12).monospacedDigit()).foregroundColor(NotchStyle.secondary)
                 } else if weather.failed {
-                    Text("Couldn't reach the weather").font(.system(size: 13, weight: .semibold))
+                    Text("Couldn't reach the weather").font(.nook(size: 13, weight: .semibold))
                     Button("Try again") { weather.refreshIfStale(force: true) }
                         .buttonStyle(.bordered).controlSize(.small)
                 } else {
@@ -168,7 +168,7 @@ struct WeatherWidget: View {
 
     private var pickPlace: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Which city?").font(.system(size: 13, weight: .semibold))
+            Text("Which city?").font(.nook(size: 13, weight: .semibold))
             TextField("City", text: $draft)
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.small)

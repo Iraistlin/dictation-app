@@ -8,6 +8,7 @@ struct NotchRoot: View {
     @ObservedObject var pill: PillModel
     @ObservedObject var settings: NotchSettings
     @ObservedObject var music: NowPlaying
+    @ObservedObject var themes = ThemeStore.shared
 
     init(model: NotchModel) {
         self.model = model
@@ -26,13 +27,14 @@ struct NotchRoot: View {
 
     var body: some View {
         let s = model.size
-        let glass = model.isOpen && settings.style == .glass
+        let theme = model.isOpen ? themes.theme : .standard
+        let glass = model.isOpen && settings.style == .glass && theme == .standard
         let outline = NotchMask(width: s.width + 2 * flare, height: s.height, top: flare, bottom: radius)
         // The fill covers the whole window and the outline clips it, so only the outline
         // animates; the top stays on the screen's edge at every frame.
         ZStack(alignment: .top) {
             NotchFill(glass: glass, opacity: settings.glassOpacity, cameraHeight: model.geometry.notch.height,
-                      outline: outline)
+                      outline: outline, theme: theme)
             Group {
                 if model.isOpen {
                     OpenNotch(model: model)
@@ -60,19 +62,19 @@ struct NotchRoot: View {
         .background(alignment: .top) {
             // The Brim: a soft accent glow under the closed notch, breathing slowly. Optional.
             if settings.motion.glows && !model.isOpen {
-                BreathingGlow(color: NSColor(settings.accent.color), motion: settings.motion,
+                BreathingGlow(color: NSColor(settings.accentColor), motion: settings.motion,
                               strength: settings.glowStrength, edge: s.height, width: s.width)
                     .frame(width: s.width + 2 * flare + 60, height: s.height + 44)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
         }
-        .shadow(color: .black.opacity(model.isOpen && !glass ? 0.4 : 0), radius: 24, y: 12)
+        .shadow(color: themes.look.shadow.opacity(model.isOpen && !glass ? 0.4 : 0), radius: 24, y: 12)
         .animation(model.grew ? NotchMotion.grow : NotchMotion.shrink, value: s)
         .animation(model.grew ? NotchMotion.grow : NotchMotion.shrink, value: model.isOpen)
-        .foregroundColor(.white)
-        .tint(settings.accent.color)
-        .accentColor(settings.accent.color)
+        .foregroundColor(themes.look.text)
+        .tint(settings.accentColor)
+        .accentColor(settings.accentColor)
         .environment(\.colorScheme, .dark)
     }
 }
@@ -148,14 +150,14 @@ private struct ClosedNotch: View {
                 case .lowBattery:
                     Image(systemName: "battery.25").foregroundColor(NotchStyle.amber)
                 case .timerDone(let k):
-                    Image(systemName: k.icon).foregroundColor(notch.accent.color)
+                    Image(systemName: k.icon).foregroundColor(notch.accentColor)
                 case .newMessage:
-                    Image(systemName: "message.fill").foregroundColor(notch.accent.color)
+                    Image(systemName: "message.fill").foregroundColor(notch.accentColor)
                 case .notice(let icon, _), .level(let icon, _, _):
-                    Image(systemName: icon).foregroundColor(notch.accent.color)
+                    Image(systemName: icon).foregroundColor(notch.accentColor)
                 }
             }
-            .font(.system(size: 15, weight: .semibold))
+            .font(.nook(size: 15, weight: .semibold))
             .transition(.scale(scale: 0.6).combined(with: .opacity))
         } else {
             switch model.activity {
@@ -164,20 +166,20 @@ private struct ClosedNotch: View {
                     PulsingDot()
                     TimelineView(.periodic(from: pill.startedAt, by: 1)) { ctx in
                         Text(PillView.clock(ctx.date.timeIntervalSince(pill.startedAt)))
-                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .font(.nook(size: 12, weight: .semibold).monospacedDigit())
                     }
                 }
             case .working:
                 ThinkingDots()
             case .message(_, let isError):
                 Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nook(size: 14, weight: .semibold))
                     .foregroundColor(isError ? NotchStyle.amber : NotchStyle.green)
             case .hidden:
                 if timerEars {
                     Image(systemName: timer.kind.icon)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(notch.accent.color)
+                        .font(.nook(size: 13, weight: .semibold))
+                        .foregroundColor(notch.accentColor)
                         .transition(.scale(scale: 0.7).combined(with: .opacity))
                 } else if musicEars {
                     CoverArt(image: music.artwork, size: 22, radius: 6)
@@ -198,24 +200,24 @@ private struct ClosedNotch: View {
     @ViewBuilder private var rightEar: some View {
         if let f = model.flash {
             switch f {
-            case .done: Text("Pasted").font(.system(size: 12, weight: .semibold))
+            case .done: Text("Pasted").font(.nook(size: 12, weight: .semibold))
             case .charging(let p):
                 if Features.settings.chargingBar {
                     LevelEar(value: Double(p) / 100, text: "\(p)%", color: NotchStyle.green)
                 } else {
-                    Text("\(p)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    Text("\(p)%").font(.nook(size: 12, weight: .semibold).monospacedDigit())
                 }
             case .lowBattery(let p):
-                Text("\(p)%").font(.system(size: 12, weight: .semibold).monospacedDigit())
+                Text("\(p)%").font(.nook(size: 12, weight: .semibold).monospacedDigit())
             case .notice(_, let text):
-                Text(text).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                Text(text).font(.nook(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: 70)
             case .level(_, let value, let text):
-                LevelEar(value: value, text: text, color: notch.accent.color)
+                LevelEar(value: value, text: text, color: notch.accentColor)
             case .timerDone(let k):
-                Text(k == .focus ? "Break" : "Done").font(.system(size: 12, weight: .semibold))
+                Text(k == .focus ? "Break" : "Done").font(.nook(size: 12, weight: .semibold))
             case .newMessage(let from):
-                Text(from).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                Text(from).font(.nook(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: 70)
             }
         } else {
@@ -223,19 +225,19 @@ private struct ClosedNotch: View {
             case .listening:
                 Waveform(levels: Array(pill.levels.suffix(13)), pushedAt: pill.pushedAt, interval: pill.interval)
             case .working:
-                Text("Writing").font(.system(size: 12, weight: .semibold))
+                Text("Writing").font(.nook(size: 12, weight: .semibold))
             case .message:
                 EmptyView()
             case .hidden:
                 if timerEars {
-                    TimerText(timer: timer).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    TimerText(timer: timer).font(.nook(size: 12, weight: .semibold).monospacedDigit())
                 } else if musicEars {
-                    MusicBars(playing: music.isPlaying, color: notch.accent.color, animated: notch.idleAnimations)
+                    MusicBars(playing: music.isPlaying, color: notch.accentColor, animated: notch.idleAnimations)
                         .frame(width: 18, height: 14)
                 } else if musicShared {
                     HStack(spacing: 7) {
                         EarView(item: notch.rightEar == .music ? .none : notch.rightEar, leading: false)
-                        MusicBars(playing: music.isPlaying, color: notch.accent.color, animated: notch.idleAnimations)
+                        MusicBars(playing: music.isPlaying, color: notch.accentColor, animated: notch.idleAnimations)
                             .frame(width: 18, height: 14)
                     }
                     .transition(.opacity)
@@ -250,33 +252,33 @@ private struct ClosedNotch: View {
         switch model.activity {
         case .message(let text, _):
             Text(text)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nook(size: 12, weight: .medium))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
         case .listening(let handsFree):
             HStack(spacing: 8) {
                 if pill.liveText.isEmpty {
                     Text(pill.micName.isEmpty ? "Listening" : "Listening on \(pill.micName)")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.nook(size: 12, weight: .medium))
                         .foregroundColor(NotchStyle.secondary)
                         .lineLimit(1)
                 } else {
                     Text(pill.liveText)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.nook(size: 12, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
                 if handsFree {
                     KeyCap(label: PillView.keySymbol(pill.hotkeyName), dark: true)
-                    Text("to finish").font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
+                    Text("to finish").font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
                 }
             }
         case .hidden:
             if let t = music.track {
                 HStack(spacing: 6) {
-                    Text(t.title).font(.system(size: 12, weight: .semibold))
+                    Text(t.title).font(.nook(size: 12, weight: .semibold))
                     if !t.artist.isEmpty {
-                        Text(t.artist).font(.system(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
+                        Text(t.artist).font(.nook(size: 12, weight: .medium)).foregroundColor(NotchStyle.secondary)
                     }
                 }
                 .lineLimit(1)
@@ -321,7 +323,7 @@ struct EarView: View {
         case .date:
             TimelineView(.everyMinute) { ctx in
                 Text(ctx.date.formatted(.dateTime.month(.abbreviated).day()))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nook(size: 12, weight: .semibold))
             }
         case .battery:
             if let b = battery.state { BatteryBadge(state: b, percent: notch.showBatteryPercent) }
@@ -330,7 +332,7 @@ struct EarView: View {
                 if leading {
                     CoverArt(image: music.artwork, size: 22, radius: 6)
                 } else {
-                    MusicBars(playing: true, color: notch.accent.color, animated: notch.idleAnimations)
+                    MusicBars(playing: true, color: notch.accentColor, animated: notch.idleAnimations)
                         .frame(width: 18, height: 14)
                 }
             }
@@ -339,13 +341,13 @@ struct EarView: View {
                 TimelineView(.everyMinute) { ctx in
                     HStack(spacing: 4) {
                         Circle().fill(Color(m.color ?? .systemBlue)).frame(width: 6, height: 6)
-                        Text(Self.short(m, now: ctx.date)).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        Text(Self.short(m, now: ctx.date)).font(.nook(size: 12, weight: .semibold).monospacedDigit())
                     }
                 }
             }
         case .timer:
             if timer.isActive {
-                TimerText(timer: timer).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                TimerText(timer: timer).font(.nook(size: 12, weight: .semibold).monospacedDigit())
             }
         case .none:
             EmptyView()
@@ -610,7 +612,7 @@ struct CoverArt: View {
             } else {
                 ZStack {
                     NotchStyle.card
-                    Image(systemName: "music.note").font(.system(size: size * 0.42, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+                    Image(systemName: "music.note").font(.nook(size: size * 0.42, weight: .semibold)).foregroundColor(NotchStyle.secondary)
                 }
             }
         }
@@ -785,8 +787,8 @@ private struct OpenNotch: View {
                 let on = model.tab == t && !model.controls
                 Button { model.select(t) } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: t.icon).font(.system(size: 12, weight: .semibold))
-                        if on && titles { Text(t.title).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize() }
+                        Image(systemName: t.icon).font(.nook(size: 12, weight: .semibold))
+                        if on && titles { Text(t.title).font(.nook(size: 12, weight: .semibold)).lineLimit(1).fixedSize() }
                     }
                     .padding(.horizontal, pad)
                     .frame(height: 24)
@@ -794,8 +796,8 @@ private struct OpenNotch: View {
                     .background {
                         if on {
                             Capsule()
-                                .fill(notchSettings.accent.color.opacity(0.32))
-                                .overlay(Capsule().strokeBorder(notchSettings.accent.color.opacity(0.35), lineWidth: 0.5))
+                                .fill(notchSettings.accentColor.opacity(0.32))
+                                .overlay(Capsule().strokeBorder(notchSettings.accentColor.opacity(0.35), lineWidth: 0.5))
                                 .matchedGeometryEffect(id: "tab", in: tabSpace, isSource: matched)
                         }
                     }
@@ -852,15 +854,17 @@ enum NotchMotion {
 
 /// Colors used only inside the notch, where the background is always black.
 enum NotchStyle {
-    /// Secondary text on black: still easy to read (rule 13), never a faint grey.
-    static let secondary = Color.white.opacity(0.62)
-    static let row = Color.white.opacity(0.06)
-    static let rowHover = Color.white.opacity(0.1)
-    /// Cards sit a little lighter than the black, so depth comes from light, not borders.
-    static let card = Color.white.opacity(0.07)
-    static let cardRadius: CGFloat = 16
-    static let green = Color(red: 0.45, green: 0.85, blue: 0.6)
-    static let amber = Color(red: 1, green: 0.78, blue: 0.35)
+    // Every value comes from the picked theme (Themes/Theme.swift); Nook's own look keeps
+    // the values these always had.
+    /// Secondary text: still easy to read (rule 13), never a faint grey.
+    static var secondary: Color { ThemeStore.look.secondary }
+    static var row: Color { ThemeStore.look.row }
+    static var rowHover: Color { ThemeStore.look.rowHover }
+    /// Cards sit a little lighter than the panel, so depth comes from light, not borders.
+    static var card: Color { ThemeStore.look.card }
+    static var cardRadius: CGFloat { ThemeStore.look.cardRadius }
+    static var green: Color { ThemeStore.look.green }
+    static var amber: Color { ThemeStore.look.amber }
 }
 
 /// Small chips in a row that wraps, for sub-pages and menu names.
@@ -876,7 +880,7 @@ struct NotchChips<Item: Hashable>: View {
                 let on = item == selected
                 Button { pick(item) } label: {
                     Text(title(item))
-                        .font(.system(size: 12, weight: on ? .semibold : .medium))
+                        .font(.nook(size: 12, weight: on ? .semibold : .medium))
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 10)

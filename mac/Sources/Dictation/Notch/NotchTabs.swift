@@ -139,6 +139,7 @@ private struct GeneralOptions: View {
 
 private struct NotchLookOptions: View {
     @EnvironmentObject var notch: NotchSettings
+    @ObservedObject var themes = ThemeStore.shared
 
     var body: some View {
         OptionsForm {
@@ -173,12 +174,25 @@ private struct NotchLookOptions: View {
                 }
             }
             Section("Look") {
-                Picker("Open notch", selection: $notch.style) {
-                    ForEach(NotchSettings.Style.allCases) { Text($0.title).tag($0) }
+                Picker("Theme", selection: Binding(get: { themes.theme }, set: { themes.pick($0) })) {
+                    ForEach(NookTheme.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Text(notch.style.detail).font(.caption).foregroundColor(.secondary)
-                if notch.style == .glass {
+                Text(themes.theme.detail).font(.caption).foregroundColor(.secondary)
+                if themes.theme != .standard {
+                    Toggle(isOn: $themes.setsWallpaper) {
+                        Text("Set the wallpaper too")
+                        Text("Your own wallpaper comes back when you pick Nook again.")
+                    }
+                }
+                if themes.theme == .standard {
+                    Picker("Open notch", selection: $notch.style) {
+                        ForEach(NotchSettings.Style.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Text(notch.style.detail).font(.caption).foregroundColor(.secondary)
+                }
+                if notch.style == .glass && themes.theme == .standard {
                     HStack(spacing: 10) {
                         Text("Glass")
                         Slider(value: $notch.glassOpacity, in: 0...1, step: 0.05) {
@@ -196,12 +210,14 @@ private struct NotchLookOptions: View {
                     Text("Lower is clearer, so more of what's behind shows through. 100% is the frosted look from build 67.")
                         .font(.caption).foregroundColor(.secondary)
                 }
-                HStack {
-                    Text("Accent")
-                    Spacer()
-                    AccentSwatches(selection: $notch.accent)
+                if themes.theme == .standard {
+                    HStack {
+                        Text("Accent")
+                        Spacer()
+                        AccentSwatches(selection: $notch.accent)
+                    }
                 }
-                if notch.accent == .custom {
+                if notch.accent == .custom && themes.theme == .standard {
                     CustomAccentPicker(color: $notch.customAccent)
                 }
                 Text("What shows beside the camera while it's closed is under Closed notch.")

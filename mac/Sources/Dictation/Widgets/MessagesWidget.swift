@@ -243,9 +243,9 @@ struct MessagesWidget: View {
     private var needsAccess: some View {
         VStack(alignment: .leading, spacing: 6) {
             Spacer(minLength: 0)
-            Text("Needs Full Disk Access").font(.system(size: 14, weight: .semibold))
+            Text("Needs Full Disk Access").font(.nook(size: 14, weight: .semibold))
             Text("macOS keeps messages there. Turn on Nook, then check again.")
-                .font(.system(size: 11)).foregroundColor(NotchStyle.secondary).fixedSize(horizontal: false, vertical: true)
+                .font(.nook(size: 11)).foregroundColor(NotchStyle.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Open Settings") { MessagesReader.openPrivacy() }.buttonStyle(.borderedProminent)
                 Button("Check again") { reader.retry() }.buttonStyle(.bordered)
@@ -257,7 +257,7 @@ struct MessagesWidget: View {
     @ViewBuilder private var list: some View {
         if reader.recent.isEmpty {
             Spacer(minLength: 0)
-            Text("No messages yet").font(.system(size: 13, weight: .semibold))
+            Text("No messages yet").font(.nook(size: 13, weight: .semibold))
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(reader.recent.prefix(2)) { m in row(m) }
@@ -272,11 +272,11 @@ struct MessagesWidget: View {
         return Button { picked = m.id } label: {
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
-                    Text(m.from).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                    Text(m.from).font(.nook(size: 11, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 4)
-                    Text(m.date, style: .time).font(.system(size: 10)).foregroundColor(NotchStyle.secondary)
+                    Text(m.date, style: .time).font(.nook(size: 10)).foregroundColor(NotchStyle.secondary)
                 }
-                Text(m.text).font(.system(size: 12)).lineLimit(1).foregroundColor(.white.opacity(0.9))
+                Text(m.text).font(.nook(size: 12)).lineLimit(1).foregroundColor(.white.opacity(0.9))
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -290,13 +290,13 @@ struct MessagesWidget: View {
         HStack(spacing: 6) {
             TextField(note ?? "Reply…", text: $draft)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.nook(size: 12))
                 .padding(.horizontal, 8)
                 .frame(height: 26)
                 .background(Capsule().fill(NotchStyle.row))
                 .onSubmit(send)
             Button(action: send) {
-                Image(systemName: sending ? "ellipsis" : "arrow.up.circle.fill").font(.system(size: 18))
+                Image(systemName: sending ? "ellipsis" : "arrow.up.circle.fill").font(.nook(size: 18))
             }
             .buttonStyle(.plain)
             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)

@@ -38,6 +38,11 @@ if let i = CommandLine.arguments.firstIndex(of: "--screens"), i + 1 < CommandLin
     exit(Screens.run(dir: CommandLine.arguments[i + 1]))
 }
 
+// `Dictation --theme-shots <dir>` draws each theme on a whole desktop and exits.
+if let i = CommandLine.arguments.firstIndex(of: "--theme-shots"), i + 1 < CommandLine.arguments.count {
+    exit(ThemeShots.run(dir: CommandLine.arguments[i + 1]))
+}
+
 // A menu-bar app: no Dock icon, no main window until it's asked for.
 let app = NSApplication.shared
 let delegate = AppDelegate()

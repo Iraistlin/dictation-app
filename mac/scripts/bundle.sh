@@ -28,6 +28,8 @@ if [ -n "$MRA" ]; then
   cp "$MRA/mediaremote-adapter.pl" "$APP/Contents/Resources/"
   cp "$MRA/LICENSE" "$APP/Contents/Resources/mediaremote-adapter-LICENSE.txt"
 fi
+# Theme wallpapers and the pixel font (Themes/Theme.swift).
+cp -R "$HERE/Support/Themes" "$APP/Contents/Resources/Themes"
 sed "s/__BUILD__/$BUILD_NO/" "$HERE/Support/Info.plist" > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
 

@@ -39,7 +39,7 @@ struct MenusTab: View {
                 Image(nsImage: icon).resizable().interpolation(.high).frame(width: 22, height: 22)
             }
             Text(menus.appName)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.nook(size: 15, weight: .semibold))
                 .tracking(-0.3)
                 .lineLimit(1)
             Spacer(minLength: 12)
@@ -49,10 +49,10 @@ struct MenusTab: View {
 
     private var searchField: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").font(.system(size: 11, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+            Image(systemName: "magnifyingglass").font(.nook(size: 11, weight: .semibold)).foregroundColor(NotchStyle.secondary)
             TextField("Search menus", text: $menus.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nook(size: 12, weight: .medium))
                 .focused($searching)
                 .onSubmit { if let first = menus.results.first(where: { $0.enabled }) { model.press(first) } }
         }
@@ -68,9 +68,9 @@ struct MenusTab: View {
                 if menus.stack.count > 1 {
                     Button { menus.back() } label: {
                         HStack(spacing: 4) {
-                            Image(systemName: "chevron.left").font(.system(size: 10, weight: .bold))
+                            Image(systemName: "chevron.left").font(.nook(size: 10, weight: .bold))
                             Text(menus.stack.map(\.title).joined(separator: " › "))
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.nook(size: 12, weight: .semibold))
                                 .lineLimit(1)
                         }
                         .foregroundColor(NotchStyle.secondary)
@@ -118,7 +118,7 @@ struct MenusTab: View {
     private func notice(_ text: String, button: String? = nil, action: (() -> Void)? = nil) -> some View {
         VStack(spacing: 12) {
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(.nook(size: 13, weight: .medium))
                 .foregroundColor(NotchStyle.secondary)
                 .multilineTextAlignment(.center)
             if let button = button, let action = action {
@@ -144,17 +144,17 @@ private struct MenuRow: View {
             HStack(spacing: 8) {
                 if checkColumn {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.nook(size: 10, weight: .bold))
                         .opacity(item.checked ? 1 : 0)
                         .frame(width: 12)
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.nook(size: 13, weight: .medium))
                         .lineLimit(1)
                     if showPath && !item.path.isEmpty {
                         Text(item.path.joined(separator: " › "))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nook(size: 11, weight: .medium))
                             .foregroundColor(NotchStyle.secondary)
                             .lineLimit(1)
                     }
@@ -162,11 +162,11 @@ private struct MenuRow: View {
                 Spacer(minLength: 12)
                 if !item.shortcut.isEmpty {
                     Text(item.shortcut)
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(.nook(size: 12, weight: .medium, design: .rounded))
                         .foregroundColor(NotchStyle.secondary)
                 }
                 if item.hasSubmenu {
-                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundColor(NotchStyle.secondary)
+                    Image(systemName: "chevron.right").font(.nook(size: 10, weight: .bold)).foregroundColor(NotchStyle.secondary)
                 }
             }
             .padding(.horizontal, 10)

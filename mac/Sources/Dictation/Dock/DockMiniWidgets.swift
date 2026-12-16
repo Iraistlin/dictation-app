@@ -64,10 +64,10 @@ private struct InfoBlock: View {
             let w = g.size.width
             VStack(spacing: -w * 0.02) {
                 Text(top.uppercased())
-                    .font(.system(size: w * 0.19, weight: .bold))
+                    .font(.nook(size: w * 0.19, weight: .bold))
                     .foregroundColor(topColor)
                 Text(big)
-                    .font(.system(size: w * 0.4, weight: .semibold).monospacedDigit())
+                    .font(.nook(size: w * 0.4, weight: .semibold).monospacedDigit())
                     .tracking(-0.5)
                     .foregroundColor(.white)
             }
@@ -93,11 +93,11 @@ private struct MiniMusic: View {
             art.frame(width: side * DockLook.visual, height: side * DockLook.visual)
             VStack(alignment: .leading, spacing: side * 0.02) {
                 Text(t?.title ?? "Nothing playing")
-                    .font(.system(size: max(9, side * (side >= 30 ? 0.24 : 0.36)), weight: .semibold))
+                    .font(.nook(size: max(9, side * (side >= 30 ? 0.24 : 0.36)), weight: .semibold))
                     .foregroundColor(.white)
                 if side >= 30 {
                     Text(t?.artist ?? "Music")
-                        .font(.system(size: max(8, side * 0.19), weight: .medium))
+                        .font(.nook(size: max(8, side * 0.19), weight: .medium))
                         .foregroundColor(NotchStyle.secondary)
                 }
                 if side >= 40, let t, t.duration > 0 {
@@ -197,7 +197,7 @@ private struct MiniBattery: View {
                     .frame(width: side * 1.5, height: side * (side >= 40 ? 0.44 : 0.56))
                 if side >= 40 {
                     Text(short(b))
-                        .font(.system(size: side * 0.18, weight: .medium).monospacedDigit())
+                        .font(.nook(size: side * 0.18, weight: .medium).monospacedDigit())
                         .foregroundColor(NotchStyle.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -248,7 +248,7 @@ private struct MiniTimer: View {
     }
 
     private func symbol(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: side * 0.24, weight: .bold)).foregroundColor(.white)
+        Image(systemName: name).font(.nook(size: side * 0.24, weight: .bold)).foregroundColor(.white)
     }
 }
 
@@ -273,7 +273,7 @@ private struct MiniTodos: View {
                             Circle().strokeBorder(accent, lineWidth: max(1.2, side * 0.04))
                                 .frame(width: side * 0.26, height: side * 0.26)
                             Text(todo.text)
-                                .font(.system(size: max(9, side * (rows.count > 1 ? 0.21 : 0.26)), weight: .medium))
+                                .font(.nook(size: max(9, side * (rows.count > 1 ? 0.21 : 0.26)), weight: .medium))
                                 .foregroundColor(.white)
                                 .lineLimit(1)
                         }
@@ -282,7 +282,7 @@ private struct MiniTodos: View {
                 Spacer(minLength: 0)
                 if open.count > rows.count {
                     Text("+\(open.count - rows.count)")
-                        .font(.system(size: max(8, side * 0.2), weight: .semibold).monospacedDigit())
+                        .font(.nook(size: max(8, side * 0.2), weight: .semibold).monospacedDigit())
                         .foregroundColor(NotchStyle.secondary)
                 }
             }
@@ -309,7 +309,7 @@ private struct MiniNote: View {
                 }
             }
         }
-        .font(.system(size: max(9, side * (shown.count > 1 ? 0.22 : 0.26)), weight: .medium))
+        .font(.nook(size: max(9, side * (shown.count > 1 ? 0.22 : 0.26)), weight: .medium))
         .lineLimit(1)
         .minimumScaleFactor(0.85)
         .padding(.horizontal, side * 0.2)
@@ -377,16 +377,16 @@ private struct MiniWeather: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let r = weather.report {
                     Text("\(Int(r.temperature.rounded()))°")
-                        .font(.system(size: side * (side >= 40 ? 0.4 : 0.46), weight: .semibold).monospacedDigit())
+                        .font(.nook(size: side * (side >= 40 ? 0.4 : 0.46), weight: .semibold).monospacedDigit())
                         .foregroundColor(.white)
                 } else {
                     Text(settings.place == nil ? "Set place" : "…")
-                        .font(.system(size: max(9, side * 0.24), weight: .semibold))
+                        .font(.nook(size: max(9, side * 0.24), weight: .semibold))
                         .foregroundColor(.white)
                 }
                 if side >= 40 {
                     Text(settings.place?.name ?? "Weather")
-                        .font(.system(size: side * 0.18, weight: .medium))
+                        .font(.nook(size: side * 0.18, weight: .medium))
                         .foregroundColor(NotchStyle.secondary)
                 }
             }
@@ -416,7 +416,7 @@ private struct MiniMessages: View {
                 Circle()
                     .fill(LinearGradient(colors: [green, green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .overlay(Text(initials(m.from))
-                        .font(.system(size: side * 0.26, weight: .semibold))
+                        .font(.nook(size: side * 0.26, weight: .semibold))
                         .foregroundColor(.white)
                         .minimumScaleFactor(0.6))
             }

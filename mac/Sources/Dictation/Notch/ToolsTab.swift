@@ -10,7 +10,7 @@ struct ToolCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) { content }
             .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: NotchStyle.cardRadius, style: .continuous).fill(NotchStyle.card))
+            .background(CardFill())
     }
 }
 
@@ -36,7 +36,7 @@ struct TimerCard: View {
                 ForEach(presets, id: \.self) { m in
                     Button { timer.start(minutes: Double(m)) } label: {
                         Text("\(m) min")
-                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                            .font(.nook(size: 13, weight: .semibold).monospacedDigit())
                             .frame(maxWidth: .infinity, minHeight: 30)
                             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(NotchStyle.row))
                             .contentShape(Rectangle())
@@ -49,14 +49,14 @@ struct TimerCard: View {
                 timer.start(minutes: Double(notch.focusLength.work), kind: .focus)
             } label: {
                 Label("Focus \(notch.focusLength.work) min", systemImage: "brain.head.profile")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nook(size: 13, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 32)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(notch.accent.color.opacity(0.35)))
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(notch.accentColor.opacity(0.35)))
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressGrow())
             Text("Then a \(notch.focusLength.rest) minute break")
-                .font(.system(size: 12))
+                .font(.nook(size: 12))
                 .foregroundColor(NotchStyle.secondary)
         }
     }
@@ -66,7 +66,7 @@ struct TimerCard: View {
             CardLabel(icon: timer.kind.icon, text: timer.isRunning ? timer.kind.title : "\(timer.kind.title) · paused")
             Spacer(minLength: 0)
             TimerText(timer: timer)
-                .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
+                .font(.nook(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
                 .frame(maxWidth: .infinity, alignment: .leading)
             Group {
                 if let end = timer.endsAt {
@@ -80,7 +80,7 @@ struct TimerCard: View {
                 }
             }
             .progressViewStyle(.linear)
-            .tint(notch.accent.color)
+            .tint(notch.accentColor)
             Spacer(minLength: 0)
             HStack(spacing: 4) {
                 if timer.isRunning {
@@ -113,7 +113,7 @@ struct TodosCard: View {
             }
             if notes.todos.isEmpty {
                 Text("Nothing yet. Add one below.")
-                    .font(.system(size: 12))
+                    .font(.nook(size: 12))
                     .foregroundColor(NotchStyle.secondary)
                 Spacer(minLength: 0)
             } else {
@@ -124,10 +124,10 @@ struct TodosCard: View {
                 }
             }
             HStack(spacing: 6) {
-                Image(systemName: "plus").font(.system(size: 11, weight: .semibold)).foregroundColor(NotchStyle.secondary)
+                Image(systemName: "plus").font(.nook(size: 11, weight: .semibold)).foregroundColor(NotchStyle.secondary)
                 TextField("Add a to-do", text: $draft)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 13))
+                    .font(.nook(size: 13))
                     .onSubmit {
                         notes.add(draft)
                         draft = ""
@@ -150,21 +150,21 @@ private struct TodoRow: View {
         HStack(spacing: 8) {
             Button { notes.toggle(todo) } label: {
                 Image(systemName: todo.done ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(todo.done ? notch.accent.color : NotchStyle.secondary)
+                    .font(.nook(size: 15, weight: .medium))
+                    .foregroundColor(todo.done ? notch.accentColor : NotchStyle.secondary)
                     .contentShape(Circle())
             }
             .buttonStyle(PressGrow())
             .help(todo.done ? "Mark as not done" : "Mark as done")
             Text(todo.text)
-                .font(.system(size: 13, weight: .medium))
+                .font(.nook(size: 13, weight: .medium))
                 .strikethrough(todo.done)
                 .foregroundColor(todo.done ? NotchStyle.secondary : .white)
                 .lineLimit(2)
             Spacer(minLength: 0)
             if hover {
                 Button { notes.remove(todo) } label: {
-                    Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundColor(NotchStyle.secondary)
+                    Image(systemName: "xmark").font(.nook(size: 10, weight: .bold)).foregroundColor(NotchStyle.secondary)
                 }
                 .buttonStyle(.plain)
                 .help("Delete")
@@ -205,15 +205,15 @@ struct NoteCard: View {
             if notes.note.isEmpty {
                 Spacer(minLength: 0)
                 Text("Click to write a note")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nook(size: 13, weight: .semibold))
                 Text("It opens in its own window and saves as you type.")
-                    .font(.system(size: 12))
+                    .font(.nook(size: 12))
                     .foregroundColor(NotchStyle.secondary)
                 Spacer(minLength: 0)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     Text(notes.note)
-                        .font(.system(size: 13))
+                        .font(.nook(size: 13))
                         .lineSpacing(2)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
@@ -258,7 +258,7 @@ private struct NoteEditor: View {
 
     var body: some View {
         TextEditor(text: $notes.note)
-            .font(.system(size: 14))
+            .font(.nook(size: 14))
             .scrollContentBackground(.hidden)
             .padding(.horizontal, 16)
             .padding(.top, 28)
@@ -289,11 +289,11 @@ struct MirrorCard: View {
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: denied ? "video.slash.fill" : "person.crop.square")
-                        .font(.system(size: 26, weight: .medium))
-                        .foregroundColor(denied ? NotchStyle.amber : notch.accent.color)
-                    Text("Mirror").font(.system(size: 13, weight: .semibold))
+                        .font(.nook(size: 26, weight: .medium))
+                        .foregroundColor(denied ? NotchStyle.amber : notch.accentColor)
+                    Text("Mirror").font(.nook(size: 13, weight: .semibold))
                     Text(denied ? "Allow the camera in System Settings" : "Click to look. The camera stays off until then.")
-                        .font(.system(size: 11))
+                        .font(.nook(size: 11))
                         .foregroundColor(NotchStyle.secondary)
                         .multilineTextAlignment(.center)
                 }

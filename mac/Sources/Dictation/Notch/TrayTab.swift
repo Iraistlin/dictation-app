@@ -52,10 +52,10 @@ struct FilesCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: NotchStyle.cardRadius, style: .continuous).fill(NotchStyle.card))
+        .background(CardFill())
         .overlay(
             RoundedRectangle(cornerRadius: NotchStyle.cardRadius, style: .continuous)
-                .strokeBorder(notch.accent.color.opacity(targeted ? 0.9 : 0), lineWidth: 1.5)
+                .strokeBorder(notch.accentColor.opacity(targeted ? 0.9 : 0), lineWidth: 1.5)
         )
         .onDrop(of: [UTType.fileURL], isTargeted: $targeted) { providers in
             for p in providers {
@@ -72,12 +72,12 @@ struct FilesCard: View {
     private var dropHint: some View {
         VStack(spacing: 8) {
             Image(systemName: "tray.and.arrow.down")
-                .font(.system(size: 24, weight: .medium))
-                .foregroundColor(targeted ? notch.accent.color : NotchStyle.secondary)
+                .font(.nook(size: 24, weight: .medium))
+                .foregroundColor(targeted ? notch.accentColor : NotchStyle.secondary)
             Text("Drop files here to keep them handy")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.nook(size: 14, weight: .semibold))
             Text("Drag one onto the closed notch and it opens here. Drag them out when you need them.")
-                .font(.system(size: 12))
+                .font(.nook(size: 12))
                 .foregroundColor(NotchStyle.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -103,7 +103,7 @@ private struct FileTile: View {
                 .interpolation(.high)
                 .frame(width: 44, height: 44)
             Text(url.lastPathComponent)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nook(size: 12, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(width: 84)
@@ -138,20 +138,20 @@ struct ClipboardCard: View {
                 CardLabel(icon: "list.clipboard", text: "Clipboard")
                 Spacer()
                 if copied != nil {
-                    Text("Copied").font(.system(size: 12, weight: .semibold)).foregroundColor(NotchStyle.green)
+                    Text("Copied").font(.nook(size: 12, weight: .semibold)).foregroundColor(NotchStyle.green)
                         .transition(.opacity)
                 }
             }
             if !notch.clipboardOn {
                 Spacer(minLength: 0)
-                Text("History is off").font(.system(size: 14, weight: .semibold))
+                Text("History is off").font(.nook(size: 14, weight: .semibold))
                 Button("Turn On") { notch.clipboardOn = true }.buttonStyle(.borderedProminent).controlSize(.small)
                 Spacer(minLength: 0)
             } else if history.clips.isEmpty {
                 Spacer(minLength: 0)
-                Text("Nothing copied yet").font(.system(size: 14, weight: .semibold))
+                Text("Nothing copied yet").font(.nook(size: 14, weight: .semibold))
                 Text("Text you copy shows here. Click it to copy it again.")
-                    .font(.system(size: 12)).foregroundColor(NotchStyle.secondary)
+                    .font(.nook(size: 12)).foregroundColor(NotchStyle.secondary)
                 Spacer(minLength: 0)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
@@ -163,7 +163,7 @@ struct ClipboardCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: NotchStyle.cardRadius, style: .continuous).fill(NotchStyle.card))
+        .background(CardFill())
         .animation(.easeOut(duration: 0.15), value: copied)
     }
 
@@ -189,13 +189,13 @@ private struct ClipRow: View {
         Button(action: copy) {
             HStack(spacing: 8) {
                 Text(clip.text.replacingOccurrences(of: "\n", with: " "))
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nook(size: 12, weight: .medium))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 4)
                 if hover {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nook(size: 11, weight: .semibold))
                         .foregroundColor(NotchStyle.secondary)
                 }
             }

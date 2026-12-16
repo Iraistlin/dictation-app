@@ -61,7 +61,7 @@ struct PillView: View {
 
     private var themed: Bool { notch.useNotch }
     private var glass: Bool { themed && notch.style == .glass }
-    private var accent: Color? { themed ? notch.accent.color : nil }
+    private var accent: Color? { themed ? notch.accentColor : nil }
 
     var body: some View {
         content
