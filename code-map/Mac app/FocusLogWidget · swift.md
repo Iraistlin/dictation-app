@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[Focus · swift]]: calls ×2, uses
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[WidgetOptions · swift]]: imports
+- [[ToolsTab · swift]]: imports

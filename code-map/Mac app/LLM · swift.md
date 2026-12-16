@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: imports
 - [[MemoryRelief · swift]]: calls
 - [[ModelStore · swift]]: called by
-- [[ToolsStore · swift]]: imports
+- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

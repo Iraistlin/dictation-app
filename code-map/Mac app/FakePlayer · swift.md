@@ -6,5 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
+- [[ToolsTab · swift]]: imports ×2

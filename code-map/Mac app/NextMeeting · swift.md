@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by ×2
 - [[NotchView · swift]]: used by ×2
 - [[Demo · swift]]: called by
-- [[ToolsStore · swift]]: imports
+- [[NotchPanel · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[CalendarWidget · swift]]: called by
-- [[WidgetBoardView · swift]]: imports

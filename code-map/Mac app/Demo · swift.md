@@ -9,7 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Battery · swift]]: calls ×2
-- [[ToolsStore · swift]]: calls, imports
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
 - [[AppDelegate · swift]]: called by
@@ -18,4 +17,6 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
-- [[WidgetBoardView · swift]]: imports
+- [[ToolsStore · swift]]: calls
+- [[ToolsTab · swift]]: imports
+- [[WidgetServices · swift]]: imports

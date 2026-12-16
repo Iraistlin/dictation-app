@@ -11,6 +11,5 @@ Part of [[Mac app]].
 - [[DockView · swift]]: called by ×8, used by ×6
 - [[DockController · swift]]: called by ×9, used by ×2
 - [[DockWidgets · swift]]: used by ×3
-- [[ToolsStore · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
-- [[WidgetOptions · swift]]: imports
+- [[ToolsTab · swift]]: imports ×2
+- [[NotchPanel · swift]]: imports

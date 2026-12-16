@@ -586,7 +586,10 @@ struct CustomAccentPicker: View {
     @Binding var color: Color
     @State private var hue: Double = 0.7
     @State private var saturation: Double = 0.55
-    @State private var loaded = false
+    /// Kept from the saved color, so a darker pick stays dark.
+    @State private var brightness: Double = 1
+    /// Only a drag or a key press changes the saved color; opening the page never does.
+    @State private var touched = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -597,10 +600,10 @@ struct CustomAccentPicker: View {
                 Spacer()
             }
             track(LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 1.0 / 12).map {
-                Color(hue: $0, saturation: saturation, brightness: 1)
+                Color(hue: $0, saturation: saturation, brightness: brightness)
             }, startPoint: .leading, endPoint: .trailing), value: $hue, label: "Hue")
-            track(LinearGradient(colors: [Color(hue: hue, saturation: 0.1, brightness: 1),
-                                          Color(hue: hue, saturation: 1, brightness: 1)],
+            track(LinearGradient(colors: [Color(hue: hue, saturation: 0.1, brightness: brightness),
+                                          Color(hue: hue, saturation: 1, brightness: brightness)],
                                  startPoint: .leading, endPoint: .trailing), value: $saturation, label: "Strength")
         }
         .onAppear(perform: load)
@@ -619,6 +622,7 @@ struct CustomAccentPicker: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { d in
+                touched = true
                 value.wrappedValue = Double(max(0, min(1, (d.location.x - 9) / max(1, g.size.width - 18))))
             })
         }
@@ -627,6 +631,7 @@ struct CustomAccentPicker: View {
         .accessibilityLabel(label)
         .accessibilityValue("\(Int((value.wrappedValue * 100).rounded()))%")
         .accessibilityAdjustableAction { dir in
+            touched = true
             let step = dir == .increment ? 0.05 : -0.05
             value.wrappedValue = max(0, min(1, value.wrappedValue + step))
         }
@@ -636,11 +641,11 @@ struct CustomAccentPicker: View {
         let n = NSColor(color).usingColorSpace(.sRGB) ?? .systemPurple
         hue = Double(n.hueComponent)
         saturation = Double(max(0.1, n.saturationComponent))
-        loaded = true
+        brightness = Double(max(0.2, n.brightnessComponent))
     }
 
     private func save() {
-        guard loaded else { return }
-        color = Color(hue: hue, saturation: saturation, brightness: 1)
+        guard touched else { return }
+        color = Color(hue: hue, saturation: saturation, brightness: brightness)
     }
 }

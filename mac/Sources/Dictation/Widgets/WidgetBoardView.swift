@@ -28,6 +28,8 @@ struct WidgetBoardView: View {
                     }
                 }
                 .padding(.horizontal, 20)
+                // Room for the badges that sit on each card's top corners, which the row would clip.
+                .padding(.top, board.editing ? 8 : 0)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .animation(.spring(response: 0.32, dampingFraction: 0.86), value: board.kinds)
             }
@@ -104,7 +106,7 @@ private struct WidgetTile: View {
                         )
                 }
             }
-            // Both badges sit just inside the card's corners: the row clips anything above it.
+            // Both badges sit on the card's corners; the row makes room above the cards while editing.
             .overlay(alignment: .topTrailing) {
                 if board.editing {
                     // Small, medium, large: one click steps to the next size.
@@ -117,7 +119,7 @@ private struct WidgetTile: View {
                     }
                     .buttonStyle(.plain)
                     .help("\(kind.title): \(size.title). Click for \(size.next.title.lowercased()).")
-                    .offset(x: -4, y: 4)
+                    .offset(x: 6, y: -6)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }
@@ -131,7 +133,7 @@ private struct WidgetTile: View {
                     }
                     .buttonStyle(.plain)
                     .help("Remove \(kind.title)")
-                    .offset(x: 4, y: 4)
+                    .offset(x: -6, y: -6)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }

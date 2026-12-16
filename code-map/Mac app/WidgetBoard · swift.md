@@ -9,8 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetKind · swift]]: uses ×10
-- [[ToolsStore · swift]]: imports ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Screens · swift]]: called by ×2
 - [[DockSettings · swift]]: called by
 - [[ExtrasOptions · swift]]: called by
+- [[NotchPanel · swift]]: imports
+- [[WidgetServices · swift]]: imports

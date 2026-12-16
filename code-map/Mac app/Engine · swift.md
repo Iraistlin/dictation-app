@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: called by ×2
 - [[HistoryTab · swift]]: imports
 - [[MemoryRelief · swift]]: calls
-- [[ToolsStore · swift]]: imports
+- [[WidgetServices · swift]]: imports

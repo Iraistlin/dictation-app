@@ -41,10 +41,12 @@ enum NookCommand: Equatable {
             .replacingOccurrences(of: "-", with: " ")
             .replacingOccurrences(of: "twenty five", with: "twentyfive")
             .replacingOccurrences(of: "forty five", with: "fortyfive")
-            .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted).joined()
-            .split(separator: " ").map(String.init)
-            .filter { !["please", "the", "a", "an", "nook", "hey"].contains($0) }
-        guard !words.isEmpty, words.count <= 7 else { return nil }
+            // Keep the dot so "1.5" stays one and a half; dots that end a word go.
+            .components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).union(CharacterSet(charactersIn: ".")).inverted)
+            .joined()
+            .split(separator: " ").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".")) }
+            .filter { !$0.isEmpty && !["please", "the", "a", "an", "nook", "hey"].contains($0) }
+        guard !words.isEmpty, words.count <= 9 else { return nil }
         let line = words.joined(separator: " ")
 
         let music: [String: (NowPlaying.Command, String)] = [
@@ -67,12 +69,8 @@ enum NookCommand: Equatable {
 
         // Focus and timers: every word has to be part of the command, so a sentence
         // like "focus on the next chapter" is typed, not run.
-        let numbers = words.compactMap(Self.number)
-        let hours = words.contains("hour") || words.contains("hours")
-        let half = words.contains("half")
-        var minutes: Int? = numbers.first.map { hours ? $0 * 60 : $0 }
-        if minutes == nil, hours { minutes = half ? 30 : 60 }
-        let lengthWords: Set<String> = ["for", "minute", "minutes", "min", "mins", "hour", "hours", "half", "and"]
+        let minutes = Self.minutes(in: words)
+        let lengthWords: Set<String> = ["for", "minute", "minutes", "min", "mins", "hour", "hours", "half", "and", "point"]
         func onlyCommand(_ allowed: Set<String>) -> Bool {
             words.allSatisfy { allowed.contains($0) || lengthWords.contains($0) || Self.number($0) != nil }
         }
@@ -89,11 +87,58 @@ enum NookCommand: Equatable {
     }
 
     private static let spelled: [String: Int] = [
-        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "fifteen": 15, "twenty": 20,
+        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+        "ten": 10, "twelve": 12, "fifteen": 15, "twenty": 20,
         "twentyfive": 25, "thirty": 30, "forty": 40, "fortyfive": 45, "fifty": 50, "sixty": 60, "ninety": 90,
     ]
 
-    private static func number(_ w: String) -> Int? { Int(w) ?? spelled[w] }
+    private static func number(_ w: String) -> Double? {
+        if let d = Double(w), d.isFinite, d >= 0 { return d }
+        return spelled[w].map(Double.init)
+    }
+
+    /// How long, in minutes: "an hour and a half" is 90, "one hour thirty minutes" is 90,
+    /// "1.5 hours" is 90, "half an hour" is 30, a bare "20" is 20 minutes.
+    static func minutes(in words: [String]) -> Int? {
+        var total = 0.0
+        var pending: Double?
+        var unit: Double?      // the last unit heard, 60 for hours and 1 for minutes
+        var afterPoint = false
+        var found = false
+        for w in words {
+            if let n = number(w) {
+                if afterPoint, let p = pending {
+                    pending = p + n / pow(10, Double(String(Int(n)).count))
+                } else {
+                    pending = (pending ?? 0) + n
+                }
+                afterPoint = false
+                found = true
+                continue
+            }
+            switch w {
+            case "point": afterPoint = pending != nil
+            case "half":
+                found = true
+                if let p = pending { pending = p + 0.5 } else if let u = unit { total += 0.5 * u } else { pending = 0.5 }
+            case "hour", "hours":
+                found = true
+                total += (pending ?? 1) * 60
+                pending = nil
+                unit = 60
+            case "minute", "minutes", "min", "mins":
+                found = true
+                total += pending ?? 1
+                pending = nil
+                unit = 1
+            default: break
+            }
+        }
+        // A number left over counts as minutes ("one hour thirty", "timer for 20").
+        total += pending ?? 0
+        guard found, total > 0 else { return nil }
+        return Int(total.rounded())
+    }
 }
 
 /// Installed apps by name, read when a command asks, never kept in memory.

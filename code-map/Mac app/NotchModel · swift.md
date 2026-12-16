@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchPanel · swift]]: called by ×9, used by ×2
+- [[NotchPanel · swift]]: called by ×9, imports, used by ×2
 - [[NotchView · swift]]: called by ×6, used by ×4
 - [[NotchSettings · swift]]: used by ×9
 - [[MenuReader · swift]]: calls ×4, uses ×3
@@ -16,7 +16,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×4
 - [[NotchTabs · swift]]: used by ×3
 - [[NowPlaying · swift]]: calls ×2, uses
-- [[ToolsStore · swift]]: imports, uses ×2
 - [[Pill · swift]]: uses ×3
 - [[TabWidgets · swift]]: called by, used by ×2
 - [[Focus · swift]]: called by ×2
@@ -24,6 +23,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: called by, used by
 - [[NextMeeting · swift]]: calls ×2
 - [[NotchGeometry · swift]]: uses ×2
+- [[ToolsStore · swift]]: uses ×2
 - [[CaptureWidget · swift]]: called by ×2
 - [[MessagesWidget · swift]]: called by ×2
 - [[AppDelegate · swift]]: called by
@@ -32,8 +32,8 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: used by
 - [[SpotifyReader · swift]]: called by
 - [[SystemControls · swift]]: calls
+- [[ToolsTab · swift]]: imports
 - [[Updater · swift]]: called by
-- [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls
 - [[WidgetView · swift]]: called by

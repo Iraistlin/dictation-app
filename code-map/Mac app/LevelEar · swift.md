@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by
-- [[WidgetOptions · swift]]: imports
+- [[ToolsTab · swift]]: imports

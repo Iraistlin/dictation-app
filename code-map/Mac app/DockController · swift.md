@@ -13,9 +13,7 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: called by, calls ×3
 - [[AppDelegate · swift]]: called by, calls
 - [[DockSettings · swift]]: uses ×2
+- [[NotchPanel · swift]]: calls, imports
+- [[ToolsTab · swift]]: imports ×2
 - [[WidgetServices · swift]]: calls ×2
-- [[NotchPanel · swift]]: calls
-- [[ToolsStore · swift]]: imports
-- [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses
-- [[WidgetOptions · swift]]: imports

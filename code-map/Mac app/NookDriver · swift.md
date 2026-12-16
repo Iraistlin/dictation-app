@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[MenuReader · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[WeatherWidget · swift]]: calls
-- [[WidgetBoardView · swift]]: imports
