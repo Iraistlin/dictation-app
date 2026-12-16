@@ -17,9 +17,9 @@ Part of [[Mac app]].
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: imports
+- [[DockMiniWidgets · swift]]: imports
 - [[HistoryTab · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[WidgetOptions · swift]]: imports
 - [[RewriteCheck · swift]]: calls

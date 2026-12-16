@@ -2,22 +2,79 @@
 
 File: [[mac/Sources/Dictation/Dock/DockMiniWidgets.swift]] · Mac app
 
-**Defines:** DockMini, MiniBattery, MiniCalendar, MiniClock, MiniDiscord, MiniFocusLog, MiniMeeting, MiniMessages, MiniMusic, MiniNote, MiniTimer, MiniTodos and 2 more
+**Defines:** DockMini, DockView, MiniBattery, MiniCalendar, MiniClock, MiniDiscord, MiniFocusLog, MiniMeeting, MiniMessages, MiniMusic, MiniNote, MiniTimer and 3 more
 
 Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniParts · swift]]: calls ×25
-- [[NextMeeting · swift]]: uses ×5
-- [[DockModel · swift]]: uses ×3
-- [[DockView · swift]]: called by, used by, uses
-- [[DockWidgets · swift]]: called by ×2
-- [[NowPlaying · swift]]: calls, uses
-- [[ToolsStore · swift]]: uses ×2
-- [[WeatherWidget · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
+- [[DockMiniParts · swift]]: calls ×25, imported by
+- [[NextMeeting · swift]]: imported by, uses ×5
+- [[DockModel · swift]]: imported by ×2, uses ×3
+- [[DockWidgets · swift]]: called by ×2, imported by ×2
+- [[DockView · swift]]: called by, imported by ×2
+- [[HomeTab · swift]]: calls, imported by ×2
+- [[NowPlaying · swift]]: calls, imported by, uses
+- [[ToolsStore · swift]]: imported by, uses ×2
+- [[WeatherWidget · swift]]: calls ×2, imported by
+- [[AppDelegate · swift]]: imported by ×2
+- [[Design · swift]]: imported by ×2
+- [[DockController · swift]]: imported by ×2
+- [[DockOptions · swift]]: imported by ×2
+- [[DockSettings · swift]]: imported by ×2
+- [[MenusTab · swift]]: imported by ×2
+- [[NotchGeometry · swift]]: imported by ×2
+- [[NotchGlass · swift]]: imported by ×2
+- [[NotchPanel · swift]]: imported by ×2
+- [[NotchSettings · swift]]: imported by ×2
+- [[NotchTabs · swift]]: imported by ×2
+- [[NotchView · swift]]: imported by ×2
+- [[StatusItems · swift]]: imported by ×2
+- [[ToolsTab · swift]]: imported by ×2
+- [[TrayTab · swift]]: imported by ×2
+- [[Pill · swift]]: imported by ×2
+- [[Screens · swift]]: imported by ×2
+- [[CaptureWidget · swift]]: imported by ×2
+- [[DiscordWidget · swift]]: imported by ×2
+- [[MessagesWidget · swift]]: imported by ×2
+- [[TabWidgets · swift]]: imported by ×2
+- [[WidgetBoardView · swift]]: imported by ×2
+- [[WidgetView · swift]]: imported by ×2
+- [[Components · swift]]: imported by
+- [[DictateTab · swift]]: imported by
+- [[Dictator · swift]]: imported by
+- [[Brightness · swift]]: imported by
+- [[Commands · swift]]: imported by
+- [[ExtrasOptions · swift]]: imported by
+- [[Focus · swift]]: imported by
+- [[FocusLogWidget · swift]]: imported by
+- [[LevelEar · swift]]: imported by
+- [[HistoryTab · swift]]: imported by
+- [[Hotkey · swift]]: imported by
+- [[Inserter · swift]]: imported by
+- [[Leftovers · swift]]: imported by
+- [[MainView · swift]]: imported by
+- [[Mover · swift]]: imported by
 - [[Battery · swift]]: uses
-- [[HomeTab · swift]]: calls
-- [[WidgetOptions · swift]]: imports
+- [[ControlsPanel · swift]]: imported by
+- [[Demo · swift]]: imported by
+- [[Haptics · swift]]: imported by
+- [[MenuReader · swift]]: imported by
+- [[NotchModel · swift]]: imported by
+- [[SpotifyReader · swift]]: imported by
+- [[SystemControls · swift]]: imported by
+- [[TrayStore · swift]]: imported by
+- [[OtherCopies · swift]]: imported by
+- [[Settings · swift]]: imported by
+- [[SettingsTab · swift]]: imported by
+- [[SetupCard · swift]]: imported by
+- [[SnippetsTab · swift]]: imported by
+- [[Updater · swift]]: imported by
+- [[CalendarWidget · swift]]: imported by
+- [[WidgetOptions · swift]]: imported by
 - [[WidgetSettings · swift]]: uses
+- [[WorldClockWidget · swift]]: imported by
+- [[WordsTab · swift]]: imported by
+- [[main · swift]]: imported by
+- [[FakePlayer · swift]]: imported by
+- [[NookDriver · swift]]: imported by

@@ -8,5 +8,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: called by ×25
-- [[WidgetOptions · swift]]: imports
+- [[DockMiniWidgets · swift]]: called by ×25, imports

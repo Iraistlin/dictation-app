@@ -14,12 +14,12 @@ Part of [[Mac app]].
 - [[Settings · swift]]: uses ×2
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
+- [[DockMiniWidgets · swift]]: imports
 - [[ModelStore · swift]]: uses
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
-- [[WidgetOptions · swift]]: imports
 - [[WordsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by

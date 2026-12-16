@@ -10,11 +10,11 @@ Part of [[Mac app]].
 
 - [[SpotifyReader · swift]]: called by ×3, calls ×5, used by
 - [[HomeTab · swift]]: called by ×2, used by ×4
+- [[DockMiniWidgets · swift]]: called by, imports, used by
 - [[NotchModel · swift]]: called by ×2, used by
-- [[AppDelegate · swift]]: imports ×2
-- [[DockMiniWidgets · swift]]: called by, used by
 - [[Commands · swift]]: called by, used by
 - [[Screens · swift]]: called by ×2
+- [[AppDelegate · swift]]: imports
 - [[DockController · swift]]: called by
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by

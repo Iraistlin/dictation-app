@@ -16,6 +16,7 @@ Part of [[Mac app]].
 - [[Components · swift]]: calls
 - [[DictateTab · swift]]: imported by
 - [[Dictator · swift]]: imported by
+- [[DockMiniWidgets · swift]]: imports
 - [[DockSettings · swift]]: called by
 - [[Engine · swift]]: imported by
 - [[Inserter · swift]]: calls
@@ -28,7 +29,6 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
-- [[WidgetOptions · swift]]: imports
 - [[WordsTab · swift]]: imported by
 - [[CleanupGuardTests · swift]]: imported by
 - [[DictationFormatterTests · swift]]: imported by

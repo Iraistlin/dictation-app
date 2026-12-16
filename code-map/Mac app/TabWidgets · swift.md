@@ -11,9 +11,9 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls, uses ×2
 - [[WidgetView · swift]]: called by ×2, calls
 - [[Dictator · swift]]: calls, uses
+- [[DockMiniWidgets · swift]]: imports ×2
 - [[DownloadWatcher · swift]]: used by ×2
 - [[TrayTab · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by
@@ -22,4 +22,3 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls
 - [[NotchSettings · swift]]: called by
 - [[TrayStore · swift]]: calls
-- [[WidgetOptions · swift]]: imports

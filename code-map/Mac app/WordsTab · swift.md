@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[Design · swift]]: calls ×2, implements
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: imports
+- [[DockMiniWidgets · swift]]: imports
 - [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[WidgetOptions · swift]]: imports

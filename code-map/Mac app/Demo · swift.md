@@ -8,10 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by, imports
 - [[Battery · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
+- [[AppDelegate · swift]]: called by
+- [[DockMiniWidgets · swift]]: imports
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls

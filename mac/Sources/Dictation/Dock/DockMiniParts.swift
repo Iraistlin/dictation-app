@@ -2,7 +2,9 @@ import SwiftUI
 
 // MARK: Building blocks
 
-/// Icon, a small label, the main value and one line of detail, left to right.
+/// Icon, a small label, the main value and one line of detail, left to right. A short dock
+/// (small icons, or many apps on a small screen) keeps fewer lines rather than cutting them:
+/// the value always, the label from 30 points tall, the detail from 40.
 struct MiniRow<Lead: View>: View {
     let side: CGFloat
     let label: String
@@ -14,22 +16,24 @@ struct MiniRow<Lead: View>: View {
         HStack(spacing: side * 0.14) {
             lead.frame(width: side * 0.56, height: side * 0.56)
             VStack(alignment: .leading, spacing: 0) {
-                Text(label.uppercased())
-                    .font(.system(size: max(8, side * 0.16), weight: .semibold))
-                    .tracking(0.3)
-                    .foregroundColor(NotchStyle.secondary)
+                if side >= 30 {
+                    Text(label.uppercased())
+                        .font(.system(size: max(7, side * 0.17), weight: .semibold))
+                        .tracking(0.3)
+                        .foregroundColor(NotchStyle.secondary)
+                }
                 value
-                    .font(.system(size: max(11, side * 0.27), weight: .semibold).monospacedDigit())
+                    .font(.system(size: max(9, side * (side >= 30 ? 0.29 : 0.4)), weight: .semibold).monospacedDigit())
                     .tracking(-0.3)
                     .foregroundColor(.white)
-                if let detail {
+                if side >= 40, let detail {
                     detail
-                        .font(.system(size: max(9, side * 0.19), weight: .medium).monospacedDigit())
+                        .font(.system(size: max(7, side * 0.2), weight: .medium).monospacedDigit())
                         .foregroundColor(NotchStyle.secondary)
                 }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, side * 0.14)

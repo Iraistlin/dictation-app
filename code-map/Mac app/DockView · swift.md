@@ -11,11 +11,9 @@ Part of [[Mac app]].
 - [[DockModel · swift]]: calls ×8, uses ×6
 - [[DockController · swift]]: called by ×3, calls ×2, uses ×2
 - [[DockWidgets · swift]]: called by ×5, calls ×2
-- [[DockMiniWidgets · swift]]: calls, used by, uses
+- [[DockMiniWidgets · swift]]: calls, imports ×2
 - [[NotchView · swift]]: called by ×2, calls
-- [[AppDelegate · swift]]: imports
 - [[DockSettings · swift]]: implements
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
 - [[WidgetBoardView · swift]]: imports
-- [[WidgetOptions · swift]]: imports

@@ -10,8 +10,7 @@ Part of [[Mac app]].
 
 - [[WidgetKind · swift]]: calls ×3, uses ×2
 - [[HomeTab · swift]]: called by, calls ×3
-- [[AppDelegate · swift]]: imports
+- [[DockMiniWidgets · swift]]: imports ×2
 - [[DockView · swift]]: imported by
 - [[TrayTab · swift]]: imported by
-- [[WidgetOptions · swift]]: imports
 - [[WidgetView · swift]]: calls

@@ -200,16 +200,16 @@ private struct MiniCalendar: View {
     var body: some View {
         TimelineView(.everyMinute) { ctx in
             let d = ctx.date
-            MiniRow(side: side, label: d.formatted(.dateTime.month(.abbreviated)),
-                    value: Text(d.formatted(.dateTime.weekday(.wide))),
-                    detail: meetings.next.map { Text($0.start.formatted(date: .omitted, time: .shortened) + " " + $0.title) }) {
+            MiniRow(side: side, label: d.formatted(.dateTime.weekday(.wide)),
+                    value: Text(meetings.next.map { $0.start.formatted(date: .omitted, time: .shortened) } ?? "No events"),
+                    detail: meetings.next.map { Text($0.title) }) {
                 GeometryReader { g in
                     VStack(spacing: 0) {
-                        Text(d.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                            .font(.system(size: g.size.width * 0.22, weight: .bold))
+                        Text(d.formatted(.dateTime.month(.abbreviated)).uppercased())
+                            .font(.system(size: g.size.width * 0.24, weight: .bold))
                             .foregroundColor(accent)
                         Text(d.formatted(.dateTime.day()))
-                            .font(.system(size: g.size.width * 0.5, weight: .semibold).monospacedDigit())
+                            .font(.system(size: g.size.width * 0.48, weight: .semibold).monospacedDigit())
                             .tracking(-0.5)
                             .foregroundColor(.white)
                     }
@@ -230,7 +230,7 @@ private struct MiniClock: View {
 
     var body: some View {
         TimelineView(.everyMinute) { ctx in
-            let cities = Array(settings.cities.prefix(2))
+            let cities = Array(settings.cities.prefix(side >= 30 ? 2 : 1))
             VStack(alignment: .leading, spacing: side * 0.02) {
                 if cities.isEmpty {
                     row("Here", TimeZone.current, ctx.date)
@@ -244,12 +244,14 @@ private struct MiniClock: View {
     }
 
     private func row(_ name: String, _ zone: TimeZone, _ now: Date) -> some View {
-        var style = Date.FormatStyle(date: .omitted, time: .shortened)
-        style.timeZone = zone
+        let style = Date.FormatStyle(timeZone: zone)
+            .hour(.defaultDigits(amPM: side >= 40 ? .abbreviated : .omitted)).minute()
         return HStack(spacing: 4) {
-            Text(name).font(.system(size: max(9, side * 0.19), weight: .medium)).foregroundColor(NotchStyle.secondary)
+            Text(side >= 40 ? name : String(name.prefix(3)).uppercased())
+                .font(.system(size: max(7, side * 0.2), weight: .semibold)).foregroundColor(NotchStyle.secondary)
             Spacer(minLength: 2)
-            Text(now.formatted(style)).font(.system(size: max(10, side * 0.23), weight: .semibold).monospacedDigit())
+            Text(now.formatted(style))
+                .font(.system(size: max(9, side * (side >= 30 ? 0.27 : 0.38)), weight: .semibold).monospacedDigit())
                 .foregroundColor(.white)
         }
         .lineLimit(1)

@@ -8,6 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by ×2, imports
+- [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
+- [[DockMiniWidgets · swift]]: imports
 - [[HistoryTab · swift]]: imports

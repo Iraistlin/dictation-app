@@ -8,5 +8,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[DockMiniWidgets · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[WidgetOptions · swift]]: imports
