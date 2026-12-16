@@ -23,8 +23,17 @@ object RealWordCheck {
     private val cues2 = setOf("i" to "mean", "scratch" to "that", "make" to "that", "i" to "meant", "no" to "wait")
     private val likeNext = setOf(
         "so", "a", "an", "half", "totally", "really", "just", "maybe", "about", "literally", "all",
-        "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever", "ten", "twenty",
+        "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever",
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+        "thousand", "million", "couple", "few", "several", "dozen", "once", "twice",
     )
+
+    // Small words come back in any sentence, so they don't show a restart.
+    private val small = setOf("to", "the", "a", "an", "of", "and", "or", "in", "on", "at", "for", "with")
+
+    /** "i'll" -> "i", "we're" -> "we", so a restart matches its own subject. */
+    private fun stem(w: String) = w.substringBefore('\'').substringBefore('\u2019')
 
     private class Tok(val w: String, val s: Int, val e: Int, val comma: Boolean, val trail: Boolean, val start: Boolean)
 
@@ -90,7 +99,12 @@ object RealWordCheck {
         val before = src.subList(maxOf(0, a - n), a).map { it.w }
         val after = src.subList(b, minOf(src.size, b + n)).map { it.w }
         if (ws == before || ws == after) return true
-        if (next != null && n <= 4 && src[b - 1].comma && (next == ws.first() || next == ws.last())) return true
+        // A restart after a pause ("can you, can we", "I'll, I can", "when does, what time does"):
+        // the span's first or last word comes back in the next few words.
+        if (b < src.size && n <= 4 && src[b - 1].comma) {
+            val ahead = src.subList(b, minOf(src.size, b + 4)).map { stem(it.w) }.toSet() - small
+            if (stem(ws.first()) in ahead || stem(ws.last()) in ahead) return true
+        }
         if (src[a].start && src[b - 1].trail && n <= 5) return true
         val hasCue = ws.any { it in cues1 } || ws.zipWithNext().any { it in cues2 }
         if (hasCue) return !(src[a].start && ws.all { it in cues1 })

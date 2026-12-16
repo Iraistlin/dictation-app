@@ -8,7 +8,10 @@ FILL2 = {("you", "know"), ("i", "mean"), ("kind", "of"), ("sort", "of"), ("you",
 CUES1 = {"no", "wait", "sorry", "actually", "oops", "rather", "nope"}
 CUES2 = {("i", "mean"), ("scratch", "that"), ("make", "that"), ("i", "meant"), ("no", "wait")}
 LIKE_NEXT = {"so", "a", "an", "half", "totally", "really", "just", "maybe", "about", "literally", "all",
-             "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever", "ten", "twenty"}
+             "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever",
+             "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+             "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+             "thousand", "million", "couple", "few", "several", "dozen", "once", "twice"}
 
 
 def toks(s):
@@ -65,6 +68,14 @@ def all_filler(ws, src_span, at_start):
     return True
 
 
+SMALL = {"to", "the", "a", "an", "of", "and", "or", "in", "on", "at", "for", "with"}
+
+
+def stem(w):
+    """ "i'll" -> "i", "we're" -> "we", so a restart matches its own subject."""
+    return w.split("'")[0].split("\u2019")[0]
+
+
 def span_ok(src, a, b):
     """Deleted src[a:b]."""
     ws = [t["w"] for t in src[a:b]]
@@ -77,8 +88,14 @@ def span_ok(src, a, b):
     after = [t["w"] for t in src[b:b + n]]
     if ws == before or ws == after:  # repeat
         return True
-    if b < len(src) and n <= 4 and src[b - 1]["comma"] and src[b]["w"] in (ws[0], ws[-1]):
-        return True  # restart after a pause: "can you, can we", "so what I, I was"
+    if b < len(src) and n <= 4 and src[b - 1]["comma"]:
+        # restart after a pause: "can you, can we", "so what I, I was",
+        # "I'll, I can", "when does, what time does": the span's first or last
+        # word comes back in the next few words
+        # (not on small words like "to" or "the", which come back anyway)
+        nxt = {stem(t["w"]) for t in src[b:b + 4]} - SMALL
+        if stem(ws[0]) in nxt or stem(ws[-1]) in nxt:
+            return True
     if src[a]["start"] and src[b - 1]["trail"] and n <= 5:
         return True  # a sentence opening that trails off: "My plan was... "
     pairs = list(zip(ws, ws[1:]))

@@ -21,8 +21,19 @@ public enum RealWordCheck {
     static let cues2: Set<[String]> = [["i", "mean"], ["scratch", "that"], ["make", "that"], ["i", "meant"], ["no", "wait"]]
     static let likeNext: Set<String> = [
         "so", "a", "an", "half", "totally", "really", "just", "maybe", "about", "literally", "all",
-        "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever", "ten", "twenty",
+        "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever",
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+        "thousand", "million", "couple", "few", "several", "dozen", "once", "twice",
     ]
+
+    // Small words come back in any sentence, so they don't show a restart.
+    static let small: Set<String> = ["to", "the", "a", "an", "of", "and", "or", "in", "on", "at", "for", "with"]
+
+    /// "i'll" -> "i", "we're" -> "we", so a restart matches its own subject.
+    static func stem(_ w: String) -> String {
+        String(w.prefix { $0 != "'" && $0 != "\u{2019}" })
+    }
 
     struct Tok {
         let w: String
@@ -98,7 +109,12 @@ public enum RealWordCheck {
         let before = src[max(0, a - n)..<a].map(\.w)
         let after = src[b..<min(src.count, b + n)].map(\.w)
         if ws == before || ws == after { return true }
-        if let nx = next, n <= 4, src[b - 1].comma, nx == ws.first || nx == ws.last { return true }
+        // A restart after a pause ("can you, can we", "I'll, I can", "when does, what time does"):
+        // the span's first or last word comes back in the next few words.
+        if b < src.count, n <= 4, src[b - 1].comma {
+            let ahead = Set(src[b..<min(src.count, b + 4)].map { stem($0.w) }).subtracting(small)
+            if ahead.contains(stem(ws[0])) || ahead.contains(stem(ws[n - 1])) { return true }
+        }
         if src[a].start && src[b - 1].trail && n <= 5 { return true }
         let hasCue = ws.contains { cues1.contains($0) } || zip(ws, ws.dropFirst()).contains { cues2.contains([$0, $1]) }
         if hasCue { return !(src[a].start && ws.allSatisfy { cues1.contains($0) }) }
