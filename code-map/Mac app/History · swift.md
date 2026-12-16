@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[ModelStore · swift]]: uses
 - [[MenuReader · swift]]: called by
-- [[WidgetServices · swift]]: imports
+- [[ToolsStore · swift]]: imports

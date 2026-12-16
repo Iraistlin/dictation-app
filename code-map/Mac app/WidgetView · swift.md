@@ -11,15 +11,15 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×8
 - [[ToolsTab · swift]]: calls ×5
 - [[TabWidgets · swift]]: called by, calls ×2
-- [[AppDelegate · swift]]: imports ×2
 - [[FocusLogWidget · swift]]: called by, calls
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls
 - [[MessagesWidget · swift]]: called by, calls
 - [[WeatherWidget · swift]]: called by, calls
+- [[WidgetBoardView · swift]]: called by, imports
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
 - [[DockWidgets · swift]]: called by
 - [[NotchModel · swift]]: calls
-- [[WidgetBoardView · swift]]: called by
+- [[WidgetOptions · swift]]: imports

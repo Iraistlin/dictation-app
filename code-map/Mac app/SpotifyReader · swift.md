@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NowPlaying · swift]]: called by ×5, calls ×3, uses
-- [[AppDelegate · swift]]: imports
 - [[NotchModel · swift]]: calls
+- [[WidgetBoardView · swift]]: imports

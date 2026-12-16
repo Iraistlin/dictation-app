@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[ToolsStore · swift]]: imports ×2
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
-- [[AppDelegate · swift]]: imports
 - [[CaptureWidget · swift]]: used by
-- [[WidgetServices · swift]]: imports

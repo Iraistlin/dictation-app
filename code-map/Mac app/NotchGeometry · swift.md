@@ -9,9 +9,10 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchPanel · swift]]: called by ×4
-- [[AppDelegate · swift]]: imports ×2
 - [[NotchModel · swift]]: used by ×2
 - [[NotchTabs · swift]]: called by ×2
 - [[DockView · swift]]: called by
 - [[NotchGlass · swift]]: called by
 - [[Screens · swift]]: called by
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

@@ -35,7 +35,8 @@ final class NookTimer: ObservableObject {
     /// How long the current run was, for the progress ring.
     @Published private(set) var length: TimeInterval = 0
     /// Bumped when a run finishes, so the notch can show a note.
-    @Published private(set) var finished: (kind: Kind, at: Date)?
+    /// `length` is the finished run's own length, read before a break starts.
+    @Published private(set) var finished: (kind: Kind, at: Date, length: TimeInterval)?
 
     private var endWork: DispatchWorkItem?
 
@@ -90,10 +91,11 @@ final class NookTimer: ObservableObject {
 
     private func ended() {
         let k = kind
+        let ran = length
         endsAt = nil
         pausedLeft = nil
         if NotchSettings.shared.timerSound { NSSound(named: k == .focus ? "Glass" : "Hero")?.play() }
-        finished = (k, Date())
+        finished = (k, Date(), ran)
         // A focus session rolls into its break on its own.
         if k == .focus {
             start(minutes: Double(NotchSettings.shared.focusLength.rest), kind: .rest)

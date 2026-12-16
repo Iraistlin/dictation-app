@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Features · swift]]: called by ×2
 - [[SystemControls · swift]]: imported by
+- [[ToolsStore · swift]]: imports
 - [[DiscordWidget · swift]]: calls
 - [[TabWidgets · swift]]: uses
-- [[WidgetServices · swift]]: imports

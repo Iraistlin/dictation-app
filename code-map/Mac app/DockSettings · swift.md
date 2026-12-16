@@ -8,9 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports ×2
 - [[DockController · swift]]: used by ×2
 - [[DockOptions · swift]]: called by, used by
 - [[DockView · swift]]: implemented by
 - [[HistoryTab · swift]]: calls
 - [[WidgetBoard · swift]]: calls
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

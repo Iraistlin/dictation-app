@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: calls, uses ×9
 - [[DockView · swift]]: called by ×2, calls ×5
 - [[DockController · swift]]: called by ×3, calls
-- [[AppDelegate · swift]]: imports ×3
 - [[DockModel · swift]]: uses ×3
 - [[NotchView · swift]]: uses ×2
 - [[Dictator · swift]]: uses
@@ -19,4 +18,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls
 - [[NotchGlass · swift]]: calls
 - [[NotchPanel · swift]]: calls
+- [[ToolsStore · swift]]: imports
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports
 - [[WidgetView · swift]]: calls

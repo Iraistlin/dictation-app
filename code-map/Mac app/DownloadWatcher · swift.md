@@ -11,4 +11,4 @@ Part of [[Mac app]].
 - [[Features · swift]]: called by ×2
 - [[FolderWatch · swift]]: calls, uses
 - [[TabWidgets · swift]]: uses ×2
-- [[WidgetServices · swift]]: imports
+- [[ToolsStore · swift]]: imports

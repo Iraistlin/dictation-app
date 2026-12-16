@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×4
 - [[Demo · swift]]: called by ×2
 - [[NotchModel · swift]]: used by ×2
-- [[AppDelegate · swift]]: imports
+- [[ToolsStore · swift]]: imports ×2
 - [[HomeTab · swift]]: used by
 - [[StatusItems · swift]]: used by
-- [[WidgetServices · swift]]: imports

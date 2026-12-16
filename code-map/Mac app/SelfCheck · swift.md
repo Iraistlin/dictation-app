@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: imports
 - [[HistoryTab · swift]]: imports
 - [[LLMCheck · swift]]: called by
-- [[WidgetServices · swift]]: imports
+- [[ToolsStore · swift]]: imports

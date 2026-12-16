@@ -17,7 +17,7 @@ final class FocusRounds: ObservableObject {
     func start() {
         guard bag.isEmpty else { return }
         timer.$finished.compactMap { $0 }.sink { [weak self] f in
-            DispatchQueue.main.async { self?.ended(f.kind) }
+            DispatchQueue.main.async { self?.ended(f.kind, length: f.length) }
         }.store(in: &bag)
         timer.$endsAt.combineLatest(timer.$pausedLeft, timer.$kind).sink { [weak self] _ in
             DispatchQueue.main.async { self?.check() }
@@ -37,13 +37,14 @@ final class FocusRounds: ObservableObject {
         }
     }
 
-    private func ended(_ kind: NookTimer.Kind) {
+    private func ended(_ kind: NookTimer.Kind, length: TimeInterval) {
         guard round > 0 else { return }
         let s = Features.settings
         switch kind {
         case .focus:
             FocusDND.set(false)
-            FocusLog.shared.finished(minutes: Int((timer.length / 60).rounded()))
+            // The run's own length: by now the break has started and `timer.length` is the break's.
+            FocusLog.shared.finished(minutes: Int((length / 60).rounded()))
         case .rest:
             if round < max(1, s.focusRounds) {
                 round += 1

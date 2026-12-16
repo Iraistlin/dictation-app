@@ -60,17 +60,29 @@ enum NookCommand: Equatable {
         if ["stop timer", "cancel timer", "stop focus", "end focus", "cancel focus"].contains(line) { return .stopTimer }
 
         if ["open", "launch", "start"].contains(words[0]), words.count >= 2, words.count <= 4,
-           !words.contains(where: { ["focus", "timer"].contains($0) }),
-           let app = Apps.find(words.dropFirst().joined(separator: " ")) {
+           !words.contains(where: { ["focus", "timer", "pomodoro"].contains($0) }),
+           let app = Apps.find(words.dropFirst().joined(separator: " "), exactOnly: words[0] == "start") {
             return .open(app.url, app.name)
         }
 
-        let number = words.compactMap(Self.number).first
-        if words.contains("focus") || words.contains("pomodoro") {
-            guard words.contains(where: { ["start", "begin", "focus"].contains($0) }) else { return nil }
-            return .focus(number.map { min(180, max(1, $0)) })
+        // Focus and timers: every word has to be part of the command, so a sentence
+        // like "focus on the next chapter" is typed, not run.
+        let numbers = words.compactMap(Self.number)
+        let hours = words.contains("hour") || words.contains("hours")
+        let half = words.contains("half")
+        var minutes: Int? = numbers.first.map { hours ? $0 * 60 : $0 }
+        if minutes == nil, hours { minutes = half ? 30 : 60 }
+        let lengthWords: Set<String> = ["for", "minute", "minutes", "min", "mins", "hour", "hours", "half", "and"]
+        func onlyCommand(_ allowed: Set<String>) -> Bool {
+            words.allSatisfy { allowed.contains($0) || lengthWords.contains($0) || Self.number($0) != nil }
         }
-        if words.contains("timer"), let m = number, words.contains(where: { ["start", "set", "minute", "minutes"].contains($0) }) {
+        if words.contains("focus") || words.contains("pomodoro") {
+            guard words.count >= 2,
+                  onlyCommand(["start", "begin", "focus", "pomodoro", "session", "round", "mode", "timer"])
+            else { return nil }
+            return .focus(minutes.map { min(180, max(1, $0)) })
+        }
+        if words.contains("timer"), let m = minutes, onlyCommand(["start", "set", "timer", "begin"]) {
             return .timer(min(600, max(1, m)))
         }
         return nil
@@ -86,7 +98,9 @@ enum NookCommand: Equatable {
 
 /// Installed apps by name, read when a command asks, never kept in memory.
 enum Apps {
-    static func find(_ spoken: String) -> (url: URL, name: String)? {
+    /// The app called `spoken`. A close match counts only when what was said is most of
+    /// the name (so "no" doesn't open Nook); `exactOnly` takes the whole name or nothing.
+    static func find(_ spoken: String, exactOnly: Bool = false) -> (url: URL, name: String)? {
         let target = squash(spoken)
         guard target.count >= 2 else { return nil }
         let fm = FileManager.default
@@ -99,7 +113,9 @@ enum Apps {
                 let key = squash(plain)
                 let url = URL(fileURLWithPath: dir).appendingPathComponent(name)
                 if key == target { return (url, plain) }
-                if loose == nil, key.hasPrefix(target) || (target.hasPrefix(key) && key.count >= 4) { loose = (url, plain) }
+                guard !exactOnly, loose == nil, target.count >= 4, plain != "Nook" else { continue }
+                if key.hasPrefix(target), target.count * 10 >= key.count * 6 { loose = (url, plain) }
+                if target.hasPrefix(key), key.count >= 4, key.count * 10 >= target.count * 6 { loose = (url, plain) }
             }
         }
         return loose

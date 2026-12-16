@@ -57,6 +57,9 @@ final class NowPlaying: ObservableObject {
     var isPlaying: Bool { track?.playing == true }
 
     private var process: Process?
+    /// Nook holds the writing end of the adapter's input. When Nook goes away for
+    /// any reason, even a crash or a force quit, macOS closes it, and the adapter stops.
+    private var lifeline: Pipe?
     private var wanted = false
     private var buffer = Data()
     private var artworkKey = ""
@@ -121,6 +124,7 @@ final class NowPlaying: ObservableObject {
         wanted = false
         process?.terminate()
         process = nil
+        lifeline = nil
         spotify.stop()
         system = (nil, nil)
         fromSpotify = (nil, nil)
@@ -164,7 +168,10 @@ final class NowPlaying: ObservableObject {
         guard wanted, process == nil, let script = Self.script, let framework = Self.framework else { return }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
-        p.arguments = [script.path, framework.path, "stream", "--no-diff", "--micros", "--debounce=150"]
+        p.arguments = ["-e", Self.watcher, "/usr/bin/perl",
+                       script.path, framework.path, "stream", "--no-diff", "--micros", "--debounce=150"]
+        let life = Pipe()
+        p.standardInput = life
         let pipe = Pipe()
         p.standardOutput = pipe
         p.standardError = FileHandle.nullDevice
@@ -179,10 +186,22 @@ final class NowPlaying: ObservableObject {
         do {
             try p.run()
             process = p
+            lifeline = life
         } catch {
             process = nil
         }
     }
+
+    /// Runs the adapter as its child and waits, without polling, for Nook's end of
+    /// the lifeline to close; then stops the adapter. Stopping this stops it too.
+    private static let watcher = """
+        my $p = fork(); exit 1 unless defined $p;
+        if ($p == 0) { exec { $ARGV[0] } @ARGV; exit 127 }
+        $SIG{CHLD} = sub { waitpid($p, 0); exit 0 };
+        $SIG{TERM} = sub { kill 'TERM', $p; exit 0 };
+        while (sysread(STDIN, my $b, 512)) {}
+        kill 'TERM', $p; exit 0;
+        """
 
     private func ended() {
         process = nil

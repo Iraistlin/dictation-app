@@ -11,9 +11,8 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by ×9
 - [[WidgetView · swift]]: called by ×8
 - [[NowPlaying · swift]]: calls ×2, uses ×4
-- [[WidgetBoardView · swift]]: called by ×3, calls
+- [[WidgetBoardView · swift]]: called by ×3, calls, imports
 - [[TrayTab · swift]]: called by ×3
-- [[AppDelegate · swift]]: imports ×2
 - [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
@@ -26,4 +25,5 @@ Part of [[Mac app]].
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
+- [[WidgetOptions · swift]]: imports
 - [[WorldClockWidget · swift]]: called by

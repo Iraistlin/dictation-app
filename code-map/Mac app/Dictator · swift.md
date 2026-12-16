@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Pill · swift]]: calls ×7, uses ×3
-- [[AppDelegate · swift]]: called by ×4, imports, used by
 - [[Audio · swift]]: calls ×6
 - [[Engine · swift]]: calls ×4, uses ×2
+- [[AppDelegate · swift]]: called by ×4, used by
 - [[FocusLogWidget · swift]]: called by ×4, used by
 - [[CaptureWidget · swift]]: called by ×4, used by
 - [[LLM · swift]]: calls ×4
@@ -31,5 +31,6 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
+- [[WidgetBoardView · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

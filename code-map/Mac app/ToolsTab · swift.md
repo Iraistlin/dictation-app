@@ -11,7 +11,9 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×10, uses ×7
 - [[HomeTab · swift]]: calls ×9
 - [[WidgetView · swift]]: called by ×5
-- [[AppDelegate · swift]]: imports ×3
 - [[Dictator · swift]]: calls, uses
+- [[AppDelegate · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

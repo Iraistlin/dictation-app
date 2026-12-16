@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
 - [[TabWidgets · swift]]: uses
+- [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: imports

@@ -104,6 +104,7 @@ private struct WidgetTile: View {
                         )
                 }
             }
+            // Both badges sit just inside the card's corners: the row clips anything above it.
             .overlay(alignment: .topTrailing) {
                 if board.editing {
                     // Small, medium, large: one click steps to the next size.
@@ -116,7 +117,7 @@ private struct WidgetTile: View {
                     }
                     .buttonStyle(.plain)
                     .help("\(kind.title): \(size.title). Click for \(size.next.title.lowercased()).")
-                    .offset(x: 6, y: -6)
+                    .offset(x: -4, y: 4)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }
@@ -130,7 +131,7 @@ private struct WidgetTile: View {
                     }
                     .buttonStyle(.plain)
                     .help("Remove \(kind.title)")
-                    .offset(x: -6, y: -6)
+                    .offset(x: 4, y: 4)
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }

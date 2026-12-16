@@ -10,6 +10,8 @@ Part of [[Mac app]].
 
 - [[MenuReader · swift]]: calls ×2, uses ×7
 - [[NotchModel · swift]]: calls ×3, uses
-- [[AppDelegate · swift]]: calls, imports ×2
 - [[Design · swift]]: implements ×2, uses
 - [[NotchView · swift]]: called by, calls
+- [[AppDelegate · swift]]: calls
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

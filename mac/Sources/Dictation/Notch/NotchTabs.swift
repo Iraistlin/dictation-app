@@ -202,7 +202,7 @@ private struct NotchLookOptions: View {
                     AccentSwatches(selection: $notch.accent)
                 }
                 if notch.accent == .custom {
-                    ColorPicker("Custom color", selection: $notch.customAccent, supportsOpacity: false)
+                    CustomAccentPicker(color: $notch.customAccent)
                 }
                 Text("What shows beside the camera while it's closed is under Closed notch.")
                     .font(.caption).foregroundColor(.secondary)
@@ -576,5 +576,71 @@ private struct MemoryRow: View {
                 Text("\(read()) MB").monospacedDigit().foregroundColor(.secondary)
             }
         }
+    }
+}
+
+/// Custom accent, picked right here: a hue slider and a softness slider.
+/// (The system color panel opened behind the notch, and the notch closed as the
+/// pointer went to it, so picks were lost. This stays inside the notch.)
+struct CustomAccentPicker: View {
+    @Binding var color: Color
+    @State private var hue: Double = 0.7
+    @State private var saturation: Double = 0.55
+    @State private var loaded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Circle().fill(color).frame(width: 22, height: 22)
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                Text("Custom color")
+                Spacer()
+            }
+            track(LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 1.0 / 12).map {
+                Color(hue: $0, saturation: saturation, brightness: 1)
+            }, startPoint: .leading, endPoint: .trailing), value: $hue, label: "Hue")
+            track(LinearGradient(colors: [Color(hue: hue, saturation: 0.1, brightness: 1),
+                                          Color(hue: hue, saturation: 1, brightness: 1)],
+                                 startPoint: .leading, endPoint: .trailing), value: $saturation, label: "Strength")
+        }
+        .onAppear(perform: load)
+        .onChange(of: hue) { _ in save() }
+        .onChange(of: saturation) { _ in save() }
+    }
+
+    private func track(_ fill: LinearGradient, value: Binding<Double>, label: String) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(fill).frame(height: 10)
+                Circle().fill(Color.white).frame(width: 18, height: 18)
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+                    .offset(x: CGFloat(value.wrappedValue) * max(0, g.size.width - 18))
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { d in
+                value.wrappedValue = Double(max(0, min(1, (d.location.x - 9) / max(1, g.size.width - 18))))
+            })
+        }
+        .frame(height: 20)
+        .accessibilityElement()
+        .accessibilityLabel(label)
+        .accessibilityValue("\(Int((value.wrappedValue * 100).rounded()))%")
+        .accessibilityAdjustableAction { dir in
+            let step = dir == .increment ? 0.05 : -0.05
+            value.wrappedValue = max(0, min(1, value.wrappedValue + step))
+        }
+    }
+
+    private func load() {
+        let n = NSColor(color).usingColorSpace(.sRGB) ?? .systemPurple
+        hue = Double(n.hueComponent)
+        saturation = Double(max(0.1, n.saturationComponent))
+        loaded = true
+    }
+
+    private func save() {
+        guard loaded else { return }
+        color = Color(hue: hue, saturation: saturation, brightness: 1)
     }
 }

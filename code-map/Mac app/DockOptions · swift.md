@@ -8,6 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: calls, imports ×2
 - [[DockSettings · swift]]: calls, uses
+- [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
+- [[NotchTabs · swift]]: called by
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports

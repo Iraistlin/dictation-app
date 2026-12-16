@@ -27,7 +27,7 @@ final class NotchModel: ObservableObject {
         /// How big the open notch is on this tab.
         var size: CGSize {
             switch self {
-            case .home: return CGSize(width: 720, height: 248)
+            case .home: return CGSize(width: 780, height: 248)
             case .menus: return CGSize(width: 720, height: 360)
             case .tray: return CGSize(width: 720, height: 292)
             case .dictation: return CGSize(width: 720, height: 500)

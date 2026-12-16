@@ -12,8 +12,7 @@ Part of [[Mac app]].
 - [[Brightness · swift]]: calls ×2
 - [[DownloadWatcher · swift]]: calls ×2
 - [[FolderWatch · swift]]: calls ×2
+- [[ToolsStore · swift]]: imports ×2
 - [[WidgetKind · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
 - [[Focus · swift]]: calls
 - [[NotchModel · swift]]: called by
-- [[WidgetServices · swift]]: imports
