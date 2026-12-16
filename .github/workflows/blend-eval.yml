@@ -1,10 +1,10 @@
-name: Blend two trained rounds and score them
+name: Blend trained rounds and score them
 
 # Model soups and WiSE-FT (Wortsman et al. 2022) found that averaging the
 # weights of fine-tuned models often beats each one, and WSM (2025) found that
 # averaging checkpoints does the job of a finished learning-rate cool-down.
-# This folds two rounds' adapters into one model at each blend weight in
-# tools/cleanup-train/blend.json, scores cleanup on all three held-out sets
+# This folds trained rounds' adapters into one model for each blend in
+# tools/cleanup-train/blend.json, scores cleanup on the held-out sets
 # (with the old word check and the stricter one), and optionally the rewrites.
 # Nothing is published; results are run artifacts.
 
@@ -29,8 +29,6 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      run_a: ${{ steps.plan.outputs.run_a }}
-      run_b: ${{ steps.plan.outputs.run_b }}
       runner: ${{ steps.plan.outputs.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -40,8 +38,8 @@ jobs:
           python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           p = json.load(open("tools/cleanup-train/blend.json"))
-          print("run_a=" + str(int(p["run_a"])))
-          print("run_b=" + str(int(p["run_b"])))
+          for name, run in p["runs"].items():
+              assert name.isalnum() and int(run) > 0, name
           # GitHub's Mac machines are sometimes too busy to take a job, so the
           # plan can send the cleanup scoring to Linux (CPU only, no rewrite judge).
           print("runner=" + ("ubuntu-latest" if p.get("runner") == "ubuntu-latest" else "macos-15"))
@@ -74,7 +72,7 @@ jobs:
           sudo apt-get install -y -q time cmake > /dev/null
           git clone -q --depth 1 https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
           cmake -S "$RUNNER_TEMP/llama.cpp" -B "$RUNNER_TEMP/llama.cpp/build" -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release > /dev/null
-          cmake --build "$RUNNER_TEMP/llama.cpp/build" -j "$(nproc)" --target llama-server llama-quantize > /dev/null
+          cmake --build "$RUNNER_TEMP/llama.cpp/build" -j "$(nproc)" --target llama-server llama-quantize llama-imatrix > /dev/null
           echo "$RUNNER_TEMP/llama.cpp/build/bin" >> "$GITHUB_PATH"
           python3 -m venv "$RUNNER_TEMP/conv"
           "$RUNNER_TEMP/conv/bin/pip" install -q -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt"
@@ -86,48 +84,23 @@ jobs:
             ~/.cache/huggingface
             ~/.cache/soda
           key: hf-minicpm5-qwen3-4b-instruct-2507-soda
-      - uses: actions/download-artifact@v4
-        with:
-          name: rewrite-train
-          path: a
-          run-id: ${{ needs.plan.outputs.run_a }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: rewrite-train
-          path: b
-          run-id: ${{ needs.plan.outputs.run_b }}
-          github-token: ${{ github.token }}
-
-      - name: Score the model in the apps (round 8) on all three sets
+      - name: Fetch each round's adapter
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -sfL -o app-model.gguf "$APP_MODEL"
-          for s in cases hard fresh; do
-            tools/cleanup-train/eval_gguf.sh "App model $s" app-model.gguf trained "testdata/cleanup-eval/$s.txt"
+          set -eu
+          python3 -I -c 'import json; [print(k, int(v)) for k, v in json.load(open("tools/cleanup-train/blend.json"))["runs"].items()]' |
+          while read -r name run; do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n rewrite-train -D "runs/$name"
           done
-          rm -f app-model.gguf
-
-      - name: Make, score and keep each blend
-        run: |
-          set -u
-          for x in $(python3 -I -c 'import json; print(" ".join(str(v) for v in json.load(open("tools/cleanup-train/blend.json"))["weights_b"]))'); do
-            y=$(python3 -I -c "print(round(1 - $x, 4))")
-            "$MERGE_PY" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B "a/adapter=$y" merged "b/adapter=$x"
-            "$RUNNER_TEMP/conv/bin/python" "$RUNNER_TEMP/llama.cpp/convert_hf_to_gguf.py" merged --outtype f16 --outfile f16.gguf
-            llama-quantize f16.gguf "blend-$x-Q4_K_M.gguf" Q4_K_M > /dev/null 2>&1
-            rm -rf merged f16.gguf
-            for s in cases hard fresh; do
-              tools/cleanup-train/eval_gguf.sh "Blend $x $s" "blend-$x-Q4_K_M.gguf" trained "testdata/cleanup-eval/$s.txt"
-            done
-          done
-          ls -la *.gguf
-
-      - name: Write the rewrites for the blends named in the plan
-        if: runner.os == 'macOS'
-        run: |
-          for x in $(python3 -I -c 'import json; print(" ".join(str(v) for v in json.load(open("tools/cleanup-train/blend.json")).get("rewrites_for", [])))'); do
-            tools/cleanup-train/rewrite_gguf.sh "Blend $x rewrites" "blend-$x-Q4_K_M.gguf"
-          done
+          ls runs/*/adapter
+      - name: Write cleanup examples for the importance matrix
+        run: python3 -I tools/cleanup-train/gen_data.py calib-cleanup --train 300 --valid 10 || echo "no cleanup examples; rewrites only"
+      - name: Score the model in the apps, then make and score each blend
+        env:
+          LLAMA_CPP: ${{ runner.temp }}/llama.cpp
+          CONV_PY: ${{ runner.temp }}/conv/bin/python
+        run: python3 -I tools/cleanup-train/run_blends.py
 
       - name: Judge the rewrites
         if: runner.os == 'macOS'
@@ -143,4 +116,4 @@ jobs:
             result-*.json
             eval-*.txt
             rewrites-out-*.json
-            blend-*-Q4_K_M.gguf
+            blend-*.gguf

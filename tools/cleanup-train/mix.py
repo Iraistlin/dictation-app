@@ -1,7 +1,7 @@
 """Puts the cleanup examples and the rewrite examples into one training set.
 
 Usage: mix.py CLEANUP_DIR REWRITES.jsonl OUT_DIR [--valid-notes N] [--repeat R]
-              [--boost TASK=N ...] [--tight-summaries F]
+              [--boost TASK=N ...] [--tight-summaries F] [--long-min F]
 Rewrites of the same dictation stay together on one side of the split, so the
 validation loss is measured on dictations the model never trained on.
 """
@@ -19,6 +19,9 @@ ap.add_argument("--boost", action="append", default=[], metavar="TASK=N",
 ap.add_argument("--tight-summaries", type=float, default=0.0, metavar="F",
                 help="drop summary examples longer than two sentences or F times the dictation's words "
                      "(at least 20), so the model learns summaries well inside the eval's limit")
+ap.add_argument("--long-min", type=float, default=0.0, metavar="F",
+                help="drop \"long\" examples under F times the dictation's words, so the model learns to "
+                     "really expand rather than copy (the eval wants at least 1.1 times)")
 a = ap.parse_args()
 boost = {t: int(n) for t, n in (b.split("=") for b in a.boost)}
 rnd = random.Random(5)
@@ -43,6 +46,11 @@ if a.tight_summaries:
     before = len(rw)
     rw = [r for r in rw if tight(r)]
     print("tight summaries: dropped", before - len(rw), "long summary examples")
+if a.long_min:
+    before = len(rw)
+    rw = [r for r in rw if r.get("kind", r["task"]) != "long"
+          or len(r["messages"][-1]["content"].split()) >= a.long_min * len(r.get("note", "").split())]
+    print("long-min: dropped", before - len(rw), "long examples that barely expand")
 key = lambda r: r.get("note", r["messages"][1]["content"])
 notes = sorted({key(r) for r in rw})
 rnd.shuffle(notes)

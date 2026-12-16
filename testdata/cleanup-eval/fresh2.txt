@@ -1,0 +1,254 @@
+# Fourth held-out set, written Dec 16 2026 after blends were picked on
+# cases, hard and fresh, so this is the one set no choice has been tuned on.
+# Never used in training; gen_data.py drops any example that matches a line
+# here. Same format as cases.txt.
+
+name: uh before a name
+area: fillers
+kind: drop
+in: I sent the invoice to, uh, Marcus in accounting.
+want: I sent the invoice to Marcus in accounting.
+
+name: um and uh in one sentence
+area: fillers
+kind: drop
+in: Um, the printer on the second floor is, uh, out of toner again.
+want: The printer on the second floor is out of toner again.
+
+name: so um opening
+area: fillers
+kind: drop
+in: So um, I booked the hotel for three nights.
+want: I booked the hotel for three nights.
+want: So I booked the hotel for three nights.
+
+name: basically as a filler
+area: fillers
+kind: drop
+in: The fix is, basically, just restarting the router.
+want: The fix is just restarting the router.
+
+name: like before an amount
+area: like
+kind: drop
+in: The repair was like four hundred dollars.
+want: The repair was four hundred dollars.
+want: The repair was $400.
+
+name: like at the start
+area: like
+kind: drop
+in: Like, I don't even know where to begin.
+want: I don't even know where to begin.
+
+name: two filler likes
+area: like
+kind: drop
+in: She was like, really nervous, like, the whole time.
+want: She was really nervous the whole time.
+
+name: like as a verb in a question
+area: like
+kind: keep
+in: Would you like the window seat or the aisle?
+want: Would you like the window seat or the aisle?
+
+name: like meaning similar to
+area: like
+kind: keep
+in: It smells like rain outside.
+want: It smells like rain outside.
+
+name: looks like
+area: like
+kind: keep
+in: It looks like the store closes early today.
+want: It looks like the store closes early today.
+
+name: like meaning such as in a list
+area: like
+kind: keep
+in: Bring warm things like gloves, a hat and a scarf.
+want: Bring warm things like gloves, a hat and a scarf.
+want: Bring warm things like gloves, a hat, and a scarf.
+
+name: kind of as a filler
+area: fillers
+kind: drop
+in: I was, kind of, hoping you could cover my shift.
+want: I was hoping you could cover my shift.
+
+name: kind of as real words
+area: keep
+kind: keep
+in: What kind of paint did you use on the fence?
+want: What kind of paint did you use on the fence?
+
+name: sort of as real words
+area: keep
+kind: keep
+in: It's a sort of soup made with lentils.
+want: It's a sort of soup made with lentils.
+
+name: you know at the start
+area: you-know
+kind: drop
+in: You know, I think we should just take the train.
+want: I think we should just take the train.
+
+name: you know as real words in the middle
+area: you-know
+kind: keep
+in: Let me know if you know anyone who sells firewood.
+want: Let me know if you know anyone who sells firewood.
+
+name: I mean as a filler mid sentence
+area: i-mean
+kind: drop
+in: The movie was fine, I mean, a little long.
+want: The movie was fine, a little long.
+want: The movie was fine. A little long.
+
+name: I mean as a correction
+area: correction
+kind: drop
+in: Meet me at the north entrance, I mean the south entrance.
+want: Meet me at the south entrance.
+
+name: actually as a correction
+area: correction
+kind: drop
+in: Put it on Tuesday's agenda, actually, Wednesday's agenda.
+want: Put it on Wednesday's agenda.
+
+name: correction of a time
+area: correction
+kind: drop
+in: The call is at three, no, three thirty.
+want: The call is at three thirty.
+want: The call is at 3:30.
+
+name: correction of a name
+area: correction
+kind: drop
+in: Ask Jenna, sorry, Jessica to sign the form.
+want: Ask Jessica to sign the form.
+
+name: scratch that style correction
+area: correction
+kind: drop
+in: We need two dozen eggs, wait, make that three dozen.
+want: We need three dozen eggs.
+
+name: repeated word at the start
+area: repeat
+kind: drop
+in: The, the bus was twenty minutes late.
+want: The bus was twenty minutes late.
+want: The bus was 20 minutes late.
+
+name: repeated pronoun
+area: repeat
+kind: drop
+in: She she said the keys are under the mat.
+want: She said the keys are under the mat.
+
+name: false start that changes the verb
+area: false-start
+kind: drop
+in: I'll, I can drop the kids off at school.
+want: I can drop the kids off at school.
+
+name: false start in a question
+area: false-start
+kind: drop
+in: When does, what time does the pharmacy open?
+want: What time does the pharmacy open?
+
+name: no as a real answer at the start
+area: keep
+kind: keep
+in: No, the package hasn't shipped yet.
+want: No, the package hasn't shipped yet.
+
+name: right as real words
+area: keep
+kind: keep
+in: Turn right after the gas station.
+want: Turn right after the gas station.
+
+name: well as real words
+area: keep
+kind: keep
+in: The interview went well, and they want a second one.
+want: The interview went well, and they want a second one.
+
+name: so as real words
+area: keep
+kind: keep
+in: It rained all morning, so the game was cancelled.
+want: It rained all morning, so the game was cancelled.
+
+name: just as real words
+area: keep
+kind: keep
+in: I just finished the report.
+want: I just finished the report.
+
+name: plain request
+area: keep
+kind: keep
+in: Please water the plants while I'm away.
+want: Please water the plants while I'm away.
+
+name: missing capitals on names
+area: capitals
+kind: fix
+in: tell priya the meeting in chicago moved to friday
+want: Tell Priya the meeting in Chicago moved to Friday.
+
+name: missing question mark
+area: question
+kind: fix
+in: are you coming to dinner tonight
+want: Are you coming to dinner tonight?
+
+name: run on with fillers and missing period
+area: mixed
+kind: mixed
+in: um so the plumber is coming tomorrow at ten and he said it'll be like two hours
+want: The plumber is coming tomorrow at ten and he said it'll be two hours.
+want: The plumber is coming tomorrow at 10 and he said it'll be 2 hours.
+want: The plumber is coming tomorrow at ten, and he said it'll be two hours.
+want: So the plumber is coming tomorrow at ten and he said it'll be two hours.
+
+name: filler and correction together
+area: mixed
+kind: mixed
+in: Uh, grab milk and, um, bread, no, actually bagels.
+want: Grab milk and bagels.
+
+name: numbers kept
+area: numbers
+kind: keep
+in: The flight number is 2147 and it boards at gate 32.
+want: The flight number is 2147 and it boards at gate 32.
+
+name: two sentences with a filler in each
+area: fillers
+kind: drop
+in: Um, I finished the draft. I'll, uh, send it tonight.
+want: I finished the draft. I'll send it tonight.
+
+name: long sentence with one filler
+area: fillers
+kind: drop
+in: If the weather holds we'll drive up to the lake on Saturday morning and, um, come back Sunday after lunch.
+want: If the weather holds we'll drive up to the lake on Saturday morning and come back Sunday after lunch.
+want: If the weather holds, we'll drive up to the lake on Saturday morning and come back Sunday after lunch.
+
+name: like and you know together
+area: mixed
+kind: mixed
+in: It was, like, the best pizza I've had, you know?
+want: It was the best pizza I've had.

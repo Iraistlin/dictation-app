@@ -1,0 +1,27 @@
+# Second set of held-out dictations for the in-app rewrites, written Dec 16
+# 2026 after models had been picked on dictations.txt, so no choice has been
+# tuned on these. Never used in training. Same format as dictations.txt.
+
+name: car repair
+text: The mechanic called and said the brakes need new pads and the front rotors are worn, so it'll be about $640 total. They can't get the parts until Thursday, which means I won't have the car for work on Wednesday. Can you drive me in that morning? I need to be there by 8:15.
+
+name: book club
+text: Hi everyone, reminder that book club is at Tom's house this Sunday at 4. We're discussing the first half of The Overstory, chapters 1 through 9. Tom asked that people bring a snack or a drink, and he has a dog so let him know if that's a problem for anyone.
+
+name: rent increase
+text: Dear Mr. Alvarez, I got your letter about the rent going from $1,450 to $1,600 starting March 1st. I've lived here for four years, always paid on time and never asked for much. Would you consider a smaller increase, maybe $1,525, if I sign a two year lease?
+
+name: vet visit
+text: Took Biscuit to the vet today. She's lost 2 pounds since June, so the doctor wants to run blood work and we get results Friday. She's also due for her rabies shot in April. The vet said to switch her to the senior food and feed her twice a day instead of once.
+
+name: sprint planning
+text: For this sprint we're focusing on the search page. Ana will rebuild the filters, Marcus is handling the API changes, and I'll do the testing. The goal is to cut search time from 3 seconds to under 1 second. We demo it on the 22nd and anything not done rolls into the next sprint.
+
+name: wedding toast notes
+text: Toast notes for Jake's wedding. Start with the story about the canoe trip in 2015 when we got lost for six hours. Then say how he met Priya at the bakery. Keep it under three minutes. End by asking everyone to raise a glass to the two of them.
+
+name: refund request
+text: Hi, I was charged twice for my order on January 9th, order number 77410. Both charges were $54.99 and they both show on my credit card statement. I only received one package. Can you refund the second charge to the same card?
+
+name: moving checklist
+text: Moving day is the 28th. The truck comes at 9 AM, and the movers said to have everything boxed by the night before. I still need to cancel the internet, forward the mail, and get the deposit back from the old landlord, which is $1,800. The new place gets the keys on the 27th.

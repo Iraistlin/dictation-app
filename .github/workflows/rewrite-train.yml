@@ -282,6 +282,7 @@ jobs:
         run: |
           tools/cleanup-train/eval_gguf.sh "Hard cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/hard.txt
           tools/cleanup-train/eval_gguf.sh "Fresh cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh.txt
+          tools/cleanup-train/eval_gguf.sh "Fresh2 cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh2.txt
           if curl -sfL -o app-model.gguf "$APP_MODEL"; then
             tools/cleanup-train/eval_gguf.sh "Hard cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/hard.txt
             tools/cleanup-train/eval_gguf.sh "Fresh cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/fresh.txt
@@ -289,7 +290,9 @@ jobs:
           fi
 
       - name: Write the rewrites
-        run: tools/cleanup-train/rewrite_gguf.sh "MiniCPM5 cleanup+rewrites Q4_K_M" all-Q4_K_M.gguf
+        run: |
+          tools/cleanup-train/rewrite_gguf.sh "MiniCPM5 cleanup+rewrites Q4_K_M" all-Q4_K_M.gguf
+          tools/cleanup-train/rewrite_gguf.sh "Fresh2 rewrites Q4_K_M" all-Q4_K_M.gguf testdata/rewrite-eval/fresh2.txt
 
       - name: Judge the rewrites
         run: '"$RUNNER_TEMP/mlx/bin/python" -I tools/cleanup-train/rewrite_eval.py judge rewrites-out-*.json --judge "$TEACHER"'

@@ -448,7 +448,7 @@ want: You could split the bill.
 
 source: I mean, it's, you know, not ready yet.\n\nLike, good: unchanged apart from\nI think we, we're hoping to visit you in June once school is out, maybe the second week.
 reply: It's, you know, not ready yet.\n\nGood: unchanged apart from\nWe're hoping to visit you in June once school is out, maybe the second week.
-want: It's, you know, not ready yet.\n\nGood: unchanged apart from\nI think we, we're hoping to visit you in June once school is out, maybe the second week.
+want: It's, you know, not ready yet.\n\nGood: unchanged apart from\nWe're hoping to visit you in June once school is out, maybe the second week.
 
 source: Let's meet at three, no wait, four, you know, PM at the cafe on Main Street.\n\nTime from letting go of, like, the key to the text appearing\nWe should, let's meet at 4 PM at the cafe on Main Street.
 reply: Let's meet at three, no wait, four PM at the cafe on Main Street.\n\nTime from letting go of the key to the text appearing\nLet's meet at 4 PM at the cafe on Main Street.
@@ -486,3 +486,30 @@ source: Jordan said the grocery store in town closes at 13, I mean at 8, so we s
 reply: Jordan said the grocery store in town closes at 8, so we should stop on the way.\nWe check out on the 18th and the flight home is at 6:15 PM.\nWords wrong, added or dropped
 want: Jordan said the grocery store in town closes at 8, so we should stop on the way.\nWe check out on the 18th and the flight home is at 6:15 PM.\nSo what I, words wrong, added or dropped
 
+source: The repair was like four hundred dollars.
+reply: The repair was four hundred dollars.
+want: The repair was four hundred dollars.
+
+source: I'll, I can drop the kids off at school.
+reply: I can drop the kids off at school.
+want: I can drop the kids off at school.
+
+source: When does, what time does the pharmacy open?
+reply: What time does the pharmacy open?
+want: What time does the pharmacy open?
+
+source: If it rains, it floods the basement.
+reply: It floods the basement.
+want: If it rains, it floods the basement.
+
+source: Before I go, I need to pack.
+reply: I need to pack.
+want: Before I go, I need to pack.
+
+source: Bob, the cat is sick again.
+reply: The cat is sick again.
+want: Bob, the cat is sick again.
+
+source: To be honest, I want to go home.
+reply: I want to go home.
+want: To be honest, I want to go home.
