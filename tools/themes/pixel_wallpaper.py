@@ -6,6 +6,7 @@ scaled up 6 times with hard edges, so each art pixel stays a crisp square.
 
     python3 tools/themes/pixel_wallpaper.py out.png [scale]
 """
+
 import math
 import random
 import sys
@@ -19,17 +20,40 @@ rng = random.Random(7)
 
 # A small palette, as pixel art keeps one.
 P = {
-    "sky0": (22, 18, 48), "sky1": (37, 28, 78), "sky2": (66, 40, 110), "sky3": (112, 52, 128),
-    "sky4": (170, 66, 122), "sky5": (226, 96, 104), "sky6": (247, 150, 96), "sky7": (255, 205, 120),
-    "sun": (255, 236, 170), "sunrim": (255, 214, 120),
-    "cloud_lit": (255, 182, 140), "cloud": (214, 116, 146), "cloud_dark": (178, 100, 158),
-    "mtn_far": (122, 66, 128), "mtn_far_lit": (168, 86, 132),
-    "mtn_mid": (78, 44, 104), "mtn_mid_lit": (118, 58, 118),
-    "mtn_near": (46, 30, 78), "mtn_near_snow": (150, 120, 170),
-    "hill": (28, 22, 56), "tree": (16, 14, 36), "tree_lit": (40, 30, 70),
-    "shore": (20, 16, 40), "water_line": (255, 190, 120),
-    "cabin": (54, 34, 56), "roof": (34, 22, 44), "window": (255, 206, 110), "glow": (120, 70, 70),
-    "smoke": (96, 78, 120), "grass": (44, 34, 78), "path": (64, 46, 84), "star": (255, 250, 230), "star_dim": (170, 150, 210), "firefly": (255, 240, 150),
+    "sky0": (22, 18, 48),
+    "sky1": (37, 28, 78),
+    "sky2": (66, 40, 110),
+    "sky3": (112, 52, 128),
+    "sky4": (170, 66, 122),
+    "sky5": (226, 96, 104),
+    "sky6": (247, 150, 96),
+    "sky7": (255, 205, 120),
+    "sun": (255, 236, 170),
+    "sunrim": (255, 214, 120),
+    "cloud_lit": (255, 182, 140),
+    "cloud": (214, 116, 146),
+    "cloud_dark": (178, 100, 158),
+    "mtn_far": (122, 66, 128),
+    "mtn_far_lit": (168, 86, 132),
+    "mtn_mid": (78, 44, 104),
+    "mtn_mid_lit": (118, 58, 118),
+    "mtn_near": (46, 30, 78),
+    "mtn_near_snow": (150, 120, 170),
+    "hill": (28, 22, 56),
+    "tree": (16, 14, 36),
+    "tree_lit": (40, 30, 70),
+    "shore": (20, 16, 40),
+    "water_line": (255, 190, 120),
+    "cabin": (54, 34, 56),
+    "roof": (34, 22, 44),
+    "window": (255, 206, 110),
+    "glow": (120, 70, 70),
+    "smoke": (96, 78, 120),
+    "grass": (44, 34, 78),
+    "path": (64, 46, 84),
+    "star": (255, 250, 230),
+    "star_dim": (170, 150, 210),
+    "firefly": (255, 240, 150),
 }
 
 img = np.zeros((H, W, 3), dtype=np.uint8)
@@ -100,7 +124,7 @@ def cloud(cx, cy, length, rows=5):
             half = int(math.sqrt(max(0, r * r - dy * dy)) * 1.3)
             for xx in range(px - half, px + half + 1):
                 mask[(xx, cy + dy)] = True
-    for (xx, yy) in mask:
+    for xx, yy in mask:
         depth = cy - yy
         if depth <= 1:
             c = P["cloud_lit"]
@@ -124,8 +148,13 @@ def ridge(base, amp, rough, seed, step=1):
     ys, h = [], 0.0
     phase = [r.random() * 6.28 for _ in range(4)]
     for x in range(W):
-        h = ((1 - abs(math.sin(x / 47 + phase[0]))) * 0.9 - 0.4 + math.sin(x / 23 + phase[1]) * 0.3
-             + math.sin(x / 11 + phase[2]) * 0.15 * rough + math.sin(x / 5 + phase[3]) * 0.05 * rough)
+        h = (
+            (1 - abs(math.sin(x / 47 + phase[0]))) * 0.9
+            - 0.4
+            + math.sin(x / 23 + phase[1]) * 0.3
+            + math.sin(x / 11 + phase[2]) * 0.15 * rough
+            + math.sin(x / 5 + phase[3]) * 0.05 * rough
+        )
         ys.append(int(base - amp * (h * 0.5 + 0.5)))
     # quantize to steps so slopes read as pixel stairs
     return [y - (y % step) for y in ys]
@@ -135,10 +164,13 @@ far = ridge(186, 52, 1.0, 3, 1)
 mid = ridge(192, 40, 1.4, 11, 1)
 near = ridge(198, 30, 1.8, 21, 1)
 
+
 def shade(ridge_ys, dark, lit, depth, seed):
     """Flat faces: from each peak a crease runs steeply down to the right; the slope
     right of it faces the low sun and is lit, the rest is in shade."""
-    peaks = [x for x in range(2, W - 2) if ridge_ys[x] <= min(ridge_ys[x - 2:x + 3]) and ridge_ys[x] < ridge_ys[x + 2]]
+    peaks = [
+        x for x in range(2, W - 2) if ridge_ys[x] <= min(ridge_ys[x - 2 : x + 3]) and ridge_ys[x] < ridge_ys[x + 2]
+    ]
     owner = [None] * W
     for p in peaks:
         x = p

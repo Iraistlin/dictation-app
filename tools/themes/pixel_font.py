@@ -7,6 +7,7 @@ size that's a multiple of 5 puts every pixel on whole screen pixels on a Retina 
 (Nook snaps sizes that way). Rows 0-6 sit above the baseline; rows 7-8 are descenders.
 Needs fonttools.
 """
+
 import sys
 
 from fontTools.fontBuilder import FontBuilder
@@ -109,10 +110,10 @@ G = {
     "$": "..#.. .#### #.#.. .###. ..#.# ####. ..#..",
     "~": "..... ..... .#... #.#.# ...#. ..... .....",
     "^": "..#.. .#.#. #...# ..... ..... ..... .....",
-    "°": ".#. #.# .#. ... ... ... ...",   # degree
-    "•": "... ... ... ### ### ### ...",   # bullet
-    "·": ". . . # . . .",                 # middle dot
-    "–": ".... .... .... #### .... .... ....",      # en dash
+    "°": ".#. #.# .#. ... ... ... ...",  # degree
+    "•": "... ... ... ### ### ### ...",  # bullet
+    "·": ". . . # . . .",  # middle dot
+    "–": ".... .... .... #### .... .... ....",  # en dash
     "—": "...... ...... ...... ###### ...... ...... ......",  # em dash
     "‘": ".# #. . . . . .",
     "’": "# # . . . . .",
@@ -179,12 +180,28 @@ def build(out):
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=900, descent=-250)
-    fb.setupNameTable({"familyName": "Nook Pixel", "styleName": "Regular",
-                       "uniqueFontIdentifier": "NookPixel-Regular", "fullName": "Nook Pixel",
-                       "psName": "NookPixel-Regular", "version": "Version 1.0",
-                       "copyright": "Drawn for Nook, 2026"})
-    fb.setupOS2(sTypoAscender=900, sTypoDescender=-250, sTypoLineGap=0, usWinAscent=900, usWinDescent=250,
-                sxHeight=500, sCapHeight=700, achVendID="NOOK", fsType=0)
+    fb.setupNameTable(
+        {
+            "familyName": "Nook Pixel",
+            "styleName": "Regular",
+            "uniqueFontIdentifier": "NookPixel-Regular",
+            "fullName": "Nook Pixel",
+            "psName": "NookPixel-Regular",
+            "version": "Version 1.0",
+            "copyright": "Drawn for Nook, 2026",
+        }
+    )
+    fb.setupOS2(
+        sTypoAscender=900,
+        sTypoDescender=-250,
+        sTypoLineGap=0,
+        usWinAscent=900,
+        usWinDescent=250,
+        sxHeight=500,
+        sCapHeight=700,
+        achVendID="NOOK",
+        fsType=0,
+    )
     fb.setupPost()
     fb.save(out)
 

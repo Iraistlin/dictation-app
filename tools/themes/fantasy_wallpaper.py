@@ -6,6 +6,7 @@ mountains and mist, and drawn shapes for the castle, waterfall and pines.
 
     python3 tools/themes/fantasy_wallpaper.py out.jpg [width]
 """
+
 import math
 import random
 import sys
@@ -57,7 +58,7 @@ def value_noise(w, h, cell, seed):
 def fbm(w, h, cell, octaves, seed, gain=0.5):
     total, amp, norm = np.zeros((h, w), np.float32), 1.0, 0.0
     for o in range(octaves):
-        total += value_noise(w, h, cell / (2 ** o), seed + o * 17) * amp
+        total += value_noise(w, h, cell / (2**o), seed + o * 17) * amp
         norm += amp
         amp *= gain
     return total / norm
@@ -72,12 +73,15 @@ img = np.zeros((H, W, 3), np.float32)
 # --- Sky ----------------------------------------------------------------------------------
 top, upper, mid, low, glow = col(8, 10, 30), col(22, 26, 70), col(48, 58, 118), col(112, 98, 150), col(246, 178, 120)
 t = v / 0.62
-sky = np.where((t < 0.45)[..., None], lerp(top, upper, t / 0.45),
-               np.where((t < 0.8)[..., None], lerp(upper, mid, (t - 0.45) / 0.35), lerp(mid, low, (t - 0.8) / 0.2)))
+sky = np.where(
+    (t < 0.45)[..., None],
+    lerp(top, upper, t / 0.45),
+    np.where((t < 0.8)[..., None], lerp(upper, mid, (t - 0.45) / 0.35), lerp(mid, low, (t - 0.8) / 0.2)),
+)
 # warm glow low on the left, where the sun went down
 gx, gy = 0.22, 0.6
 d = np.sqrt(((u - gx) * 1.0) ** 2 + ((v - gy) * 2.2) ** 2)
-sky = lerp(sky, glow, np.exp(-(d / 0.28) ** 2) * 0.85)
+sky = lerp(sky, glow, np.exp(-((d / 0.28) ** 2)) * 0.85)
 img[:] = sky
 
 # stars, fading out toward the horizon and the moon
@@ -93,14 +97,14 @@ for _ in range(int(1400 * S * S)):
     if x0 < 0 or y0 < 0 or x1 >= W or y1 >= H:
         continue
     dd = np.hypot(xx[y0:y1, x0:x1] - x, yy[y0:y1, x0:x1] - y)
-    a = np.exp(-(dd / r) ** 2) * b
+    a = np.exp(-((dd / r) ** 2)) * b
     tint = col(255, 244, 220) if rng.random() < 0.5 else col(200, 214, 255)
     img[y0:y1, x0:x1] = lerp(img[y0:y1, x0:x1], tint, a)
 
 # moon: halo, disc with soft mare shading
 dm = np.hypot(xx - MX, yy - MY)
-img = lerp(img, col(170, 190, 240), np.exp(-(dm / (MR * 4.0)) ** 2) * 0.35)
-img = lerp(img, col(230, 236, 255), np.exp(-(dm / (MR * 1.6)) ** 2) * 0.35)
+img = lerp(img, col(170, 190, 240), np.exp(-((dm / (MR * 4.0)) ** 2)) * 0.35)
+img = lerp(img, col(230, 236, 255), np.exp(-((dm / (MR * 1.6)) ** 2)) * 0.35)
 mare = fbm(W, H, 40 * S, 3, 5)
 disc = np.clip((MR - dm) / (1.5 * S), 0, 1)
 moon_col = lerp(col(255, 250, 232), col(206, 210, 226), smooth((mare - 0.45) * 3) * 0.7)
@@ -109,10 +113,10 @@ img = lerp(img, moon_col, disc)
 # clouds: soft streaks lit by the moon on top and by the glow underneath
 cn = fbm(W, H, 260 * S, 5, 21)
 stretch = fbm(W, H, 90 * S, 3, 33)
-band = np.exp(-((v - 0.36) / 0.09) ** 2) + 0.7 * np.exp(-((v - 0.16) / 0.05) ** 2)
+band = np.exp(-(((v - 0.36) / 0.09) ** 2)) + 0.7 * np.exp(-(((v - 0.16) / 0.05) ** 2))
 cloud = smooth((cn * 0.75 + stretch * 0.25 - 0.52) * 5) * band
-lit = lerp(col(60, 66, 120), col(190, 186, 226), np.exp(-(dm / (MR * 6)) ** 2))
-lit = lerp(lit, col(236, 150, 130), np.exp(-(d / 0.35) ** 2) * 0.8)
+lit = lerp(col(60, 66, 120), col(190, 186, 226), np.exp(-((dm / (MR * 6)) ** 2)))
+lit = lerp(lit, col(236, 150, 130), np.exp(-((d / 0.35) ** 2)) * 0.8)
 img = lerp(img, lit, cloud * 0.75)
 
 
@@ -135,7 +139,7 @@ layers = [
 for base, amp, cell, seed, hz, c in layers:
     m, hts = ridge_mask(base, amp, cell, seed)
     # moonlit faces: the side of each slope facing the moon (to the right) is lighter
-    slope = np.convolve(np.gradient(hts), np.ones(int(24 * S)) / int(24 * S), mode='same')[None, :]
+    slope = np.convolve(np.gradient(hts), np.ones(int(24 * S)) / int(24 * S), mode="same")[None, :]
     face = np.clip(slope * 0.06 / S, -1, 1)
     shade = lerp(c, c * 1.0 + col(40, 44, 70), np.clip(face, 0, 1))
     # snow near the tops of the far range
@@ -148,7 +152,7 @@ for base, amp, cell, seed, hz, c in layers:
 
 # mist pooled in the valley
 mist_n = fbm(W, H, 200 * S, 4, 44)
-mist = smooth((mist_n - 0.35) * 2.2) * np.exp(-((v - 0.8) / 0.07) ** 2)
+mist = smooth((mist_n - 0.35) * 2.2) * np.exp(-(((v - 0.8) / 0.07) ** 2))
 img = lerp(img, col(150, 150, 200), mist * 0.55)
 
 # --- Castle on a crag --------------------------------------------------------------------
@@ -170,11 +174,11 @@ dr, db, dro, dw, dl = (ImageDraw.Draw(i) for i in (rock, body, roof, win, lights
 pts = [(CX - 160 * k, BASE + 6 * k)]
 for i in range(1, 12):
     jag = (rng.random() - 0.5) * 26 * k
-    pts.append((CX - 160 * k - i ** 1.35 * 9 * k + jag, BASE + i * 26 * k))
+    pts.append((CX - 160 * k - i**1.35 * 9 * k + jag, BASE + i * 26 * k))
 pts += [(CX - 360 * k, ch), (CX + 330 * k, ch)]
 for i in range(11, 0, -1):
     jag = (rng.random() - 0.5) * 26 * k
-    pts.append((CX + 150 * k + i ** 1.35 * 10 * k + jag, BASE + i * 26 * k))
+    pts.append((CX + 150 * k + i**1.35 * 10 * k + jag, BASE + i * 26 * k))
 pts.append((CX + 150 * k, BASE + 6 * k))
 dr.polygon(pts, fill=255)
 # the cliff on the far side of the bridge
@@ -208,7 +212,14 @@ def tower(x, w, h, cone=True, cone_h=None, spire=False, crenel=True, windows=3):
         if spire:
             dro.rectangle([x - 1.2 * k, top - chh - 26 * k, x + 1.2 * k, top - chh], fill=255)
             # a pennant
-            dro.polygon([(x + 1.2 * k, top - chh - 26 * k), (x + 22 * k, top - chh - 21 * k), (x + 1.2 * k, top - chh - 16 * k)], fill=255)
+            dro.polygon(
+                [
+                    (x + 1.2 * k, top - chh - 26 * k),
+                    (x + 22 * k, top - chh - 21 * k),
+                    (x + 1.2 * k, top - chh - 16 * k),
+                ],
+                fill=255,
+            )
         # eaves
         db.rectangle([x - w * 0.62 * k, top - 2 * k, x + w * 0.62 * k, top + 4 * k], fill=255)
     elif crenel:
@@ -288,12 +299,12 @@ spray = np.exp(-(((xx - fx - 12 * S) / (60 * S)) ** 2 + ((yy - 0.87 * H) / (24 *
 img = lerp(img, col(190, 196, 236), spray * 0.6)
 
 # a second, lower veil of mist across the castle's feet
-mist2 = smooth((fbm(W, H, 140 * S, 4, 55) - 0.42) * 2.5) * np.exp(-((v - 0.86) / 0.05) ** 2)
+mist2 = smooth((fbm(W, H, 140 * S, 4, 55) - 0.42) * 2.5) * np.exp(-(((v - 0.86) / 0.05) ** 2))
 img = lerp(img, col(132, 132, 186), mist2 * 0.6)
 
 # --- Foreground: a dark ridge with pines, where the dock sits ----------------------------
 fg_n = fbm1d(W, 300 * S, 5, 99)
-fg_h = (0.9 - 0.08 * (fg_n - 0.5) - 0.07 * np.exp(-((np.arange(W) / W - 0.08) / 0.12) ** 2)) * H
+fg_h = (0.9 - 0.08 * (fg_n - 0.5) - 0.07 * np.exp(-(((np.arange(W) / W - 0.08) / 0.12) ** 2))) * H
 fg = layer()
 dfg = ImageDraw.Draw(fg)
 dfg.polygon([(0, ch)] + [(x * SS, fg_h[x] * SS) for x in range(0, W, 4)] + [(cw, ch)], fill=255)
