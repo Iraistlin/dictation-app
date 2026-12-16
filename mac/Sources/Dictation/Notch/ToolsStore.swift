@@ -219,7 +219,7 @@ enum NoteMirror {
             try Data(text.utf8).write(to: url, options: .atomic)
             lastWrite = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? Date()
         } catch {
-            NSLog("Nook: couldn't write Nook Note.md: \(error.localizedDescription)")
+            Log.storage.error("Couldn't write Nook Note.md: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// A model file the app downloads once: where it lives, and the download.
@@ -9,6 +10,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         url: "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf",
         pathEnv: "DICTATION_MODEL_PATH",
         oldFilesPrefix: "cohere-transcribe-",
+        sha256: nil,
         beforeReplace: { Engine.shared.unload() },
         whenReady: { Engine.shared.preload() })
 
@@ -19,6 +21,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         url: "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf",
         pathEnv: "DICTATION_LLM_PATH",
         oldFilesPrefix: "dictation-text-",
+        sha256: "e15eb78a7d15c9a1dfc7f00d53412bb1cf0e1ad28f5f53e3dd090e3074ec331e",
         beforeReplace: { LLM.shared.queue.sync { LLM.shared.unload() } },
         whenReady: {})
 
@@ -35,6 +38,9 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
     private let urlString: String
     private let pathEnv: String
     private let oldFilesPrefix: String?
+    /// The file's SHA-256, checked after each download so a damaged or swapped
+    /// file is never loaded. Nil skips the check.
+    let sha256: String?
     private let beforeReplace: () -> Void
     private let whenReady: () -> Void
 
@@ -71,11 +77,13 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
     private var task: URLSessionDownloadTask?
 
     private init(fileName: String, url: String, pathEnv: String, oldFilesPrefix: String? = nil,
+                 sha256: String? = nil,
                  beforeReplace: @escaping () -> Void, whenReady: @escaping () -> Void) {
         self.fileName = fileName
         self.urlString = url
         self.pathEnv = pathEnv
         self.oldFilesPrefix = oldFilesPrefix
+        self.sha256 = sha256
         self.beforeReplace = beforeReplace
         self.whenReady = whenReady
         super.init()
@@ -103,10 +111,33 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         state = hasModel ? .ready : .missing
     }
 
+    /// Unloading waits for the model's queue, which can be busy for seconds,
+    /// so it and the file removal run off the main thread.
     func delete() {
-        beforeReplace()
-        try? FileManager.default.removeItem(at: modelURL)
-        state = .missing
+        let url = modelURL
+        let unload = beforeReplace
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            unload()
+            do {
+                try FileManager.default.removeItem(at: url)
+            } catch {
+                Log.models.error("Couldn't delete \(url.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+            DispatchQueue.main.async { self?.state = .missing }
+        }
+    }
+
+    /// Hex SHA-256 of a file, read in 4 MB pieces so a large model never sits in memory.
+    static func sha256Hex(of url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while true {
+            let chunk = try autoreleasepool { try handle.read(upToCount: 4 << 20) } ?? Data()
+            if chunk.isEmpty { break }
+            hasher.update(data: chunk)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     /// Earlier rounds' files, left behind when a newer round downloaded.
@@ -148,6 +179,31 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         try? fm.removeItem(at: part)
         do {
             try fm.moveItem(at: location, to: part)
+        } catch {
+            state = .failed("Couldn't save the model: \(error.localizedDescription)")
+            return
+        }
+        guard let expected = sha256 else { install(part); return }
+        // Hashing a large file takes a few seconds, so it runs off the main thread.
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let actual = try? Self.sha256Hex(of: part)
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                guard actual == expected else {
+                    try? fm.removeItem(at: part)
+                    Log.models.error("\(self.fileName, privacy: .public) failed its checksum: \(actual ?? "unreadable", privacy: .public)")
+                    self.state = .failed("The download didn't match the expected file, so it was removed. Try again.")
+                    return
+                }
+                self.install(part)
+            }
+        }
+    }
+
+    /// Puts a downloaded (and checked) file in place of the old one.
+    private func install(_ part: URL) {
+        let fm = FileManager.default
+        do {
             beforeReplace()
             try? fm.removeItem(at: modelURL)
             try fm.moveItem(at: part, to: modelURL)

@@ -93,7 +93,7 @@ final class DockModel: ObservableObject {
         config.activates = true
         if let app = runningApp(item), app.isHidden { app.unhide() }
         NSWorkspace.shared.openApplication(at: url, configuration: config) { _, error in
-            if let error { NSLog("Nook dock: couldn't open \(item.name): \(error)") }
+            if let error { Log.dock.error("Couldn't open \(item.name, privacy: .public): \(error.localizedDescription, privacy: .public)") }
         }
     }
 

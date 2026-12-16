@@ -65,7 +65,7 @@ enum DockHider {
             let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
             try data.write(to: snapshotURL, options: .atomic)
         } catch {
-            NSLog("Nook dock: couldn't save the Dock's settings, so it stays as it is: \(error)")
+            Log.dock.error("Couldn't save the Dock's settings, so it stays as it is: \(error.localizedDescription, privacy: .public)")
             return
         }
         for (key, value) in hidden { CFPreferencesSetAppValue(key as CFString, value as AnyObject, domain) }
@@ -114,7 +114,7 @@ enum DockHider {
         p.arguments = ["--dock-watchdog", String(getpid())]
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        do { try p.run(); watcher = p } catch { NSLog("Nook dock: watcher didn't start: \(error)") }
+        do { try p.run(); watcher = p } catch { Log.dock.error("Watcher didn't start: \(error.localizedDescription, privacy: .public)") }
     }
 
     static func stopWatcher() {

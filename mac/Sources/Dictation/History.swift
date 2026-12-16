@@ -64,7 +64,11 @@ final class History: ObservableObject {
         let list = entries
         let target = url
         DispatchQueue.global(qos: .utility).async {
-            if let data = try? JSONEncoder().encode(list) { try? data.write(to: target, options: .atomic) }
+            do {
+                try JSONEncoder().encode(list).write(to: target, options: .atomic)
+            } catch {
+                Log.storage.error("Couldn't save history: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 }

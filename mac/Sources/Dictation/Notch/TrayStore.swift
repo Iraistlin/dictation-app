@@ -18,9 +18,17 @@ enum NookData {
 
     /// Writes off the main thread, replacing the file in one step.
     static func save<T: Encodable>(_ value: T, to name: String) {
-        guard let data = try? JSONEncoder().encode(value) else { return }
+        let data: Data
+        do { data = try JSONEncoder().encode(value) } catch {
+            Log.storage.error("Couldn't encode \(name, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            return
+        }
         let url = folder.appendingPathComponent(name)
-        DispatchQueue.global(qos: .utility).async { try? data.write(to: url, options: .atomic) }
+        DispatchQueue.global(qos: .utility).async {
+            do { try data.write(to: url, options: .atomic) } catch {
+                Log.storage.error("Couldn't save \(name, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 }
 

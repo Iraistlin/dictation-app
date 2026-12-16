@@ -209,7 +209,6 @@ final class Dictator: ObservableObject {
         let formatter = DictationFormatter(config: .init(voiceCommands: false, replacements: words.replacements,
                                                          names: words.hotwords))
         let engine = Engine.shared
-        let commandsOn = Features.settings.voiceCommands && deliver == nil
         engine.queue.async { [weak self] in
             let raw = (try? engine.transcribe(pcm, clean: true, hotwords: words.hotwords))?.text ?? ""
             let shown = LiveText.tail(formatter.format(raw), words: 10)

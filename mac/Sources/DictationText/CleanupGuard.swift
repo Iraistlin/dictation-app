@@ -59,19 +59,38 @@ public enum CleanupGuard {
 
     static let scales: [String: Int] = ["hundred": 100, "thousand": 1000, "million": 1_000_000]
 
+    /// The patterns below, built once: building one costs more than running it,
+    /// and these run on every cleanup.
+    enum Re {
+        static let dollars = make(#"\$(\d[\d,]*)"#)
+        static let thousands = make(#"(\d),(\d{3})"#)
+        static let percent = make(#"(\d)%"#)
+        static let ordinalSuffix = make(#"(\d)(st|nd|rd|th)\b"#)
+        static let dottedTime = make(#"\b([ap])\.?m\.?(?=\W|$)"#)
+        static let joinedTime = make(#"(\d)(am|pm)\b"#)
+        static let word = make(#"[a-z']+|\d+"#)
+        static let correctionCue = make(#"\b(wait|no|sorry|actually|i mean|scratch that|rather|make that|i meant)\b"#,
+                                        options: [.caseInsensitive])
+
+        // The patterns are fixed, so a failure here is a typo caught by the tests.
+        static func make(_ pattern: String, options: NSRegularExpression.Options = []) -> NSRegularExpression {
+            // swiftlint:disable:next force_try
+            try! NSRegularExpression(pattern: pattern, options: options)
+        }
+    }
+
     /// Lower case, no punctuation, spoken and written numbers as digits.
     public static func words(_ text: String) -> [String] {
         var s = text.replacingOccurrences(of: "\u{2019}", with: "'").lowercased()
-        s = replace(s, #"\$(\d[\d,]*)"#) { m in m[1].replacingOccurrences(of: ",", with: "") + " dollars" }
-        s = replace(s, #"(\d),(\d{3})"#) { m in m[1] + m[2] }
-        s = replace(s, #"(\d)%"#) { m in m[1] + " percent" }
-        s = replace(s, #"(\d)(st|nd|rd|th)\b"#) { m in m[1] }
-        s = replace(s, #"\b([ap])\.?m\.?(?=\W|$)"#) { m in m[1] + "m" }
-        s = replace(s, #"(\d)(am|pm)\b"#) { m in m[1] + " " + m[2] }
+        s = replace(s, Re.dollars) { m in m[1].replacingOccurrences(of: ",", with: "") + " dollars" }
+        s = replace(s, Re.thousands) { m in m[1] + m[2] }
+        s = replace(s, Re.percent) { m in m[1] + " percent" }
+        s = replace(s, Re.ordinalSuffix) { m in m[1] }
+        s = replace(s, Re.dottedTime) { m in m[1] + "m" }
+        s = replace(s, Re.joinedTime) { m in m[1] + " " + m[2] }
         var ws: [String] = []
-        let re = try! NSRegularExpression(pattern: #"[a-z']+|\d+"#)
         let ns = s as NSString
-        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+        for m in Re.word.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
             let w = ns.substring(with: m.range).trimmingCharacters(in: CharacterSet(charactersIn: "'"))
             if !w.isEmpty { ws.append(w) }
         }
@@ -116,17 +135,13 @@ public enum CleanupGuard {
 
     /// A spoken correction ("left, wait, right") can rightly remove half the words.
     static func hasCorrectionCue(_ text: String) -> Bool {
-        let re = try! NSRegularExpression(
-            pattern: #"\b(wait|no|sorry|actually|i mean|scratch that|rather|make that|i meant)\b"#,
-            options: [.caseInsensitive])
-        return re.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
+        return Re.correctionCue.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
     }
 
     static func count(_ needle: Character, in s: String) -> Int { s.filter { $0 == needle }.count }
 
     /// Regex replace where the template is a closure over the capture groups.
-    static func replace(_ s: String, _ pattern: String, _ make: ([String]) -> String) -> String {
-        let re = try! NSRegularExpression(pattern: pattern)
+    static func replace(_ s: String, _ re: NSRegularExpression, _ make: ([String]) -> String) -> String {
         let ns = s as NSString
         var result = ""
         var last = 0

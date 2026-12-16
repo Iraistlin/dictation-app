@@ -170,7 +170,7 @@ final class Engine {
                 if hold { self.held = true }
                 self.scheduleIdleUnload()
             } catch {
-                NSLog("Dictation: preload failed: \(error.localizedDescription)")
+                Log.models.error("Preload failed: \(error.localizedDescription, privacy: .public)")
             }
         }
     }
