@@ -8,8 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[DockView · swift]]: imports
 - [[Inserter · swift]]: imported by
 - [[MenuReader · swift]]: imported by
-- [[NotchGlass · swift]]: imports
 - [[DiscordWidget · swift]]: imported by
 - [[WeatherWidget · swift]]: calls

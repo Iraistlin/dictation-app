@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
+- [[DockView · swift]]: imports
 - [[MainView · swift]]: called by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses

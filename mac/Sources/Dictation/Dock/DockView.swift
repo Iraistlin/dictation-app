@@ -16,6 +16,8 @@ struct DockView: View {
     @State private var pointerX: CGFloat?
 
     static let pad: CGFloat = 8
+    /// Extra room at the two round ends, so the end icons sit inside the curve.
+    static let hpad: CGFloat = 12
     static let gap: CGFloat = 4
     static let magnifyBy: CGFloat = 0.45
     static let reach: CGFloat = 2.6
@@ -56,7 +58,7 @@ struct DockView: View {
     /// The dock's width with nothing magnified.
     static func baseWidth(icons: Int, dividers: Int, side: CGFloat) -> CGFloat {
         let n = icons + dividers
-        return pad * 2 + CGFloat(icons) * side + CGFloat(dividers) * dividerWidth + gap * CGFloat(max(n - 1, 0))
+        return hpad * 2 + CGFloat(icons) * side + CGFloat(dividers) * dividerWidth + gap * CGFloat(max(n - 1, 0))
     }
 
     var body: some View {
@@ -89,7 +91,7 @@ struct DockView: View {
     private func scales(for list: [Slot], windowWidth: CGFloat) -> [CGFloat] {
         guard let p = pointerX else { return Array(repeating: 1, count: list.count) }
         let icons = list.filter { if case .divider = $0 { return false }; return true }.count
-        var x = (windowWidth - Self.baseWidth(icons: icons, dividers: list.count - icons, side: side)) / 2 + Self.pad
+        var x = (windowWidth - Self.baseWidth(icons: icons, dividers: list.count - icons, side: side)) / 2 + Self.hpad
         return list.map { s in
             let w = width(s)
             defer { x += w + Self.gap }
@@ -115,27 +117,49 @@ struct DockView: View {
                 }
             }
         }
-        .padding(Self.pad)
+        .padding(.vertical, Self.pad)
+        .padding(.horizontal, Self.hpad)
         .background(alignment: .bottom) { background }
         .onHover { state.pointerInside($0) }
         .animation(.easeOut(duration: 0.12), value: pointerX)
         .compositingGroup()
     }
 
+    /// A pill like the notch, lit from underneath in the accent color (the Brim look),
+    /// so it never reads as the macOS Dock. All static: nothing animates while idle.
     private var background: some View {
-        let r = side * 0.42 + Self.pad
-        let shape = RoundedRectangle(cornerRadius: r, style: .continuous)
+        let h = side + Self.pad * 2
+        let shape = Capsule(style: .continuous)
+        let accent = notch.accent.color
         return ZStack {
             if settings.effectiveStyle == .glass {
-                GlassFill(opacity: settings.effectiveOpacity, radius: r)
+                GlassFill(opacity: settings.effectiveOpacity, radius: h / 2)
                     .clipShape(shape)
             } else {
-                shape.fill(Color.black.opacity(0.92))
+                shape.fill(Color.black.opacity(0.94))
             }
-            shape.strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+            // Rim: faint white on top, the accent along the bottom edge.
+            shape.strokeBorder(
+                LinearGradient(stops: [
+                    .init(color: .white.opacity(0.16), location: 0),
+                    .init(color: .white.opacity(0.04), location: 0.45),
+                    .init(color: accent.opacity(settings.glow ? 0.75 : 0.12), location: 1),
+                ], startPoint: .top, endPoint: .bottom),
+                lineWidth: 1)
         }
-        .frame(height: side + Self.pad * 2)
-        .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+        .frame(height: h)
+        .background(alignment: .bottom) {
+            if settings.glow {
+                Capsule()
+                    .fill(accent.opacity(0.55))
+                    .padding(.horizontal, h * 0.6)
+                    .frame(height: h * 0.45)
+                    .blur(radius: 14)
+                    .offset(y: 6)
+                    .allowsHitTesting(false)
+            }
+        }
+        .shadow(color: (settings.glow ? accent : .black).opacity(0.16), radius: 18, y: 8)
     }
 
     private var divider: some View {
@@ -172,11 +196,14 @@ private struct DockIcon: View {
                                 .transition(.opacity)
                         }
                     }
-                Circle()
+                // Open apps get a short accent light under them (wider for the app in front).
+                Capsule()
                     .fill(accent)
-                    .frame(width: 4, height: 4)
-                    .opacity(item.running ? 1 : 0)
-                    .offset(y: DockView.pad - 2)
+                    .frame(width: side * (item.front ? 0.42 : 0.24), height: 3)
+                    .shadow(color: accent.opacity(0.9), radius: 3)
+                    .opacity(item.running ? (item.front ? 1 : 0.7) : 0)
+                    .offset(y: DockView.pad - 3)
+                    .animation(.easeOut(duration: 0.2), value: item.front)
         }
         .frame(width: side * s, height: side)
         .contentShape(Rectangle())

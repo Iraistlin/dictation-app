@@ -12,9 +12,9 @@ Part of [[Mac app]].
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
-- [[AppDelegate · swift]]: imports
+- [[DockController · swift]]: imports
+- [[DockView · swift]]: imports
 - [[HistoryTab · swift]]: imports
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: used by
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by

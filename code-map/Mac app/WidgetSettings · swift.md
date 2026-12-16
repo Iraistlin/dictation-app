@@ -11,8 +11,8 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
-- [[AppDelegate · swift]]: imports
 - [[Audio · swift]]: imported by
+- [[DockController · swift]]: imports
 - [[Engine · swift]]: imported by
 - [[History · swift]]: imported by
 - [[LLM · swift]]: imported by

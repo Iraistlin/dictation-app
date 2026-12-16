@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
 - [[WidgetOptions · swift]]: called by, calls ×2
+- [[DockView · swift]]: imports ×2
 - [[NotchGeometry · swift]]: calls ×2
-- [[NotchGlass · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[HistoryTab · swift]]: calls

@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchGlass · swift]]: imports ×2
+- [[DockView · swift]]: imports ×2
 - [[NotchModel · swift]]: calls ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls

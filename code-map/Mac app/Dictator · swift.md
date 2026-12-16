@@ -22,10 +22,10 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
+- [[DockView · swift]]: imports
 - [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
-- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: used by
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

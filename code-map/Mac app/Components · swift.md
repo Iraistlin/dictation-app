@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[WordsTab · swift]]: called by ×3
 - [[DictateTab · swift]]: called by ×2
 - [[ui-checklist · md]]: used by
+- [[DockView · swift]]: imports
 - [[HistoryTab · swift]]: called by
-- [[NotchGlass · swift]]: imports
 - [[Pill · swift]]: calls
 - [[SettingsTab · swift]]: called by

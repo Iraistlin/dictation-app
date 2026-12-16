@@ -17,8 +17,8 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
+- [[DockView · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[RewriteCheck · swift]]: calls

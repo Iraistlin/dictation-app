@@ -11,8 +11,8 @@ Part of [[Mac app]].
 - [[Battery · swift]]: calls ×4
 - [[ToolsStore · swift]]: calls ×3
 - [[Dictator · swift]]: uses ×2
+- [[DockView · swift]]: imports ×2
 - [[History · swift]]: calls ×2
-- [[NotchGlass · swift]]: imports ×2
 - [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2

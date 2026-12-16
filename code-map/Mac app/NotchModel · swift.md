@@ -18,7 +18,6 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls ×2, uses
 - [[Pill · swift]]: uses ×3
 - [[TabWidgets · swift]]: called by, calls, used by
-- [[AppDelegate · swift]]: called by, imports
 - [[Battery · swift]]: uses ×2
 - [[HomeTab · swift]]: called by, used by
 - [[NextMeeting · swift]]: calls ×2
@@ -26,8 +25,10 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: uses ×2
 - [[CaptureWidget · swift]]: called by ×2
 - [[MessagesWidget · swift]]: called by ×2
+- [[AppDelegate · swift]]: called by
+- [[DockController · swift]]: imports
+- [[DockView · swift]]: imports
 - [[ControlsPanel · swift]]: used by
-- [[NotchGlass · swift]]: imports
 - [[SpotifyReader · swift]]: called by
 - [[SystemControls · swift]]: calls
 - [[Updater · swift]]: called by

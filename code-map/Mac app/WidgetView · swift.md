@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×8
 - [[ToolsTab · swift]]: calls ×5
 - [[TabWidgets · swift]]: called by, calls ×2
-- [[NotchGlass · swift]]: imports ×2
+- [[DockView · swift]]: imports ×2
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls

@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetView · swift]]: called by, calls
+- [[DockView · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[NotchGlass · swift]]: imports
 - [[WidgetSettings · swift]]: imports
 - [[NookDriver · swift]]: called by

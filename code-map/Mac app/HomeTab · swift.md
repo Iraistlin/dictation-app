@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls ×3, uses ×4
 - [[TrayTab · swift]]: called by ×3
 - [[WidgetBoardView · swift]]: called by ×2, calls
+- [[DockView · swift]]: imports ×2
 - [[NextMeeting · swift]]: calls, uses
-- [[NotchGlass · swift]]: imports ×2
 - [[NotchModel · swift]]: calls, uses
 - [[NotchSettings · swift]]: uses ×2
 - [[NotchView · swift]]: called by, calls

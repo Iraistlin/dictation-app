@@ -33,6 +33,8 @@ final class DockSettings: ObservableObject {
     @Published var size: Size { didSet { d.set(size.rawValue, forKey: "dock.size") } }
     /// Icons grow under the pointer.
     @Published var magnify: Bool { didSet { d.set(magnify, forKey: "dock.magnify") } }
+    /// Nook's violet light spilling out from under the dock, like the Brim icon.
+    @Published var glow: Bool { didSet { d.set(glow, forKey: "dock.glow") } }
     /// Use the notch's style and glass slider. Off gives the dock a slider of its own.
     @Published var matchNotch: Bool { didSet { d.set(matchNotch, forKey: "dock.matchNotch") } }
     @Published var style: NotchSettings.Style { didSet { d.set(style.rawValue, forKey: "dock.style") } }
@@ -45,6 +47,7 @@ final class DockSettings: ObservableObject {
             "dock.enabled": false,
             "dock.hideSystemDock": false,
             "dock.magnify": true,
+            "dock.glow": true,
             "dock.matchNotch": true,
         ])
         enabled = d.bool(forKey: "dock.enabled")
@@ -52,6 +55,7 @@ final class DockSettings: ObservableObject {
         show = Show(rawValue: d.string(forKey: "dock.show") ?? "") ?? .atBottom
         size = Size(rawValue: d.string(forKey: "dock.size") ?? "") ?? .medium
         magnify = d.bool(forKey: "dock.magnify")
+        glow = d.bool(forKey: "dock.glow")
         matchNotch = d.bool(forKey: "dock.matchNotch")
         style = NotchSettings.Style(rawValue: d.string(forKey: "dock.style") ?? "") ?? .glass
         glassOpacity = d.object(forKey: "dock.glassOpacity") == nil ? 0.75 : min(1, max(0, d.double(forKey: "dock.glassOpacity")))

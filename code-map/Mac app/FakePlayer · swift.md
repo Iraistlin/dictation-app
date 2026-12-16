@@ -6,5 +6,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[DockView · swift]]: imports
 - [[HistoryTab · swift]]: imports
-- [[NotchGlass · swift]]: imports

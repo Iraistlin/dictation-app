@@ -14,12 +14,13 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: calls, used by ×2, uses
 - [[ToolsTab · swift]]: used by ×3
 - [[TrayTab · swift]]: used by ×3
+- [[DockSettings · swift]]: called by, used by
+- [[DockView · swift]]: imports ×2
 - [[Haptics · swift]]: calls, used by
 - [[HomeTab · swift]]: used by ×2
-- [[NotchGlass · swift]]: imports ×2
 - [[StatusItems · swift]]: used by ×2
 - [[Screens · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
+- [[DockController · swift]]: imports
 - [[ControlsPanel · swift]]: used by
 - [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: used by

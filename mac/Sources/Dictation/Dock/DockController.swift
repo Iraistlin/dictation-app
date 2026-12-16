@@ -9,7 +9,7 @@ final class DockController {
     /// Kept apps dragged inside the dock carry this before their path.
     static let dragPrefix = "nook-dock-app:"
     /// Space between the dock and the bottom of the screen.
-    static let bottomGap: CGFloat = 6
+    static let bottomGap: CGFloat = 10
 
     /// What the view needs to know about showing and hiding.
     final class State: ObservableObject {

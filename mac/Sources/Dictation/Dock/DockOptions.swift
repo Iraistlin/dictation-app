@@ -50,6 +50,7 @@ struct DockOptions: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("Icons grow under the pointer", isOn: $dock.magnify)
+                    Toggle("Glow underneath in your accent color", isOn: $dock.glow)
                     Toggle(isOn: $dock.matchNotch) {
                         Text("Use the notch's look")
                         Text("Same style, glass and accent as the notch (Notch > Look).")
