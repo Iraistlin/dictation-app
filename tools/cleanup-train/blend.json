@@ -1,45 +1,41 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16 08:45 UTC: the three-way blend with the importance-matrix shrink, and four-way with the summary round.",
+ "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16 11:50 UTC: score summaries with a second ask when one leaves out a name or runs long (retry), next to the plain ask.",
  "runs": {
   "r8": 49121024949,
   "r10": 49582384513,
   "r11": 49631460355,
-  "rs": 49708869296
+  "rs": 49708869296,
+  "rn": 49744791484
  },
  "sets": [
-  "cases",
-  "hard",
-  "fresh",
   "fresh2"
  ],
  "app_rewrites": [],
  "blends": [
   {
-   "name": "r8r10r11-imatrix",
+   "name": "r8r10r11",
    "mix": {
     "r8": 0.34,
     "r10": 0.33,
     "r11": 0.33
    },
-   "imatrix": true,
    "rewrites": [
     "dictations",
     "fresh2"
-   ]
+   ],
+   "retry": true
   },
   {
-   "name": "r8r10r11rs-imatrix",
+   "name": "r8r10",
    "mix": {
-    "r8": 0.25,
-    "r10": 0.25,
-    "r11": 0.25,
-    "rs": 0.25
+    "r8": 0.5,
+    "r10": 0.5
    },
-   "imatrix": true,
    "rewrites": [
     "dictations",
     "fresh2"
-   ]
+   ],
+   "retry": true
   }
  ],
  "runner": "macos-15",
