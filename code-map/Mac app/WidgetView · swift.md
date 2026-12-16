@@ -9,10 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[HomeTab · swift]]: calls ×8
-- [[ToolsTab · swift]]: calls ×5
+- [[ToolsTab · swift]]: calls ×5, imports ×2
 - [[TabWidgets · swift]]: called by, calls ×2
 - [[FocusLogWidget · swift]]: called by, calls
-- [[NotchGlass · swift]]: imports ×2
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls
@@ -20,5 +19,6 @@ Part of [[Mac app]].
 - [[WeatherWidget · swift]]: called by, calls
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
+- [[DockWidgets · swift]]: called by
 - [[NotchModel · swift]]: calls
 - [[WidgetBoardView · swift]]: called by

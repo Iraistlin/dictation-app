@@ -11,11 +11,11 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×6
 - [[ModelStore · swift]]: calls ×3, uses
 - [[Design · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
+- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: called by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses

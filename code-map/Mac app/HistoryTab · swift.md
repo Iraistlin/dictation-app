@@ -9,28 +9,25 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[History · swift]]: calls ×3, imported by, uses ×3
-- [[MainView · swift]]: called by, imported by ×2
 - [[Design · swift]]: calls ×2
-- [[DictateTab · swift]]: imported by ×2
-- [[SelfCheck · swift]]: imported by ×2
-- [[SettingsTab · swift]]: imported by ×2
-- [[SetupCard · swift]]: imported by ×2
-- [[SnippetsTab · swift]]: imported by ×2
-- [[WordsTab · swift]]: imported by ×2
+- [[MainView · swift]]: called by, imported by
+- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: imported by
-- [[Audio · swift]]: imported by
 - [[Components · swift]]: calls
+- [[DictateTab · swift]]: imported by
 - [[Dictator · swift]]: imported by
 - [[Engine · swift]]: imported by
 - [[Inserter · swift]]: calls
 - [[LLM · swift]]: imported by
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
-- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[ToolsTab · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: imported by
+- [[SettingsTab · swift]]: imported by
+- [[SetupCard · swift]]: imported by
+- [[SnippetsTab · swift]]: imported by
+- [[WordsTab · swift]]: imported by
 - [[CleanupGuardTests · swift]]: imported by
 - [[DictationFormatterTests · swift]]: imported by
 - [[HistoryToolsTests · swift]]: imported by
@@ -41,4 +38,3 @@ Part of [[Mac app]].
 - [[StrayFilesTests · swift]]: imported by
 - [[VoiceEditTests · swift]]: imported by
 - [[YourWordsTests · swift]]: imported by
-- [[FakePlayer · swift]]: imported by

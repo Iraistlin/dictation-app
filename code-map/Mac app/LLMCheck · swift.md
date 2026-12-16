@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls ×2, uses
-- [[Audio · swift]]: imports
 - [[HistoryTab · swift]]: imports
 - [[SelfCheck · swift]]: calls
+- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

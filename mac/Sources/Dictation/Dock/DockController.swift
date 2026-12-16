@@ -71,6 +71,13 @@ final class DockController {
             .store(in: &running)
         s.$shape.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
             .store(in: &running)
+        WidgetBoard.dock.$kinds.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
+            .store(in: &running)
+        // An open widget closes when the dock slides away.
+        state.$shown.removeDuplicates().sink { shown in
+            if !shown { DispatchQueue.main.async { DockWidgetPopup.shared.close() } }
+        }.store(in: &running)
+        WidgetServices.sync()
         s.$show.dropFirst().sink { [weak self] show in
             DispatchQueue.main.async {
                 self?.state.shown = show == .always
@@ -80,9 +87,17 @@ final class DockController {
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in self?.place() }
             .store(in: &running)
+        // For the build's pictures: open one dock widget a moment after launch.
+        if let k = ProcessInfo.processInfo.environment["NOOK_DOCK_OPEN"].flatMap(WidgetKind.init(rawValue:)) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+                guard let self, let f = self.screen?.frame else { return }
+                DockWidgetPopup.shared.show(k, x: f.midX)
+            }
+        }
     }
 
     private func turnOff() {
+        DockWidgetPopup.shared.close()
         running.removeAll()
         hideWork?.cancel()
         panel?.orderOut(nil)
@@ -94,6 +109,7 @@ final class DockController {
         DockIcons.clear()
         if DockHider.isHidden { DockHider.restore() }
         DockHider.stopWatcher()
+        WidgetServices.sync()
     }
 
     /// Hides or restores the macOS Dock to match the setting, while the dock is on.
@@ -116,8 +132,9 @@ final class DockController {
     /// Sized once for the dock fully magnified, so hovering never resizes the window.
     private func place() {
         guard let panel, let screen, let model else { return }
-        let icons = model.pinned.count + model.others.count + 1
-        let dividers = model.others.isEmpty ? 1 : 2
+        let widgets = WidgetBoard.dock.kinds.count
+        let icons = model.pinned.count + model.others.count + 1 + widgets
+        let dividers = (model.others.isEmpty ? 1 : 2) + (widgets == 0 ? 0 : 1)
         // Shrink the icons when they would not fit across the screen, as the macOS Dock does.
         let side = Self.fittedSide(icons: icons, dividers: dividers, width: screen.frame.width - Self.edgeMargin * 2)
         if state.side != side { state.side = side }
@@ -180,41 +197,41 @@ final class DockController {
         if let app {
             let windows = AppWindows.list(app)
             for w in windows {
-                let mi = ClosureItem(w.minimized ? "\(w.title) (minimized)" : w.title) { AppWindows.raise(w, of: app) }
+                let mi = DockMenuItem(w.minimized ? "\(w.title) (minimized)" : w.title) { AppWindows.raise(w, of: app) }
                 menu.addItem(mi)
             }
             if windows.isEmpty && !AXIsProcessTrusted() {
-                menu.addItem(ClosureItem("Give access to list windows…") { Permissions.openAccessibilitySettings() })
+                menu.addItem(DockMenuItem("Give access to list windows…") { Permissions.openAccessibilitySettings() })
             }
             if menu.items.count > 0 { menu.addItem(.separator()) }
         }
         if let app, DiscordControl.isDiscord(item.bundleID) {
-            menu.addItem(ClosureItem("Mute or unmute") { DiscordControl.toggleMute(app) })
-            menu.addItem(ClosureItem("Deafen or undeafen") { DiscordControl.toggleDeafen(app) })
+            menu.addItem(DockMenuItem("Mute or unmute") { DiscordControl.toggleMute(app) })
+            menu.addItem(DockMenuItem("Deafen or undeafen") { DiscordControl.toggleDeafen(app) })
             menu.addItem(.separator())
         }
         if item.pinned {
-            menu.addItem(ClosureItem("Remove from Dock") { [weak self] in self?.model?.remove(item) })
+            menu.addItem(DockMenuItem("Remove from Dock") { [weak self] in self?.model?.remove(item) })
         } else {
-            menu.addItem(ClosureItem("Keep in Dock") { [weak self] in self?.model?.keep(item) })
+            menu.addItem(DockMenuItem("Keep in Dock") { [weak self] in self?.model?.keep(item) })
         }
-        menu.addItem(ClosureItem("Show in Finder") { [weak self] in self?.model?.showInFinder(item) })
+        menu.addItem(DockMenuItem("Show in Finder") { [weak self] in self?.model?.showInFinder(item) })
         if app != nil {
             menu.addItem(.separator())
-            menu.addItem(ClosureItem("Hide") { [weak self] in self?.model?.hide(item) })
-            menu.addItem(ClosureItem("Quit") { [weak self] in self?.model?.quit(item) })
+            menu.addItem(DockMenuItem("Hide") { [weak self] in self?.model?.hide(item) })
+            menu.addItem(DockMenuItem("Quit") { [weak self] in self?.model?.quit(item) })
         } else {
-            menu.addItem(ClosureItem("Open") { [weak self] in self?.model?.open(item) })
+            menu.addItem(DockMenuItem("Open") { [weak self] in self?.model?.open(item) })
         }
         // One step back to the macOS Dock, just as it was. Settings > Dock turns this dock on again.
         menu.addItem(.separator())
-        menu.addItem(ClosureItem("Switch to the macOS Dock") { DockSettings.shared.enabled = false })
+        menu.addItem(DockMenuItem("Switch to the macOS Dock") { DockSettings.shared.enabled = false })
         return menu
     }
 }
 
 /// A menu item that runs a closure.
-private final class ClosureItem: NSMenuItem {
+final class DockMenuItem: NSMenuItem {
     private let run: () -> Void
     init(_ title: String, _ run: @escaping () -> Void) {
         self.run = run

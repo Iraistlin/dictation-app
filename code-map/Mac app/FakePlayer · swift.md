@@ -6,5 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[HistoryTab · swift]]: imports
-- [[NotchGlass · swift]]: imports
+- [[ToolsTab · swift]]: imports ×2

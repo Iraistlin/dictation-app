@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[CaptureWidget · swift]]: calls ×2
 - [[WidgetSettings · swift]]: uses ×2
 - [[ExtrasOptions · swift]]: calls
-- [[NotchGlass · swift]]: imports
 - [[ToolsStore · swift]]: calls
+- [[ToolsTab · swift]]: imports

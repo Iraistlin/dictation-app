@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[HistoryStats · swift]]: calls ×2, uses
 - [[Dictator · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
-- [[Audio · swift]]: imports
 - [[ModelStore · swift]]: uses
 - [[MenuReader · swift]]: called by
+- [[WidgetServices · swift]]: imports

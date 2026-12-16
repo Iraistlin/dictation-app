@@ -8,13 +8,12 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: called by ×9
+- [[ToolsTab · swift]]: called by ×9, imports ×2
 - [[WidgetView · swift]]: called by ×8
 - [[NowPlaying · swift]]: calls ×2, uses ×4
 - [[WidgetBoardView · swift]]: called by ×3, calls
 - [[TrayTab · swift]]: called by ×3
 - [[NextMeeting · swift]]: calls, uses
-- [[NotchGlass · swift]]: imports ×2
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
 - [[FocusLogWidget · swift]]: called by

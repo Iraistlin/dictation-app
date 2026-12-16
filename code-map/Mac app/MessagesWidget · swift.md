@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchGlass · swift]]: imports ×2
 - [[NotchModel · swift]]: calls ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[NextMeeting · swift]]: imports
+- [[NotchPanel · swift]]: imports

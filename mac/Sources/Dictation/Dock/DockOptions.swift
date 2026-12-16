@@ -80,6 +80,7 @@ struct DockOptions: View {
                         }
                     }
                 }
+                DockWidgetList()
                 Section("Apps") {
                     Text("Right-click an app for its windows, Keep in Dock or Remove. Drag icons to reorder them, or onto the Trash to take them out. Drop a file on an app to open it there.")
                         .font(.caption).foregroundColor(.secondary)

@@ -17,19 +17,19 @@ Part of [[Mac app]].
 - [[LLM · swift]]: calls ×4
 - [[Commands · swift]]: calls ×2, uses
 - [[Hotkey · swift]]: calls ×3
+- [[ToolsTab · swift]]: called by, imports, used by
 - [[DictationFormatter · swift]]: calls ×3
 - [[DictateTab · swift]]: called by, used by
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
-- [[ToolsTab · swift]]: called by, used by
 - [[Screens · swift]]: used by ×2
 - [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
+- [[DockWidgets · swift]]: used by
 - [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
-- [[NotchGlass · swift]]: imports
 - [[NotchPanel · swift]]: used by
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

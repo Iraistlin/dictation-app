@@ -15,8 +15,8 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×2
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Audio · swift]]: imports
 - [[HistoryTab · swift]]: imports
 - [[MemoryRelief · swift]]: calls
 - [[ModelStore · swift]]: called by
+- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

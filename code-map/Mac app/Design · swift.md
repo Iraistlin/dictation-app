@@ -16,7 +16,7 @@ Part of [[Mac app]].
 - [[WordsTab · swift]]: called by ×2, implemented by
 - [[HistoryTab · swift]]: called by ×2
 - [[MainView · swift]]: implemented by ×2
-- [[NotchGlass · swift]]: imports ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
 - [[NotchView · swift]]: called by

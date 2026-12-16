@@ -8,5 +8,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchGlass · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[ToolsTab · swift]]: imports

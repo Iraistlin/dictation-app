@@ -13,7 +13,8 @@ enum WidgetServices {
     }
 
     static func sync() {
-        let kinds = Set(WidgetBoard.home.kinds)
+        // The dock's widgets count only while the dock is on.
+        let kinds = Set(WidgetBoard.home.kinds + (DockSettings.shared.enabled ? WidgetBoard.dock.kinds : []))
         // The tab bar drops or brings back tabs whose widget is on Home.
         NotchSettings.shared.objectWillChange.send()
         if kinds.contains(.messages) { MessagesReader.shared.start() } else { MessagesReader.shared.stop() }

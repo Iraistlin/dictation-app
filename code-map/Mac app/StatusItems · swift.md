@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: called by ×2, imported by
 - [[Audio · swift]]: imports ×2
 - [[ControlsPanel · swift]]: called by ×2
-- [[NotchGlass · swift]]: imports ×2
 - [[NotchSettings · swift]]: uses ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[Battery · swift]]: uses

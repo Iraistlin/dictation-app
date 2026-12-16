@@ -13,10 +13,10 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls, uses ×2
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
-- [[Audio · swift]]: imports
 - [[Features · swift]]: called by
-- [[NextMeeting · swift]]: imports
-- [[NotchGlass · swift]]: imports
+- [[NotchPanel · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[TabWidgets · swift]]: uses
+- [[WidgetServices · swift]]: imports
 - [[YourWordsTests · swift]]: calls

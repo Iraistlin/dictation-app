@@ -323,6 +323,10 @@ jobs:
             awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "dock/footprint-$2.txt"
           }
           BEFORE=$(state)
+          # Three widgets in the dock, so the pictures show them.
+          NOOK_DIR="$HOME/Library/Application Support/Nook"
+          mkdir -p "$NOOK_DIR"
+          echo '["battery","timer","calendar"]' > "$NOOK_DIR/board-dock.json"
           defaults write app.dictation.mac dock.enabled -bool true
           defaults write app.dictation.mac dock.hideSystemDock -bool true
           defaults write app.dictation.mac dock.show -string always
@@ -351,6 +355,16 @@ jobs:
           screencapture -x dock/3-slid-away.png || true
           kill "$PID"; sleep 6
           AFTER_QUIT=$(state)
+          # A dock widget open above the dock, as a click on its tile opens it.
+          defaults write app.dictation.mac dock.show -string always
+          NOOK_DOCK_OPEN=calendar out/Nook.app/Contents/MacOS/Dictation > dock/app3.log 2>&1 &
+          PID=$!
+          sleep 18
+          screencapture -x dock/4-widget-open.png || true
+          F_POP=$(foot "$PID" nook-widget-open)
+          kill "$PID"; sleep 6
+          AFTER_QUIT=$(state)
+          rm -f "$NOOK_DIR/board-dock.json"
           defaults delete app.dictation.mac dock.enabled || true
           defaults delete app.dictation.mac dock.hideSystemDock || true
           defaults delete app.dictation.mac dock.show || true
@@ -361,7 +375,7 @@ jobs:
             echo "  While Nook's dock is on: $DURING"
             echo "  After force quit: $AFTER (watcher left running: ${LEFT:-none}, saved file $SNAP)"
             echo "  After a normal quit: $AFTER_QUIT"
-            echo "  Nook with its dock shown: ${CPU:-?}% CPU, ${F_ON:-?} memory. Slid away at the edge: ${F_EDGE:-?}. The watcher: ${F_WATCH:-?}."
+            echo "  Nook with its dock shown: ${CPU:-?}% CPU, ${F_ON:-?} memory. Slid away at the edge: ${F_EDGE:-?}. With a widget open: ${F_POP:-?}. The watcher: ${F_WATCH:-?}."
           } | tee -a out/stats.txt dock/summary.txt
           (cd dock && zip -q "../out/dock-mac-${GITHUB_RUN_NUMBER}.zip" *)
 

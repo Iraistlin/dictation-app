@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[NotchGlass · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[WidgetKind · swift]]: imports

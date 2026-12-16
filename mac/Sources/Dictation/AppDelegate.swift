@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // The notch replaces the menu bar icon and the Dictation window.
             notch = NotchPanel(dictator: dictator)
             notch?.show()
+            DockWidgetPopup.shared.dictator = dictator
             DockController.shared.start()
         } else {
             statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)

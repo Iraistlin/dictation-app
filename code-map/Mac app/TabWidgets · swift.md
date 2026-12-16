@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by ×2, calls
 - [[Dictator · swift]]: calls, uses
 - [[DownloadWatcher · swift]]: used by ×2
-- [[NotchGlass · swift]]: imports ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[TrayTab · swift]]: calls ×2
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by

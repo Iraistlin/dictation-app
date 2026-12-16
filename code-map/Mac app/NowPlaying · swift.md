@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[Commands · swift]]: called by, used by
 - [[Screens · swift]]: called by ×2
 - [[Demo · swift]]: called by
-- [[NextMeeting · swift]]: imports
-- [[NotchGlass · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
+- [[ToolsTab · swift]]: imports

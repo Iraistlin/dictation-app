@@ -10,6 +10,7 @@ struct DockView: View {
     @ObservedObject var model: DockModel
     @ObservedObject var settings = DockSettings.shared
     @ObservedObject var notch = NotchSettings.shared
+    @ObservedObject var widgets = WidgetBoard.dock
     /// Shown, or slid away at the bottom edge.
     @ObservedObject var state: DockController.State
     /// Where the pointer is across the window, for magnification.
@@ -32,10 +33,11 @@ struct DockView: View {
 
     /// Everything in the dock, left to right.
     private enum Slot: Identifiable {
-        case app(DockModel.Item), divider(Int), trash
+        case app(DockModel.Item), widget(WidgetKind), divider(Int), trash
         var id: String {
             switch self {
             case .app(let i): return i.id
+            case .widget(let k): return "widget-" + k.rawValue
             case .divider(let n): return "divider\(n)"
             case .trash: return "trash"
             }
@@ -46,6 +48,10 @@ struct DockView: View {
         var out = model.pinned.map(Slot.app)
         if !model.others.isEmpty { out.append(.divider(0)); out += model.others.map(Slot.app) }
         out.append(.divider(1))
+        if !widgets.kinds.isEmpty {
+            out += widgets.kinds.map(Slot.widget)
+            out.append(.divider(2))
+        }
         out.append(.trash)
         return out
     }
@@ -109,6 +115,9 @@ struct DockView: View {
                 switch slot {
                 case .app(let item):
                     DockIcon(item: item, side: side, scale: scales[i], accent: notch.accent.color)
+                        .environmentObject(model)
+                case .widget(let kind):
+                    DockWidgetTile(kind: kind, side: side, scale: scales[i], accent: notch.accent.color)
                         .environmentObject(model)
                 case .divider:
                     divider
@@ -234,7 +243,7 @@ private struct DockIcon: View {
                     .frame(width: side * s, height: side, alignment: .bottom)
                     .overlay(alignment: .top) {
                         if model.hovered == item.id {
-                            NameTag(text: item.name)
+                            DockNameTag(text: item.name)
                                 .offset(y: -side * (s - 1) - 34)
                                 .transition(.opacity)
                         }
@@ -254,7 +263,7 @@ private struct DockIcon: View {
         .onHover { over in
             if over { model.hovered = item.id } else if model.hovered == item.id { model.hovered = nil }
         }
-        .overlay(RightClick { DockController.shared.menu(for: item) })
+        .overlay(DockRightClick { DockController.shared.menu(for: item) })
         .onDrop(of: [.fileURL, .plainText], isTargeted: $targeted) { providers in drop(providers) }
         .onDrag {
             NSItemProvider(object: (DockController.dragPrefix + item.id) as NSString)
@@ -319,7 +328,7 @@ private struct DockTrash: View {
                 .frame(width: side * s, height: side, alignment: .bottom)
                 .overlay(alignment: .top) {
                     if model.hovered == "trash" {
-                        NameTag(text: "Trash").offset(y: -side * (s - 1) - 34)
+                        DockNameTag(text: "Trash").offset(y: -side * (s - 1) - 34)
                     }
                 }
         .frame(width: side * s, height: side)
@@ -355,7 +364,7 @@ private struct DockTrash: View {
 }
 
 /// An app's name above its icon while pointed at, like the macOS Dock's.
-private struct NameTag: View {
+struct DockNameTag: View {
     let text: String
     var body: some View {
         Text(text)
@@ -372,7 +381,7 @@ private struct NameTag: View {
 
 /// Catches right-clicks (and Control-clicks) and shows a menu built at that moment, so
 /// window lists are read only when you ask. Other clicks pass through to the icon.
-private struct RightClick: NSViewRepresentable {
+struct DockRightClick: NSViewRepresentable {
     let menu: () -> NSMenu
 
     final class Catcher: NSView {
