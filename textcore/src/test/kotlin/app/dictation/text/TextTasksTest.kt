@@ -89,4 +89,36 @@ class TextTasksTest {
             RewriteCheck.retryRequest(TextTask.SHORT, "Pay \$200 by 4:30", "Pay soon."),
         )
     }
+
+    // The same cases as the Mac app's RewriteCheckTests and hint() in rewrite_eval.py.
+    private val lunch =
+        "So um I need to tell Okafor that the client lunch moved to Tuesday " +
+            "and we are going to Elm Street Thai instead. Also Sam's coming."
+
+    @Test fun namesSkipSentenceStarts() {
+        assertEquals(setOf("elm", "okafor", "sam", "street", "thai", "tuesday"), RewriteCheck.names(lunch))
+    }
+
+    @Test fun summaryHintNamesWhatWasLeftOut() {
+        assertEquals(
+            "Be sure to mention Okafor, Tuesday, Elm Street Thai, Sam.",
+            RewriteCheck.summaryHint(lunch, "The client lunch moved and the team is going somewhere else."),
+        )
+        assertNull(RewriteCheck.summaryHint(lunch, "Lunch moved to Tuesday at Elm Street Thai with Okafor and Sam."))
+        assertEquals(
+            "Use one or two short sentences.",
+            RewriteCheck.summaryHint(lunch, "Okafor, Sam. One thing. Two things. Three things happen at Elm Street Thai on Tuesday."),
+        )
+    }
+
+    @Test fun summaryFaultsPrefersTheTryThatKeepsNames() {
+        assertEquals(1, RewriteCheck.summaryFaults(lunch, "The client lunch moved and the team is going somewhere else."))
+        assertEquals(0, RewriteCheck.summaryFaults(lunch, "Lunch moved to Tuesday at Elm Street Thai with Okafor and Sam."))
+        assertEquals(1, RewriteCheck.summaryFaults(lunch, "Lunch moved to Tuesday with Okafor, Sam and Priya at Elm Street Thai."))
+    }
+
+    @Test fun promptAddsExtraOnItsOwnLine() {
+        val p = TextTask.prompt(TextTask.SUMMARY, "hi", extra = "Be sure to mention Sam.")
+        kotlin.test.assertTrue(p.contains("Do not add anything.\nBe sure to mention Sam.<|im_end|>"))
+    }
 }

@@ -53,6 +53,99 @@ public enum RewriteCheck {
         return missing.isEmpty ? base : "\(base) \(retry["keep"]!) \(missing.joined(separator: ", "))."
     }
 
+    /// Words that are capitalized for reasons other than being a name, as in
+    /// tools/cleanup-train/facts.py.
+    static let commonCaps: Set<String> = [
+        "i", "i'm", "i'll", "i'd", "i've", "the", "a", "an", "we", "you", "he", "she", "they", "it",
+        "this", "that", "please", "thanks", "thank", "hi", "hello", "hey", "dear", "also", "and", "but",
+        "so", "if", "my", "our", "your", "next", "in", "on", "at", "for", "to", "with", "as", "after",
+        "before", "once", "when", "otherwise", "best", "regards", "sincerely", "key", "points", "summary",
+        "could", "can", "would", "will", "let", "let's", "there", "here", "what", "how", "is", "are",
+        "do", "did", "please,", "kind", "warm", "unfortunately", "additionally", "however", "first",
+        "second", "third", "finally", "then", "note", "action", "items", "decision", "decisions",
+        "am", "pm", "a.m", "p.m", "ok", "okay", "dr", "mr", "ms", "mrs", "aunt", "uncle",
+    ]
+
+    /// Names in `text`, lowercased: capitalized words that don't just start a
+    /// sentence or line (facts.names).
+    public static func names(_ text: String) -> Set<String> {
+        var out = Set<String>()
+        for line in text.components(separatedBy: "\n") {
+            var start = true
+            var prev = ""
+            for t in matches(#"[A-Za-z][A-Za-z'-]*|[.!?:]|\d+(?:\.\d+)?"#, in: line) {
+                if [".", "!", "?", ":"].contains(t) {
+                    if !(t == "." && ["dr", "mr", "ms", "mrs", "st", "jr"].contains(prev.lowercased())) { start = true }
+                    prev = t
+                    continue
+                }
+                prev = t
+                guard let first = t.first else { continue }
+                if first.isNumber {
+                    start = false
+                    continue
+                }
+                if first.isUppercase, !start, t.count > 1, !commonCaps.contains(t.lowercased()) {
+                    out.insert(dropPossessive(t.lowercased()))
+                }
+                start = false
+            }
+        }
+        return out
+    }
+
+    /// What to add to the summary instruction for a second try, or nil: the
+    /// names and dates the summary left out, and a reminder to keep it short
+    /// when it ran long. The same as hint() in tools/cleanup-train/rewrite_eval.py.
+    public static func summaryHint(source: String, output: String) -> String? {
+        var asks: [String] = []
+        let lost = Set(names(source).filter { !mentions($0, in: output) })
+        if !lost.isEmpty {
+            var shown: [String] = []
+            for run in matches(#"[A-Z][\w'-]*(?: [A-Z][\w'-]*)*"#, in: source) {
+                var words = run.split(separator: " ").map { dropPossessive(String($0)) }
+                while let w = words.first, !lost.contains(w.lowercased()) { words.removeFirst() }
+                while let w = words.last, !lost.contains(w.lowercased()) { words.removeLast() }
+                let name = words.joined(separator: " ")
+                if !name.isEmpty, !shown.contains(name) { shown.append(name) }
+            }
+            asks.append("Be sure to mention \(shown.joined(separator: ", ")).")
+        }
+        if problem(task: "summary", source: source, output: output) != nil { asks.append("Use one or two short sentences.") }
+        return asks.isEmpty ? nil : asks.joined(separator: " ")
+    }
+
+    /// How many things are wrong with a summary, to pick the better of two
+    /// tries: a new number or name, most of the names gone, or too long
+    /// (facts.check and facts.shape).
+    public static func summaryFaults(source: String, output: String) -> Int {
+        let sn = Set(numbers(in: source).map(key))
+        let sa = names(source)
+        var n = 0
+        if numbers(in: output).contains(where: { !sn.contains(key($0)) }) { n += 1 }
+        if names(output).contains(where: { !sa.contains($0) && !mentions($0, in: source) }) { n += 1 }
+        if sa.count >= 2, Double(sa.filter { !mentions($0, in: output) }.count) > Double(sa.count) / 2 { n += 1 }
+        if problem(task: "summary", source: source, output: output) != nil { n += 1 }
+        return n
+    }
+
+    static func mentions(_ name: String, in text: String) -> Bool {
+        let pattern = "\\b" + NSRegularExpression.escapedPattern(for: name) + "\\b"
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return false }
+        let t = text.lowercased()
+        return re.firstMatch(in: t, range: NSRange(location: 0, length: (t as NSString).length)) != nil
+    }
+
+    static func dropPossessive(_ w: String) -> String {
+        w.hasSuffix("'s") ? String(w.dropLast(2)) : w
+    }
+
+    static func matches(_ pattern: String, in s: String) -> [String] {
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = s as NSString
+        return re.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
+    }
+
     public static let retry: [String: String] = [
         "summary": "Summarize this in one or two short sentences.",
         "keypoints": "Turn this into a short list of key points, one point per line, each line starting with \"- \".",

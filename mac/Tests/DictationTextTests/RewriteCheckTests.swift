@@ -34,6 +34,30 @@ final class RewriteCheckTests: XCTestCase {
         XCTAssertEqual(r, "Make this much shorter, about half as long. Keep these exactly: $200, 4:30.")
     }
 
+    // The same cases as TextTasksTest and hint() in rewrite_eval.py.
+    let lunch = "So um I need to tell Okafor that the client lunch moved to Tuesday "
+        + "and we are going to Elm Street Thai instead. Also Sam's coming."
+
+    func testNamesSkipSentenceStarts() {
+        XCTAssertEqual(RewriteCheck.names(lunch), ["elm", "okafor", "sam", "street", "thai", "tuesday"])
+    }
+
+    func testSummaryHintNamesWhatWasLeftOut() {
+        XCTAssertEqual(RewriteCheck.summaryHint(source: lunch, output: "The client lunch moved and the team is going somewhere else."),
+                       "Be sure to mention Okafor, Tuesday, Elm Street Thai, Sam.")
+        XCTAssertNil(RewriteCheck.summaryHint(source: lunch, output: "Lunch moved to Tuesday at Elm Street Thai with Okafor and Sam."))
+        let long = "Okafor, Sam. One thing. Two things. Three things happen at Elm Street Thai on Tuesday."
+        XCTAssertEqual(RewriteCheck.summaryHint(source: lunch, output: long), "Use one or two short sentences.")
+    }
+
+    func testSummaryFaultsPrefersTheTryThatKeepsNames() {
+        XCTAssertEqual(RewriteCheck.summaryFaults(source: lunch, output: "The client lunch moved and the team is going somewhere else."), 1)
+        let kept = "Lunch moved to Tuesday at Elm Street Thai with Okafor and Sam."
+        XCTAssertEqual(RewriteCheck.summaryFaults(source: lunch, output: kept), 0)
+        let added = "Lunch moved to Tuesday with Okafor, Sam and Priya at Elm Street Thai."
+        XCTAssertEqual(RewriteCheck.summaryFaults(source: lunch, output: added), 1)
+    }
+
     /// The app's retry requests must match what the eval scores.
     func testRetryMatchesEval() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
