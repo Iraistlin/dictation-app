@@ -26,6 +26,7 @@ enum ThemeShots {
         Shot(name: "4-notch-timer-focus", notch: .home, home: [.timer, .focusLog, .worldClock]),
         Shot(name: "5-dock-widget-open", notch: .closed, popup: .calendar),
         Shot(name: "6-notch-tray", notch: .tray),
+        Shot(name: "7-dock-more-widgets", notch: .closed, dock: [.todos, .note, .focusLog, .messages, .timer]),
     ]
 
     static func run(dir: String) -> Int32 {

@@ -36,7 +36,7 @@ struct PreviewRow<Visual: View>: View {
             VStack(alignment: .leading, spacing: h * 0.02) {
                 title
                     .font(.nook(size: max(9, h * (h >= 30 ? DockLook.title : 0.36)), weight: .semibold).monospacedDigit())
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchStyle.text)
                 if h >= 30, let subtitle {
                     subtitle
                         .font(.nook(size: max(8, h * DockLook.subtitle), weight: .medium).monospacedDigit())
@@ -60,6 +60,14 @@ struct SymbolTile: View {
     var badge: String?
 
     var body: some View {
+        switch ThemeStore.look.theme {
+        case .pixel: PixelTile(icon: icon, tint: tint, badge: badge)
+        case .fantasy: FantasyTile(icon: icon, tint: tint, badge: badge)
+        case .standard: plain
+        }
+    }
+
+    private var plain: some View {
         GeometryReader { g in
             let w = g.size.width
             ZStack(alignment: .topTrailing) {
@@ -67,11 +75,11 @@ struct SymbolTile: View {
                     .fill(LinearGradient(colors: [tint.opacity(0.95), tint.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .overlay(Image(systemName: icon)
                         .font(.nook(size: w * 0.46, weight: .semibold))
-                        .foregroundColor(.white))
+                        .foregroundColor(NotchStyle.text))
                 if let badge, !badge.isEmpty {
                     Text(badge)
                         .font(.nook(size: w * 0.26, weight: .bold).monospacedDigit())
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchStyle.text)
                         .padding(.horizontal, w * 0.08)
                         .frame(minWidth: w * 0.4, minHeight: w * 0.4)
                         .background(Capsule().fill(Color.red))
@@ -87,6 +95,14 @@ struct DateBlock: View {
     let date: Date
 
     var body: some View {
+        switch ThemeStore.look.theme {
+        case .pixel: PixelDate(date: date)
+        case .fantasy: FantasyDate(date: date)
+        case .standard: plain
+        }
+    }
+
+    private var plain: some View {
         GeometryReader { g in
             let w = g.size.width
             VStack(spacing: -w * 0.04) {
@@ -96,7 +112,7 @@ struct DateBlock: View {
                 Text(date.formatted(.dateTime.day()))
                     .font(.nook(size: w * 0.46, weight: .medium).monospacedDigit())
                     .tracking(-0.5)
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchStyle.text)
             }
             .frame(width: w, height: g.size.height)
             .background(RoundedRectangle(cornerRadius: w * DockLook.corner, style: .continuous).fill(DockLook.block))
@@ -111,6 +127,14 @@ struct GaugeRing<Inner: View>: View {
     @ViewBuilder var inner: Inner
 
     var body: some View {
+        switch ThemeStore.look.theme {
+        case .pixel: PixelRing(value: value, color: color) { inner }
+        case .fantasy: FantasyRing(value: value, color: color) { inner }
+        case .standard: plain
+        }
+    }
+
+    private var plain: some View {
         GeometryReader { g in
             let w = min(g.size.width, g.size.height)
             ZStack {
@@ -138,7 +162,7 @@ struct MiniControl: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.nook(size: size * (filled ? 0.42 : 0.38), weight: .bold))
-                .foregroundColor(.white)
+                .foregroundColor(NotchStyle.text)
                 .frame(width: size, height: size)
                 .background(Circle().fill(Color.white.opacity(filled ? 0.16 : 0.0)))
                 .contentShape(Circle())
@@ -148,7 +172,8 @@ struct MiniControl: View {
     }
 }
 
-/// A cup of coffee in Nook's colors, with the time on the cup. The steam is drawn, not
+/// A cup of coffee in Nook's colors, with the time on the cup. Pixel art draws a pixel mug and
+/// Fantasy a gold-banded tankard (Themes/ThemeArt.swift). The steam is drawn, not
 /// animated, so the cup costs nothing between the once-a-minute redraws.
 struct CoffeeCup: View {
     let time: String
@@ -156,6 +181,14 @@ struct CoffeeCup: View {
     let accent: Color
 
     var body: some View {
+        switch ThemeStore.look.theme {
+        case .pixel: PixelMug(time: time, line: line, accent: accent)
+        case .fantasy: FantasyMug(time: time, line: line, accent: accent)
+        case .standard: plain
+        }
+    }
+
+    private var plain: some View {
         GeometryReader { g in
             let h = g.size.height
             let cupH = h * 0.64
@@ -179,7 +212,7 @@ struct CoffeeCup: View {
                                 Text(time)
                                     .font(.nook(size: cupH * (line == nil ? 0.42 : 0.36), weight: .semibold).monospacedDigit())
                                     .tracking(-0.3)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(NotchStyle.text)
                                 if let line {
                                     Text(line)
                                         .font(.nook(size: cupH * 0.2, weight: .medium))
@@ -258,6 +291,14 @@ struct BatteryGlyph: View {
     let color: Color
 
     var body: some View {
+        switch ThemeStore.look.theme {
+        case .pixel: PixelBattery(percent: percent, charging: charging, color: color)
+        case .fantasy: FantasyBattery(percent: percent, charging: charging, color: color)
+        case .standard: plain
+        }
+    }
+
+    private var plain: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
             let nub = w * 0.06
@@ -276,7 +317,7 @@ struct BatteryGlyph: View {
                         }
                         Text("\(percent)%").font(.nook(size: h * 0.46, weight: .bold).monospacedDigit())
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchStyle.text)
                     .shadow(color: .black.opacity(0.45), radius: 1.5)
                     .frame(maxWidth: .infinity)
                 }
@@ -309,6 +350,14 @@ struct RoundBars: View {
     let color: Color
 
     var body: some View {
+        switch ThemeStore.look.theme {
+        case .pixel: PixelBars(minutes: minutes, color: color)
+        case .fantasy: FantasyBars(minutes: minutes, color: color)
+        case .standard: plain
+        }
+    }
+
+    private var plain: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
             let shown = Array(minutes.suffix(5))

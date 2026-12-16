@@ -30,8 +30,15 @@ struct DockMini: View {
     let kind: WidgetKind
     let side: CGFloat
     let accent: Color
+    /// Redraws every preview in the new theme's art when the theme changes.
+    @ObservedObject private var themes = ThemeStore.shared
 
     var body: some View {
+        preview.id(themes.theme)
+    }
+
+    @ViewBuilder
+    private var preview: some View {
         switch kind {
         case .music: MiniMusic(side: side, accent: accent)
         case .meeting: MiniMeeting(side: side, accent: accent)
@@ -69,7 +76,7 @@ private struct InfoBlock: View {
                 Text(big)
                     .font(.nook(size: w * 0.4, weight: .semibold).monospacedDigit())
                     .tracking(-0.5)
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchStyle.text)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -94,7 +101,7 @@ private struct MiniMusic: View {
             VStack(alignment: .leading, spacing: side * 0.02) {
                 Text(t?.title ?? "Nothing playing")
                     .font(.nook(size: max(9, side * (side >= 30 ? 0.24 : 0.36)), weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(NotchStyle.text)
                 if side >= 30 {
                     Text(t?.artist ?? "Music")
                         .font(.nook(size: max(8, side * 0.19), weight: .medium))
@@ -248,7 +255,7 @@ private struct MiniTimer: View {
     }
 
     private func symbol(_ name: String) -> some View {
-        Image(systemName: name).font(.nook(size: side * 0.24, weight: .bold)).foregroundColor(.white)
+        Image(systemName: name).font(.nook(size: side * 0.24, weight: .bold)).foregroundColor(NotchStyle.text)
     }
 }
 
@@ -270,11 +277,11 @@ private struct MiniTodos: View {
                 VStack(alignment: .leading, spacing: side * 0.08) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, todo in
                         HStack(spacing: side * 0.12) {
-                            Circle().strokeBorder(accent, lineWidth: max(1.2, side * 0.04))
+                            TodoBox(color: accent, line: max(1.2, side * 0.04))
                                 .frame(width: side * 0.26, height: side * 0.26)
                             Text(todo.text)
                                 .font(.nook(size: max(9, side * (rows.count > 1 ? 0.21 : 0.26)), weight: .medium))
-                                .foregroundColor(.white)
+                                .foregroundColor(NotchStyle.text)
                                 .lineLimit(1)
                         }
                     }
@@ -305,7 +312,7 @@ private struct MiniNote: View {
                 Text("Empty note").foregroundColor(NotchStyle.secondary)
             } else {
                 ForEach(Array(shown.enumerated()), id: \.offset) { i, line in
-                    Text(line).foregroundColor(i == 0 ? .white : Color.white.opacity(0.78))
+                    Text(line).foregroundColor(i == 0 ? .white : NotchStyle.text.opacity(0.78))
                 }
             }
         }
@@ -315,9 +322,7 @@ private struct MiniNote: View {
         .padding(.horizontal, side * 0.2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(
-            StickyShape()
-                .fill(LinearGradient(colors: [accent.opacity(0.42), accent.opacity(0.26)], startPoint: .top, endPoint: .bottom))
-                .overlay(StickyShape().stroke(accent.opacity(0.5), lineWidth: 0.75))
+            NotePaper(accent: accent)
                 .padding(side * 0.1)
         )
     }
@@ -378,11 +383,11 @@ private struct MiniWeather: View {
                 if let r = weather.report {
                     Text("\(Int(r.temperature.rounded()))°")
                         .font(.nook(size: side * (side >= 40 ? 0.4 : 0.46), weight: .semibold).monospacedDigit())
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchStyle.text)
                 } else {
                     Text(settings.place == nil ? "Set place" : "…")
                         .font(.nook(size: max(9, side * 0.24), weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchStyle.text)
                 }
                 if side >= 40 {
                     Text(settings.place?.name ?? "Weather")
@@ -417,7 +422,7 @@ private struct MiniMessages: View {
                     .fill(LinearGradient(colors: [green, green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
                     .overlay(Text(initials(m.from))
                         .font(.nook(size: side * 0.26, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(NotchStyle.text)
                         .minimumScaleFactor(0.6))
             }
         } else {
@@ -497,5 +502,19 @@ private struct MiniMirror: View {
             Circle().strokeBorder(accent, lineWidth: max(1.5, d * 0.08))
         }
         .frame(width: d, height: d)
+    }
+}
+
+/// A to-do's box: round on the Mac, square in pixel art, a diamond in fantasy.
+private struct TodoBox: View {
+    let color: Color
+    let line: CGFloat
+
+    var body: some View {
+        switch ThemeStore.look.theme {
+        case .standard: Circle().strokeBorder(color, lineWidth: line)
+        case .pixel: Rectangle().strokeBorder(color, lineWidth: max(2, line.rounded()))
+        case .fantasy: Rectangle().strokeBorder(ArtInk.gold, lineWidth: line).rotationEffect(.degrees(45)).scaleEffect(0.78)
+        }
     }
 }

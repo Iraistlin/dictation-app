@@ -857,6 +857,7 @@ enum NotchStyle {
     // Every value comes from the picked theme (Themes/Theme.swift); Nook's own look keeps
     // the values these always had.
     /// Secondary text: still easy to read (rule 13), never a faint grey.
+    static var text: Color { ThemeStore.look.text }
     static var secondary: Color { ThemeStore.look.secondary }
     static var row: Color { ThemeStore.look.row }
     static var rowHover: Color { ThemeStore.look.rowHover }

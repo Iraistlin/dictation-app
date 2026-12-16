@@ -17,15 +17,15 @@ enum NookTheme: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .standard: return "Nook"
-        case .pixel: return "Pixel"
+        case .standard: return "Mac"
+        case .pixel: return "Pixel art"
         case .fantasy: return "Fantasy"
         }
     }
 
     var detail: String {
         switch self {
-        case .standard: return "Black or Liquid Glass, as picked below."
+        case .standard: return "Nook's own look, black or Liquid Glass as picked below. Your wallpaper stays yours."
         case .pixel: return "A pixel-art dusk: a lake, mountains and a cabin, with a pixel font to match."
         case .fantasy: return "A moonlit castle, with deep blue panels trimmed in gold."
         }
@@ -121,15 +121,24 @@ struct ThemeLook {
     }
 }
 
-/// The picked theme, kept in UserDefaults. Picking one can also set the wallpaper;
-/// going back to Nook's own look puts the old wallpaper back.
+/// The picked theme, kept in UserDefaults. Themes are optional: the Mac theme, Nook's own
+/// look, is the default, so nothing changes until you pick another. Picking one can also set
+/// the wallpaper; going back to the Mac theme puts your old wallpaper back.
 final class ThemeStore: ObservableObject {
     static let shared = ThemeStore()
     /// What views read while they draw.
     static var look: ThemeLook { shared.look }
 
     @Published private(set) var theme: NookTheme
-    @Published var setsWallpaper: Bool { didSet { d.set(setsWallpaper, forKey: "nook.theme.wallpaper") } }
+    /// Off keeps your own wallpaper whatever the theme. Turning it on while a theme is picked
+    /// sets that theme's wallpaper; turning it off puts yours back.
+    @Published var setsWallpaper: Bool {
+        didSet {
+            guard setsWallpaper != oldValue else { return }
+            d.set(setsWallpaper, forKey: "nook.theme.wallpaper")
+            Wallpaper.apply(setsWallpaper ? theme : .standard)
+        }
+    }
     private(set) var look: ThemeLook
     private let d = UserDefaults.standard
 
