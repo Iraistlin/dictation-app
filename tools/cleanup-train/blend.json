@@ -1,14 +1,75 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only).",
- "runs": {"r8": 49121024949, "r10": 49582384513, "r11": 49631460355},
- "sets": ["cases", "hard", "fresh", "fresh2"],
- "app_rewrites": ["fresh2"],
+ "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries.",
+ "runs": {
+  "r8": 49121024949,
+  "r10": 49582384513,
+  "r11": 49631460355
+ },
+ "sets": [
+  "cases",
+  "hard",
+  "fresh",
+  "fresh2"
+ ],
+ "app_rewrites": [
+  "fresh2"
+ ],
  "blends": [
-  {"name": "r8r10", "mix": {"r8": 0.5, "r10": 0.5}, "rewrites": ["fresh2"]},
-  {"name": "r8r10-imatrix", "mix": {"r8": 0.5, "r10": 0.5}, "imatrix": true, "rewrites": ["dictations", "fresh2"]},
-  {"name": "r8r10r11", "mix": {"r8": 0.34, "r10": 0.33, "r11": 0.33}, "rewrites": ["dictations", "fresh2"]},
-  {"name": "r8-half-r10r11", "mix": {"r8": 0.5, "r10": 0.25, "r11": 0.25}, "rewrites": []},
-  {"name": "r8r10-q5", "mix": {"r8": 0.5, "r10": 0.5}, "quant": "Q5_K_M", "rewrites": ["dictations", "fresh2"]}
+  {
+   "name": "r8r10",
+   "mix": {
+    "r8": 0.5,
+    "r10": 0.5
+   },
+   "rewrites": [
+    "fresh2"
+   ]
+  },
+  {
+   "name": "r8r10-imatrix",
+   "mix": {
+    "r8": 0.5,
+    "r10": 0.5
+   },
+   "imatrix": true,
+   "rewrites": [
+    "dictations",
+    "fresh2"
+   ]
+  },
+  {
+   "name": "r8r10r11",
+   "mix": {
+    "r8": 0.34,
+    "r10": 0.33,
+    "r11": 0.33
+   },
+   "rewrites": [
+    "dictations",
+    "fresh2"
+   ]
+  },
+  {
+   "name": "r8-half-r10r11",
+   "mix": {
+    "r8": 0.5,
+    "r10": 0.25,
+    "r11": 0.25
+   },
+   "rewrites": []
+  },
+  {
+   "name": "r8r10-q5",
+   "mix": {
+    "r8": 0.5,
+    "r10": 0.5
+   },
+   "quant": "Q5_K_M",
+   "rewrites": [
+    "dictations",
+    "fresh2"
+   ]
+  }
  ],
  "runner": "macos-15"
 }
