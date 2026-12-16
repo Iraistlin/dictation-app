@@ -60,9 +60,14 @@ def hint(text, out, kind):
     if lost:
         shown = []  # whole runs of capitalized words, so "Elm Street Thai" stays one name
         for m in re.finditer(r"[A-Z][\w'-]*(?: [A-Z][\w'-]*)*", text):
-            words = {re.sub(r"'s$", "", w.lower()) for w in m.group(0).split()}
-            if words & set(lost) and m.group(0) not in shown:
-                shown.append(m.group(0))
+            words = [re.sub(r"'s$", "", w) for w in m.group(0).split()]
+            while words and words[0].lower() not in lost:  # "Also Sam's" -> "Sam"
+                words.pop(0)
+            while words and words[-1].lower() not in lost:
+                words.pop()
+            name = " ".join(words)
+            if name and name not in shown:
+                shown.append(name)
         asks.append("Be sure to mention " + ", ".join(shown) + ".")
     if facts.shape(text, out, kind):
         asks.append("Use one or two short sentences.")
