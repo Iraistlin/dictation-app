@@ -45,13 +45,15 @@ def score(label, model, rewrites, retry=False):
                 del os.environ["RETRY"]
 
 
-def calibration():
-    """Text for the importance matrix: training examples in the model's own chat format."""
-    if not os.path.exists("calib.txt"):
+def calibration(shuffle=False):
+    """Text for the importance matrix: training examples in the model's own chat format.
+    shuffle: a random spread of each file rather than its first rows."""
+    name = "calib-shuffled.txt" if shuffle else "calib.txt"
+    if not os.path.exists(name):
         first = next(iter(P["runs"]))
-        sh(os.environ["CONV_PY"], "-I", "tools/cleanup-train/calib.py", f"runs/{first}/rewrites.jsonl",
-           "calib-cleanup/train.jsonl", "calib.txt")
-    return "calib.txt"
+        sh(os.environ["CONV_PY"], "-I", "tools/cleanup-train/calib.py", *(["--shuffle"] if shuffle else []),
+           f"runs/{first}/rewrites.jsonl", "calib-cleanup/train.jsonl", name)
+    return name
 
 
 def make(b):
@@ -65,7 +67,7 @@ def make(b):
     out = f"blend-{b['name']}-{quant}.gguf"
     q = ["llama-quantize"]
     if b.get("imatrix"):
-        sh("llama-imatrix", "-m", "f16.gguf", "-f", calibration(), "-o", "imatrix.gguf", "-c", "512",
+        sh("llama-imatrix", "-m", "f16.gguf", "-f", calibration(b.get("imatrix") == "shuffled"), "-o", "imatrix.gguf", "-c", "512",
            "--chunks", "200", "-ngl", "99")
         q += ["--imatrix", "imatrix.gguf"]
     sh(*q, "f16.gguf", out, quant)

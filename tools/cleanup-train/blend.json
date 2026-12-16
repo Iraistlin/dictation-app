@@ -1,5 +1,5 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16 11:50 UTC: score summaries with a second ask when one leaves out a name or runs long (retry), next to the plain ask.",
+ "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16: the second ask (retry) helps the thirds blend most (summaries 9 to 10 of 12). imatrix \"shuffled\": measure the importance matrix on a random spread of training examples, since the first rows of the rewrites file may all be one kind.",
  "runs": {
   "r8": 49121024949,
   "r10": 49582384513,
@@ -13,12 +13,13 @@
  "app_rewrites": [],
  "blends": [
   {
-   "name": "r8r10r11",
+   "name": "r8r10r11-imx-shuf",
    "mix": {
     "r8": 0.34,
     "r10": 0.33,
     "r11": 0.33
    },
+   "imatrix": "shuffled",
    "rewrites": [
     "dictations",
     "fresh2"
@@ -26,11 +27,14 @@
    "retry": true
   },
   {
-   "name": "r8r10",
+   "name": "r8r10r11rs-imx-shuf",
    "mix": {
-    "r8": 0.5,
-    "r10": 0.5
+    "r8": 0.25,
+    "r10": 0.25,
+    "r11": 0.25,
+    "rs": 0.25
    },
+   "imatrix": "shuffled",
    "rewrites": [
     "dictations",
     "fresh2"
