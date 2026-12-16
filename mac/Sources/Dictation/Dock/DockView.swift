@@ -33,11 +33,12 @@ struct DockView: View {
 
     /// Everything in the dock, left to right.
     private enum Slot: Identifiable {
-        case app(DockModel.Item), widget(WidgetKind), divider(Int), trash
+        case app(DockModel.Item), widget(WidgetKind), discordVoice(DockModel.Item), divider(Int), trash
         var id: String {
             switch self {
             case .app(let i): return i.id
             case .widget(let k): return "widget-" + k.rawValue
+            case .discordVoice: return "discord-voice"
             case .divider(let n): return "divider\(n)"
             case .trash: return "trash"
             }
@@ -45,8 +46,13 @@ struct DockView: View {
     }
 
     private var slots: [Slot] {
-        var out = model.pinned.map(Slot.app)
-        if !model.others.isEmpty { out.append(.divider(0)); out += model.others.map(Slot.app) }
+        let discord = model.openDiscord
+        // Discord's voice buttons sit right after Discord's own icon.
+        func apps(_ items: [DockModel.Item]) -> [Slot] {
+            items.flatMap { i -> [Slot] in i.id == discord?.id ? [.app(i), .discordVoice(i)] : [.app(i)] }
+        }
+        var out = apps(model.pinned)
+        if !model.others.isEmpty { out.append(.divider(0)); out += apps(model.others) }
         out.append(.divider(1))
         if !widgets.kinds.isEmpty {
             out += widgets.kinds.map(Slot.widget)
@@ -57,8 +63,23 @@ struct DockView: View {
     }
 
     private func width(_ s: Slot) -> CGFloat {
-        if case .divider = s { return Self.dividerWidth }
-        return side
+        switch s {
+        case .divider: return Self.dividerWidth
+        case .discordVoice: return Self.voiceWidth(side)
+        default: return side
+        }
+    }
+
+    /// Discord's buttons take the room of two icons and the gap between them.
+    static func voiceWidth(_ side: CGFloat) -> CGFloat { side * 2 + gap }
+
+    /// How many icons' room a slot takes, for the dock's width.
+    private func units(_ s: Slot) -> Int {
+        switch s {
+        case .divider: return 0
+        case .discordVoice: return 2
+        default: return 1
+        }
     }
 
     /// The dock's width with nothing magnified.
@@ -96,12 +117,15 @@ struct DockView: View {
     /// chase the pointer as the dock widens (the macOS Dock works the same way).
     private func scales(for list: [Slot], windowWidth: CGFloat) -> [CGFloat] {
         guard let p = pointerX else { return Array(repeating: 1, count: list.count) }
-        let icons = list.filter { if case .divider = $0 { return false }; return true }.count
+        let icons = list.reduce(0) { $0 + units($1) }
         var x = (windowWidth - Self.baseWidth(icons: icons, dividers: list.count - icons, side: side)) / 2 + Self.hpad
         return list.map { s in
             let w = width(s)
             defer { x += w + Self.gap }
-            if case .divider = s { return 1 }
+            switch s {
+            case .divider, .discordVoice: return 1
+            default: break
+            }
             let d = abs(p - (x + w / 2)) / (side + Self.gap)
             guard d < Self.reach else { return 1 }
             let t = 1 - d / Self.reach
@@ -118,6 +142,10 @@ struct DockView: View {
                         .environmentObject(model)
                 case .widget(let kind):
                     DockWidgetTile(kind: kind, side: side, scale: scales[i], accent: notch.accent.color)
+                        .environmentObject(model)
+                case .discordVoice(let item):
+                    DiscordVoiceTile(side: side, accent: notch.accent.color,
+                                     app: { model.runningApp(item) })
                         .environmentObject(model)
                 case .divider:
                     divider

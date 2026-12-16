@@ -9,8 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[HomeTab · swift]]: calls ×8
-- [[ToolsTab · swift]]: calls ×5, imports ×2
+- [[ToolsTab · swift]]: calls ×5
 - [[TabWidgets · swift]]: called by, calls ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[FocusLogWidget · swift]]: called by, calls
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls

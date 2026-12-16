@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: imports ×2
-- [[AppDelegate · swift]]: calls
+- [[AppDelegate · swift]]: calls, imports ×2
+- [[DockSettings · swift]]: calls, uses
 - [[DockWidgets · swift]]: calls

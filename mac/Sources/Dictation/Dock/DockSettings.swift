@@ -48,6 +48,8 @@ final class DockSettings: ObservableObject {
     @Published var magnify: Bool { didSet { d.set(magnify, forKey: "dock.magnify") } }
     /// The notch's accent glow along the dock's edge (the Brim), moving as the notch's does.
     @Published var glow: Bool { didSet { d.set(glow, forKey: "dock.glow") } }
+    /// Mute and deafen buttons beside Discord while it's open.
+    @Published var discordVoice: Bool { didSet { d.set(discordVoice, forKey: "dock.discordVoice") } }
     /// Use the notch's style and glass slider. Off gives the dock a slider of its own.
     @Published var matchNotch: Bool { didSet { d.set(matchNotch, forKey: "dock.matchNotch") } }
     @Published var style: NotchSettings.Style { didSet { d.set(style.rawValue, forKey: "dock.style") } }
@@ -62,6 +64,7 @@ final class DockSettings: ObservableObject {
             "dock.magnify": true,
             "dock.glow": true,
             "dock.matchNotch": true,
+            "dock.discordVoice": true,
         ])
         enabled = d.bool(forKey: "dock.enabled")
         hideSystemDock = d.bool(forKey: "dock.hideSystemDock")
@@ -71,6 +74,7 @@ final class DockSettings: ObservableObject {
         magnify = d.bool(forKey: "dock.magnify")
         glow = d.bool(forKey: "dock.glow")
         matchNotch = d.bool(forKey: "dock.matchNotch")
+        discordVoice = d.bool(forKey: "dock.discordVoice")
         style = NotchSettings.Style(rawValue: d.string(forKey: "dock.style") ?? "") ?? .glass
         glassOpacity = d.object(forKey: "dock.glassOpacity") == nil ? 0.75 : min(1, max(0, d.double(forKey: "dock.glassOpacity")))
         pins = d.stringArray(forKey: "dock.pins") ?? []

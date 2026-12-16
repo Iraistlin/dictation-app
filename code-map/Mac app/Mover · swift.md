@@ -8,7 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[AppDelegate · swift]]: called by, imports
 - [[Leftovers · swift]]: called by, used by
-- [[AppDelegate · swift]]: called by
-- [[ToolsTab · swift]]: imports
 - [[Updater · swift]]: called by

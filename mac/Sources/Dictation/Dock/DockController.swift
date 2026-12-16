@@ -71,6 +71,8 @@ final class DockController {
             .store(in: &running)
         s.$shape.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
             .store(in: &running)
+        s.$discordVoice.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
+            .store(in: &running)
         WidgetBoard.dock.$kinds.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }
             .store(in: &running)
         // An open widget closes when the dock slides away.
@@ -133,8 +135,10 @@ final class DockController {
     private func place() {
         guard let panel, let screen, let model else { return }
         let widgets = WidgetBoard.dock.kinds.count
-        let icons = model.pinned.count + model.others.count + 1 + widgets
+        var icons = model.pinned.count + model.others.count + 1 + widgets
         let dividers = (model.others.isEmpty ? 1 : 2) + (widgets == 0 ? 0 : 1)
+        // Discord's mute and deafen buttons take two icons' room beside it while it's open.
+        icons += model.openDiscord == nil ? 0 : 2
         // Shrink the icons when they would not fit across the screen, as the macOS Dock does.
         let side = Self.fittedSide(icons: icons, dividers: dividers, width: screen.frame.width - Self.edgeMargin * 2)
         if state.side != side { state.side = side }

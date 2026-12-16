@@ -9,13 +9,14 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[History · swift]]: calls ×3, imported by, uses ×3
+- [[AppDelegate · swift]]: imports ×2
 - [[Design · swift]]: calls ×2
 - [[MainView · swift]]: called by, imported by
-- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[Components · swift]]: calls
 - [[DictateTab · swift]]: imported by
 - [[Dictator · swift]]: imported by
+- [[DockSettings · swift]]: called by
 - [[Engine · swift]]: imported by
 - [[Inserter · swift]]: calls
 - [[LLM · swift]]: imported by

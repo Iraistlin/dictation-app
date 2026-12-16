@@ -10,6 +10,7 @@ Part of [[Mac app]].
 
 - [[TrayTab · swift]]: called by ×8, used by ×7
 - [[NotchModel · swift]]: called by ×4
+- [[AppDelegate · swift]]: imports ×2
 - [[Focus · swift]]: called by ×2
 - [[Demo · swift]]: called by ×2
 - [[ToolsStore · swift]]: called by ×2
@@ -17,7 +18,5 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
 - [[FolderWatch · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[ToolsTab · swift]]: imports
 - [[TabWidgets · swift]]: called by

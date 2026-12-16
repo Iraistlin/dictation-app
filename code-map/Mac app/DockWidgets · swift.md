@@ -2,19 +2,21 @@
 
 File: [[mac/Sources/Dictation/Dock/DockWidgets.swift]] · Mac app
 
-**Defines:** BatteryGlance, DockGlance, DockWidgetList, DockWidgetPanel, DockWidgetPopup, DockWidgetTile, IconGlance, MusicGlance, PopupPanel, TimerGlance, WidgetBoard
+**Defines:** BatteryGlance, DiscordVoiceTile, DockGlance, DockWidgetList, DockWidgetPanel, DockWidgetPopup, DockWidgetTile, IconGlance, MusicGlance, PopupPanel, TimerGlance, WidgetBoard
 
 Part of [[Mac app]].
 
 ## Connects to
 
 - [[WidgetKind · swift]]: calls, uses ×9
+- [[DockView · swift]]: called by ×2, calls ×5
 - [[DockController · swift]]: called by ×3, calls
-- [[DockView · swift]]: called by, calls ×2
-- [[NotchPanel · swift]]: calls, imports
-- [[ToolsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports ×3
+- [[DockModel · swift]]: uses ×3
+- [[NotchView · swift]]: uses ×2
 - [[Dictator · swift]]: uses
 - [[DockOptions · swift]]: called by
+- [[HomeTab · swift]]: calls
 - [[NotchGlass · swift]]: calls
-- [[NotchView · swift]]: uses
+- [[NotchPanel · swift]]: calls
 - [[WidgetView · swift]]: calls

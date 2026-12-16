@@ -84,6 +84,10 @@ struct DockOptions: View {
                 Section("Apps") {
                     Text("Right-click an app for its windows, Keep in Dock or Remove. Drag icons to reorder them, or onto the Trash to take them out. Drop a file on an app to open it there.")
                         .font(.caption).foregroundColor(.secondary)
+                    Toggle(isOn: $dock.discordVoice) {
+                        Text("Mute and deafen beside Discord")
+                        Text("Two buttons next to Discord's icon while it's open. They use Discord's own shortcuts, so they work from any app.")
+                    }
                     Button("Start over from the macOS Dock's apps") { dock.copySystemDock() }
                         .buttonStyle(.link)
                 }

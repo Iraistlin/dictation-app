@@ -23,6 +23,12 @@ final class DockModel: ObservableObject {
     @Published private(set) var others: [Item] = []
     /// The app under the pointer, for its name above the dock.
     @Published var hovered: String?
+
+    /// Discord's item while it's open, for the mute and deafen buttons beside it.
+    var openDiscord: Item? {
+        guard DockSettings.shared.discordVoice else { return nil }
+        return (pinned + others).first { $0.running && DiscordControl.isDiscord($0.bundleID) }
+    }
     private var bag = Set<AnyCancellable>()
     private var observers: [NSObjectProtocol] = []
 

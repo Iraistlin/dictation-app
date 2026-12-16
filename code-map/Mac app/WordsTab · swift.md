@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2, implements
-- [[ToolsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: called by

@@ -14,9 +14,9 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: implemented by ×2, used by
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
+- [[AppDelegate · swift]]: imports ×2
 - [[HistoryTab · swift]]: called by ×2
 - [[MainView · swift]]: implemented by ×2
-- [[ToolsTab · swift]]: imports ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
 - [[NotchView · swift]]: called by

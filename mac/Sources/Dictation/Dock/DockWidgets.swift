@@ -348,3 +348,70 @@ struct DockWidgetList: View {
         }
     }
 }
+
+/// Mute and deafen beside Discord's icon, there only while Discord is open. Each sends
+/// Discord its own shortcut, so it works while you're in another app. Discord doesn't
+/// say whether you're muted, so they're toggles; the button lights up briefly to show
+/// the press went through.
+struct DiscordVoiceTile: View {
+    let side: CGFloat
+    let accent: Color
+    let app: () -> NSRunningApplication?
+    @EnvironmentObject var model: DockModel
+    @State private var lit: String?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: side * 0.26, style: .continuous)
+        HStack(spacing: side * 0.12) {
+            button("Mute", icon: "mic.slash.fill") { DiscordControl.toggleMute($0) }
+            button("Deafen", icon: "headphones") { DiscordControl.toggleDeafen($0) }
+        }
+        .frame(width: DockView.voiceWidth(side) * 0.94, height: side * 0.92)
+        .background(shape.fill(NotchStyle.card.opacity(1.6)))
+        .overlay(shape.strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+        .frame(width: DockView.voiceWidth(side), height: side, alignment: .bottom)
+        .overlay(alignment: .top) {
+            if let l = lit ?? (model.hovered?.hasPrefix("discord-") == true ? hoverText : nil) {
+                DockNameTag(text: l).offset(y: -34).transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: lit)
+    }
+
+    private var hoverText: String? {
+        switch model.hovered {
+        case "discord-Mute": return "Mute or unmute in Discord"
+        case "discord-Deafen": return "Deafen or undeafen in Discord"
+        default: return nil
+        }
+    }
+
+    private func button(_ title: String, icon: String, _ press: @escaping (NSRunningApplication) -> Void) -> some View {
+        let on = lit?.hasPrefix(title) == true
+        return Button {
+            guard let a = app() else { return }
+            press(a)
+            lit = AXIsProcessTrusted() ? "\(title) toggled in Discord" : "Allow Accessibility in Settings > Dock first"
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { if lit?.hasPrefix(title) == true || lit?.hasPrefix("Allow") == true { lit = nil } }
+        } label: {
+            VStack(spacing: 1) {
+                Image(systemName: icon)
+                    .font(.system(size: side * 0.3, weight: .semibold))
+                    .foregroundColor(on ? .white : accent)
+                    .frame(width: side * 0.56, height: side * 0.56)
+                    .background(Circle().fill(on ? accent : Color.white.opacity(0.08)))
+                Text(title)
+                    .font(.system(size: max(8, side * 0.17), weight: .medium))
+                    .foregroundColor(NotchStyle.secondary)
+                    .lineLimit(1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressGrow())
+        .onHover { over in
+            let id = "discord-" + title
+            if over { model.hovered = id } else if model.hovered == id { model.hovered = nil }
+        }
+        .accessibilityLabel("\(title) or un\(title.lowercased()) in Discord")
+    }
+}
