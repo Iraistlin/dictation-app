@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[Mover · swift]]: calls
 - [[NotchModel · swift]]: calls
 - [[NotchView · swift]]: called by
-- [[CaptureWidget · swift]]: imports
+- [[ToolsTab · swift]]: imports

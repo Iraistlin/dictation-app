@@ -12,18 +12,17 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×6, uses ×3
 - [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
+- [[ToolsTab · swift]]: called by, imports ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
 - [[NotchGlass · swift]]: calls ×2
-- [[CaptureWidget · swift]]: imports ×2
 - [[Design · swift]]: calls
 - [[LevelEar · swift]]: calls
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses
-- [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
 - [[Updater · swift]]: calls

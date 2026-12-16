@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[LLM · swift]]: calls ×2, uses
 - [[Dictator · swift]]: imports
-- [[Features · swift]]: imports
+- [[ToolsStore · swift]]: imports
 - [[SelfCheck · swift]]: calls
 - [[CleanupGuard · swift]]: calls

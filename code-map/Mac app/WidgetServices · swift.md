@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[MessagesWidget · swift]]: calls ×2
-- [[Features · swift]]: imports
 - [[NotchModel · swift]]: called by
+- [[ToolsStore · swift]]: imports

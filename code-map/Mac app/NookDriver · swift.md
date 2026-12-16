@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[MenuReader · swift]]: imports
-- [[CaptureWidget · swift]]: imports
+- [[DockAccess · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[WeatherWidget · swift]]: calls

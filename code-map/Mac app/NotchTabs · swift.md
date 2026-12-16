@@ -2,7 +2,7 @@
 
 File: [[mac/Sources/Dictation/Notch/NotchTabs.swift]] · Mac app
 
-**Defines:** AccentSwatches, ClosedOptions, ClosedPreview, EarPicker, GeneralOptions, HomeOptions, MemoryRow, MenuBarOptions, NotchDictationTab, NotchLookOptions, NotchSettingsTab, OptionsForm and 4 more
+**Defines:** AccentSwatches, ClosedOptions, ClosedPreview, CustomAccentPicker, EarPicker, GeneralOptions, HomeOptions, MemoryRow, MenuBarOptions, NotchDictationTab, NotchLookOptions, NotchSettingsTab and 5 more
 
 Part of [[Mac app]].
 
@@ -13,10 +13,12 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses ×3
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
-- [[CaptureWidget · swift]]: imports ×2
+- [[ToolsTab · swift]]: imports ×2
 - [[WidgetOptions · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
+- [[DockAccess · swift]]: calls
+- [[DockOptions · swift]]: calls
 - [[Commands · swift]]: called by
 - [[HistoryTab · swift]]: calls
 - [[Haptics · swift]]: calls

@@ -12,10 +12,10 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: used by ×3
 - [[Haptics · swift]]: calls, used by
 - [[StatusItems · swift]]: used by ×2
-- [[CaptureWidget · swift]]: imports ×2
-- [[AppDelegate · swift]]: imports
+- [[ToolsTab · swift]]: imports ×2
 - [[ControlsPanel · swift]]: used by
 - [[Demo · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[ToolsStore · swift]]: imports
 - [[CalendarWidget · swift]]: used by
 - [[TabWidgets · swift]]: calls

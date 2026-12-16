@@ -71,7 +71,7 @@ final class FeatureSettings: ObservableObject {
         focusLog = flag("x.focusLog", false)
         focusLogFolder = d.string(forKey: "x.focusLogFolder")
         noteInObsidian = flag("x.noteInObsidian", true)
-        homeWidth = d.object(forKey: "x.homeWidth") as? Double ?? 720
+        homeWidth = d.object(forKey: "x.homeWidth") as? Double ?? 780
         homeHeight = d.object(forKey: "x.homeHeight") as? Double ?? 248
         widgetSizes = d.dictionary(forKey: "x.widgetSizes") as? [String: String] ?? [:]
     }

@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
 - [[NotchTabs · swift]]: calls
-- [[CaptureWidget · swift]]: imports
+- [[ToolsTab · swift]]: imports
 - [[TabWidgets · swift]]: uses

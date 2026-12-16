@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×2
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
+- [[DockAccess · swift]]: imports
 - [[HistoryTab · swift]]: called by
-- [[MenuReader · swift]]: imports
-- [[CaptureWidget · swift]]: imports
+- [[ToolsTab · swift]]: imports

@@ -10,10 +10,9 @@ Part of [[Mac app]].
 
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2, implements
+- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[CaptureWidget · swift]]: imports

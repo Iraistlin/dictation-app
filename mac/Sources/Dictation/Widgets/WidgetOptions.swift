@@ -178,10 +178,10 @@ private struct HomeSizeSection: View {
                 }
             }
             Button("Back to the usual size") {
-                features.homeWidth = 720
+                features.homeWidth = 780
                 features.homeHeight = 248
             }
-            .disabled(features.homeWidth == 720 && features.homeHeight == 248)
+            .disabled(features.homeWidth == 780 && features.homeHeight == 248)
         } header: {
             Text("Home size")
         } footer: {

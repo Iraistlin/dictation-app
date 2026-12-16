@@ -8,6 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Features · swift]]: called by ×2, imports
+- [[Features · swift]]: called by ×2
 - [[SystemControls · swift]]: imported by
+- [[ToolsStore · swift]]: imports
 - [[TabWidgets · swift]]: uses

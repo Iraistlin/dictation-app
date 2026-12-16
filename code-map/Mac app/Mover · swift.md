@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[Leftovers · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
+- [[ToolsTab · swift]]: imports
 - [[Updater · swift]]: called by
-- [[CaptureWidget · swift]]: imports

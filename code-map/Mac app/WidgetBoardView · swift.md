@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: calls ×4, uses ×4
 - [[WidgetKind · swift]]: calls ×3, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
-- [[CaptureWidget · swift]]: imports ×2
+- [[ToolsTab · swift]]: imports ×2
+- [[DockView · swift]]: imported by
 - [[TrayTab · swift]]: imported by
 - [[WidgetView · swift]]: calls

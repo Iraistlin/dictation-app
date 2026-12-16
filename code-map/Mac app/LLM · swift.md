@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×2
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Features · swift]]: imports
 - [[MemoryRelief · swift]]: calls
 - [[ModelStore · swift]]: called by
+- [[ToolsStore · swift]]: imports
 - [[CleanupGuard · swift]]: calls
