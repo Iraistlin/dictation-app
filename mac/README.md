@@ -22,8 +22,10 @@ whatever app you're typing in. Offline, on Apple silicon.
 builds the app, transcribes a sample through the real engine and model, then signs and zips
 `Nook.app` into the repo's Releases.
 
-Signing uses the self-signed certificate in `signing/` (password `dictation`, like the phone's keystore).
-It isn't trusted by Apple, so macOS asks once to allow the app, but every build has the same identity, so
-the Microphone and Accessibility permissions carry over to updates.
+Signing uses a private self-signed key kept in the repo's Actions secrets `SIGNING_P12_BASE64` and
+`SIGNING_P12_PASSWORD`, made once with `scripts/make-signing-key.sh`. It isn't trusted by Apple, so macOS
+asks once to allow the app, but every build has the same identity, so the Microphone and Accessibility
+permissions carry over to updates. Until the secrets exist, builds fall back to the old public key in
+`signing/` and the build log warns about it.
 
 `Dictation --check file.wav` transcribes one file and prints the timing, for testing the engine.

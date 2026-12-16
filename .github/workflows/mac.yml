@@ -246,7 +246,28 @@ jobs:
           done
           exit $status
 
+      - name: Check the model files match the checksums the app expects
+        run: |
+          set -eu
+          # ModelStore.swift lists each model's SHA-256 right after its file prefix.
+          want() { grep -A1 "oldFilesPrefix: \"$1" mac/Sources/Dictation/ModelStore.swift | sed -n 's/.*sha256: "\([0-9a-f]\{64\}\)".*/\1/p'; }
+          status=0
+          for pair in "cohere-transcribe-:model/nano-q8_0.gguf" "dictation-text-:trained-model/model.gguf"; do
+            prefix=${pair%%:*}; file=${pair#*:}
+            [ -s "$file" ] || { echo "$file wasn't downloaded, skipped"; continue; }
+            got=$(shasum -a 256 "$file" | cut -d' ' -f1)
+            exp=$(want "$prefix")
+            echo "$file sha256 $got (app expects ${exp:-nothing yet})"
+            if [ -n "$exp" ] && [ "$exp" != "$got" ]; then
+              echo "::error::$file doesn't match the checksum in ModelStore.swift"; status=1
+            fi
+          done
+          exit $status
+
       - name: Put the app together and sign it
+        env:
+          SIGNING_P12_BASE64: ${{ secrets.SIGNING_P12_BASE64 }}
+          SIGNING_P12_PASSWORD: ${{ secrets.SIGNING_P12_PASSWORD }}
         run: bash mac/scripts/bundle.sh "$BIN" engine-mac "$GITHUB_RUN_NUMBER" out llm-mac mra-mac
 
       - name: Check the music reader runs inside the app

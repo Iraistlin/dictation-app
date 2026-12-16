@@ -46,10 +46,21 @@ KCPASS=$(uuidgen)
 security create-keychain -p "$KCPASS" "$KC"
 security set-keychain-settings -lut 3600 "$KC"
 security unlock-keychain -p "$KCPASS" "$KC"
-security import "$HERE/signing/dictation-selfsigned.p12" -k "$KC" -P dictation -T /usr/bin/codesign
+# The key comes from the repo's Actions secrets SIGNING_P12_BASE64 and
+# SIGNING_P12_PASSWORD (made once with scripts/make-signing-key.sh). Until those
+# exist, the old public key in signing/ is used, with a warning.
+if [ -n "${SIGNING_P12_BASE64:-}" ] && [ -n "${SIGNING_P12_PASSWORD:-}" ]; then
+  P12="$RUNNER_TEMP/nook-signing.p12"
+  printf '%s' "$SIGNING_P12_BASE64" | base64 --decode > "$P12"
+  security import "$P12" -k "$KC" -P "$SIGNING_P12_PASSWORD" -T /usr/bin/codesign
+  rm -f "$P12"
+else
+  echo "::warning::Signing with the old public key in mac/signing; add the SIGNING_P12 secrets to replace it."
+  security import "$HERE/signing/dictation-selfsigned.p12" -k "$KC" -P dictation -T /usr/bin/codesign
+fi
 security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
 security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-IDENTITY=$(security find-identity -p codesigning "$KC" | awk '/Dictation Self-Signed/ {print $2; exit}')
+IDENTITY=$(security find-identity -p codesigning "$KC" | awk '/Nook Signing|Dictation Self-Signed/ {print $2; exit}')
 test -n "$IDENTITY"
 echo "Signing with $IDENTITY"
 
