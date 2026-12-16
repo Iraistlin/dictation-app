@@ -41,7 +41,7 @@ public enum RealWordCheck {
         let comma: Bool, trail: Bool, start: Bool
     }
 
-    static let tokRe = try! NSRegularExpression(pattern: "[A-Za-z0-9']+")
+    static let tokRe = try? NSRegularExpression(pattern: "[A-Za-z0-9']+")
 
     static func sub(_ ns: NSString, _ from: Int, _ to: Int) -> String {
         let a = max(0, min(from, ns.length)), b = max(a, min(to, ns.length))
@@ -50,6 +50,7 @@ public enum RealWordCheck {
 
     static func toks(_ s: String) -> [Tok] {
         let ns = s as NSString
+        guard let tokRe else { return [] }
         return tokRe.matches(in: s, range: NSRange(location: 0, length: ns.length)).compactMap { m in
             let w = ns.substring(with: m.range).lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "'"))
             if w.isEmpty { return nil }
@@ -134,14 +135,15 @@ public enum RealWordCheck {
         return bad
     }
 
-    static let fillerInPiece = try! NSRegularExpression(pattern: #",?\s*\b(you know|um|uh|uhm|er)\b,?"#, options: [.caseInsensitive])
-    static let loneI = try! NSRegularExpression(pattern: #"\bi\b"#)
-    static let endPunct = try! NSRegularExpression(pattern: #"[.!?]*\s*$"#)
+    static let fillerInPiece = try? NSRegularExpression(pattern: #",?\s*\b(you know|um|uh|uhm|er)\b,?"#, options: [.caseInsensitive])
+    static let loneI = try? NSRegularExpression(pattern: #"\bi\b"#)
+    static let endPunct = try? NSRegularExpression(pattern: #"[.!?]*\s*$"#)
 
     /// `reply` with any wrongly taken-out words put back; unchanged when every cut is allowed.
     public static func apply(source: String, reply: String) -> String {
         let src = toks(source), out = toks(reply)
-        var best: ([Int], [(Int, Int)])? = nil
+        guard let fillerInPiece, let loneI, let endPunct else { return reply }
+        var best: ([Int], [(Int, Int)])?
         for fromEnd in [true, false] {
             guard let kept = align(src, out, fromEnd: fromEnd) else { return reply }
             let bad = badSpans(src, kept)
@@ -162,7 +164,8 @@ public enum RealWordCheck {
                 .trimmingCharacters(in: CharacterSet(charactersIn: " "))
             if piece.isEmpty { piece = whole }
             if piece.hasPrefix(",") { piece = String(piece.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines) }
-            piece = loneI.stringByReplacingMatches(in: piece, range: NSRange(location: 0, length: (piece as NSString).length), withTemplate: "I")
+            let pieceRange = NSRange(location: 0, length: (piece as NSString).length)
+            piece = loneI.stringByReplacingMatches(in: piece, range: pieceRange, withTemplate: "I")
             if b < src.count, let o = pos[b] {
                 let t = out[o]
                 var nxt = sub(res, t.s, t.e)
@@ -177,8 +180,8 @@ public enum RealWordCheck {
                 }
                 res = (sub(res, 0, t.s) + piece + " " + nxt + sub(res, t.e, res.length)) as NSString
             } else {
-                let m = endPunct.firstMatch(in: res as String, range: NSRange(location: 0, length: res.length))!
-                let at = m.range.location
+                let m = endPunct.firstMatch(in: res as String, range: NSRange(location: 0, length: res.length))
+                let at = m?.range.location ?? res.length
                 res = (sub(res, 0, at) + " " + piece + sub(res, at, res.length)) as NSString
             }
         }
