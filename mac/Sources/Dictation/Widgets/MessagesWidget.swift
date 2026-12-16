@@ -164,6 +164,12 @@ final class MessagesReader: ObservableObject {
         if let m = fresh.first { DispatchQueue.main.async { self.arrived.send(m) } }
     }
 
+    /// For pictures of the app.
+    func preview() {
+        access = .granted
+        recent = [Message(id: 1, text: "Running ten late, save me a seat", from: "Maya Chen", chat: "", date: Date())]
+    }
+
     private func publish(access: Access, messages: [Message]?) {
         DispatchQueue.main.async {
             self.access = access

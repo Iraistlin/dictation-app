@@ -8,9 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: imports ×2
-- [[NotchModel · swift]]: calls ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
+- [[DockController · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[NotchModel · swift]]: calls
+- [[NowPlaying · swift]]: imports
+- [[Updater · swift]]: imports

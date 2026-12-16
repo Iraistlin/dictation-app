@@ -8,11 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: imports, used by ×5
+- [[DockMiniWidgets · swift]]: used by ×4
 - [[HomeTab · swift]]: called by, used by
 - [[NotchModel · swift]]: called by ×2
 - [[NotchView · swift]]: used by ×2
-- [[AppDelegate · swift]]: imports
+- [[DockController · swift]]: called by
 - [[Demo · swift]]: called by
+- [[NowPlaying · swift]]: imports
 - [[Screens · swift]]: called by
+- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: called by

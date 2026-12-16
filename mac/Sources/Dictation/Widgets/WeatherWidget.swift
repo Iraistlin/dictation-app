@@ -16,6 +16,8 @@ final class WeatherReader: ObservableObject {
     }
 
     @Published private(set) var report: Report?
+    /// For pictures of the app.
+    func preview() { report = Report(temperature: 26, high: 29, low: 18, code: 2, at: Date()) }
     @Published private(set) var failed = false
     @Published private(set) var searching = false
     private var loading = false

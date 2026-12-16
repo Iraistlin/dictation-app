@@ -6,5 +6,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports
-- [[DockMiniWidgets · swift]]: imports
+- [[HistoryTab · swift]]: imports
+- [[Updater · swift]]: imports

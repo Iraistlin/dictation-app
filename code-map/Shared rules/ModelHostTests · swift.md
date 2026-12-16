@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[ModelHost · swift]]: builds on, calls ×8, uses
-- [[HistoryTab · swift]]: imports
+- [[LLM · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

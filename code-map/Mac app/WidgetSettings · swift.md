@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetOptions · swift]]: used by ×2
 - [[WorldClockWidget · swift]]: used by ×2
-- [[AppDelegate · swift]]: imports
-- [[DockMiniWidgets · swift]]: used by
+- [[LLM · swift]]: imports
+- [[NowPlaying · swift]]: imports
 - [[CaptureWidget · swift]]: used by
-- [[WidgetServices · swift]]: imports

@@ -11,7 +11,8 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×6
 - [[SelfCheck · swift]]: called by ×5, imported by
 - [[SettingsTab · swift]]: called by ×6
-- [[AppDelegate · swift]]: called by ×3, imports
+- [[AppDelegate · swift]]: called by ×3
 - [[StatusItems · swift]]: imported by ×2
 - [[SystemControls · swift]]: imported by ×2
-- [[WidgetServices · swift]]: imports
+- [[HistoryTab · swift]]: imports
+- [[LLM · swift]]: imports

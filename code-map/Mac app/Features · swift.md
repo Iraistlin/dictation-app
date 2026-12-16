@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[DownloadWatcher · swift]]: calls ×2
 - [[FolderWatch · swift]]: calls ×2
 - [[WidgetKind · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
 - [[Focus · swift]]: calls
+- [[LLM · swift]]: imports
 - [[NotchModel · swift]]: called by
-- [[WidgetServices · swift]]: imports
+- [[NowPlaying · swift]]: imports

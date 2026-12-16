@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: uses ×10
 - [[TrayStore · swift]]: calls ×2
 - [[Screens · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
 - [[DockSettings · swift]]: called by
 - [[ExtrasOptions · swift]]: called by
-- [[WidgetServices · swift]]: imports
+- [[LLM · swift]]: imports
+- [[NowPlaying · swift]]: imports

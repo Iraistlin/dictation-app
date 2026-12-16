@@ -333,7 +333,7 @@ jobs:
 
       - name: "Dock: hide the macOS Dock, bring it back after Nook is force-quit, memory, pictures"
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 12
         run: |
           set -x
           mkdir -p dock
@@ -386,6 +386,19 @@ jobs:
           screencapture -x dock/4-widget-open.png || true
           F_POP=$(foot "$PID" nook-widget-open)
           kill "$PID"; sleep 6
+          # Every widget's preview at a real dock size: a few apps, then the widgets in two sets.
+          defaults write app.dictation.mac dock.pins -array /System/Library/CoreServices/Finder.app /Applications/Safari.app /System/Applications/Music.app /System/Applications/Notes.app
+          n=5
+          for board in '["music","calendar","worldClock","weather","battery","timer"]' '["meeting","todos","note","messages","discord","focusLog","tray","mirror","capture","dictation"]'; do
+            echo "$board" > "$NOOK_DIR/board-dock.json"
+            NOOK_DOCK_DEMO=1 out/Nook.app/Contents/MacOS/Dictation > "dock/app$n.log" 2>&1 &
+            PID=$!
+            sleep 18
+            screencapture -x "dock/$n-previews.png" || true
+            kill "$PID"; sleep 6
+            n=$((n + 1))
+          done
+          defaults delete app.dictation.mac dock.pins || true
           AFTER_QUIT=$(state)
           rm -f "$NOOK_DIR/board-dock.json"
           pkill -f "dock-driver backdrop" || true

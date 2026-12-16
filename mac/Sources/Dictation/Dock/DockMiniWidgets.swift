@@ -2,13 +2,13 @@ import AppKit
 import SwiftUI
 
 extension WidgetKind {
-    /// How many app icons' room the widget takes in the dock. Widgets with something to say
-    /// get room to say it; the rest stay one icon wide.
+    /// How many app icons' room the widget takes in the dock. Widgets with something to show
+    /// get room to show it; the rest stay one icon wide.
     var dockUnits: Int {
         switch self {
         case .music: return 4
-        case .meeting, .todos, .note, .messages: return 3
-        case .battery, .timer, .calendar, .worldClock, .weather, .discord, .focusLog: return 2
+        case .meeting, .calendar, .todos, .note, .messages: return 3
+        case .battery, .timer, .worldClock, .weather, .discord, .focusLog: return 2
         case .mirror, .capture, .tray, .dictation: return 1
         }
     }
@@ -21,9 +21,11 @@ extension DockView {
     }
 }
 
-/// A widget shrunk to the dock's height: the same live details as on Home, in one row.
-/// Each reads the source its Home widget already reads, so it adds no new timers or polling
-/// (weather keeps its 30-minute check, the clock redraws once a minute).
+/// A widget's preview in the dock: a picture of the thing and its one or two key facts, big
+/// enough to read at a glance. Clicking opens the full widget above the dock. Each reads the
+/// source its Home widget already reads, so it adds no new polling (weather keeps its
+/// 30-minute check, clocks and calendars redraw once a minute, a running timer's ring every
+/// few seconds) and nothing moves at rest.
 struct DockMini: View {
     let kind: WidgetKind
     let side: CGFloat
@@ -43,47 +45,108 @@ struct DockMini: View {
         case .messages: MiniMessages(side: side, accent: accent)
         case .discord: MiniDiscord(side: side, accent: accent)
         case .focusLog: MiniFocusLog(side: side, accent: accent)
-        default: MiniIcon(icon: kind.icon, side: side, accent: accent)
+        case .tray: MiniTray(side: side, accent: accent)
+        case .mirror: MiniMirror(side: side, accent: accent)
+        default:
+            SymbolTile(icon: kind.icon, tint: accent).frame(width: side * DockLook.visual, height: side * DockLook.visual)
+        }
+    }
+}
+
+/// A square in the date block's style with a small line over a big one.
+private struct InfoBlock: View {
+    let top: String
+    let big: String
+    let topColor: Color
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            VStack(spacing: -w * 0.02) {
+                Text(top.uppercased())
+                    .font(.system(size: w * 0.19, weight: .bold))
+                    .foregroundColor(topColor)
+                Text(big)
+                    .font(.system(size: w * 0.4, weight: .semibold).monospacedDigit())
+                    .tracking(-0.5)
+                    .foregroundColor(.white)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: w, height: g.size.height)
+            .background(RoundedRectangle(cornerRadius: w * DockLook.corner, style: .continuous).fill(DockLook.block))
         }
     }
 }
 
 // MARK: The widgets
 
+/// Album art, the song and artist, how far in, and back, play or pause, and next.
 private struct MiniMusic: View {
     @ObservedObject var music = NowPlaying.shared
     let side: CGFloat
     let accent: Color
 
     var body: some View {
-        HStack(spacing: 0) {
-            MiniRow(side: side, label: music.track == nil ? "Music" : (music.isPlaying ? "Now playing" : "Paused"),
-                    value: Text(music.track?.title ?? "Nothing playing"),
-                    detail: music.track.map { Text($0.artist) }) {
-                if let art = music.artwork {
-                    Image(nsImage: art).resizable().scaledToFill()
-                        .clipShape(RoundedRectangle(cornerRadius: side * 0.1, style: .continuous))
-                } else {
-                    MiniBadge(icon: "music.note", accent: accent)
+        let t = music.track
+        HStack(spacing: side * 0.2) {
+            art.frame(width: side * DockLook.visual, height: side * DockLook.visual)
+            VStack(alignment: .leading, spacing: side * 0.02) {
+                Text(t?.title ?? "Nothing playing")
+                    .font(.system(size: max(9, side * (side >= 30 ? 0.24 : 0.36)), weight: .semibold))
+                    .foregroundColor(.white)
+                if side >= 30 {
+                    Text(t?.artist ?? "Music")
+                        .font(.system(size: max(8, side * 0.19), weight: .medium))
+                        .foregroundColor(NotchStyle.secondary)
+                }
+                if side >= 40, let t, t.duration > 0 {
+                    // Redrawn every few seconds while playing, never while paused.
+                    TimelineView(.animation(minimumInterval: 3, paused: !t.playing)) { ctx in
+                        let p = min(1, max(0, t.position(at: ctx.date) / t.duration))
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.white.opacity(0.16))
+                                Capsule().fill(Color.white.opacity(0.85)).frame(width: g.size.width * p)
+                            }
+                        }
+                        .frame(height: max(2, side * 0.06))
+                        .padding(.top, side * 0.04)
+                    }
                 }
             }
-            if music.track != nil {
-                Button { music.send(.toggle) } label: {
-                    Image(systemName: music.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: side * 0.22, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(width: side * 0.48, height: side * 0.48)
-                        .background(Circle().fill(Color.white.opacity(0.12)))
-                        .contentShape(Circle())
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            if t != nil {
+                let c = side * 0.42
+                HStack(spacing: 0) {
+                    if side >= 30 {
+                        MiniControl(icon: "backward.fill", size: c, help: "Previous") { music.send(.previous) }
+                    }
+                    MiniControl(icon: music.isPlaying ? "pause.fill" : "play.fill", size: c * 1.1, filled: true,
+                                help: music.isPlaying ? "Pause" : "Play") { music.send(.toggle) }
+                    if side >= 30 {
+                        MiniControl(icon: "forward.fill", size: c, help: "Next") { music.send(.next) }
+                    }
                 }
-                .buttonStyle(PressGrow())
-                .help(music.isPlaying ? "Pause" : "Play")
-                .padding(.trailing, side * 0.14)
             }
+        }
+        .padding(.leading, side * 0.11)
+        .padding(.trailing, side * 0.12)
+    }
+
+    @ViewBuilder private var art: some View {
+        if let image = music.artwork {
+            Image(nsImage: image).resizable().scaledToFill()
+                .clipShape(RoundedRectangle(cornerRadius: side * 0.16, style: .continuous))
+        } else {
+            SymbolTile(icon: "music.note", tint: accent)
         }
     }
 }
 
+/// The next meeting: how soon, what it is, and when.
 private struct MiniMeeting: View {
     @ObservedObject var meetings = NextMeeting.shared
     let side: CGFloat
@@ -91,21 +154,36 @@ private struct MiniMeeting: View {
 
     var body: some View {
         TimelineView(.everyMinute) { ctx in
-            MiniRow(side: side, label: "Next", value: Text(meetings.next?.title ?? "Nothing next"),
-                    detail: meetings.next.map { Text(when($0, now: ctx.date)) }) {
-                MiniBadge(icon: "calendar.badge.clock", accent: accent)
+            if let m = meetings.next {
+                let now = ctx.date
+                let mins = Int(m.start.timeIntervalSince(now) / 60)
+                PreviewRow(h: side, title: Text(m.title), subtitle: Text(when(m, now: now))) {
+                    if m.start <= now {
+                        InfoBlock(top: "Now", big: "•", topColor: accent)
+                    } else if mins < 60 {
+                        InfoBlock(top: "min", big: "\(max(mins, 1))", topColor: accent)
+                    } else {
+                        DateBlock(date: m.start)
+                    }
+                }
+            } else {
+                PreviewRow(h: side, title: Text("Nothing next"), subtitle: Text("Calendar clear")) {
+                    SymbolTile(icon: "calendar.badge.clock", tint: accent)
+                }
             }
         }
     }
 
     private func when(_ m: NextMeeting.Meeting, now: Date) -> String {
-        if m.start <= now { return "Now, until " + m.end.formatted(date: .omitted, time: .shortened) }
+        if m.start <= now { return "Until " + m.end.formatted(date: .omitted, time: .shortened) }
         let mins = Int(m.start.timeIntervalSince(now) / 60)
         if mins < 60 { return "In \(max(mins, 1)) min" }
-        return m.start.formatted(date: .omitted, time: .shortened)
+        if Calendar.current.isDate(m.start, inSameDayAs: now) { return m.start.formatted(date: .omitted, time: .shortened) }
+        return m.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())
     }
 }
 
+/// A battery filled to its charge, the number on it, and the time left under it.
 private struct MiniBattery: View {
     @ObservedObject var battery = BatteryMonitor.shared
     let side: CGFloat
@@ -114,23 +192,31 @@ private struct MiniBattery: View {
     var body: some View {
         if let b = battery.state {
             let color: Color = b.charging ? .green : (b.percent <= 20 ? .red : accent)
-            MiniRow(side: side, label: b.charging ? "Charging" : "Battery", value: Text("\(b.percent)%"),
-                    detail: Text(short(b))) {
-                MiniRing(value: Double(b.percent) / 100, icon: b.charging ? "bolt.fill" : "battery.100", color: color)
+            VStack(spacing: side * 0.05) {
+                BatteryGlyph(percent: b.percent, charging: b.charging, color: color)
+                    .frame(width: side * 1.5, height: side * (side >= 40 ? 0.44 : 0.56))
+                if side >= 40 {
+                    Text(short(b))
+                        .font(.system(size: side * 0.18, weight: .medium).monospacedDigit())
+                        .foregroundColor(NotchStyle.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
         } else {
-            MiniRow(side: side, label: "Power", value: Text("Mains")) {
-                MiniBadge(icon: "powerplug.fill", accent: accent)
+            PreviewRow(h: side, title: Text("Mains"), subtitle: Text("No battery")) {
+                SymbolTile(icon: "powerplug.fill", tint: Color(white: 0.4))
             }
         }
     }
 
     private func short(_ b: BatteryState) -> String {
-        guard let m = b.minutesLeft else { return b.onPower ? "On power" : "On battery" }
+        guard let m = b.minutesLeft else { return b.charging ? "Charging" : (b.onPower ? "On power" : "On battery") }
         return dockMinutes(m) + (b.charging ? " to full" : " left")
     }
 }
 
+/// A ring that empties as the time runs out, the time left, and what kind of timer it is.
 private struct MiniTimer: View {
     @ObservedObject var timer = NookTimer.shared
     let side: CGFloat
@@ -138,31 +224,35 @@ private struct MiniTimer: View {
 
     var body: some View {
         if let end = timer.endsAt, end > Date() {
-            MiniRow(side: side, label: timer.kind.title,
-                    value: Text(timerInterval: Date()...end, countsDown: true)) {
-                MiniBadge(icon: icon, accent: accent)
+            // The countdown text ticks on its own; the ring only needs a nudge every few seconds.
+            TimelineView(.periodic(from: Date(), by: 5)) { ctx in
+                PreviewRow(h: side, title: Text(timerInterval: ctx.date...max(end, ctx.date), countsDown: true),
+                           subtitle: Text(timer.kind.title)) {
+                    GaugeRing(value: fraction(end.timeIntervalSince(ctx.date)), color: accent) { symbol(timer.kind.icon) }
+                }
             }
         } else if let left = timer.pausedLeft {
-            MiniRow(side: side, label: "Paused",
-                    value: Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))) {
-                MiniBadge(icon: "pause.fill", accent: accent)
+            PreviewRow(h: side, title: Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond))),
+                       subtitle: Text("Paused")) {
+                GaugeRing(value: fraction(left), color: NotchStyle.secondary) { symbol("pause.fill") }
             }
         } else {
-            MiniRow(side: side, label: "Timer", value: Text("Start")) {
-                MiniBadge(icon: "timer", accent: accent)
+            PreviewRow(h: side, title: Text("Start"), subtitle: Text("Timer")) {
+                GaugeRing(value: 0, color: accent) { symbol("timer") }
             }
         }
     }
 
-    private var icon: String {
-        switch timer.kind {
-        case .timer: return "timer"
-        case .focus: return "brain.head.profile"
-        case .rest: return "cup.and.saucer.fill"
-        }
+    private func fraction(_ left: TimeInterval) -> Double {
+        timer.length > 0 ? left / timer.length : 1
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: side * 0.24, weight: .bold)).foregroundColor(.white)
     }
 }
 
+/// The first open to-dos as a little checklist, with how many more wait.
 private struct MiniTodos: View {
     @ObservedObject var notes = NookNotes.shared
     let side: CGFloat
@@ -170,13 +260,38 @@ private struct MiniTodos: View {
 
     var body: some View {
         let open = notes.todos.filter { !$0.done }
-        MiniRow(side: side, label: "To-dos", value: Text(open.isEmpty ? "All done" : "\(open.count) left"),
-                detail: open.first.map { Text($0.text) }) {
-            MiniBadge(icon: open.isEmpty ? "checkmark" : "checklist", accent: accent)
+        if open.isEmpty {
+            PreviewRow(h: side, title: Text("All done"), subtitle: Text("To-dos")) {
+                SymbolTile(icon: "checkmark", tint: .green)
+            }
+        } else {
+            let rows = Array(open.prefix(side >= 40 ? 2 : 1))
+            HStack(spacing: side * 0.1) {
+                VStack(alignment: .leading, spacing: side * 0.08) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, todo in
+                        HStack(spacing: side * 0.12) {
+                            Circle().strokeBorder(accent, lineWidth: max(1.2, side * 0.04))
+                                .frame(width: side * 0.26, height: side * 0.26)
+                            Text(todo.text)
+                                .font(.system(size: max(9, side * (rows.count > 1 ? 0.21 : 0.26)), weight: .medium))
+                                .foregroundColor(.white)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                if open.count > rows.count {
+                    Text("+\(open.count - rows.count)")
+                        .font(.system(size: max(8, side * 0.2), weight: .semibold).monospacedDigit())
+                        .foregroundColor(NotchStyle.secondary)
+                }
+            }
+            .padding(.horizontal, side * 0.2)
         }
     }
 }
 
+/// The note on a sticky note, its first lines in view.
 private struct MiniNote: View {
     @ObservedObject var notes = NookNotes.shared
     let side: CGFloat
@@ -184,14 +299,31 @@ private struct MiniNote: View {
 
     var body: some View {
         let lines = notes.note.split(whereSeparator: \.isNewline).map(String.init)
-        MiniRow(side: side, label: "Note", value: Text(lines.first ?? "Empty note"),
-                detail: lines.dropFirst().first.map { Text($0) }) {
-            MiniBadge(icon: "note.text", accent: accent)
+        let shown = Array(lines.prefix(side >= 40 ? 2 : 1))
+        VStack(alignment: .leading, spacing: side * 0.03) {
+            if shown.isEmpty {
+                Text("Empty note").foregroundColor(NotchStyle.secondary)
+            } else {
+                ForEach(Array(shown.enumerated()), id: \.offset) { i, line in
+                    Text(line).foregroundColor(i == 0 ? .white : Color.white.opacity(0.78))
+                }
+            }
         }
+        .font(.system(size: max(9, side * (shown.count > 1 ? 0.22 : 0.26)), weight: .medium))
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .padding(.horizontal, side * 0.2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(
+            StickyShape()
+                .fill(LinearGradient(colors: [accent.opacity(0.42), accent.opacity(0.26)], startPoint: .top, endPoint: .bottom))
+                .overlay(StickyShape().stroke(accent.opacity(0.5), lineWidth: 0.75))
+                .padding(side * 0.1)
+        )
     }
 }
 
-/// Today's date like a desk calendar, with the next event beside it.
+/// Today on a desk calendar, and what's next.
 private struct MiniCalendar: View {
     @ObservedObject var meetings = NextMeeting.shared
     let side: CGFloat
@@ -199,30 +331,17 @@ private struct MiniCalendar: View {
 
     var body: some View {
         TimelineView(.everyMinute) { ctx in
-            let d = ctx.date
-            MiniRow(side: side, label: d.formatted(.dateTime.weekday(.wide)),
-                    value: Text(meetings.next.map { $0.start.formatted(date: .omitted, time: .shortened) } ?? (side >= 30 ? "No events" : "Free")),
-                    detail: meetings.next.map { Text($0.title) }) {
-                GeometryReader { g in
-                    VStack(spacing: 0) {
-                        Text(d.formatted(.dateTime.month(.abbreviated)).uppercased())
-                            .font(.system(size: g.size.width * 0.24, weight: .bold))
-                            .foregroundColor(accent)
-                        Text(d.formatted(.dateTime.day()))
-                            .font(.system(size: g.size.width * 0.48, weight: .semibold).monospacedDigit())
-                            .tracking(-0.5)
-                            .foregroundColor(.white)
-                    }
-                    .frame(width: g.size.width, height: g.size.height)
-                    .background(RoundedRectangle(cornerRadius: g.size.width * 0.22, style: .continuous)
-                        .fill(Color.white.opacity(0.08)))
-                }
+            let now = ctx.date
+            let next = meetings.next.flatMap { Calendar.current.isDate($0.start, inSameDayAs: now) ? $0 : nil }
+            PreviewRow(h: side, title: Text(next?.title ?? "No more events"),
+                       subtitle: Text(next.map { $0.start.formatted(date: .omitted, time: .shortened) } ?? "Today")) {
+                DateBlock(date: now)
             }
         }
     }
 }
 
-/// Two cities at once, each with its time; or the time here when none are picked.
+/// The time on a cup of coffee, with the date, or with a city when you've picked cities.
 private struct MiniClock: View {
     @ObservedObject var settings = WidgetSettings.shared
     let side: CGFloat
@@ -230,40 +349,17 @@ private struct MiniClock: View {
 
     var body: some View {
         TimelineView(.everyMinute) { ctx in
-            let cities = Array(settings.cities.prefix(side >= 30 ? 2 : 1))
-            VStack(alignment: .leading, spacing: side * 0.02) {
-                if cities.isEmpty {
-                    row("Here", TimeZone.current, ctx.date)
-                } else {
-                    ForEach(cities) { c in row(c.name, TimeZone(identifier: c.zone) ?? .current, ctx.date) }
-                }
-            }
-            .padding(.horizontal, side * 0.16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            let city = settings.cities.first
+            let zone = city.flatMap { TimeZone(identifier: $0.zone) } ?? .current
+            let style = Date.FormatStyle(timeZone: zone).hour(.defaultDigits(amPM: .abbreviated)).minute()
+            let line: String? = side < 40 ? nil
+                : (city?.name ?? ctx.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+            CoffeeCup(time: ctx.date.formatted(style), line: line, accent: accent)
         }
-    }
-
-    private func row(_ name: String, _ zone: TimeZone, _ now: Date) -> some View {
-        let style = Date.FormatStyle(timeZone: zone)
-            .hour(.defaultDigits(amPM: side >= 40 ? .abbreviated : .omitted)).minute()
-        return HStack(spacing: 4) {
-            // On a very short dock the city name gives way, so the time is never cut off.
-            if side >= 30 {
-                Text(side >= 40 ? name : String(name.prefix(3)).uppercased())
-                    .font(.system(size: max(7, side * 0.2), weight: .semibold)).foregroundColor(NotchStyle.secondary)
-                Spacer(minLength: 2)
-            }
-            Text(now.formatted(style))
-                .font(.system(size: max(9, side * (side >= 30 ? 0.27 : 0.38)), weight: .semibold).monospacedDigit())
-                .foregroundColor(.white)
-                .layoutPriority(1)
-                .frame(maxWidth: side >= 30 ? nil : .infinity)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
     }
 }
 
+/// The sky now and the temperature, with the place under it.
 private struct MiniWeather: View {
     @ObservedObject var weather = WeatherReader.shared
     @ObservedObject var settings = WidgetSettings.shared
@@ -273,42 +369,60 @@ private struct MiniWeather: View {
     private let tick = Timer.publish(every: 30 * 60, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        Group {
-            if let r = weather.report {
-                MiniRow(side: side, label: settings.place?.name ?? "Weather", value: Text("\(Int(r.temperature.rounded()))°"),
-                        detail: Text("H \(Int(r.high.rounded()))  L \(Int(r.low.rounded()))")) {
-                    Image(systemName: WeatherReader.symbol(r.code)).symbolRenderingMode(.multicolor)
-                        .resizable().scaledToFit()
+        HStack(spacing: side * 0.14) {
+            Image(systemName: weather.report.map { WeatherReader.symbol($0.code) } ?? "cloud.sun.fill")
+                .symbolRenderingMode(.multicolor)
+                .resizable().scaledToFit()
+                .frame(width: side * 0.5, height: side * 0.5)
+            VStack(alignment: .leading, spacing: 0) {
+                if let r = weather.report {
+                    Text("\(Int(r.temperature.rounded()))°")
+                        .font(.system(size: side * (side >= 40 ? 0.4 : 0.46), weight: .semibold).monospacedDigit())
+                        .foregroundColor(.white)
+                } else {
+                    Text(settings.place == nil ? "Set place" : "…")
+                        .font(.system(size: max(9, side * 0.24), weight: .semibold))
+                        .foregroundColor(.white)
                 }
-            } else {
-                MiniRow(side: side, label: "Weather", value: Text(settings.place == nil ? "Pick a place" : "Checking")) {
-                    MiniBadge(icon: "cloud.sun.fill", accent: accent)
+                if side >= 40 {
+                    Text(settings.place?.name ?? "Weather")
+                        .font(.system(size: side * 0.18, weight: .medium))
+                        .foregroundColor(NotchStyle.secondary)
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
+        .padding(.horizontal, side * 0.14)
         .onAppear { weather.refreshIfStale() }
         .onReceive(tick) { _ in weather.refreshIfStale() }
     }
 }
 
+/// The newest message: who sent it, in a round avatar, and what it says.
 private struct MiniMessages: View {
     @ObservedObject var reader = MessagesReader.shared
     let side: CGFloat
     let accent: Color
+    private let green = DockLook.messagesGreen
 
     var body: some View {
         if reader.access == .needed {
-            MiniRow(side: side, label: "Messages", value: Text("Needs access"), detail: Text("Full Disk Access")) {
-                MiniBadge(icon: "message.fill", accent: accent, tint: .green)
+            PreviewRow(h: side, title: Text("Messages"), subtitle: Text("Needs access")) {
+                SymbolTile(icon: "message.fill", tint: green)
             }
         } else if let m = reader.recent.first {
-            MiniRow(side: side, label: m.date.formatted(date: .omitted, time: .shortened), value: Text(m.from),
-                    detail: Text(m.text)) {
-                MiniBadge(icon: "message.fill", accent: accent, tint: .green)
+            PreviewRow(h: side, title: Text(m.from), subtitle: Text(m.text)) {
+                Circle()
+                    .fill(LinearGradient(colors: [green, green.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                    .overlay(Text(initials(m.from))
+                        .font(.system(size: side * 0.26, weight: .semibold))
+                        .foregroundColor(.white)
+                        .minimumScaleFactor(0.6))
             }
         } else {
-            MiniRow(side: side, label: "Messages", value: Text("No new")) {
-                MiniBadge(icon: "message.fill", accent: accent, tint: .green)
+            PreviewRow(h: side, title: Text("No new"), subtitle: Text("Messages")) {
+                SymbolTile(icon: "message.fill", tint: green)
             }
         }
     }
@@ -322,20 +436,21 @@ private struct MiniDiscord: View {
 
     var body: some View {
         let item = (model.pinned + model.others).first { $0.name.localizedCaseInsensitiveContains("Discord") }
-        let tint = Color(red: 0.35, green: 0.4, blue: 0.95)
-        MiniRow(side: side, label: "Discord", value: Text(value(item)),
-                detail: item?.badge.flatMap { $0.isEmpty ? nil : Text("unread") }) {
-            MiniBadge(icon: "bubble.left.and.bubble.right.fill", accent: accent, tint: tint)
+        let badge = item?.running == true ? item?.badge : nil
+        PreviewRow(h: side, title: Text(value(item)), subtitle: Text("Discord")) {
+            SymbolTile(icon: "headphones", tint: DockLook.discordBlue,
+                       badge: badge.map { $0.isEmpty ? "•" : $0 })
         }
     }
 
     private func value(_ item: DockModel.Item?) -> String {
         guard let item, item.running else { return "Not open" }
         guard let b = item.badge else { return "Caught up" }
-        return b.isEmpty ? "New" : b
+        return b.isEmpty ? "New" : (b == "1" ? "1 unread" : "\(b) unread")
     }
 }
 
+/// Today's focus rounds as bars, with the total.
 private struct MiniFocusLog: View {
     @ObservedObject var log = FocusLog.shared
     let side: CGFloat
@@ -343,9 +458,43 @@ private struct MiniFocusLog: View {
 
     var body: some View {
         let rounds = log.today.count
-        MiniRow(side: side, label: "Focus today", value: Text(dockMinutes(log.todayMinutes)),
-                detail: Text(rounds == 1 ? "1 round" : "\(rounds) rounds")) {
-            MiniBadge(icon: "brain.head.profile", accent: accent)
+        PreviewRow(h: side, title: Text(dockMinutes(log.todayMinutes)),
+                   subtitle: Text(rounds == 1 ? "1 round" : "\(rounds) rounds")) {
+            RoundBars(minutes: log.today.map(\.minutes), color: accent)
         }
+    }
+}
+
+/// The tray, with how many files wait in it.
+private struct MiniTray: View {
+    @ObservedObject var tray = FileTray.shared
+    let side: CGFloat
+    let accent: Color
+
+    var body: some View {
+        SymbolTile(icon: tray.items.isEmpty ? "tray" : "tray.full.fill", tint: accent,
+                   badge: tray.items.isEmpty ? nil : "\(tray.items.count)")
+            .frame(width: side * DockLook.visual, height: side * DockLook.visual)
+    }
+}
+
+/// A little round mirror. The camera stays off until you click it.
+private struct MiniMirror: View {
+    let side: CGFloat
+    let accent: Color
+
+    var body: some View {
+        let d = side * 0.74
+        ZStack {
+            Circle().fill(LinearGradient(colors: [Color.white.opacity(0.32), Color.white.opacity(0.06)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+            // A glint across the glass.
+            Capsule().fill(Color.white.opacity(0.35))
+                .frame(width: d * 0.12, height: d * 0.5)
+                .rotationEffect(.degrees(40))
+                .offset(x: -d * 0.12, y: -d * 0.08)
+            Circle().strokeBorder(accent, lineWidth: max(1.5, d * 0.08))
+        }
+        .frame(width: d, height: d)
     }
 }

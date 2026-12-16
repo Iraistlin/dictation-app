@@ -11,10 +11,10 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: called by ×3, used by
 - [[SetupCard · swift]]: called by ×2, used by
 - [[Engine · swift]]: calls ×2
+- [[LLM · swift]]: calls, imports
+- [[Log · swift]]: uses ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: called by
 - [[Dictator · swift]]: used by
 - [[History · swift]]: used by
-- [[LLM · swift]]: calls
 - [[MainView · swift]]: used by
-- [[WidgetServices · swift]]: imports

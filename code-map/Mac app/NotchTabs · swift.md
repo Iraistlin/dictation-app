@@ -9,17 +9,16 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by ×2, calls ×3
-- [[Updater · swift]]: calls ×3, uses
+- [[Updater · swift]]: calls ×3, imports, uses
 - [[NotchModel · swift]]: uses ×3
-- [[DockMiniWidgets · swift]]: imports ×2
 - [[ExtrasOptions · swift]]: called by, calls
+- [[HistoryTab · swift]]: calls, imports
 - [[NotchGeometry · swift]]: calls ×2
 - [[WidgetOptions · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[DockOptions · swift]]: calls
 - [[Commands · swift]]: called by
-- [[HistoryTab · swift]]: calls
 - [[Haptics · swift]]: calls
 - [[NotchSettings · swift]]: calls
 - [[TrayStore · swift]]: calls

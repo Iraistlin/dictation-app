@@ -9,13 +9,21 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockModel · swift]]: calls ×9, uses ×2
-- [[DockView · swift]]: called by ×2, calls ×3, used by ×2
+- [[DockHider · swift]]: calls ×7
+- [[DockView · swift]]: called by ×2, used by ×2
 - [[DockWidgets · swift]]: called by, calls ×3
-- [[AppDelegate · swift]]: called by, calls, imports
-- [[DockMiniWidgets · swift]]: imports ×2
+- [[AppDelegate · swift]]: called by, calls
 - [[DockSettings · swift]]: uses ×2
+- [[Battery · swift]]: calls ×2
+- [[NowPlaying · swift]]: calls, imports
+- [[ToolsStore · swift]]: calls ×2
 - [[WidgetServices · swift]]: calls ×2
-- [[Commands · swift]]: calls
+- [[DockMiniWidgets · swift]]: calls
+- [[Focus · swift]]: calls
+- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: calls
-- [[NowPlaying · swift]]: calls
-- [[ToolsStore · swift]]: calls
+- [[TrayStore · swift]]: calls
+- [[Updater · swift]]: imports
+- [[MessagesWidget · swift]]: calls
+- [[WeatherWidget · swift]]: calls

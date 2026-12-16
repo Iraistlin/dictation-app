@@ -2,10 +2,14 @@
 
 File: [[mac/Sources/Dictation/Dock/DockMiniParts.swift]] · Mac app
 
-**Defines:** MiniBadge, MiniIcon, MiniRing, MiniRow
+**Defines:** BatteryGlyph, CoffeeCup, CupShape, DateBlock, DockLook, GaugeRing, MiniControl, PreviewRow, RoundBars, Steam, StickyShape, SymbolTile
 
 Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: called by ×25, imports
+- [[DockMiniWidgets · swift]]: called by ×27, used by
+- [[DockSettings · swift]]: implements ×2
+- [[HistoryTab · swift]]: imports
+- [[HomeTab · swift]]: calls
+- [[Updater · swift]]: imports

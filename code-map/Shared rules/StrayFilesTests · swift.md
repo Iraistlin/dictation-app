@@ -9,7 +9,7 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFiles · swift]]: calls ×3
-- [[HistoryTab · swift]]: imports
+- [[LLM · swift]]: imports
 - [[CleanupGuardTests · swift]]: imported by
 - [[DictationFormatterTests · swift]]: imported by
 - [[HistoryToolsTests · swift]]: imported by

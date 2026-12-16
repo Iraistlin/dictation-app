@@ -93,6 +93,13 @@ final class DockController {
         if ProcessInfo.processInfo.environment["NOOK_DOCK_DEMO"] != nil {
             NookTimer.shared.preview(.focus)
             NowPlaying.shared.preview()
+            NextMeeting.shared.preview()
+            NookNotes.shared.preview()
+            FileTray.shared.preview()
+            FocusLog.shared.preview()
+            MessagesReader.shared.preview()
+            WeatherReader.shared.preview()
+            BatteryMonitor.shared.preview(BatteryState(percent: 72, charging: false, onPower: false, minutesLeft: 250))
         }
         // For the build's pictures: open one dock widget a moment after launch.
         if let k = ProcessInfo.processInfo.environment["NOOK_DOCK_OPEN"].flatMap(WidgetKind.init(rawValue:)) {

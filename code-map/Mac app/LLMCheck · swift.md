@@ -8,8 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[LLM · swift]]: calls ×2, uses
-- [[HistoryTab · swift]]: imports
+- [[LLM · swift]]: calls ×2, imports ×2, uses
 - [[SelfCheck · swift]]: calls
-- [[WidgetServices · swift]]: imports
 - [[CleanupGuard · swift]]: calls

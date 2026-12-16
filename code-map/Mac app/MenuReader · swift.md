@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[MenusTab · swift]]: called by ×2, used by ×7
 - [[NotchModel · swift]]: called by ×4, used by ×3
-- [[DockMiniWidgets · swift]]: imports
 - [[History · swift]]: calls
 - [[Inserter · swift]]: imported by
+- [[Updater · swift]]: imports
 - [[DiscordWidget · swift]]: imported by
 - [[NookDriver · swift]]: imported by

@@ -9,6 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Leftovers · swift]]: called by, used by
+- [[Updater · swift]]: called by, imports
 - [[AppDelegate · swift]]: called by
-- [[DockMiniWidgets · swift]]: imports
-- [[Updater · swift]]: called by
