@@ -7,9 +7,10 @@ extension WidgetBoard {
     static let dock = WidgetBoard(name: "dock", defaults: [])
 }
 
-/// A widget in the dock: a tile the size of an app icon with the widget's icon and one live
-/// detail. A click opens the whole widget just above it, in a panel drawn like the open notch.
-/// The full widget exists only while that panel is open.
+/// A widget in the dock: a tile as tall as an app icon and as wide as its details need
+/// (see `WidgetKind.dockUnits`), showing the widget's live details at a glance. A click opens
+/// the whole widget just above it, in a panel drawn like the open notch. The full widget
+/// exists only while that panel is open.
 struct DockWidgetTile: View {
     let kind: WidgetKind
     let side: CGFloat
@@ -20,22 +21,31 @@ struct DockWidgetTile: View {
 
     private var open: Bool { popup.kind == kind }
     private var hoverID: String { "widget-" + kind.rawValue }
+    /// One-icon widgets grow with the others under the pointer; wider ones keep their size,
+    /// so their text stays sharp and the row doesn't jump.
+    private var wide: Bool { kind.dockUnits > 1 }
 
     var body: some View {
-        let s = scale
-        let w = side * s
+        let s = wide ? 1 : scale
+        let w = DockView.unitWidth(kind.dockUnits, side) * s
+        let h = side * s * 0.92
+        let r = min(w, h) * 0.26
         return ZStack {
-            RoundedRectangle(cornerRadius: w * 0.26, style: .continuous)
+            RoundedRectangle(cornerRadius: r, style: .continuous)
                 .fill(open ? accent.opacity(0.28) : NotchStyle.card.opacity(1.6))
-            DockGlance(kind: kind, side: w, accent: accent)
-                .clipShape(RoundedRectangle(cornerRadius: w * 0.26, style: .continuous))
-            RoundedRectangle(cornerRadius: w * 0.26, style: .continuous)
-                .strokeBorder(open ? accent.opacity(0.9) : Color.white.opacity(0.1), lineWidth: open ? 1.5 : 1)
+            DockMini(kind: kind, side: h, accent: accent)
+                .frame(width: w, height: h)
+                .clipShape(RoundedRectangle(cornerRadius: r, style: .continuous))
+            RoundedRectangle(cornerRadius: r, style: .continuous)
+                .strokeBorder(open ? accent.opacity(0.9) : Color.white.opacity(hovered ? 0.22 : 0.1),
+                              lineWidth: open ? 1.5 : 1)
         }
-        .frame(width: w * 0.92, height: w * 0.92)
+        .frame(width: w, height: h)
         .frame(width: w, height: side, alignment: .bottom)
+        .scaleEffect(wide && hovered && !open ? 1.03 : 1, anchor: .bottom)
+        .animation(.easeOut(duration: 0.15), value: hovered)
         .overlay(alignment: .top) {
-            if model.hovered == hoverID && !open {
+            if !wide && hovered && !open {
                 DockNameTag(text: kind.title)
                     .offset(y: -side * (s - 1) - 34)
                     .transition(.opacity)
@@ -47,98 +57,13 @@ struct DockWidgetTile: View {
             if over { model.hovered = hoverID } else if model.hovered == hoverID { model.hovered = nil }
         }
         .overlay(DockRightClick { DockWidgetPopup.menu(for: kind) })
-        .accessibilityElement()
+        .accessibilityElement(children: .combine)
         .accessibilityLabel(kind.title + " widget")
         .accessibilityAddTraits(.isButton)
-        .help(kind.title)
+        .help(wide ? "Open " + kind.title : kind.title)
     }
-}
 
-/// What a tile shows at a glance. Only widgets with a cheap, already-running source show
-/// a live detail; the rest show their icon.
-private struct DockGlance: View {
-    let kind: WidgetKind
-    let side: CGFloat
-    let accent: Color
-
-    var body: some View {
-        switch kind {
-        case .music: MusicGlance(side: side, accent: accent)
-        case .battery: BatteryGlance(side: side, accent: accent)
-        case .timer: TimerGlance(side: side, accent: accent)
-        default: IconGlance(icon: kind.icon, side: side, accent: accent)
-        }
-    }
-}
-
-private struct IconGlance: View {
-    let icon: String
-    let side: CGFloat
-    let accent: Color
-    var detail: Text? = nil
-
-    var body: some View {
-        VStack(spacing: side * 0.04) {
-            Image(systemName: icon)
-                .font(.system(size: side * (detail == nil ? 0.38 : 0.3), weight: .semibold))
-                .foregroundColor(accent)
-            if let detail {
-                detail
-                    .font(.system(size: max(9, side * 0.2), weight: .semibold).monospacedDigit())
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-        }
-        .padding(side * 0.08)
-        .frame(width: side, height: side)
-    }
-}
-
-private struct MusicGlance: View {
-    @ObservedObject var music = NowPlaying.shared
-    let side: CGFloat
-    let accent: Color
-
-    var body: some View {
-        if music.isPlaying, let art = music.artwork {
-            Image(nsImage: art).resizable().aspectRatio(contentMode: .fill).frame(width: side, height: side)
-        } else {
-            IconGlance(icon: "music.note", side: side, accent: accent)
-        }
-    }
-}
-
-private struct BatteryGlance: View {
-    @ObservedObject var battery = BatteryMonitor.shared
-    let side: CGFloat
-    let accent: Color
-
-    var body: some View {
-        if let b = battery.state {
-            IconGlance(icon: b.symbol, side: side, accent: accent, detail: Text("\(b.percent)%"))
-        } else {
-            IconGlance(icon: "powerplug.fill", side: side, accent: accent)
-        }
-    }
-}
-
-private struct TimerGlance: View {
-    @ObservedObject var timer = NookTimer.shared
-    let side: CGFloat
-    let accent: Color
-
-    var body: some View {
-        if let end = timer.endsAt, end > Date() {
-            IconGlance(icon: "timer", side: side, accent: accent,
-                       detail: Text(timerInterval: Date()...end, countsDown: true))
-        } else if let left = timer.pausedLeft {
-            IconGlance(icon: "pause.fill", side: side, accent: accent,
-                       detail: Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond))))
-        } else {
-            IconGlance(icon: "timer", side: side, accent: accent)
-        }
-    }
+    private var hovered: Bool { model.hovered == hoverID }
 }
 
 /// The open widget, above the dock. One panel at a time; it's made when opened and

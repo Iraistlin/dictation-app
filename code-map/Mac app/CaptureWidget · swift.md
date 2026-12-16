@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
+- [[WidgetOptions · swift]]: called by ×2, imports
 - [[NotchModel · swift]]: calls ×2
-- [[ToolsTab · swift]]: imports ×2
-- [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[WidgetSettings · swift]]: uses

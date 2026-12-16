@@ -13,5 +13,6 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imports ×2
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports
 - [[Battery · swift]]: uses
+- [[WidgetOptions · swift]]: imports

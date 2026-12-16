@@ -66,18 +66,20 @@ struct DockView: View {
         switch s {
         case .divider: return Self.dividerWidth
         case .discordVoice: return Self.voiceWidth(side)
+        case .widget(let k): return Self.unitWidth(k.dockUnits, side)
         default: return side
         }
     }
 
     /// Discord's buttons take the room of two icons and the gap between them.
-    static func voiceWidth(_ side: CGFloat) -> CGFloat { side * 2 + gap }
+    static func voiceWidth(_ side: CGFloat) -> CGFloat { unitWidth(2, side) }
 
     /// How many icons' room a slot takes, for the dock's width.
     private func units(_ s: Slot) -> Int {
         switch s {
         case .divider: return 0
         case .discordVoice: return 2
+        case .widget(let k): return k.dockUnits
         default: return 1
         }
     }
@@ -124,6 +126,7 @@ struct DockView: View {
             defer { x += w + Self.gap }
             switch s {
             case .divider, .discordVoice: return 1
+            case .widget(let k) where k.dockUnits > 1: return 1
             default: break
             }
             let d = abs(p - (x + w / 2)) / (side + Self.gap)

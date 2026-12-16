@@ -11,8 +11,8 @@ Part of [[Mac app]].
 - [[History · swift]]: calls ×3, imported by, uses ×3
 - [[Design · swift]]: calls ×2
 - [[MainView · swift]]: called by, imported by
-- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: imports
 - [[Components · swift]]: calls
 - [[DictateTab · swift]]: imported by
 - [[Dictator · swift]]: imported by
@@ -28,6 +28,7 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
+- [[WidgetOptions · swift]]: imports
 - [[WordsTab · swift]]: imported by
 - [[CleanupGuardTests · swift]]: imported by
 - [[DictationFormatterTests · swift]]: imported by

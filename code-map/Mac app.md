@@ -13,6 +13,8 @@ Back to [[Start here]].
 - [[DictateTab · swift]]
 - [[Dictator · swift]]
 - [[DockController · swift]]
+- [[DockMiniParts · swift]]
+- [[DockMiniWidgets · swift]]
 - [[DockModel · swift]]
 - [[DockOptions · swift]]
 - [[DockSettings · swift]]

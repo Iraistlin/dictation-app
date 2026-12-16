@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[DockMiniWidgets · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[ToolsTab · swift]]: imports
+- [[WidgetOptions · swift]]: imports
 - [[WidgetServices · swift]]: imports
 - [[NookDriver · swift]]: called by

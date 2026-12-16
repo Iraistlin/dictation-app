@@ -11,11 +11,10 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×2, calls ×3
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
+- [[WidgetOptions · swift]]: called by, calls, imports
+- [[AppDelegate · swift]]: calls, imports
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
-- [[ToolsTab · swift]]: imports ×2
-- [[WidgetOptions · swift]]: called by, calls
-- [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[DockOptions · swift]]: calls
 - [[Commands · swift]]: called by

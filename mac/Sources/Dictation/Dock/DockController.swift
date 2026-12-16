@@ -89,6 +89,11 @@ final class DockController {
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in self?.place() }
             .store(in: &running)
+        // For the build's pictures: a focus round and a sample song, so the widgets show live details.
+        if ProcessInfo.processInfo.environment["NOOK_DOCK_DEMO"] != nil {
+            NookTimer.shared.preview(.focus)
+            NowPlaying.shared.preview()
+        }
         // For the build's pictures: open one dock widget a moment after launch.
         if let k = ProcessInfo.processInfo.environment["NOOK_DOCK_OPEN"].flatMap(WidgetKind.init(rawValue:)) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
@@ -135,7 +140,8 @@ final class DockController {
     private func place() {
         guard let panel, let screen, let model else { return }
         let widgets = WidgetBoard.dock.kinds.count
-        var icons = model.pinned.count + model.others.count + 1 + widgets
+        // A widget takes as many icons' room as its details need.
+        var icons = model.pinned.count + model.others.count + 1 + WidgetBoard.dock.kinds.reduce(0) { $0 + $1.dockUnits }
         let dividers = (model.others.isEmpty ? 1 : 2) + (widgets == 0 ? 0 : 1)
         // Discord's mute and deafen buttons take two icons' room beside it while it's open.
         icons += model.openDiscord == nil ? 0 : 2

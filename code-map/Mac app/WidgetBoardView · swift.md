@@ -8,8 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[WidgetKind · swift]]: calls ×3, uses ×4
+- [[WidgetKind · swift]]: calls ×3, uses ×2
 - [[HomeTab · swift]]: called by, calls ×3
-- [[ToolsTab · swift]]: imports ×2
-- [[DockView · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[DockView · swift]]: imported by
+- [[TrayTab · swift]]: imported by
+- [[WidgetOptions · swift]]: imports
 - [[WidgetView · swift]]: calls

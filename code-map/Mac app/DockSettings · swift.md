@@ -10,7 +10,8 @@ Part of [[Mac app]].
 
 - [[DockController · swift]]: used by ×2
 - [[DockOptions · swift]]: called by, used by
-- [[ToolsTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports
 - [[DockView · swift]]: implemented by
 - [[HistoryTab · swift]]: calls
 - [[WidgetBoard · swift]]: calls
+- [[WidgetOptions · swift]]: imports

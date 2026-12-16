@@ -8,12 +8,12 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: calls ×3
+- [[AppDelegate · swift]]: calls ×3, imports
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
-- [[ToolsTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
 - [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
+- [[WidgetOptions · swift]]: imports

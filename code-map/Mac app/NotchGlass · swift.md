@@ -9,8 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by ×2
-- [[ToolsTab · swift]]: imports ×2
 - [[Pill · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
 - [[DockView · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[NotchGeometry · swift]]: calls
+- [[WidgetOptions · swift]]: imports

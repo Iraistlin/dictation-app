@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: called by ×9, imports ×2
+- [[ToolsTab · swift]]: called by ×9
 - [[WidgetView · swift]]: called by ×8
 - [[NowPlaying · swift]]: calls ×2, uses ×4
 - [[WidgetBoardView · swift]]: called by ×3, calls
@@ -16,6 +16,8 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
+- [[DockMiniWidgets · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
@@ -25,4 +27,5 @@ Part of [[Mac app]].
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
+- [[WidgetOptions · swift]]: imports
 - [[WorldClockWidget · swift]]: called by
