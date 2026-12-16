@@ -159,8 +159,11 @@ def build(out):
     cmap = {32: "space", 160: "space", 0x2007: "space", 0x2009: "space", 0x202F: "space"}
     glyphs, metrics = {}, {}
     pen = TTGlyphPen(None)
-    pen.moveTo((0, 0)); pen.lineTo((0, 700)); pen.lineTo((500, 700)); pen.lineTo((500, 0)); pen.closePath()
-    pen.moveTo((100, 100)); pen.lineTo((400, 100)); pen.lineTo((400, 600)); pen.lineTo((100, 600)); pen.closePath()
+    for box in (((0, 0), (0, 700), (500, 700), (500, 0)), ((100, 100), (400, 100), (400, 600), (100, 600))):
+        pen.moveTo(box[0])
+        for pt in box[1:]:
+            pen.lineTo(pt)
+        pen.closePath()
     glyphs[".notdef"], metrics[".notdef"] = pen.glyph(), (600, 0)
     glyphs["space"], metrics["space"] = TTGlyphPen(None).glyph(), (4 * U, 0)
     for ch, spec in G.items():

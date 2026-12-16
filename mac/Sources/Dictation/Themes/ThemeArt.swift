@@ -114,15 +114,15 @@ struct PixelMug: View {
 
     var body: some View {
         GeometryReader { g in
-            let L = PixelLayout(g.size, rowsWanted: 26, minPx: 2)
-            let steam = max(3, L.rows / 5)
-            let mugRows = max(8, L.rows - steam - 3)
-            let mugW = max(10, min(Int(Double(L.cols) * 0.7), Int(Double(mugRows) * 2.4)))
-            let x0 = max(2, (L.cols - mugW - 4) / 2)
+            let lay = PixelLayout(g.size, rowsWanted: 26, minPx: 2)
+            let steam = max(3, lay.rows / 5)
+            let mugRows = max(8, lay.rows - steam - 3)
+            let mugW = max(10, min(Int(Double(lay.cols) * 0.7), Int(Double(mugRows) * 2.4)))
+            let x0 = max(2, (lay.cols - mugW - 4) / 2)
             let y0 = steam + 1
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in
-                    var p = PixelGrid(L.cols, L.rows)
+                    var p = PixelGrid(lay.cols, lay.rows)
                     // Steam: three wisps that zigzag up and fade.
                     let zig = [0, 0, 1, 1, 0, 0, -1, -1]
                     for (n, fx) in [0.28, 0.5, 0.72].enumerated() {
@@ -146,10 +146,10 @@ struct PixelMug: View {
                     let sy = y0 + mugRows
                     p.fill(x0 - 2, sy, mugW + 4, 1, ArtInk.pxPaper)
                     p.fill(x0 - 1, sy + 1, mugW + 2, 1, ArtInk.pxOutline)
-                    p.draw(ctx, origin: L.origin, px: L.px)
+                    p.draw(ctx, origin: lay.origin, px: lay.px)
                 }
-                let text = L.rect(x0 + 2, y0 + 3, mugW - 4, mugRows - 5)
-                VStack(spacing: L.px) {
+                let text = lay.rect(x0 + 2, y0 + 3, mugW - 4, mugRows - 5)
+                VStack(spacing: lay.px) {
                     Text(time)
                         .font(.nook(size: text.height * (line == nil ? 0.62 : 0.5)))
                         .foregroundColor(ThemeStore.look.text)
@@ -340,26 +340,26 @@ struct PixelDate: View {
 
     var body: some View {
         GeometryReader { g in
-            let L = PixelLayout(g.size, rowsWanted: 20, minPx: 1)
-            let head = max(4, L.rows * 3 / 10)
+            let lay = PixelLayout(g.size, rowsWanted: 20, minPx: 1)
+            let head = max(4, lay.rows * 3 / 10)
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in
-                    var p = PixelGrid(L.cols, L.rows)
-                    pixelBox(&p, 0, 0, L.cols, L.rows, body: ArtInk.pxBody, light: ArtInk.pxLight, shade: ArtInk.pxShade)
-                    p.fill(1, 1, L.cols - 2, head, ArtInk.pxRed)
-                    p.fill(1, head + 1, L.cols - 2, 1, ArtInk.pxOutline)
-                    for x in [L.cols / 4, L.cols - 1 - L.cols / 4] {
+                    var p = PixelGrid(lay.cols, lay.rows)
+                    pixelBox(&p, 0, 0, lay.cols, lay.rows, body: ArtInk.pxBody, light: ArtInk.pxLight, shade: ArtInk.pxShade)
+                    p.fill(1, 1, lay.cols - 2, head, ArtInk.pxRed)
+                    p.fill(1, head + 1, lay.cols - 2, 1, ArtInk.pxOutline)
+                    for x in [lay.cols / 4, lay.cols - 1 - lay.cols / 4] {
                         p.fill(x, 0, 1, 2, ArtInk.pxPaper)
                     }
-                    p.draw(ctx, origin: L.origin, px: L.px)
+                    p.draw(ctx, origin: lay.origin, px: lay.px)
                 }
-                let top = L.rect(1, 1, L.cols - 2, head)
+                let top = lay.rect(1, 1, lay.cols - 2, head)
                 Text(date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
                     .font(.nook(size: top.height * 0.8))
                     .foregroundColor(.white)
                     .frame(width: top.width, height: top.height)
-                    .offset(x: top.minX, y: top.minY + L.px * 0.5)
-                let low = L.rect(1, head + 2, L.cols - 2, L.rows - head - 3)
+                    .offset(x: top.minX, y: top.minY + lay.px * 0.5)
+                let low = lay.rect(1, head + 2, lay.cols - 2, lay.rows - head - 3)
                 Text(date.formatted(.dateTime.day()))
                     .font(.nook(size: low.height * 0.72))
                     .foregroundColor(ThemeStore.look.text)
@@ -472,32 +472,32 @@ struct PixelBattery: View {
 
     var body: some View {
         GeometryReader { g in
-            let L = PixelLayout(g.size, rowsWanted: 12, minPx: 2)
-            let bodyW = L.cols - 2
+            let lay = PixelLayout(g.size, rowsWanted: 12, minPx: 2)
+            let bodyW = lay.cols - 2
             let cells = 10
             let lit = Int((Double(min(max(percent, 0), 100)) / 10).rounded(.up))
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in
-                    var p = PixelGrid(L.cols, L.rows)
-                    pixelBox(&p, 0, 0, bodyW, L.rows, body: ArtInk.pxTrack, light: ArtInk.pxTrack, shade: ArtInk.pxTrack)
-                    p.fill(bodyW, L.rows / 3, 2, L.rows - 2 * (L.rows / 3), ArtInk.pxOutline)
+                    var p = PixelGrid(lay.cols, lay.rows)
+                    pixelBox(&p, 0, 0, bodyW, lay.rows, body: ArtInk.pxTrack, light: ArtInk.pxTrack, shade: ArtInk.pxTrack)
+                    p.fill(bodyW, lay.rows / 3, 2, lay.rows - 2 * (lay.rows / 3), ArtInk.pxOutline)
                     // Ten cells with one-square gaps.
                     let inner = bodyW - 4
                     let cw = max(1, (inner - (cells - 1)) / cells)
                     let used = cw * cells + (cells - 1)
                     let start = 2 + (inner - used) / 2
                     for i in 0..<cells {
-                        p.fill(start + i * (cw + 1), 2, cw, L.rows - 4, i < lit ? color : ArtInk.pxShade.opacity(0.6))
+                        p.fill(start + i * (cw + 1), 2, cw, lay.rows - 4, i < lit ? color : ArtInk.pxShade.opacity(0.6))
                     }
-                    p.draw(ctx, origin: L.origin, px: L.px)
+                    p.draw(ctx, origin: lay.origin, px: lay.px)
                 }
-                let r = L.rect(0, 0, bodyW, L.rows)
+                let r = lay.rect(0, 0, bodyW, lay.rows)
                 Text((charging ? "+" : "") + "\(percent)%")
                     .font(.nook(size: r.height * 0.62))
                     .foregroundColor(.white)
                     // A dark plate behind the number so it reads over the cells.
-                    .padding(.horizontal, L.px * 2)
-                    .padding(.vertical, L.px)
+                    .padding(.horizontal, lay.px * 2)
+                    .padding(.vertical, lay.px)
                     .background(Rectangle().fill(ArtInk.pxOutline))
                     .frame(width: r.width, height: r.height)
                     .offset(x: r.minX, y: r.minY)
@@ -557,26 +557,26 @@ struct PixelTile: View {
 
     var body: some View {
         GeometryReader { g in
-            let L = PixelLayout(g.size, rowsWanted: 16, minPx: 2)
+            let lay = PixelLayout(g.size, rowsWanted: 16, minPx: 2)
             ZStack(alignment: .topTrailing) {
                 Canvas { ctx, _ in
-                    var p = PixelGrid(L.cols, L.rows)
-                    pixelBox(&p, 0, 0, L.cols, L.rows, body: tint,
+                    var p = PixelGrid(lay.cols, lay.rows)
+                    pixelBox(&p, 0, 0, lay.cols, lay.rows, body: tint,
                              light: Color.white.opacity(0.45), shade: Color.black.opacity(0.28))
-                    p.draw(ctx, origin: L.origin, px: L.px)
+                    p.draw(ctx, origin: lay.origin, px: lay.px)
                 }
                 Image(systemName: icon)
                     .font(.system(size: g.size.width * 0.44, weight: .heavy))
                     .foregroundColor(.white)
-                    .shadow(color: ArtInk.pxOutline.opacity(0.8), radius: 0, x: L.px * 0.5, y: L.px * 0.5)
+                    .shadow(color: ArtInk.pxOutline.opacity(0.8), radius: 0, x: lay.px * 0.5, y: lay.px * 0.5)
                     .frame(width: g.size.width, height: g.size.height)
                 if let badge, !badge.isEmpty {
                     Text(badge)
                         .font(.nook(size: g.size.width * 0.26))
                         .foregroundColor(.white)
-                        .padding(.horizontal, L.px * 2)
+                        .padding(.horizontal, lay.px * 2)
                         .frame(minWidth: g.size.width * 0.4, minHeight: g.size.width * 0.4)
-                        .background(Rectangle().fill(ArtInk.pxRed).overlay(Rectangle().strokeBorder(ArtInk.pxOutline, lineWidth: L.px)))
+                        .background(Rectangle().fill(ArtInk.pxRed).overlay(Rectangle().strokeBorder(ArtInk.pxOutline, lineWidth: lay.px)))
                         .offset(x: g.size.width * 0.12, y: -g.size.width * 0.12)
                 }
             }
@@ -625,21 +625,21 @@ struct PixelBars: View {
 
     var body: some View {
         GeometryReader { g in
-            let L = PixelLayout(g.size, rowsWanted: 20, minPx: 1)
+            let lay = PixelLayout(g.size, rowsWanted: 20, minPx: 1)
             Canvas { ctx, _ in
-                var p = PixelGrid(L.cols, L.rows)
-                pixelBox(&p, 0, 0, L.cols, L.rows, body: ArtInk.pxTrack, light: ArtInk.pxTrack, shade: ArtInk.pxOutline.opacity(0.5))
+                var p = PixelGrid(lay.cols, lay.rows)
+                pixelBox(&p, 0, 0, lay.cols, lay.rows, body: ArtInk.pxTrack, light: ArtInk.pxTrack, shade: ArtInk.pxOutline.opacity(0.5))
                 let shown = Array(minutes.suffix(5))
                 let top = max(shown.max() ?? 1, 25)
                 let n = max(shown.count, 4)
-                let barW = max(1, (L.cols - 6 - (n - 1)) / n)
-                let room = L.rows - 6
+                let barW = max(1, (lay.cols - 6 - (n - 1)) / n)
+                let room = lay.rows - 6
                 for i in 0..<n {
                     let m = i < shown.count ? shown[i] : 0
                     let tall = shown.isEmpty ? 1 : max(1, Int(Double(room) * Double(m) / Double(top)))
                     let x = 3 + i * (barW + 1)
                     // Blocks two squares tall with a one-square gap, like a stacked meter.
-                    var y = L.rows - 3
+                    var y = lay.rows - 3
                     var left = tall
                     while left > 0 {
                         let hgt = min(2, left)
@@ -648,7 +648,7 @@ struct PixelBars: View {
                         left -= 3
                     }
                 }
-                p.draw(ctx, origin: L.origin, px: L.px)
+                p.draw(ctx, origin: lay.origin, px: lay.px)
             }
         }
     }
@@ -703,18 +703,18 @@ struct NotePaper: View {
                 .overlay(StickyShape().stroke(accent.opacity(0.5), lineWidth: 0.75))
         case .pixel:
             GeometryReader { g in
-                let L = PixelLayout(g.size, rowsWanted: 18, minPx: 2)
+                let lay = PixelLayout(g.size, rowsWanted: 18, minPx: 2)
                 Canvas { ctx, _ in
-                    var p = PixelGrid(L.cols, L.rows)
-                    pixelBox(&p, 0, 0, L.cols, L.rows, body: ArtInk.pxShade, light: ArtInk.pxBody, shade: ArtInk.pxOutline.opacity(0.6))
+                    var p = PixelGrid(lay.cols, lay.rows)
+                    pixelBox(&p, 0, 0, lay.cols, lay.rows, body: ArtInk.pxShade, light: ArtInk.pxBody, shade: ArtInk.pxOutline.opacity(0.6))
                     // A folded corner, stepped.
-                    let f = max(3, L.rows / 4)
+                    let f = max(3, lay.rows / 4)
                     for i in 0..<f {
-                        p.fill(L.cols - f + i, 0, f - i, 1, nil)
-                        p.fill(L.cols - f + i, i, 1, 1, ArtInk.pxOutline)
+                        p.fill(lay.cols - f + i, 0, f - i, 1, nil)
+                        p.fill(lay.cols - f + i, i, 1, 1, ArtInk.pxOutline)
                     }
-                    for i in 0..<f { p.fill(L.cols - f, i, i, 1, accent.opacity(0.75)) }
-                    p.draw(ctx, origin: L.origin, px: L.px)
+                    for i in 0..<f { p.fill(lay.cols - f, i, i, 1, accent.opacity(0.75)) }
+                    p.draw(ctx, origin: lay.origin, px: lay.px)
                 }
             }
         case .fantasy:

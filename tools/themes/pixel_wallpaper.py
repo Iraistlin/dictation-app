@@ -239,8 +239,9 @@ for r in range(10):  # roof
 rect(CX + 6, CY - 26, CX + 10, CY - 16, P["roof"])  # chimney
 rect(CX - 9, CY - 10, CX - 3, CY - 4, P["window"])
 rect(CX + 3, CY - 10, CX + 9, CY - 4, P["window"])
-put(CX - 6, CY - 10, P["cabin"]); put(CX - 6, CY - 9, P["cabin"]); put(CX - 6, CY - 8, P["cabin"])
-put(CX + 6, CY - 10, P["cabin"]); put(CX + 6, CY - 9, P["cabin"]); put(CX + 6, CY - 8, P["cabin"])
+for wx in (CX - 6, CX + 6):
+    for wy in (CY - 10, CY - 9, CY - 8):
+        put(wx, wy, P["cabin"])
 rect(CX - 1, CY - 9, CX + 2, CY + 1, P["roof"])  # door
 # window light on the ground and its reflection
 for dx in range(-12, 13):
@@ -254,7 +255,8 @@ for i, (dx, dy) in enumerate([(9, -30), (12, -36), (17, -41), (23, -45)]):
 for x in range(0, 250, 3):
     y = shore[x]
     if rng.random() < 0.6:
-        put(x, y - 1, P["grass"]); put(x + 1, y - 2, P["grass"])
+        put(x, y - 1, P["grass"])
+        put(x + 1, y - 2, P["grass"])
 px, py = CX, CY + 1
 while py < H:
     rect(px - 2, py, px + 2, py + 1, P["path"])
