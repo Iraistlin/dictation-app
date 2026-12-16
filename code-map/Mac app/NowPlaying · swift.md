@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by ×2, used by
 - [[Commands · swift]]: called by, used by
 - [[Screens · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
 - [[Demo · swift]]: called by
+- [[NextMeeting · swift]]: imports
+- [[NotchGlass · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[CaptureWidget · swift]]: imports

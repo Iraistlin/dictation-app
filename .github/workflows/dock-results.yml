@@ -1,0 +1,40 @@
+# Copies a Mac build's dock test results to a draft release so they can be
+# read from outside GitHub Actions. Draft releases are never seen by Nook's
+# updater (Updater.swift skips drafts) and hold no Nook-mac zip.
+name: Dock test results
+
+on:
+  push:
+    branches: [dock]
+    paths: [.github/workflows/dock-results.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RUN_ID: "49662791985"
+  BUILD: "87"
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dictation-mac-${{ env.BUILD }}
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Put the results on a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la art
+          cp art/stats.txt "art/stats-${BUILD}.txt"
+          gh release delete "dock-test-${BUILD}" --yes 2>/dev/null || true
+          gh release create "dock-test-${BUILD}" --draft --target dock \
+            --title "Dock test ${BUILD} (draft, not a Nook release)" \
+            --notes "Dock branch test results. Draft only; never published." \
+            "art/dock-mac-${BUILD}.zip" "art/stats-${BUILD}.txt"

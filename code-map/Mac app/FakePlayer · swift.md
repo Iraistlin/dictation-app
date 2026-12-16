@@ -6,5 +6,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports
-- [[CaptureWidget · swift]]: imports
+- [[HistoryTab · swift]]: imports
+- [[NotchGlass · swift]]: imports

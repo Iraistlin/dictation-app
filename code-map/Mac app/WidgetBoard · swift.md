@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: called by ×3, used by
 - [[TrayStore · swift]]: calls ×2
 - [[Screens · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
+- [[Audio · swift]]: imports
 - [[ExtrasOptions · swift]]: called by
-- [[Features · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: used by

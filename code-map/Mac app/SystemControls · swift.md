@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imports ×2
 - [[AirPods · swift]]: imports
 - [[Demo · swift]]: called by
+- [[NotchGlass · swift]]: imports
 - [[NotchModel · swift]]: called by
 - [[Screens · swift]]: called by
-- [[CaptureWidget · swift]]: imports

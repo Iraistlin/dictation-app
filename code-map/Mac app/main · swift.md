@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[CaptureWidget · swift]]: imports
+- [[NotchGlass · swift]]: imports

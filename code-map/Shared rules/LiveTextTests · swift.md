@@ -8,6 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[Dictator · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[StrayFilesTests · swift]]: imports

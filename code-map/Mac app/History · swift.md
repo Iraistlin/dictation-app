@@ -8,10 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[HistoryTab · swift]]: called by ×3, used by ×3
-- [[Dictator · swift]]: called by ×2, imports
+- [[HistoryTab · swift]]: called by ×3, imports, used by ×3
 - [[HistoryStats · swift]]: calls ×2, uses
+- [[Dictator · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
-- [[Features · swift]]: imports
+- [[Audio · swift]]: imports
 - [[ModelStore · swift]]: uses
 - [[MenuReader · swift]]: called by

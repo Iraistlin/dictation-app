@@ -11,4 +11,4 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×3
 - [[Settings · swift]]: uses ×2
 - [[copilot-instructions · md]]: used by
-- [[CaptureWidget · swift]]: imports
+- [[NotchGlass · swift]]: imports

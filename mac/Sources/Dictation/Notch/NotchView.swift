@@ -413,10 +413,14 @@ struct BreathingGlow: NSViewRepresentable {
     let edge: CGFloat
     /// How wide the closed notch is.
     let width: CGFloat
+    /// Light going up instead of down, for the dock at the bottom of the screen. `edge` is
+    /// then measured up from the view's bottom.
+    var upward = false
 
     func makeNSView(context: Context) -> GlowView { GlowView() }
 
     func updateNSView(_ view: GlowView, context: Context) {
+        view.upward = upward
         view.color = color
         view.edge = edge
         view.barWidth = width
@@ -436,6 +440,7 @@ struct BreathingGlow: NSViewRepresentable {
         private let spill = CAGradientLayer()
         private let spillEnds = CAGradientLayer()
 
+        var upward = false { didSet { if upward != oldValue { needsLayout = true } } }
         var color: NSColor = .systemPurple { didSet { paint() } }
         var edge: CGFloat = 32 { didSet { if edge != oldValue { needsLayout = true } } }
         var barWidth: CGFloat = 180 { didSet { if barWidth != oldValue { needsLayout = true } } }
@@ -481,6 +486,8 @@ struct BreathingGlow: NSViewRepresentable {
         /// A frame given from the top of the view, whichever way up the layers run here.
         /// (Build 63 assumed top-down and drew the light 14 points below the notch.)
         private func down(_ r: CGRect) -> CGRect {
+            // For the dock, the whole picture is mirrored top to bottom first.
+            let r = upward ? CGRect(x: r.minX, y: bounds.height - r.maxY, width: r.width, height: r.height) : r
             if group.contentsAreFlipped() { return r }
             return CGRect(x: r.minX, y: bounds.height - r.maxY, width: r.width, height: r.height)
         }
@@ -519,7 +526,7 @@ struct BreathingGlow: NSViewRepresentable {
             spill.frame = down(CGRect(x: x - 10, y: edge, width: w + 20, height: drop))
             spillEnds.frame = spill.bounds
             // Brightest at the notch's edge, whichever way up the layers run.
-            let top = group.contentsAreFlipped()
+            let top = group.contentsAreFlipped() != upward
             spill.startPoint = CGPoint(x: 0.5, y: top ? 0 : 1)
             spill.endPoint = CGPoint(x: 0.5, y: top ? 1 : 0)
             rim.cornerRadius = strength.rim / 2

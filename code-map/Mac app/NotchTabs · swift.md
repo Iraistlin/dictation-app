@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses ×3
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
-- [[CaptureWidget · swift]]: imports ×2
+- [[NotchGlass · swift]]: imports ×2
 - [[WidgetOptions · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
@@ -26,4 +26,5 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
+- [[DiscordWidget · swift]]: calls
 - [[WordsTab · swift]]: calls

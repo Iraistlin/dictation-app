@@ -10,10 +10,11 @@ Part of [[Mac app]].
 
 - [[HomeTab · swift]]: calls ×8
 - [[ToolsTab · swift]]: calls ×5
-- [[CaptureWidget · swift]]: called by, calls, imports ×2
 - [[TabWidgets · swift]]: called by, calls ×2
 - [[FocusLogWidget · swift]]: called by, calls
+- [[NotchGlass · swift]]: imports ×2
 - [[CalendarWidget · swift]]: called by, calls
+- [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls
 - [[MessagesWidget · swift]]: called by, calls
 - [[WeatherWidget · swift]]: called by, calls

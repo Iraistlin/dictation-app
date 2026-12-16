@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Features · swift]]: called by ×2, imports
 - [[DownloadWatcher · swift]]: called by, used by
+- [[Features · swift]]: called by ×2
+- [[Audio · swift]]: imports
 - [[NotchModel · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[TabWidgets · swift]]: uses

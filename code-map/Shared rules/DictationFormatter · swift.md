@@ -11,6 +11,5 @@ Part of [[Shared rules]].
 - [[Dictator · swift]]: called by ×3
 - [[DictationFormatterTests · swift]]: called by ×2
 - [[YourWordsTests · swift]]: called by ×2
-- [[Features · swift]]: imports
-- [[SelfCheck · swift]]: called by
+- [[Audio · swift]]: imports
 - [[YourWords · swift]]: calls

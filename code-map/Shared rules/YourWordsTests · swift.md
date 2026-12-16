@@ -10,7 +10,7 @@ Part of [[Shared rules]].
 
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
-- [[Dictator · swift]]: imports
 - [[Focus · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[ModelHost · swift]]: called by
 - [[StrayFilesTests · swift]]: imports

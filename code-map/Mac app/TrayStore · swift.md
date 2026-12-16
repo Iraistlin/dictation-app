@@ -16,8 +16,8 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
 - [[FolderWatch · swift]]: called by
+- [[NextMeeting · swift]]: imports
+- [[NotchGlass · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[CaptureWidget · swift]]: imports
 - [[TabWidgets · swift]]: called by
