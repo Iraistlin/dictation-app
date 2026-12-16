@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[ToolsTab · swift]]: imports
-- [[WidgetServices · swift]]: imports
+- [[MessagesWidget · swift]]: imports
+- [[HelperFrame · swift]]: imports

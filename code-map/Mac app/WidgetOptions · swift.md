@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[WidgetSettings · swift]]: uses ×2
 - [[ExtrasOptions · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[ToolsTab · swift]]: imports
+- [[MessagesWidget · swift]]: imports

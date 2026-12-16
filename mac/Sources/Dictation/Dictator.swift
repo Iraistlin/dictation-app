@@ -24,8 +24,8 @@ final class Dictator: ObservableObject {
             // Models are held while you dictate and let go 30 s after, so a long
             // dictation never loses its model halfway and an idle app stays small.
             if case .idle = phase {
-                Engine.shared.releaseSoon()
-                LLM.shared.releaseSoon()
+                SpeechClient.shared.releaseSoon()
+                TextClient.shared.releaseSoon()
             }
         }
     }
@@ -156,7 +156,7 @@ final class Dictator: ObservableObject {
         if let field = NookField.active {
             // A Nook text field has the keyboard: the words go there, not to the app in front.
             intoWindow = field
-        } else if settings.voiceEdits, LLM.shared.hasModel, let sel = Inserter.selectedText(), sel.count <= 6000 {
+        } else if settings.voiceEdits, TextClient.shared.hasModel, let sel = Inserter.selectedText(), sel.count <= 6000 {
             selection = sel
         }
         do {
@@ -172,11 +172,11 @@ final class Dictator: ObservableObject {
         pill.show(.listening(handsFree: handsFree))
         if settings.playSounds { NSSound(named: "Pop")?.play() }
         // Load the models while the user talks, and hold them until the dictation ends.
-        Engine.shared.preload(hold: true)
+        SpeechClient.shared.preload(hold: true)
         // With one model at a time, the text model loads after you stop
         // talking, once the speech model has finished with the audio.
         if (settings.smartCleanup || selection != nil) && !settings.oneModelAtATime {
-            LLM.shared.warmUp(hold: true)
+            TextClient.shared.warmUp(hold: true)
         }
         startLive()
     }
@@ -200,7 +200,7 @@ final class Dictator: ObservableObject {
     /// Transcribes the last few seconds on the engine's queue, one pass at a time,
     /// and only once the model is loaded, so it never delays loading or piles up.
     private func liveTick() {
-        guard case .recording = phase, !liveBusy, Engine.shared.isLoaded else { return }
+        guard case .recording = phase, !liveBusy, SpeechClient.shared.isLoaded else { return }
         let pcm = recorder.snapshot(lastSeconds: 12)
         guard pcm.count >= 16_000 else { return }
         liveBusy = true
@@ -208,7 +208,7 @@ final class Dictator: ObservableObject {
         let words = settings.wordList
         let formatter = DictationFormatter(config: .init(voiceCommands: false, replacements: words.replacements,
                                                          names: words.hotwords))
-        let engine = Engine.shared
+        let engine = SpeechClient.shared
         let commandsOn = Features.settings.voiceCommands && deliver == nil
         engine.queue.async { [weak self] in
             let raw = (try? engine.transcribe(pcm, clean: true, hotwords: words.hotwords))?.text ?? ""
@@ -262,7 +262,7 @@ final class Dictator: ObservableObject {
         // A voice edit only applies when typing into another app, not the Dictation window.
         let selected = deliver == nil ? selection : nil
         selection = nil
-        let engine = Engine.shared
+        let engine = SpeechClient.shared
         let commandsOn = Features.settings.voiceCommands && deliver == nil
         engine.queue.async { [weak self] in
             let outcome: Swift.Result<Engine.Result, Error> = Swift.Result {
@@ -285,8 +285,8 @@ final class Dictator: ObservableObject {
                 } else if let sel = selected, VoiceEdit.isRequest(typed) {
                     let started = Date()
                     do {
-                        let edited = try LLM.shared.queue.sync {
-                            try LLM.shared.run(.instruct, text: sel, request: typed,
+                        let edited = try TextClient.shared.queue.sync {
+                            try TextClient.shared.run(.instruct, text: sel, request: typed,
                                                maxTokens: VoiceEdit.tokenBudget(for: sel))
                         }
                         let ms = Int(Date().timeIntervalSince(started) * 1000)
@@ -296,7 +296,7 @@ final class Dictator: ObservableObject {
                         editError = "Couldn't edit the selection: \(error.localizedDescription)"
                     }
                 } else if smart {
-                    cleaned = LLM.shared.cleanup(typed)
+                    cleaned = TextClient.shared.cleanup(typed)
                 }
             }
             DispatchQueue.main.async {

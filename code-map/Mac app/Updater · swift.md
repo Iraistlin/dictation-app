@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[Mover · swift]]: calls
 - [[NotchModel · swift]]: calls
 - [[NotchView · swift]]: called by
-- [[ToolsTab · swift]]: imports
+- [[MessagesWidget · swift]]: imports

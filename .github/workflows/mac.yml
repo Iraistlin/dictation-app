@@ -267,6 +267,12 @@ jobs:
           cat time.txt
           DICTATION_LLM_CPU=1 DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
             /usr/bin/time -l out/Nook.app/Contents/MacOS/Dictation --llm-check 2> llm-time.txt
+          # The models run in a helper that quits once they're let go: dictate twice
+          # through it, as the app does, and check Nook gets its memory back each time.
+          DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" DICTATION_LLM_CPU=1 \
+          DICTATION_LLM_PATH="$GITHUB_WORKSPACE/llm-model/model.gguf" \
+            out/Nook.app/Contents/MacOS/Dictation --helper-check "$RUNNER_TEMP/crispasr/samples/jfk.wav" | tee helper-check.txt
+          grep -q "helper quit after each: yes" helper-check.txt
           # The updater must accept the zip this build ships, unpacked fresh.
           rm -rf "$RUNNER_TEMP/update-test" && mkdir -p "$RUNNER_TEMP/update-test"
           ditto -x -k out/Nook-mac-*.zip "$RUNNER_TEMP/update-test"
@@ -278,6 +284,7 @@ jobs:
           ZIP=$(ls -l out/Nook-mac-*.zip | awk '{printf "%.1f MB", $5/1048576}')
           printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
           grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
+          grep -E '^helper (residue|peak memory)' helper-check.txt | sed 's/^helper /Models in a helper, /' | tee -a out/stats.txt || true
           grep -E '^(peak memory|smart cleanup|residue)' whole-dictation.txt | sed 's/^/Whole dictation, text model on the CPU: /' | tee -a out/stats.txt || true
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 

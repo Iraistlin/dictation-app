@@ -7,6 +7,18 @@ if let i = CommandLine.arguments.firstIndex(of: "--dock-watchdog"), i + 1 < Comm
     exit(DockHider.runWatchdog(pid: pid))
 }
 
+// `Dictation --model-helper` is the model helper: it loads the speech and text
+// models for a running Nook and quits once they're let go (see ModelHelper.swift).
+if CommandLine.arguments.contains("--model-helper") {
+    exit(ModelHelper.serve())
+}
+
+// `Dictation --helper-check file.wav` dictates a file twice through the helper and
+// measures what Nook keeps afterwards.
+if let i = CommandLine.arguments.firstIndex(of: "--helper-check"), i + 1 < CommandLine.arguments.count {
+    exit(HelperCheck.run(file: CommandLine.arguments[i + 1]))
+}
+
 // `Dictation --check file.wav` transcribes one file and exits. The build uses
 // it to prove the engine, the model and the cleanup rules work together.
 if let i = CommandLine.arguments.firstIndex(of: "--check"), i + 1 < CommandLine.arguments.count {

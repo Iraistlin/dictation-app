@@ -8,10 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Dictator · swift]]: called by ×4, used by ×2
+- [[ModelHelper · swift]]: called by ×4, used by
 - [[SelfCheck · swift]]: called by ×4, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
-- [[ModelStore · swift]]: called by ×2
-- [[HistoryTab · swift]]: imports
 - [[MemoryRelief · swift]]: calls
-- [[WidgetServices · swift]]: imports
+- [[ModelClient · swift]]: used by
+- [[Settings · swift]]: imports
+- [[HelperFrame · swift]]: imports

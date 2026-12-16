@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[WidgetKind · swift]]: calls ×3, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
-- [[ToolsTab · swift]]: imports ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[DockView · swift]]: imports
 - [[WidgetView · swift]]: calls

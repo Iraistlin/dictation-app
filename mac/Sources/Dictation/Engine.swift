@@ -71,7 +71,10 @@ final class Engine {
     private var held = false
     /// Thirty seconds: loading again takes about a second and starts the moment
     /// you press the hotkey, while you talk, so holding it longer only costs memory.
-    private let idleSeconds: Double = 30
+    /// DICTATION_IDLE_SECONDS shortens it for the build's check of the model helper.
+    private let idleSeconds = Double(ProcessInfo.processInfo.environment["DICTATION_IDLE_SECONDS"] ?? "") ?? 30
+    /// Called after every unload, on `queue`. The model helper uses it to say the model is gone.
+    static var onUnload: (() -> Void)?
 
     /// Whether the model is in memory now. Safe to read from any thread.
     var isLoaded: Bool { loaded.value }
@@ -164,15 +167,19 @@ final class Engine {
     /// it stays loaded until `releaseSoon()` (the dictation is over).
     func preload(hold: Bool = false) {
         queue.async { [weak self] in
-            guard let self = self else { return }
             do {
-                try self.loadIfNeeded()
-                if hold { self.held = true }
-                self.scheduleIdleUnload()
+                try self?.preloadNow(hold: hold)
             } catch {
                 NSLog("Dictation: preload failed: \(error.localizedDescription)")
             }
         }
+    }
+
+    /// `preload`, done now. Call on `queue`.
+    func preloadNow(hold: Bool) throws {
+        try loadIfNeeded()
+        if hold { held = true }
+        scheduleIdleUnload()
     }
 
     /// Starts the idle countdown (after a dictation ends). Safe from any thread.
@@ -196,6 +203,7 @@ final class Engine {
         loadedPath = nil
         loaded.value = false
         MemoryRelief.now()
+        Self.onUnload?()
     }
 
     private func cancelIdleUnload() {

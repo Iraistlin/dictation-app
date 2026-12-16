@@ -6,4 +6,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[ToolsTab · swift]]: imports ×2
+- [[DictateTab · swift]]: imports
+- [[MessagesWidget · swift]]: imports

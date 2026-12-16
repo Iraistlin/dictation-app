@@ -13,7 +13,6 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by ×2, used by
 - [[Commands · swift]]: called by, used by
 - [[Screens · swift]]: called by ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[ToolsTab · swift]]: imports

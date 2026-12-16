@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: imported by
 - [[DiscordWidget · swift]]: calls
 - [[TabWidgets · swift]]: uses
-- [[WidgetServices · swift]]: imports
+- [[HelperFrame · swift]]: imports

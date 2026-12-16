@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[DockSettings · swift]]: called by
 - [[ExtrasOptions · swift]]: called by
-- [[NotchPanel · swift]]: imports
-- [[WidgetServices · swift]]: imports
+- [[MessagesWidget · swift]]: imports
+- [[HelperFrame · swift]]: imports

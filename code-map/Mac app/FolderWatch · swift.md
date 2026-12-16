@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[TabWidgets · swift]]: uses
-- [[WidgetServices · swift]]: imports
+- [[HelperFrame · swift]]: imports

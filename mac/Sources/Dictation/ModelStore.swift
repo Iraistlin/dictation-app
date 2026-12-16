@@ -9,8 +9,8 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         url: "https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF/resolve/main/cohere-transcribe-2-nano-q8_0.gguf",
         pathEnv: "DICTATION_MODEL_PATH",
         oldFilesPrefix: "cohere-transcribe-",
-        beforeReplace: { Engine.shared.unload() },
-        whenReady: { Engine.shared.preload() })
+        beforeReplace: { SpeechClient.shared.unload() },
+        whenReady: { SpeechClient.shared.preload() })
 
     /// Each training round gets its own file name, so a new round downloads
     /// fresh and the old file is removed once the new one is in place.
@@ -19,7 +19,7 @@ final class ModelStore: NSObject, ObservableObject, URLSessionDownloadDelegate {
         url: "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf",
         pathEnv: "DICTATION_LLM_PATH",
         oldFilesPrefix: "dictation-text-",
-        beforeReplace: { LLM.shared.queue.sync { LLM.shared.unload() } },
+        beforeReplace: { TextClient.shared.queue.sync { TextClient.shared.unload() } },
         whenReady: {})
 
     enum State: Equatable {

@@ -6,6 +6,7 @@ Back to [[Start here]].
 
 - [[CleanupGuard · swift]]
 - [[DictationFormatter · swift]]
+- [[HelperFrame · swift]]
 - [[HistoryStats · swift]]
 - [[LiveText · swift]]
 - [[ModelHost · swift]]
@@ -16,6 +17,7 @@ Back to [[Start here]].
 - [[YourWords · swift]]
 - [[CleanupGuardTests · swift]]
 - [[DictationFormatterTests · swift]]
+- [[HelperFrameTests · swift]]
 - [[HistoryToolsTests · swift]]
 - [[LiveTextTests · swift]]
 - [[ModelHostTests · swift]]

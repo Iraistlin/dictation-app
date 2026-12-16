@@ -115,7 +115,9 @@ final class LLM {
     private var held = false
     /// Thirty seconds, like the speech model: it warms up when you press the
     /// hotkey (with smart cleanup on) or pick a rewrite.
-    private let idleSeconds: Double = 30
+    private let idleSeconds = Double(ProcessInfo.processInfo.environment["DICTATION_IDLE_SECONDS"] ?? "") ?? 30
+    /// Called after every unload, on `queue`. The model helper uses it to say the model is gone.
+    static var onUnload: (() -> Void)?
     /// Whether the model is in memory now. Safe to read from any thread.
     var isLoaded: Bool { loaded.value }
     private let loaded = LockedFlag()
@@ -173,16 +175,20 @@ final class LLM {
         handle = nil
         loaded.value = false
         MemoryRelief.now()
+        Self.onUnload?()
     }
 
     /// Starts loading in the background, e.g. when the user starts talking.
     func warmUp(hold: Bool = false) {
         guard hasModel else { return }
-        queue.async { [weak self] in
-            _ = try? self?.ensureLoaded()
-            if hold { self?.held = true }
-            self?.scheduleUnload()
-        }
+        queue.async { [weak self] in try? self?.warmUpNow(hold: hold) }
+    }
+
+    /// `warmUp`, done now. Call on `queue`.
+    func warmUpNow(hold: Bool) throws {
+        _ = try ensureLoaded()
+        if hold { held = true }
+        scheduleUnload()
     }
 
     /// Starts the idle countdown once a dictation is over. Safe from any thread.

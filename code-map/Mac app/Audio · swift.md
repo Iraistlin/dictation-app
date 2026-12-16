@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by ×3
 - [[StatusItems · swift]]: imported by ×2
 - [[SystemControls · swift]]: imported by ×2
-- [[ToolsTab · swift]]: imports
-- [[WidgetServices · swift]]: imports
+- [[DictateTab · swift]]: imports
+- [[HelperFrame · swift]]: imports

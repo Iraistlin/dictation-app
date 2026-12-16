@@ -9,12 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[SettingsTab · swift]]: called by ×3, used by
+- [[ModelClient · swift]]: calls ×3
 - [[SetupCard · swift]]: called by ×2, used by
-- [[Engine · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: called by
 - [[Dictator · swift]]: used by
 - [[History · swift]]: used by
-- [[LLM · swift]]: calls
 - [[MainView · swift]]: used by
-- [[WidgetServices · swift]]: imports
+- [[HelperFrame · swift]]: imports

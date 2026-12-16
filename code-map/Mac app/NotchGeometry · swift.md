@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: called by ×4
 - [[NotchModel · swift]]: used by ×2
 - [[NotchTabs · swift]]: called by ×2
-- [[ToolsTab · swift]]: imports ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[DockView · swift]]: called by
 - [[NotchGlass · swift]]: called by
 - [[Screens · swift]]: called by

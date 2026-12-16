@@ -8,17 +8,27 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Design · swift]]: calls ×3, implements ×2, uses
-- [[LLM · swift]]: calls, uses ×3
-- [[Settings · swift]]: calls ×2, uses
+- [[Settings · swift]]: calls ×2, imports, uses
+- [[Design · swift]]: calls ×3
+- [[LLM · swift]]: uses ×3
 - [[Components · swift]]: calls ×2
 - [[Dictator · swift]]: calls, uses
-- [[ToolsTab · swift]]: imports ×2
+- [[MainView · swift]]: called by, imported by
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
-- [[HistoryTab · swift]]: imports
+- [[AppDelegate · swift]]: imported by
+- [[Audio · swift]]: imported by
+- [[HistoryTab · swift]]: imported by
 - [[Inserter · swift]]: calls
-- [[MainView · swift]]: called by
+- [[ModelClient · swift]]: calls
 - [[NotchTabs · swift]]: called by
+- [[ToolsTab · swift]]: imported by
+- [[SelfCheck · swift]]: imported by
+- [[SettingsTab · swift]]: imported by
+- [[SetupCard · swift]]: imported by
+- [[SnippetsTab · swift]]: imported by
+- [[MessagesWidget · swift]]: imports
+- [[WordsTab · swift]]: imported by
 - [[RewriteCheck · swift]]: calls
+- [[FakePlayer · swift]]: imported by

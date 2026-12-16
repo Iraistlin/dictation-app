@@ -8,6 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[HistoryTab · swift]]: imports
+- [[Settings · swift]]: imports
 - [[LiveText · swift]]: calls
-- [[StrayFilesTests · swift]]: imports
+- [[HelperFrameTests · swift]]: imports

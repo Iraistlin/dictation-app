@@ -13,10 +13,9 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls, uses ×2
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[Features · swift]]: called by
-- [[NotchPanel · swift]]: imports
-- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[TabWidgets · swift]]: uses
-- [[WidgetServices · swift]]: imports
+- [[HelperFrame · swift]]: imports
 - [[YourWordsTests · swift]]: calls

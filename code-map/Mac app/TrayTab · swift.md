@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×8, uses ×7
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
-- [[ToolsTab · swift]]: imports ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[TabWidgets · swift]]: called by ×2
 - [[DockView · swift]]: imports
 - [[NotchView · swift]]: called by

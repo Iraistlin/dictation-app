@@ -10,8 +10,10 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5, imports
 - [[Engine · swift]]: calls ×4, uses
+- [[HelperCheck · swift]]: called by ×2
 - [[LLM · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports
+- [[ModelHelper · swift]]: called by ×2
+- [[DictateTab · swift]]: imports
 - [[LLMCheck · swift]]: called by
-- [[ToolsTab · swift]]: imports
-- [[WidgetServices · swift]]: imports
+- [[Settings · swift]]: imports
+- [[HelperFrame · swift]]: imports

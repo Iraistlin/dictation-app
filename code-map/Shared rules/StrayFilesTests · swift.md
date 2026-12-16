@@ -9,13 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[StrayFiles · swift]]: calls ×3
-- [[HistoryTab · swift]]: imports
-- [[CleanupGuardTests · swift]]: imported by
-- [[DictationFormatterTests · swift]]: imported by
-- [[HistoryToolsTests · swift]]: imported by
-- [[LiveTextTests · swift]]: imported by
-- [[ModelHostTests · swift]]: imported by
-- [[RewriteCheckTests · swift]]: imported by
-- [[SnippetsTests · swift]]: imported by
-- [[VoiceEditTests · swift]]: imported by
-- [[YourWordsTests · swift]]: imported by
+- [[Settings · swift]]: imports
+- [[HelperFrameTests · swift]]: imports

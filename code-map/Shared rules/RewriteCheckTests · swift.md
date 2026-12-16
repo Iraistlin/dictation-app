@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheck · swift]]: calls ×5
-- [[HistoryTab · swift]]: imports
-- [[StrayFilesTests · swift]]: imports
+- [[Settings · swift]]: imports
+- [[HelperFrameTests · swift]]: imports

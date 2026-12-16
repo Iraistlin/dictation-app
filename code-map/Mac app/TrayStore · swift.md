@@ -14,10 +14,9 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by ×2
 - [[ToolsStore · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
 - [[FolderWatch · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[ToolsTab · swift]]: imports
 - [[TabWidgets · swift]]: called by

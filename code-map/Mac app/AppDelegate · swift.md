@@ -9,13 +9,14 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[NotchPanel · swift]]: calls, imports, uses ×2
 - [[Audio · swift]]: calls ×3
-- [[ToolsTab · swift]]: imports ×3
+- [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
+- [[MessagesWidget · swift]]: imports ×3
 - [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
+- [[DictateTab · swift]]: imports
 - [[DockOptions · swift]]: called by
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls

@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[AirPods · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
-- [[ToolsTab · swift]]: imports
 - [[Screens · swift]]: called by
+- [[MessagesWidget · swift]]: imports

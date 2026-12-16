@@ -246,8 +246,8 @@ struct DictateTab: View {
         rewriting = task
         if LLM.Task.rewrites.contains(task) { lastRewrite = task.rawValue }
         note = ""
-        LLM.shared.queue.async {
-            let result = Swift.Result { try LLM.shared.rewrite(task, text: source, request: request) }
+        TextClient.shared.queue.async {
+            let result = Swift.Result { try TextClient.shared.rewrite(task, text: source, request: request) }
             DispatchQueue.main.async {
                 rewriting = nil
                 switch result {

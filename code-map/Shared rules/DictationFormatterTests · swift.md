@@ -9,6 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[DictationFormatter · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
-- [[StrayFilesTests · swift]]: imports
+- [[Settings · swift]]: imports
+- [[HelperFrameTests · swift]]: imports

@@ -13,18 +13,19 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
 - [[DockView · swift]]: called by, calls ×2
-- [[ToolsTab · swift]]: called by, imports ×2
 - [[DockWidgets · swift]]: used by ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
 - [[NotchGlass · swift]]: calls ×2
+- [[MessagesWidget · swift]]: imports ×2
 - [[Design · swift]]: calls
 - [[LevelEar · swift]]: calls
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses
+- [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
 - [[Updater · swift]]: calls

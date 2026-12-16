@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: called by ×2
 - [[Focus · swift]]: calls
 - [[NotchModel · swift]]: called by
-- [[NotchPanel · swift]]: imports
-- [[WidgetServices · swift]]: imports
+- [[MessagesWidget · swift]]: imports
+- [[HelperFrame · swift]]: imports
