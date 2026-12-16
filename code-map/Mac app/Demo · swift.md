@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
 - [[AppDelegate · swift]]: called by
+- [[DockMiniWidgets · swift]]: imports
 - [[LLM · swift]]: imports
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
@@ -19,4 +20,3 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[Updater · swift]]: imports

@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[CaptureWidget · swift]]: calls ×2
 - [[WidgetKind · swift]]: calls ×2
 - [[WidgetSettings · swift]]: uses ×2
+- [[DockMiniWidgets · swift]]: imports
 - [[ExtrasOptions · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[ToolsStore · swift]]: calls

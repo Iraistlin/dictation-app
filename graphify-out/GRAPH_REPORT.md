@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-16)
 
 ## Corpus Check
-- 182 files · ~151,791 words
+- 182 files · ~151,801 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
 ## Summary
-- 3776 nodes · 7599 edges · 211 communities (163 shown, 48 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 582 edges (avg confidence: 0.86)
+- 3776 nodes · 7598 edges · 211 communities (163 shown, 48 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 581 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `766aea08`
+- Built from commit: `9e2c1122`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -216,8 +216,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `NotchSettings` - 65 edges
 2. `NotchModel` - 58 edges
-3. `Dictator` - 43 edges
-4. `WidgetKind` - 43 edges
+3. `WidgetKind` - 43 edges
+4. `Dictator` - 43 edges
 5. `ModelStore` - 40 edges
 6. `NowPlaying` - 39 edges
 7. `DictationScreen` - 38 edges
@@ -226,14 +226,14 @@
 10. `MenuReader` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Notes for Copilot` --references--> `Dictator`  [INFERRED]
-  .github/copilot-instructions.md → mac/Sources/Dictation/Dictator.swift
-- `Adding things` --references--> `ModelStore`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/ModelStore.swift
-- `Layers` --references--> `HistoryTab`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/HistoryTab.swift
-- `Adding things` --references--> `Task`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/LLM.swift
+- `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
+  .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
+- `House UI checklist` --references--> `DS`  [INFERRED]
+  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
+- `House UI checklist` --references--> `HangingQuote`  [INFERRED]
+  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
+- `The rules` --references--> `HangingQuote`  [INFERRED]
+  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
 - `Layers` --references--> `SettingsTab`  [INFERRED]
   docs/ARCHITECTURE.md → mac/Sources/Dictation/SettingsTab.swift
 
@@ -339,8 +339,8 @@ Cohesion: 0.11
 Nodes (16): DockWidgetList, .body, .ordered, DockWidgetPanel, .body, DockWidgetPopup, DockWidgetTile, .body (+8 more)
 
 ### Community 29 - "DockController"
-Cohesion: 0.13
-Nodes (11): ExtrasOptions, .body, FocusExtrasRows, HomeSizeSection, .body, NoteVaultSection, .body, WidgetListSection (+3 more)
+Cohesion: 0.16
+Nodes (9): FocusExtrasRows, HomeSizeSection, .body, NoteVaultSection, .body, WidgetListSection, .ordered, WidgetOptions (+1 more)
 
 ### Community 30 - "Recorder"
 Cohesion: 0.13
@@ -363,8 +363,8 @@ Cohesion: 0.08
 Nodes (24): .body, .keySymbol, .body, .leftEar, .peek, KeyCap, .body, PillModel (+16 more)
 
 ### Community 35 - "DockMiniWidgets.swift"
-Cohesion: 0.13
-Nodes (25): StickyShape, DockMini, .body, DockView, InfoBlock, .body, MiniCalendar, .body (+17 more)
+Cohesion: 0.12
+Nodes (27): StickyShape, DockMini, .body, DockView, InfoBlock, .body, MiniCalendar, .body (+19 more)
 
 ### Community 36 - "NotchMotion"
 Cohesion: 0.18
@@ -515,8 +515,8 @@ Cohesion: 0.15
 Nodes (10): GlowView, .barWidth, .color, .edge, .full, .isFlipped, .motion, .sparkWidth (+2 more)
 
 ### Community 79 - "DockMiniParts.swift"
-Cohesion: 0.10
-Nodes (24): BatteryGlyph, .body, CoffeeCup, .body, CupShape, DockLook, dockMinutes(), GaugeRing (+16 more)
+Cohesion: 0.13
+Nodes (18): BatteryGlyph, .body, CoffeeCup, .body, CupShape, DockLook, dockMinutes(), GaugeRing (+10 more)
 
 ### Community 80 - "NookTimer"
 Cohesion: 0.12
@@ -731,8 +731,8 @@ Cohesion: 0.15
 Nodes (5): IOKit.ps, BatteryMonitor, BatteryState, .detail, .symbol
 
 ### Community 150 - "Hotkey"
-Cohesion: 0.14
-Nodes (28): AccentSwatches, .body, ClosedOptions, .body, ClosedPreview, EarPicker, .body, GeneralOptions (+20 more)
+Cohesion: 0.13
+Nodes (30): ExtrasOptions, .body, AccentSwatches, .body, ClosedOptions, .body, ClosedPreview, EarPicker (+22 more)
 
 ### Community 151 - "WorldClockWidget"
 Cohesion: 0.31
@@ -771,8 +771,8 @@ Cohesion: 0.18
 Nodes (7): DiscordKeys, .appURL, .running, DiscordWidget, .body, .count, DockBadge
 
 ### Community 164 - "MiniDiscord"
-Cohesion: 0.27
-Nodes (4): MiniDiscord, .body, MiniTimer, .body
+Cohesion: 0.17
+Nodes (8): PreviewRow, .body, MiniBattery, .body, MiniDiscord, .body, MiniTimer, .body
 
 ### Community 165 - "NowPlaying"
 Cohesion: 0.16
@@ -895,7 +895,7 @@ Cohesion: 0.33
 Nodes (3): NoteMirror, .lastWrite, .url
 
 ## Knowledge Gaps
-- **603 isolated node(s):** `idle`, `recording`, `working`, `.isRecording`, `.bottomGap` (+598 more)
+- **603 isolated node(s):** `.dockUnits`, `.body`, `.body`, `.entry`, `battery` (+598 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1326 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -903,16 +903,16 @@ Nodes (3): NoteMirror, .lastWrite, .url
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `DictationPlace`, `ToolsTab.swift`, `FocusLog`, `View`, `DictationWidget`, `DictationText`, `DictateTab`, `DiscordControl`, `Tab`, `NotchPanel`, `ModelStore`, `DockWidgetPopup`, `Kind`, `.report`, `Recorder`, `WidgetHeader`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchModel` (e.g. with `.init()` and `.order`) actually correct?**
   _`NotchModel` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `idle`, `recording`, `working` to the rest of the system?**
+- **What connects `.dockUnits`, `.body`, `.body` to the rest of the system?**
   _603 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `HotkeyChoice` be split into smaller, more focused modules?**
   _Cohesion score 0.07657657657657657 - nodes in this community are weakly interconnected._
 - **Why does `AppKit` connect `AppKit` to `.format`, `Updater`, `ToolsTab.swift`, `DockView`, `MessagesReader`, `ClipboardCard`, `NookDriver.swift`, `NotchMask`, `CardLabel`, `Hotkey`, `DockWidgetPopup`, `DictationPlace`, `View`, `DockMiniWidgets.swift`, `PillModel`, `DockController`, `Flash`, `Foundation`, `MenuReader`, `DockSettings`, `NotchPanel`, `publish-look`, `.body`, `Haptics`, `.report`, `SpotifyReader`, `OtherCopies`, `GlassFill`, `NotchView.swift`, `DockView`, `FocusLog`, `DockHider`, `ClipboardHistory`, `DockMiniParts.swift`, `Dictator`, `NoteMirror`, `BrightnessKeys`, `DockOptions`, `DictationWidget`, `AppSettings`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Should `MessagesReader` be split into smaller, more focused modules?**
   _Cohesion score 0.08246225319396051 - nodes in this community are weakly interconnected._
 - **Why does `Log` connect `DockHider` to `HistoryEntry`, `ClipboardHistory`, `Engine`, `ModelStore`, `DockModel`, `String`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._

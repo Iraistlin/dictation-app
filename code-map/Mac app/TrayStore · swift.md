@@ -17,9 +17,9 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
 - [[DockController · swift]]: called by
+- [[DockMiniWidgets · swift]]: imports
 - [[FolderWatch · swift]]: called by
 - [[Log · swift]]: uses
 - [[NotchTabs · swift]]: called by
 - [[NowPlaying · swift]]: imports
-- [[Updater · swift]]: imports
 - [[TabWidgets · swift]]: called by

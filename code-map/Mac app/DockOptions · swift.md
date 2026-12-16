@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[DockMiniWidgets · swift]]: imports ×2
 - [[DockSettings · swift]]: calls, uses
 - [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Updater · swift]]: imports

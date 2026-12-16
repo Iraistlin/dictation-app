@@ -12,10 +12,10 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: called by ×2, used by ×4
 - [[NotchModel · swift]]: called by ×2, imported by, used by
 - [[DockController · swift]]: called by, imported by
+- [[DockMiniWidgets · swift]]: called by, imports
 - [[Commands · swift]]: called by, used by
 - [[Screens · swift]]: called by ×2
 - [[AppDelegate · swift]]: imported by
-- [[DockMiniWidgets · swift]]: called by
 - [[DockModel · swift]]: imported by
 - [[DockWidgets · swift]]: imported by
 - [[Features · swift]]: imported by
@@ -29,7 +29,6 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: imported by
 - [[TrayStore · swift]]: imported by
 - [[Settings · swift]]: imported by
-- [[Updater · swift]]: imports
 - [[MessagesWidget · swift]]: imported by
 - [[WidgetBoard · swift]]: imported by
 - [[WidgetSettings · swift]]: imported by

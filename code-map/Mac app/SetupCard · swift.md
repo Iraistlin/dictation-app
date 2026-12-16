@@ -11,8 +11,9 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: calls ×3
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports ×2
 - [[ARCHITECTURE · md]]: used by
+- [[DockMiniWidgets · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[LLM · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by

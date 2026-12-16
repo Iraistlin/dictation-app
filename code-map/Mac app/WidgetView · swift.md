@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×8
 - [[ToolsTab · swift]]: calls ×5
 - [[TabWidgets · swift]]: called by, calls ×2
+- [[DockMiniWidgets · swift]]: imports ×2
 - [[FocusLogWidget · swift]]: called by, calls
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls
@@ -20,7 +21,5 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
 - [[DockWidgets · swift]]: called by
-- [[HistoryTab · swift]]: imports
 - [[NotchModel · swift]]: calls
-- [[Updater · swift]]: imports
 - [[WidgetBoardView · swift]]: called by

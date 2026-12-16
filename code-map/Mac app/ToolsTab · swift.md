@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×9
 - [[WidgetView · swift]]: called by ×5
 - [[Dictator · swift]]: calls, uses
-- [[HistoryTab · swift]]: imports ×2
+- [[DockMiniWidgets · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by
-- [[Updater · swift]]: imports

@@ -11,15 +11,14 @@ Part of [[Mac app]].
 - [[ExtrasOptions · swift]]: called by ×3, used by
 - [[FocusLogWidget · swift]]: called by ×2, used by
 - [[ToolsStore · swift]]: calls, uses ×2
+- [[DockMiniWidgets · swift]]: imports, used by
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[DockController · swift]]: called by
 - [[DockHider · swift]]: called by
-- [[DockMiniWidgets · swift]]: used by
 - [[Features · swift]]: called by
 - [[LLM · swift]]: imports
 - [[NowPlaying · swift]]: imports
 - [[Screens · swift]]: called by
-- [[Updater · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[YourWordsTests · swift]]: calls

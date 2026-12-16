@@ -8,8 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: called by ×27, used by
+- [[DockMiniWidgets · swift]]: called by ×26, imports ×2, used by
 - [[DockSettings · swift]]: implements ×2
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[Updater · swift]]: imports

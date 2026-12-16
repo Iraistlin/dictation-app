@@ -26,10 +26,10 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
+- [[DockMiniWidgets · swift]]: imports
 - [[DockWidgets · swift]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
-- [[Updater · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

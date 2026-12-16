@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[SystemControls · swift]]: calls ×11, uses ×2
 - [[StatusItems · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports
+- [[DockMiniWidgets · swift]]: imports
 - [[NotchModel · swift]]: uses
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: called by

@@ -8,10 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: called by ×2, used by
+- [[DockMiniWidgets · swift]]: called by ×2, imports, used by
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
-- [[HistoryTab · swift]]: imports
 - [[LLM · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NookDriver · swift]]: called by

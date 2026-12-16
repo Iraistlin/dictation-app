@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: used by ×4
+- [[DockMiniWidgets · swift]]: imports, used by ×4
 - [[HomeTab · swift]]: called by, used by
 - [[NotchModel · swift]]: called by ×2
 - [[NotchView · swift]]: used by ×2
@@ -16,5 +16,4 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NowPlaying · swift]]: imports
 - [[Screens · swift]]: called by
-- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: called by

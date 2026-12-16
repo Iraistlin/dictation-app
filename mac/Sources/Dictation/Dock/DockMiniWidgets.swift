@@ -161,7 +161,7 @@ private struct MiniMeeting: View {
                     if m.start <= now {
                         InfoBlock(top: "Now", big: "•", topColor: accent)
                     } else if mins < 60 {
-                        InfoBlock(top: "min", big: "\(max(mins, 1))", topColor: accent)
+                        InfoBlock(top: "In", big: "\(max(mins, 1))m", topColor: accent)
                     } else {
                         DateBlock(date: m.start)
                     }
@@ -444,9 +444,9 @@ private struct MiniDiscord: View {
     }
 
     private func value(_ item: DockModel.Item?) -> String {
-        guard let item, item.running else { return "Not open" }
-        guard let b = item.badge else { return "Caught up" }
-        return b.isEmpty ? "New" : (b == "1" ? "1 unread" : "\(b) unread")
+        guard let item, item.running else { return "Closed" }
+        guard let b = item.badge else { return "Clear" }
+        return b.isEmpty ? "New" : "\(b) new"
     }
 }
 
@@ -457,9 +457,10 @@ private struct MiniFocusLog: View {
     let accent: Color
 
     var body: some View {
-        let rounds = log.today.count
-        PreviewRow(h: side, title: Text(dockMinutes(log.todayMinutes)),
-                   subtitle: Text(rounds == 1 ? "1 round" : "\(rounds) rounds")) {
+        let m = log.todayMinutes
+        // Short enough for a two-icon tile: "1h12m" and "Focus", since the bars already count the rounds.
+        PreviewRow(h: side, title: Text(m >= 60 ? "\(m / 60)h\(m % 60)m" : "\(m)m"),
+                   subtitle: Text("Focus")) {
             RoundBars(minutes: log.today.map(\.minutes), color: accent)
         }
     }

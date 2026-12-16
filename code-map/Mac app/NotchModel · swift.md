@@ -24,14 +24,15 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls ×2
 - [[NotchGeometry · swift]]: uses ×2
 - [[ToolsStore · swift]]: uses ×2
-- [[Updater · swift]]: called by, imports
 - [[CaptureWidget · swift]]: called by ×2
 - [[AppDelegate · swift]]: called by
+- [[DockMiniWidgets · swift]]: imports
 - [[Features · swift]]: calls
 - [[FolderWatch · swift]]: called by
 - [[ControlsPanel · swift]]: used by
 - [[SpotifyReader · swift]]: called by
 - [[SystemControls · swift]]: calls
+- [[Updater · swift]]: called by
 - [[MessagesWidget · swift]]: called by
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls

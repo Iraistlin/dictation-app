@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[MenuReader · swift]]: calls ×2, uses ×7
 - [[NotchModel · swift]]: calls ×3, uses
 - [[Design · swift]]: implements ×2, uses
+- [[DockMiniWidgets · swift]]: imports ×2
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[HistoryTab · swift]]: imports
-- [[Updater · swift]]: imports

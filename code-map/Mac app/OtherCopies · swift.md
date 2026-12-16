@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
-- [[Updater · swift]]: imports
+- [[DockMiniWidgets · swift]]: imports
