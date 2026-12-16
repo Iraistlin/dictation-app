@@ -2,12 +2,20 @@ name: Publish a trained text model
 
 # Folds a training run's adapter into MiniCPM5 1B, makes the Q4_K_M GGUF the
 # Mac app downloads, checks it loads, and puts it on a release the app links to.
+# Or, with blend_run, takes a blend that "Blend trained rounds and score them"
+# already made and scored, and publishes that file as it is.
 on:
   workflow_dispatch:
     inputs:
       train_run:
         description: "Run id of 'Train cleanup and in-app rewrites' whose adapter to publish"
-        required: true
+        required: false
+      blend_run:
+        description: "Or: run id of 'Blend trained rounds and score them' that made the blend"
+        required: false
+      blend_file:
+        description: "With blend_run: the blend's file, e.g. blend-r8r10r11-Q4_K_M.gguf"
+        required: false
       tag:
         description: "Release tag, e.g. text-model-r5"
         required: true
@@ -18,6 +26,8 @@ permissions:
 
 env:
   TRAIN_RUN: ${{ inputs.train_run }}
+  BLEND_RUN: ${{ inputs.blend_run }}
+  BLEND_FILE: ${{ inputs.blend_file }}
   TAG: ${{ inputs.tag }}
 
 jobs:
@@ -43,13 +53,36 @@ jobs:
             ~/.cache/huggingface
             ~/.cache/soda
           key: hf-minicpm5-qwen3-4b-instruct-2507-soda
+      - name: Check the inputs
+        run: |
+          set -eu
+          if [ -n "$BLEND_RUN" ]; then
+            [[ "$BLEND_RUN" =~ ^[0-9]+$ && "$BLEND_FILE" =~ ^blend-[A-Za-z0-9._-]+\.gguf$ ]]
+          else
+            [[ "$TRAIN_RUN" =~ ^[0-9]+$ ]]
+          fi
       - uses: actions/download-artifact@v4
+        if: env.BLEND_RUN != ''
+        with:
+          name: blend-eval
+          path: blend
+          run-id: ${{ env.BLEND_RUN }}
+          github-token: ${{ github.token }}
+      - name: Take the blend's file
+        if: env.BLEND_RUN != ''
+        run: |
+          set -eux
+          cp "blend/$BLEND_FILE" dictation-text-q4_k_m.gguf
+          ls -la dictation-text-q4_k_m.gguf
+      - uses: actions/download-artifact@v4
+        if: env.BLEND_RUN == ''
         with:
           name: rewrite-train
           path: run
           run-id: ${{ env.TRAIN_RUN }}
           github-token: ${{ github.token }}
       - name: Fold the adapter into the model and make the GGUF
+        if: env.BLEND_RUN == ''
         run: |
           set -eux
           "$RUNNER_TEMP/mlx/bin/python" tools/cleanup-train/merge.py openbmb/MiniCPM5-1B run/adapter merged
@@ -68,8 +101,10 @@ jobs:
           set -eux
           SHA=$(shasum -a 256 dictation-text-q4_k_m.gguf | cut -d' ' -f1)
           SIZE=$(stat -f%z dictation-text-q4_k_m.gguf)
-          printf 'Trained text model for the Mac app (MiniCPM5 1B, Q4_K_M), from training run %s.\n\nsha256 %s\nsize %s bytes\n' \
-            "$TRAIN_RUN" "$SHA" "$SIZE" > notes.md
+          FROM="training run $TRAIN_RUN"
+          if [ -n "$BLEND_RUN" ]; then FROM="$BLEND_FILE, made and scored in blend run $BLEND_RUN"; fi
+          printf 'Trained text model for the apps (MiniCPM5 1B, Q4_K_M), from %s.\n\nsha256 %s\nsize %s bytes\n' \
+            "$FROM" "$SHA" "$SIZE" > notes.md
           gh release create "$TAG" dictation-text-q4_k_m.gguf --prerelease \
             --title "Text model $TAG" --notes-file notes.md --target "$GITHUB_SHA"
           echo "sha256 $SHA size $SIZE" >> "$GITHUB_STEP_SUMMARY"
