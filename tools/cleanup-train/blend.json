@@ -1,5 +1,5 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16: the second ask (retry) helps the thirds blend most (summaries 9 to 10 of 12). imatrix \"shuffled\": measure the importance matrix on a random spread of training examples, since the first rows of the rewrites file may all be one kind.",
+ "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16: the second ask (retry) helps the thirds blend most (summaries 9 to 10 of 12). imatrix \"shuffled\": measure the importance matrix on a random spread of training examples, since the first rows of the rewrites file may all be one kind. Dec 16 evening: shuffled-imatrix blends scored rewrites on a Mac (thirds: summaries 9 of 12 with the second ask, quarters: 9); this run scores their cleanup out of 158 on Linux.",
  "runs": {
   "r8": 49121024949,
   "r10": 49582384513,
@@ -8,7 +8,9 @@
   "rn": 49744791484
  },
  "sets": [
-  "fresh2"
+  "cases",
+  "hard",
+  "fresh"
  ],
  "app_rewrites": [],
  "blends": [
@@ -20,11 +22,8 @@
     "r11": 0.33
    },
    "imatrix": "shuffled",
-   "rewrites": [
-    "dictations",
-    "fresh2"
-   ],
-   "retry": true
+   "rewrites": [],
+   "retry": false
   },
   {
    "name": "r8r10r11rs-imx-shuf",
@@ -35,13 +34,10 @@
     "rs": 0.25
    },
    "imatrix": "shuffled",
-   "rewrites": [
-    "dictations",
-    "fresh2"
-   ],
-   "retry": true
+   "rewrites": [],
+   "retry": false
   }
  ],
- "runner": "macos-15",
+ "runner": "ubuntu-latest",
  "skip_app": true
 }
