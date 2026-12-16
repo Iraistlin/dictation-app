@@ -48,7 +48,9 @@ object RealWordCheck {
         val before = s.substring(maxOf(0, st - 2), st)
         val lead = s.substring(0, st).trimEnd(' ', '\t')
         Tok(
-            w, st, en,
+            w,
+            st,
+            en,
             comma = ',' in after || ',' in before || s.substring(en, minOf(s.length, en + 4)).contains("..."),
             trail = s.startsWith("...", en) || s.startsWith("…", en),
             start = lead.isEmpty() || lead.last() in ".!?\n",
@@ -66,7 +68,8 @@ object RealWordCheck {
         for (t in out) {
             while (i < src.size && src[i].w != t.w) i++
             if (i == src.size) return null
-            kept.add(i); i++
+            kept.add(i)
+            i++
         }
         return kept
     }
@@ -75,14 +78,21 @@ object RealWordCheck {
         var i = 0
         while (i < ws.size) {
             if (i + 1 < ws.size && (ws[i] to ws[i + 1]) in fill2 && (!(atStart && i == 0) || span[i + 1].comma)) {
-                i += 2; continue
+                i += 2
+                continue
             }
             val w = ws[i]
-            if (w in fill1 || (w.length == 1 && w != "a" && w != "i")) { i++; continue }
+            if (w in fill1 || (w.length == 1 && w != "a" && w != "i")) {
+                i++
+                continue
+            }
             if (w == "like") {
                 val nxt = if (i + 1 < ws.size) ws[i + 1] else next
-                if (span[i].comma || (atStart && i == 0) ||
-                    (nxt != null && (nxt in likeNext || nxt.all { it.isDigit() }))) { i++; continue }
+                val numberNext = nxt != null && (nxt in likeNext || nxt.all { it.isDigit() })
+                if (span[i].comma || (atStart && i == 0) || numberNext) {
+                    i++
+                    continue
+                }
             }
             return false
         }
@@ -116,7 +126,10 @@ object RealWordCheck {
         val bad = ArrayList<Pair<Int, Int>>()
         var i = 0
         while (i < src.size) {
-            if (i in ks) { i++; continue }
+            if (i in ks) {
+                i++
+                continue
+            }
             var j = i
             while (j < src.size && j !in ks) j++
             if (!spanOk(src, i, j)) bad.add(i to j)
@@ -158,8 +171,10 @@ object RealWordCheck {
                 val prev = res.substring(0, at).trimEnd(' ', '\t')
                 if (prev.isEmpty() || prev.last() in ".!?\n") {
                     piece = piece.substring(0, 1).uppercase() + piece.substring(1)
-                    if (srcNext.firstOrNull()?.isLowerCase() == true && nxt.firstOrNull()?.isUpperCase() == true &&
-                        nxt.lowercase() != "i") nxt = nxt.substring(0, 1).lowercase() + nxt.substring(1)
+                    val lowerNext = srcNext.firstOrNull()?.isLowerCase() == true
+                    if (lowerNext && nxt.firstOrNull()?.isUpperCase() == true && nxt.lowercase() != "i") {
+                        nxt = nxt.substring(0, 1).lowercase() + nxt.substring(1)
+                    }
                 }
                 res = res.substring(0, at) + piece + " " + nxt + res.substring(t.e)
             } else {

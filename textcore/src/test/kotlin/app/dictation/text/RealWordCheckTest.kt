@@ -41,8 +41,10 @@ class RealWordCheckTest {
     }
 
     @Test fun throughChoose() {
-        assertEquals("We could just order pizza tonight.",
-            CleanupGuard.choose("We could, you know, just order pizza tonight.", "Just order pizza tonight.").first)
+        assertEquals(
+            "We could just order pizza tonight.",
+            CleanupGuard.choose("We could, you know, just order pizza tonight.", "Just order pizza tonight.").first,
+        )
         assertEquals("Call me.", CleanupGuard.choose("Um, call me.", " Call me. ").first)
     }
 }

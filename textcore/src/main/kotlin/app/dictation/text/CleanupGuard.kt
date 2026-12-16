@@ -76,7 +76,9 @@ object CleanupGuard {
         var lastSmall: Int? = null
         fun flush() {
             if (have) out.add(cur.toString())
-            cur = 0; have = false; lastSmall = null
+            cur = 0
+            have = false
+            lastSmall = null
         }
         for (w in ws) {
             val v = numberWords[w]
@@ -86,12 +88,23 @@ object CleanupGuard {
                 v != null -> {
                     val last = lastSmall
                     if (have && last != null && (v >= 10 || last < 10 || last % 10 != 0)) flush()
-                    cur += v; have = true; lastSmall = v
+                    cur += v
+                    have = true
+                    lastSmall = v
                 }
-                scale != null && have -> { cur *= scale; lastSmall = null }
-                ord != null -> { flush(); out.add(ord.toString()) }
+                scale != null && have -> {
+                    cur *= scale
+                    lastSmall = null
+                }
+                ord != null -> {
+                    flush()
+                    out.add(ord.toString())
+                }
                 w == "and" && have -> {}
-                else -> { flush(); out.add(w) }
+                else -> {
+                    flush()
+                    out.add(w)
+                }
             }
         }
         flush()

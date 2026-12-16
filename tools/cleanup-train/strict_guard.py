@@ -1,17 +1,87 @@
 """Stricter deletion guard: every span the model deletes must be filler, a repeat, or a spoken correction."""
+
 import re
 
 TOK = re.compile(r"[A-Za-z0-9']+")
-FILL1 = {"um", "umm", "uh", "uhh", "uhm", "er", "erm", "hmm", "mm", "mhm", "ah", "oh", "so", "well",
-         "basically", "literally", "actually", "okay", "ok", "anyway", "yeah", "right", "just"}
+FILL1 = {
+    "um",
+    "umm",
+    "uh",
+    "uhh",
+    "uhm",
+    "er",
+    "erm",
+    "hmm",
+    "mm",
+    "mhm",
+    "ah",
+    "oh",
+    "so",
+    "well",
+    "basically",
+    "literally",
+    "actually",
+    "okay",
+    "ok",
+    "anyway",
+    "yeah",
+    "right",
+    "just",
+}
 FILL2 = {("you", "know"), ("i", "mean"), ("kind", "of"), ("sort", "of"), ("you", "see")}
 CUES1 = {"no", "wait", "sorry", "actually", "oops", "rather", "nope"}
 CUES2 = {("i", "mean"), ("scratch", "that"), ("make", "that"), ("i", "meant"), ("no", "wait")}
-LIKE_NEXT = {"so", "a", "an", "half", "totally", "really", "just", "maybe", "about", "literally", "all",
-             "super", "way", "seriously", "almost", "every", "everyone", "everything", "forever",
-             "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-             "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
-             "thousand", "million", "couple", "few", "several", "dozen", "once", "twice"}
+LIKE_NEXT = {
+    "so",
+    "a",
+    "an",
+    "half",
+    "totally",
+    "really",
+    "just",
+    "maybe",
+    "about",
+    "literally",
+    "all",
+    "super",
+    "way",
+    "seriously",
+    "almost",
+    "every",
+    "everyone",
+    "everything",
+    "forever",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "fifteen",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+    "hundred",
+    "thousand",
+    "million",
+    "couple",
+    "few",
+    "several",
+    "dozen",
+    "once",
+    "twice",
+}
 
 
 def toks(s):
@@ -20,13 +90,19 @@ def toks(s):
         w = m.group().lower().strip("'")
         if not w:
             continue
-        after = s[m.end():m.end() + 2]
-        before = s[max(0, m.start() - 2):m.start()]
-        lead = s[:m.start()].rstrip(" \t")
-        out.append({"w": w, "s": m.start(), "e": m.end(),
-                    "comma": "," in after or "," in before or "..." in s[m.end():m.end() + 4],
-                    "trail": s[m.end():m.end() + 3] == "..." or s[m.end():m.end() + 1] == "\u2026",
-                    "start": not lead or lead[-1] in ".!?\n"})
+        after = s[m.end() : m.end() + 2]
+        before = s[max(0, m.start() - 2) : m.start()]
+        lead = s[: m.start()].rstrip(" \t")
+        out.append(
+            {
+                "w": w,
+                "s": m.start(),
+                "e": m.end(),
+                "comma": "," in after or "," in before or "..." in s[m.end() : m.end() + 4],
+                "trail": s[m.end() : m.end() + 3] == "..." or s[m.end() : m.end() + 1] == "\u2026",
+                "start": not lead or lead[-1] in ".!?\n",
+            }
+        )
     return out
 
 
@@ -50,8 +126,7 @@ def align(src, out, rev=True):
 def all_filler(ws, src_span, at_start):
     i = 0
     while i < len(ws):
-        if i + 1 < len(ws) and (ws[i], ws[i + 1]) in FILL2 and (
-                not (at_start and i == 0) or src_span[i + 1]["comma"]):
+        if i + 1 < len(ws) and (ws[i], ws[i + 1]) in FILL2 and (not (at_start and i == 0) or src_span[i + 1]["comma"]):
             i += 2
             continue
         w = ws[i]
@@ -84,8 +159,8 @@ def span_ok(src, a, b):
     if all_filler(ws, span, a == 0):
         return True
     n = len(ws)
-    before = [t["w"] for t in src[max(0, a - n):a]]
-    after = [t["w"] for t in src[b:b + n]]
+    before = [t["w"] for t in src[max(0, a - n) : a]]
+    after = [t["w"] for t in src[b : b + n]]
     if ws == before or ws == after:  # repeat
         return True
     if b < len(src) and n <= 4 and src[b - 1]["comma"]:
@@ -93,7 +168,7 @@ def span_ok(src, a, b):
         # "I'll, I can", "when does, what time does": the span's first or last
         # word comes back in the next few words
         # (not on small words like "to" or "the", which come back anyway)
-        nxt = {stem(t["w"]) for t in src[b:b + 4]} - SMALL
+        nxt = {stem(t["w"]) for t in src[b : b + 4]} - SMALL
         if stem(ws[0]) in nxt or stem(ws[-1]) in nxt:
             return True
     if src[a]["start"] and src[b - 1]["trail"] and n <= 5:
@@ -146,7 +221,7 @@ def restore(src_text, out_text, bad):
     for a, b in sorted(bad, reverse=True):
         end = src[b - 1]["e"]
         m = re.match(r"[,;:]", src_text[end:])
-        piece = src_text[src[a]["s"]:end + (1 if m else 0)]
+        piece = src_text[src[a]["s"] : end + (1 if m else 0)]
         # drop filler words inside the piece
         whole = piece
         piece = re.sub(r",?\s*\b(you know|um|uh|uhm|er)\b,?", "", piece, flags=re.I).strip(" ") or whole
@@ -156,19 +231,19 @@ def restore(src_text, out_text, bad):
         if b < len(src) and b in pos:
             o = out[pos[b]]
             at = o["s"]
-            nxt = res[at:o["e"]]
-            lower_next = src_text[src[b]["s"]:src[b]["e"]]
+            nxt = res[at : o["e"]]
+            lower_next = src_text[src[b]["s"] : src[b]["e"]]
             prev = res[:at].rstrip(" \t")
             sent_start = not prev or prev[-1] in ".!?\n"
             if sent_start:
                 piece = piece[:1].upper() + piece[1:]
                 if lower_next[:1].islower() and nxt[:1].isupper() and nxt.lower() != "i":
                     nxt = nxt[:1].lower() + nxt[1:]
-            res = res[:at] + piece + " " + nxt + res[o["e"]:]
+            res = res[:at] + piece + " " + nxt + res[o["e"] :]
         else:
             # span at the end: put before the final punctuation
             m = re.search(r"[.!?]*\s*$", res)
-            res = res[:m.start()] + " " + piece + res[m.start():]
+            res = res[: m.start()] + " " + piece + res[m.start() :]
     return res
 
 
