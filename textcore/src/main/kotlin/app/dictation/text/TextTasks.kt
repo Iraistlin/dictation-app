@@ -180,8 +180,7 @@ object RewriteCheck {
         return out
     }
 
-    private fun mentions(name: String, text: String) =
-        Regex("\\b" + Regex.escape(name) + "\\b").containsMatchIn(text.lowercase())
+    private fun mentions(name: String, text: String) = Regex("\\b" + Regex.escape(name) + "\\b").containsMatchIn(text.lowercase())
 
     private val capitalRun = Regex("""[A-Z][\w'-]*(?: [A-Z][\w'-]*)*""")
 
