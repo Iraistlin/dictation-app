@@ -201,7 +201,7 @@ private struct MiniCalendar: View {
         TimelineView(.everyMinute) { ctx in
             let d = ctx.date
             MiniRow(side: side, label: d.formatted(.dateTime.weekday(.wide)),
-                    value: Text(meetings.next.map { $0.start.formatted(date: .omitted, time: .shortened) } ?? "No events"),
+                    value: Text(meetings.next.map { $0.start.formatted(date: .omitted, time: .shortened) } ?? (side >= 30 ? "No events" : "Free")),
                     detail: meetings.next.map { Text($0.title) }) {
                 GeometryReader { g in
                     VStack(spacing: 0) {
@@ -247,12 +247,17 @@ private struct MiniClock: View {
         let style = Date.FormatStyle(timeZone: zone)
             .hour(.defaultDigits(amPM: side >= 40 ? .abbreviated : .omitted)).minute()
         return HStack(spacing: 4) {
-            Text(side >= 40 ? name : String(name.prefix(3)).uppercased())
-                .font(.system(size: max(7, side * 0.2), weight: .semibold)).foregroundColor(NotchStyle.secondary)
-            Spacer(minLength: 2)
+            // On a very short dock the city name gives way, so the time is never cut off.
+            if side >= 30 {
+                Text(side >= 40 ? name : String(name.prefix(3)).uppercased())
+                    .font(.system(size: max(7, side * 0.2), weight: .semibold)).foregroundColor(NotchStyle.secondary)
+                Spacer(minLength: 2)
+            }
             Text(now.formatted(style))
                 .font(.system(size: max(9, side * (side >= 30 ? 0.27 : 0.38)), weight: .semibold).monospacedDigit())
                 .foregroundColor(.white)
+                .layoutPriority(1)
+                .frame(maxWidth: side >= 30 ? nil : .infinity)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)

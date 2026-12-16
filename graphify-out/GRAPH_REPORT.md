@@ -1,7 +1,7 @@
 # Graph Report - dictation-app  (2026-12-16)
 
 ## Corpus Check
-- 180 files · ~148,659 words
+- 180 files · ~148,698 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `45762b20`
+- Built from commit: `3ba5c6e7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -243,14 +243,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Known gaps` --references--> `ModelHost`  [INFERRED]
   docs/ARCHITECTURE.md → mac/Sources/DictationText/ModelHost.swift
-- `House UI checklist` --references--> `HangingQuote`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
-- `The rules` --references--> `HangingQuote`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
 - `Layers` --references--> `SettingsTab`  [INFERRED]
   docs/ARCHITECTURE.md → mac/Sources/Dictation/SettingsTab.swift
 - `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
   .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
+- `House UI checklist` --references--> `DS`  [INFERRED]
+  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
+- `House UI checklist` --references--> `HangingQuote`  [INFERRED]
+  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
 
 ## Import Cycles
 - None detected.
@@ -930,7 +930,7 @@ Cohesion: 0.50
 Nodes (3): NotchRoot, .flare, .radius
 
 ## Knowledge Gaps
-- **596 isolated node(s):** `.body`, `.body`, `.body`, `.body`, `.dockUnits` (+591 more)
+- **596 isolated node(s):** `.dockUnits`, `.icon`, `.entry`, `battery`, `.blurb` (+591 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1302 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **59 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -938,16 +938,16 @@ Nodes (3): NotchRoot, .flare, .radius
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `DictationPlace`, `NotchGeometry`, `ToolsTab.swift`, `DockController`, `done`, `View`, `DictationWidget`, `DictationText`, `DictateTab`, `DiscordControl`, `ModelStore`, `DockWidgetPopup`, `Kind`, `.report`, `Recorder`, `WidgetHeader`?**
-  _High betweenness centrality (0.132) - this node is a cross-community bridge._
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchModel` (e.g. with `.init()` and `.order`) actually correct?**
   _`NotchModel` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.body`, `.body`, `.body` to the rest of the system?**
+- **What connects `.dockUnits`, `.icon`, `.entry` to the rest of the system?**
   _596 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `HotkeyChoice` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Why does `AppKit` connect `AppKit` to `.format`, `MessagesReader`, `ToolsTab.swift`, `DockView`, `ClipboardCard`, `View`, `NookDriver.swift`, `NotchMask`, `Tab`, `View`, `NotchSettings`, `Hotkey`, `DockWidgetPopup`, `DictationPlace`, `Preferred`, `DockMiniWidgets.swift`, `PillModel`, `Command`, `DockController`, `Flash`, `StatusItems.swift`, `MenuReader`, `DockSettings`, `.report`, `SpotifyReader`, `GlassFill`, `OtherCopies`, `NotchView.swift`, `DockView`, `ClipboardHistory`, `done`, `FakePlayer.swift`, `FirstClickHostingView`, `FocusRounds`, `Dictator`, `NoteMirror`, `BrightnessKeys`, `DockOptions`, `DictationWidget`, `AppSettings`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Should `MessagesReader` be split into smaller, more focused modules?**
   _Cohesion score 0.08414634146341464 - nodes in this community are weakly interconnected._
 - **Why does `MainActivity` connect `MainActivity` to `DictationPlace`, `Recorder.kt`, `.render`, `MainActivity.kt`, `DictationScreen`, `Mics`, `TextModel`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
