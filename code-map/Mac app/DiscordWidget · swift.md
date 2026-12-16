@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[MenuReader · swift]]: imports ×2
+- [[CaptureWidget · swift]]: imports ×2
 - [[WidgetView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[MenuReader · swift]]: imports

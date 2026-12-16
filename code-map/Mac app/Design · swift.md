@@ -18,8 +18,7 @@ Part of [[Mac app]].
 - [[MainView · swift]]: implemented by ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
-- [[MenuReader · swift]]: imports
+- [[CaptureWidget · swift]]: imports ×2
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by

@@ -36,8 +36,11 @@ struct FocusLogWidget: View {
                     .focused($typing)
                     .onSubmit { save() }
                     .onChange(of: typing) { on in
-                        if on { NookField.focus("focuslog") { said in text = NookField.join(text, said) } }
-                        else { NookField.blur("focuslog") }
+                        if on {
+                            NookField.focus("focuslog") { said in text = NookField.join(text, said) }
+                        } else {
+                            NookField.blur("focuslog")
+                        }
                     }
                     .onDisappear { NookField.blur("focuslog") }
                 Button {

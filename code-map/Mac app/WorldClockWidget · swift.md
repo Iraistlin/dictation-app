@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[WidgetSettings · swift]]: uses ×2
 - [[WidgetView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[CaptureWidget · swift]]: imports

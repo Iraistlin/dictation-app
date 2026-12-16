@@ -10,7 +10,8 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Dictator · swift]]: called by ×2
-- [[MenuReader · swift]]: imports ×2
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
+- [[MenuReader · swift]]: imports
+- [[CaptureWidget · swift]]: imports

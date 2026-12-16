@@ -14,9 +14,9 @@ Part of [[Mac app]].
 - [[YourWords · swift]]: calls, uses
 - [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: imports
-- [[MenuReader · swift]]: imports
 - [[NotchTabs · swift]]: used by
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
+- [[CaptureWidget · swift]]: imports
 - [[WordsTab · swift]]: used by

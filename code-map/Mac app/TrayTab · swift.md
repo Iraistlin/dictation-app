@@ -11,8 +11,7 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×8, uses ×7
 - [[HomeTab · swift]]: calls ×3
 - [[NotchSettings · swift]]: uses ×3
+- [[CaptureWidget · swift]]: imports ×2
 - [[TabWidgets · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
-- [[MenuReader · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[WidgetBoardView · swift]]: imports

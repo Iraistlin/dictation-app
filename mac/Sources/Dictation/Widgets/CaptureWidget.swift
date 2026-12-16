@@ -37,8 +37,11 @@ struct CaptureWidget: View {
                         .focused($typing)
                         .onSubmit(send)
                         .onChange(of: typing) { on in
-                            if on { NookField.focus("capture") { said in draft = NookField.join(draft, said) } }
-                            else { NookField.blur("capture") }
+                            if on {
+                                NookField.focus("capture") { said in draft = NookField.join(draft, said) }
+                            } else {
+                                NookField.blur("capture")
+                            }
                         }
                         .onDisappear { NookField.blur("capture") }
                     HStack {

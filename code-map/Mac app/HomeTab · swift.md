@@ -13,15 +13,13 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls ×2, uses ×4
 - [[WidgetBoardView · swift]]: called by ×3, calls
 - [[TrayTab · swift]]: called by ×3
+- [[CaptureWidget · swift]]: called by, imports ×2
 - [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
-- [[MenuReader · swift]]: imports
 - [[CalendarWidget · swift]]: called by
-- [[CaptureWidget · swift]]: called by
 - [[DiscordWidget · swift]]: called by
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by

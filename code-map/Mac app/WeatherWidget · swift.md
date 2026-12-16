@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
 - [[Features · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[CaptureWidget · swift]]: imports
 - [[NookDriver · swift]]: called by

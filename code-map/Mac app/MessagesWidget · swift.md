@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports ×2
 - [[NotchModel · swift]]: calls ×2
+- [[CaptureWidget · swift]]: imports ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[MenuReader · swift]]: imports

@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[MenuReader · swift]]: imports
+- [[CaptureWidget · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[WidgetKind · swift]]: imports

@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: used by ×2
 - [[AppDelegate · swift]]: imports
 - [[Demo · swift]]: called by
-- [[MenuReader · swift]]: imports
 - [[Screens · swift]]: called by
 - [[CalendarWidget · swift]]: called by
+- [[CaptureWidget · swift]]: imports

@@ -11,10 +11,10 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×7, uses ×3
 - [[Engine · swift]]: calls ×4, imported by, uses ×2
 - [[Audio · swift]]: calls ×6
+- [[CaptureWidget · swift]]: called by ×4, imports, used by
 - [[AppDelegate · swift]]: called by ×4, used by
 - [[FocusLogWidget · swift]]: called by ×4, used by
 - [[LLM · swift]]: calls ×4, imported by
-- [[CaptureWidget · swift]]: called by ×4, used by
 - [[DictateTab · swift]]: called by, imported by, used by
 - [[Commands · swift]]: calls ×2, uses
 - [[History · swift]]: calls ×2, imported by
@@ -31,7 +31,6 @@ Part of [[Mac app]].
 - [[LLMCheck · swift]]: imported by
 - [[Leftovers · swift]]: imported by
 - [[ModelStore · swift]]: uses
-- [[MenuReader · swift]]: imports
 - [[NotchPanel · swift]]: used by
 - [[SelfCheck · swift]]: imported by
 - [[Settings · swift]]: imported by

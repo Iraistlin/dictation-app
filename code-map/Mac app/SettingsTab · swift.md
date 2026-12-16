@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×6
 - [[ModelStore · swift]]: calls ×3, uses
-- [[AppDelegate · swift]]: calls, imports ×2
+- [[AppDelegate · swift]]: calls, imports
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[Components · swift]]: calls
@@ -18,3 +18,4 @@ Part of [[Mac app]].
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
+- [[CaptureWidget · swift]]: imports

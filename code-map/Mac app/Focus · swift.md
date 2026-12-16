@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[AppDelegate · swift]]: imports
-- [[MenuReader · swift]]: imports
 - [[Screens · swift]]: called by
+- [[CaptureWidget · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[YourWordsTests · swift]]: calls

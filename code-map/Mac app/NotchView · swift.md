@@ -16,11 +16,10 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
 - [[NotchGlass · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
+- [[CaptureWidget · swift]]: imports ×2
 - [[Design · swift]]: calls
 - [[LevelEar · swift]]: calls
 - [[ControlsPanel · swift]]: calls
-- [[MenuReader · swift]]: imports
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses

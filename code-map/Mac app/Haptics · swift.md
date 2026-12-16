@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchSettings · swift]]: called by, uses
-- [[MenuReader · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[CaptureWidget · swift]]: imports

@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[AppDelegate · swift]]: imports
 - [[Demo · swift]]: called by
-- [[MenuReader · swift]]: imports
 - [[NotchView · swift]]: used by
+- [[CaptureWidget · swift]]: imports

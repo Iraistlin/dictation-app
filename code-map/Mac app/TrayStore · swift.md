@@ -18,6 +18,6 @@ Part of [[Mac app]].
 - [[WidgetSettings · swift]]: called by ×2
 - [[AppDelegate · swift]]: imports
 - [[FolderWatch · swift]]: called by
-- [[MenuReader · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[CaptureWidget · swift]]: imports
 - [[TabWidgets · swift]]: called by

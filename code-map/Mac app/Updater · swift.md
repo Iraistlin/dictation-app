@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[UpdateCheck · swift]]: called by ×3
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
-- [[MenuReader · swift]]: imports
 - [[NotchModel · swift]]: calls
 - [[NotchView · swift]]: called by
+- [[CaptureWidget · swift]]: imports

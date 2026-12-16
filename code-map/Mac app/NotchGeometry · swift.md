@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: called by ×4
 - [[NotchModel · swift]]: used by ×2
 - [[NotchTabs · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
-- [[MenuReader · swift]]: imports
+- [[CaptureWidget · swift]]: imports ×2
 - [[NotchGlass · swift]]: called by
 - [[Screens · swift]]: called by

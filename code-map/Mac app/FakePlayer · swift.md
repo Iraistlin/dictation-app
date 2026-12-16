@@ -7,4 +7,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: imports
-- [[MenuReader · swift]]: imports
+- [[CaptureWidget · swift]]: imports

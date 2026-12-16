@@ -137,13 +137,7 @@ enum Screens {
             setup(m, pill)
             return m
         }
-        // Sample music, meeting and battery, so Home has something to show.
-        NowPlaying.shared.preview()
-        NextMeeting.shared.preview()
-        BatteryMonitor.shared.preview(BatteryState(percent: 76, charging: false, onPower: false, minutesLeft: 312))
-        FileTray.shared.preview()
-        ClipboardHistory.shared.preview()
-        NookNotes.shared.preview()
+        fillWithSamples()
         let notch = NotchSettings.shared
         let calendarWas = notch.showCalendar
         notch.showCalendar = true
@@ -173,31 +167,17 @@ enum Screens {
             }, closed),
             ("notch-15-tray", make { m, _ in m.previewOpen(.tray) }, open),
             ("notch-16-settings-tray", make { m, _ in m.settingsPage = .tray; m.previewOpen(.settings) }, open),
-            ("notch-17-widgets-editing", make { m, _ in WidgetBoard.home.editing = true; m.previewOpen(.home) }, open),
-            ("notch-18-timer-beside-notch", make { _, _ in WidgetBoard.home.editing = false }, closed),
+            ("notch-17-widgets-editing", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-18-timer-beside-notch", make { _, _ in }, closed),
             ("notch-19-settings-closed", make { m, _ in m.settingsPage = .closed; m.previewOpen(.settings) }, open),
             ("notch-20-controls", make { m, _ in m.previewControls() }, open),
             ("notch-21-music-shared", make { _, _ in }, closed),
             ("notch-22-home-menu-bar-hidden", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-23-closed-charging", make { _, _ in }, closed),
-            ("notch-24-new-widgets", make { m, _ in
-                WidgetBoard.home.preview([.calendar, .worldClock, .capture])
-                m.previewOpen(.home)
-            }, open),
-            ("notch-25-more-widgets", make { m, _ in
-                WidgetBoard.home.preview([.timer, .todos, .discord])
-                m.previewOpen(.home)
-            }, open),
-            // Dictation and Tray on Home: their tabs leave the tab bar.
-            ("notch-26-tab-widgets", make { m, _ in
-                WidgetBoard.home.preview([.dictation, .tray])
-                m.previewOpen(.home)
-            }, open),
-            ("notch-27-focus-log", make { m, _ in
-                FocusLog.shared.preview()
-                WidgetBoard.home.preview([.focusLog, .timer])
-                m.previewOpen(.home)
-            }, open),
+            ("notch-24-new-widgets", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-25-more-widgets", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-26-tab-widgets", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-27-focus-log", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-28-extras", make { m, _ in m.settingsPage = .extras; m.previewOpen(.settings) }, open),
             ("notch-29-brightness", make { m, _ in m.previewFlash(.level(icon: "sun.max.fill", value: 0.62, text: "62%")) }, closed),
             ("notch-30-download", make { m, _ in
@@ -206,20 +186,8 @@ enum Screens {
             ("notch-31-airpods", make { m, _ in m.previewFlash(.level(icon: "airpodspro", value: 0.8, text: "80%")) }, closed),
             ("notch-32-screenshot", make { m, _ in m.previewFlash(.notice(icon: "camera.viewfinder", text: "In Tray")) }, closed),
             ("notch-33-settings-widgets", make { m, _ in m.settingsPage = .widgets; m.previewOpen(.settings) }, open),
-            // The real way in: a switch in Settings adds the widget, and Home shows it with the plus after it.
-            ("notch-34-added-from-settings", make { m, _ in
-                WidgetBoard.home.preview([.music, .meeting, .battery])
-                WidgetBoard.home.set(.calendar, on: true)
-                m.previewOpen(.home)
-            }, open),
-            // Sizes: quick capture large, battery small, while editing (the S/M/L dot on each).
-            ("notch-35-widget-sizes", make { m, _ in
-                WidgetBoard.home.preview([.capture, .discord, .battery])
-                WidgetSize.set(.large, for: .capture)
-                WidgetSize.set(.small, for: .battery)
-                WidgetBoard.home.editing = true
-                m.previewOpen(.home)
-            }, open),
+            ("notch-34-added-from-settings", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-35-widget-sizes", make { m, _ in m.previewOpen(.home) }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true
@@ -262,6 +230,16 @@ enum Screens {
     }
 
     /// Shared state that some pictures need, set just before each is taken.
+    /// Sample music, meeting and battery, so Home has something to show.
+    private static func fillWithSamples() {
+        NowPlaying.shared.preview()
+        NextMeeting.shared.preview()
+        BatteryMonitor.shared.preview(BatteryState(percent: 76, charging: false, onPower: false, minutesLeft: 312))
+        FileTray.shared.preview()
+        ClipboardHistory.shared.preview()
+        NookNotes.shared.preview()
+    }
+
     private static func prepare(_ name: String) {
         let before: [String: () -> Void] = [
             "notch-17-tools": { NookTimer.shared.preview() },
@@ -278,6 +256,35 @@ enum Screens {
             },
         ]
         before[name]?()
+        setUpBoard(name)
+    }
+
+    /// What Home's widget board holds for each picture. This runs just before
+    /// its picture is taken: the board is shared, so setting it while the list
+    /// of pictures is built would leave every picture with the last board.
+    private static func setUpBoard(_ name: String) {
+        let board = WidgetBoard.home
+        board.editing = name == "notch-17-widgets-editing" || name == "notch-35-widget-sizes"
+        FeatureSettings.shared.widgetSizes = [:]
+        switch name {
+        case "notch-24-new-widgets": board.preview([.calendar, .worldClock, .capture])
+        case "notch-25-more-widgets": board.preview([.timer, .todos, .discord])
+        // Dictation and Tray on Home: their tabs leave the tab bar.
+        case "notch-26-tab-widgets": board.preview([.dictation, .tray])
+        case "notch-27-focus-log":
+            FocusLog.shared.preview()
+            board.preview([.focusLog, .timer])
+        // The real way in: a switch in Settings adds the widget, and Home shows it with the plus after it.
+        case "notch-34-added-from-settings":
+            board.preview([.music, .meeting, .battery])
+            board.set(.calendar, on: true)
+        // Sizes: quick capture large, battery small, while editing (the S/M/L dot on each).
+        case "notch-35-widget-sizes":
+            board.preview([.capture, .discord, .battery])
+            WidgetSize.set(.large, for: .capture)
+            WidgetSize.set(.small, for: .battery)
+        default: break
+        }
     }
 
     private static func settle(_ seconds: TimeInterval) {
