@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[Prompt · swift]]: calls
-- [[Settings · swift]]: imports

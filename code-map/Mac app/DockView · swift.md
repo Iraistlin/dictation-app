@@ -11,13 +11,15 @@ Part of [[Mac app]].
 - [[DockModel · swift]]: calls ×8, uses ×6
 - [[DockController · swift]]: called by ×3, calls ×2, uses ×2
 - [[DockWidgets · swift]]: called by ×5, calls ×2
+- [[ThemeViews · swift]]: calls ×4
 - [[DockMiniWidgets · swift]]: calls, used by, uses
 - [[NotchView · swift]]: called by ×2, calls
 - [[DockSettings · swift]]: implements
-- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
-- [[TrayTab · swift]]: imported by
-- [[Settings · swift]]: imports
-- [[WidgetBoardView · swift]]: imported by
+- [[Theme · swift]]: uses
+- [[ThemeShots · swift]]: called by
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports
 - [[CleanupGuard · swift]]: called by

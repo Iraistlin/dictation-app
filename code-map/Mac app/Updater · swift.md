@@ -14,7 +14,6 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
+- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: calls
-- [[NotchView · swift]]: called by
 - [[Prompt · swift]]: calls
-- [[Settings · swift]]: imports

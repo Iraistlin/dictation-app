@@ -11,8 +11,7 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×4, used by ×2
 - [[SelfCheck · swift]]: called by ×4, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
-- [[ModelStore · swift]]: called by ×2
+- [[ModelStore · swift]]: called by ×2, imports
+- [[HistoryTab · swift]]: imports
 - [[Log · swift]]: uses
 - [[MemoryRelief · swift]]: calls
-- [[Settings · swift]]: imports
-- [[WindowCheck · swift]]: imports

@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by ×9, used by ×2
 - [[DockWidgets · swift]]: used by ×3
 - [[DockMiniWidgets · swift]]: used by ×2
-- [[Settings · swift]]: imports ×2
-- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports ×2
 - [[Log · swift]]: uses
+- [[ThemeShots · swift]]: used by
+- [[WidgetOptions · swift]]: imports

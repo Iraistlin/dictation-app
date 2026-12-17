@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[MenuReader · swift]]: imports
-- [[Settings · swift]]: imports
+- [[NextMeeting · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WeatherWidget · swift]]: calls

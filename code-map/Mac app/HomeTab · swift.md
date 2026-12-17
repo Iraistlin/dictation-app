@@ -12,20 +12,20 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by ×8
 - [[NowPlaying · swift]]: calls ×2, uses ×4
 - [[WidgetBoardView · swift]]: called by ×3, calls
+- [[NextMeeting · swift]]: calls, imports, uses
 - [[TrayTab · swift]]: called by ×3
-- [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchView · swift]]: called by, calls
 - [[DockMiniParts · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[FocusLogWidget · swift]]: called by
-- [[HistoryTab · swift]]: imports
 - [[Battery · swift]]: uses
-- [[Settings · swift]]: imports
+- [[ThemeViews · swift]]: calls
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by
 - [[DiscordWidget · swift]]: called by
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
+- [[WidgetOptions · swift]]: imports
 - [[WorldClockWidget · swift]]: called by

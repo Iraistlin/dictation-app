@@ -7,4 +7,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[HistoryTab · swift]]: imports
-- [[Settings · swift]]: imports
+- [[NextMeeting · swift]]: imports

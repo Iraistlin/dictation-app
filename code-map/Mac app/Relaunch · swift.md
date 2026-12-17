@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[Brightness · swift]]: calls
 - [[Log · swift]]: uses
 - [[Mover · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[Prompt · swift]]: calls
-- [[Settings · swift]]: imports

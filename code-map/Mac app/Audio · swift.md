@@ -9,10 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×6
-- [[SelfCheck · swift]]: called by ×5, imported by
 - [[SettingsTab · swift]]: called by ×6
+- [[SelfCheck · swift]]: called by ×5
 - [[AppDelegate · swift]]: called by ×3
-- [[StatusItems · swift]]: imported by ×2
-- [[SystemControls · swift]]: imported by ×2
+- [[StatusItems · swift]]: imports ×2
 - [[HistoryTab · swift]]: imports
-- [[WindowCheck · swift]]: imports
+- [[ModelStore · swift]]: imports

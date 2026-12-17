@@ -17,6 +17,7 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[Screens · swift]]: called by
-- [[Settings · swift]]: imports
+- [[ThemeShots · swift]]: called by
+- [[WidgetOptions · swift]]: imports

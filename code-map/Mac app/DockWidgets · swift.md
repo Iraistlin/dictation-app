@@ -11,18 +11,21 @@ Part of [[Mac app]].
 - [[DockView · swift]]: called by ×2, calls ×5
 - [[DockController · swift]]: called by ×3, calls
 - [[DockModel · swift]]: uses ×3
+- [[ThemeViews · swift]]: calls ×3
 - [[DockMiniWidgets · swift]]: calls ×2
+- [[NextMeeting · swift]]: imports ×2
 - [[NotchView · swift]]: uses ×2
-- [[Settings · swift]]: imports ×2
+- [[ThemeShots · swift]]: called by ×2
+- [[WidgetView · swift]]: called by, calls
 - [[Dictator · swift]]: uses
 - [[DockHider · swift]]: called by
 - [[DockOptions · swift]]: called by
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NotchGlass · swift]]: calls
 - [[NotchPanel · swift]]: calls
 - [[Prompt · swift]]: called by
+- [[DiscordWidget · swift]]: calls
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WidgetKind · swift]]: calls
-- [[WidgetView · swift]]: calls
+- [[WidgetOptions · swift]]: imports

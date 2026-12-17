@@ -12,9 +12,10 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: calls ×3, uses
 - [[Design · swift]]: calls ×2
 - [[HistoryTab · swift]]: imports ×2
-- [[Settings · swift]]: imports, uses
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[Settings · swift]]: uses
+- [[WidgetOptions · swift]]: imports

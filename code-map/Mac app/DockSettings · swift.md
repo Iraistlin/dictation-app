@@ -8,10 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[ThemeArt · swift]]: implemented by ×3
 - [[DockController · swift]]: used by ×2
 - [[DockMiniParts · swift]]: implemented by ×2
 - [[DockOptions · swift]]: called by, used by
-- [[HistoryTab · swift]]: calls, imports
+- [[NotchGlass · swift]]: implemented by ×2
 - [[DockView · swift]]: implemented by
-- [[Settings · swift]]: imports
+- [[HistoryTab · swift]]: calls
+- [[NextMeeting · swift]]: imports
 - [[WidgetBoard · swift]]: calls
+- [[WidgetOptions · swift]]: imports

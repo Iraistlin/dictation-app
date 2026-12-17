@@ -9,8 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls, uses ×3
-- [[Settings · swift]]: calls ×2, imports, uses
 - [[Design · swift]]: calls ×3
+- [[Settings · swift]]: calls ×2, uses
 - [[Components · swift]]: calls ×2
 - [[Dictator · swift]]: calls, uses
 - [[HistoryTab · swift]]: imports ×2
@@ -20,4 +20,5 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[WidgetOptions · swift]]: imports
 - [[RewriteCheck · swift]]: calls

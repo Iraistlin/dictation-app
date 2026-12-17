@@ -14,12 +14,13 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by ×2
 - [[DockMiniWidgets · swift]]: used by ×2
 - [[Commands · swift]]: called by ×2
+- [[NextMeeting · swift]]: imports ×2
 - [[NotchModel · swift]]: used by ×2
 - [[TrayStore · swift]]: calls ×2
-- [[Settings · swift]]: imports ×2
+- [[ThemeShots · swift]]: called by ×2
 - [[Log · swift]]: uses
+- [[ModelStore · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
-- [[WindowCheck · swift]]: imports

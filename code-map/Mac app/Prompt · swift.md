@@ -12,10 +12,10 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: calls
 - [[Focus · swift]]: called by
 - [[Mover · swift]]: called by
+- [[NextMeeting · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[OtherCopies · swift]]: called by
 - [[Relaunch · swift]]: called by
-- [[Settings · swift]]: imports
 - [[Updater · swift]]: called by
 - [[CaptureWidget · swift]]: called by
 - [[TabWidgets · swift]]: uses

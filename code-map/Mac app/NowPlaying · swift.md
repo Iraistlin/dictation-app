@@ -12,9 +12,10 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: called by ×2, used by ×4
 - [[NotchModel · swift]]: called by ×2, used by
 - [[Commands · swift]]: called by, used by
+- [[NextMeeting · swift]]: imports ×2
 - [[Screens · swift]]: called by ×2
-- [[Settings · swift]]: imports ×2
 - [[DockController · swift]]: called by
 - [[DockMiniWidgets · swift]]: called by
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
+- [[ThemeShots · swift]]: called by

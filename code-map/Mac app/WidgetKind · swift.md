@@ -12,9 +12,9 @@ Part of [[Mac app]].
 - [[WidgetBoardView · swift]]: called by ×3, used by ×2
 - [[Features · swift]]: calls ×2
 - [[WidgetOptions · swift]]: called by ×2
-- [[WidgetView · swift]]: used by ×2
 - [[DockWidgets · swift]]: called by
 - [[NotchModel · swift]]: uses
 - [[ToolsStore · swift]]: called by
 - [[Screens · swift]]: called by
+- [[WidgetView · swift]]: used by
 - [[WindowCheck · swift]]: imports

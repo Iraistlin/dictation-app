@@ -11,7 +11,8 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: called by ×2, used by
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
-- [[HistoryTab · swift]]: imports
+- [[ModelStore · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[ThemeShots · swift]]: called by
+- [[WidgetOptions · swift]]: imports
 - [[NookDriver · swift]]: called by
-- [[WindowCheck · swift]]: imports

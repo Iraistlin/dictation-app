@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: calls, uses
 - [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
-- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Settings · swift]]: imports
+- [[WidgetOptions · swift]]: imports

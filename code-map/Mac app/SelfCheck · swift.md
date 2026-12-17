@@ -8,10 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5, imports
+- [[Audio · swift]]: calls ×5
 - [[Engine · swift]]: calls ×4, uses
+- [[HistoryTab · swift]]: imports ×2
 - [[LLM · swift]]: calls ×2
-- [[HistoryTab · swift]]: imports
 - [[LLMCheck · swift]]: called by
-- [[Settings · swift]]: imports
-- [[WindowCheck · swift]]: imports
+- [[ModelStore · swift]]: imports
+- [[StatusItems · swift]]: imports

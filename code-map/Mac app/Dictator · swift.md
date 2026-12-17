@@ -23,13 +23,15 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls ×2
 - [[ToolsTab · swift]]: called by, used by
 - [[Screens · swift]]: used by ×2
-- [[Settings · swift]]: imports ×2
 - [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[DockWidgets · swift]]: used by
+- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
+- [[NextMeeting · swift]]: imports
 - [[NotchPanel · swift]]: used by
+- [[ThemeShots · swift]]: called by
 - [[LiveText · swift]]: calls
 - [[Snippets · swift]]: calls

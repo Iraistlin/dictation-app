@@ -12,8 +12,9 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[NotchTabs · swift]]: called by ×2
 - [[DockView · swift]]: called by
-- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchGlass · swift]]: called by
 - [[Prompt · swift]]: called by
 - [[Screens · swift]]: called by
-- [[Settings · swift]]: imports
+- [[ThemeShots · swift]]: called by
+- [[WidgetOptions · swift]]: imports

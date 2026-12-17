@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by ×2
 - [[DockSettings · swift]]: called by
 - [[ExtrasOptions · swift]]: called by
-- [[Settings · swift]]: imports
-- [[WindowCheck · swift]]: imports
+- [[ModelStore · swift]]: imports
+- [[NextMeeting · swift]]: imports

@@ -13,11 +13,11 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
 - [[DockController · swift]]: called by, calls
-- [[HistoryTab · swift]]: imports ×2
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[Settings · swift]]: imports ×2
+- [[NextMeeting · swift]]: imports ×2
 - [[DockOptions · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
@@ -28,3 +28,4 @@ Part of [[Mac app]].
 - [[OtherCopies · swift]]: calls
 - [[SettingsTab · swift]]: called by
 - [[Updater · swift]]: calls
+- [[WidgetOptions · swift]]: imports

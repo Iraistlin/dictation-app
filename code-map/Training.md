@@ -22,3 +22,6 @@ Back to [[Start here]].
 - [[train · py]]
 - [[like_eval · py]]
 - [[make_vault · py]]
+- [[fantasy_wallpaper · py]]
+- [[pixel_font · py]]
+- [[pixel_wallpaper · py]]

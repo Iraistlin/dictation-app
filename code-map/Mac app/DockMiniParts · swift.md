@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: called by ×26, used by
+- [[DockMiniWidgets · swift]]: called by ×25, used by
+- [[ThemeArt · swift]]: called by, calls ×12
 - [[DockSettings · swift]]: implements ×2
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[Settings · swift]]: imports
+- [[NextMeeting · swift]]: imports
+- [[WidgetOptions · swift]]: imports

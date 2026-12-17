@@ -12,17 +12,17 @@ Part of [[Mac app]].
 - [[DockHider · swift]]: calls ×7
 - [[DockView · swift]]: called by ×2, calls ×3, used by ×2
 - [[DockWidgets · swift]]: called by, calls ×3
+- [[NextMeeting · swift]]: calls, imports ×2
+- [[ThemeShots · swift]]: calls, used by ×2
 - [[AppDelegate · swift]]: called by, calls
 - [[DockSettings · swift]]: uses ×2
 - [[Battery · swift]]: calls ×2
 - [[ToolsStore · swift]]: calls ×2
-- [[Settings · swift]]: imports ×2
 - [[WidgetServices · swift]]: calls ×2
 - [[Focus · swift]]: calls
-- [[HistoryTab · swift]]: imports
-- [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
+- [[WidgetOptions · swift]]: imports

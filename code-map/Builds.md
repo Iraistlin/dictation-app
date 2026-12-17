@@ -12,3 +12,4 @@ Back to [[Start here]].
 - [[publish-text-model · yml]]
 - [[rewrite-retry-eval · yml]]
 - [[rewrite-train · yml]]
+- [[themes · yml]]

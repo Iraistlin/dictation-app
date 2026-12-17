@@ -12,7 +12,8 @@ Part of [[Mac app]].
 - [[SnippetsTab · swift]]: called by ×3
 - [[WordsTab · swift]]: called by ×3
 - [[DictateTab · swift]]: called by ×2
-- [[HistoryTab · swift]]: called by, imports
 - [[ui-checklist · md]]: used by
+- [[HistoryTab · swift]]: called by
 - [[Pill · swift]]: calls
 - [[SettingsTab · swift]]: called by
+- [[WidgetOptions · swift]]: imports

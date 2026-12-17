@@ -10,9 +10,9 @@ Part of [[Mac app]].
 
 - [[TrayStore · swift]]: calls ×8, uses ×7
 - [[HomeTab · swift]]: calls ×3
-- [[NotchSettings · swift]]: uses ×3
+- [[ThemeViews · swift]]: calls ×2
 - [[TabWidgets · swift]]: called by ×2
-- [[DockView · swift]]: imports
-- [[HistoryTab · swift]]: imports
+- [[NextMeeting · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[Settings · swift]]: imports
+- [[WidgetBoardView · swift]]: imports
+- [[WidgetOptions · swift]]: imports
