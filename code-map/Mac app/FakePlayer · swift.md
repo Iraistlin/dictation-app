@@ -6,5 +6,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[AppDelegate · swift]]: imports
 - [[HistoryTab · swift]]: imports
-- [[NextMeeting · swift]]: imports

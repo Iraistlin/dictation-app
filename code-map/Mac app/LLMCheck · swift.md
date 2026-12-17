@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[LLM · swift]]: calls ×2, uses
 - [[HistoryTab · swift]]: imports
-- [[ModelStore · swift]]: imports
 - [[SelfCheck · swift]]: calls
 - [[CleanupGuard · swift]]: calls
+- [[WindowCheck · swift]]: imports

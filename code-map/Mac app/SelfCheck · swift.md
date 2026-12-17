@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: imports ×2
 - [[LLM · swift]]: calls ×2
 - [[LLMCheck · swift]]: called by
-- [[ModelStore · swift]]: imports
 - [[StatusItems · swift]]: imports
+- [[WindowCheck · swift]]: imports

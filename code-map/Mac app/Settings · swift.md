@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DictateTab · swift]]: called by ×2, used by
+- [[AppDelegate · swift]]: imports ×2
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
-- [[NextMeeting · swift]]: imports ×2
 - [[YourWords · swift]]: calls, uses
 - [[HistoryTab · swift]]: imports
 - [[NotchTabs · swift]]: used by

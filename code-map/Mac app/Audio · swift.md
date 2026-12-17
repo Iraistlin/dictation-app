@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by ×3
 - [[StatusItems · swift]]: imports ×2
 - [[HistoryTab · swift]]: imports
-- [[ModelStore · swift]]: imports
+- [[WindowCheck · swift]]: imports

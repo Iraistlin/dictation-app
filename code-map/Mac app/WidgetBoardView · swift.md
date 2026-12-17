@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[WidgetKind · swift]]: calls ×3, uses ×2
 - [[HomeTab · swift]]: called by, calls ×3
+- [[AppDelegate · swift]]: imports
 - [[DockView · swift]]: imported by
-- [[NextMeeting · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[TrayTab · swift]]: imported by
-- [[WidgetOptions · swift]]: imports
 - [[WidgetView · swift]]: calls

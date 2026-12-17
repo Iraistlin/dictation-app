@@ -11,16 +11,15 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×3, calls ×3
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
-- [[WidgetOptions · swift]]: called by, calls, imports
+- [[AppDelegate · swift]]: calls, imports
 - [[ExtrasOptions · swift]]: called by, calls
+- [[HistoryTab · swift]]: calls, imports
 - [[NotchGeometry · swift]]: calls ×2
-- [[AppDelegate · swift]]: calls
+- [[WidgetOptions · swift]]: called by, calls
 - [[DictateTab · swift]]: calls
 - [[DockOptions · swift]]: calls
 - [[Commands · swift]]: called by
-- [[HistoryTab · swift]]: calls
 - [[Haptics · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[NotchSettings · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[Settings · swift]]: uses

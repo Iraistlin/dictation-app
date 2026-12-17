@@ -19,7 +19,7 @@ Part of [[Mac app]].
 - [[MessagesWidget · swift]]: called by, calls
 - [[WeatherWidget · swift]]: called by, calls
 - [[WorldClockWidget · swift]]: called by, calls
-- [[NextMeeting · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[WidgetBoardView · swift]]: called by
 - [[WidgetKind · swift]]: uses
-- [[WidgetOptions · swift]]: imports

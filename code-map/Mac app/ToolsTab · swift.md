@@ -12,9 +12,8 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×9
 - [[WidgetView · swift]]: called by ×5
 - [[Dictator · swift]]: calls, uses
-- [[HistoryTab · swift]]: imports
-- [[NextMeeting · swift]]: imports
+- [[HistoryTab · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by
 - [[ThemeViews · swift]]: calls
-- [[WidgetOptions · swift]]: imports

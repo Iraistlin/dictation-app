@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchModel · swift]]: uses ×9
+- [[AppDelegate · swift]]: imports ×2
 - [[Haptics · swift]]: calls, used by
-- [[NextMeeting · swift]]: imports ×2
+- [[HistoryTab · swift]]: imports
 - [[Demo · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[TabWidgets · swift]]: calls
-- [[WidgetOptions · swift]]: imports

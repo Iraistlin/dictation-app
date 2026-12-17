@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[DockController · swift]]: called by ×7
 - [[Log · swift]]: uses ×2
+- [[AppDelegate · swift]]: imports
 - [[DockWidgets · swift]]: calls
 - [[Focus · swift]]: calls
-- [[NextMeeting · swift]]: imports

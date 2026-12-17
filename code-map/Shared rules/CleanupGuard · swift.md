@@ -12,4 +12,4 @@ Part of [[Shared rules]].
 - [[DockView · swift]]: calls
 - [[LLM · swift]]: called by
 - [[LLMCheck · swift]]: called by
-- [[ModelStore · swift]]: imports
+- [[WindowCheck · swift]]: imports

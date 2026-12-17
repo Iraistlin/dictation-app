@@ -10,10 +10,10 @@ Part of [[Mac app]].
 
 - [[ThemeShots · swift]]: called by, used by ×3
 - [[ThemeViews · swift]]: used by ×2
+- [[AppDelegate · swift]]: imports
 - [[Design · swift]]: used by
 - [[DockView · swift]]: used by
-- [[NextMeeting · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[NotchGlass · swift]]: used by
 - [[NotchTabs · swift]]: called by
 - [[NotchView · swift]]: called by
-- [[WidgetOptions · swift]]: imports

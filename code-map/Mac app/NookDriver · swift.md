@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NextMeeting · swift]]: imports
+- [[AppDelegate · swift]]: imports
 - [[DiscordWidget · swift]]: imports
 - [[WeatherWidget · swift]]: calls

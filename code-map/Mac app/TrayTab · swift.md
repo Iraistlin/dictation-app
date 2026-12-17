@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×3
 - [[ThemeViews · swift]]: calls ×2
 - [[TabWidgets · swift]]: called by ×2
-- [[NextMeeting · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[WidgetBoardView · swift]]: imports
-- [[WidgetOptions · swift]]: imports

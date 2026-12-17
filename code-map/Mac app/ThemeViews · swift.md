@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: called by ×3
 - [[TrayTab · swift]]: called by ×2
 - [[Theme · swift]]: uses ×2
+- [[HistoryTab · swift]]: imports
 - [[ControlsPanel · swift]]: called by
 - [[HomeTab · swift]]: called by
 - [[ToolsTab · swift]]: called by
-- [[WidgetOptions · swift]]: imports

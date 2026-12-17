@@ -14,12 +14,12 @@ Part of [[Mac app]].
 - [[ThemeViews · swift]]: calls ×4
 - [[DockMiniWidgets · swift]]: calls, used by, uses
 - [[NotchView · swift]]: called by ×2, calls
+- [[AppDelegate · swift]]: imports
 - [[DockSettings · swift]]: implements
-- [[NextMeeting · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
 - [[Theme · swift]]: uses
 - [[ThemeShots · swift]]: called by
 - [[WidgetBoardView · swift]]: imports
-- [[WidgetOptions · swift]]: imports
 - [[CleanupGuard · swift]]: called by

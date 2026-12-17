@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[DockMiniParts · swift]]: called by ×12, calls
 - [[DockSettings · swift]]: implements ×3
 - [[DockMiniWidgets · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[CalendarWidget · swift]]: calls
-- [[WidgetOptions · swift]]: imports

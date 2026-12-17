@@ -9,11 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[WidgetView · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
 - [[DockWidgets · swift]]: called by
 - [[AirPods · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[Inserter · swift]]: imported by
 - [[HomeTab · swift]]: calls
 - [[MenuReader · swift]]: imported by
-- [[NextMeeting · swift]]: imports
-- [[WidgetOptions · swift]]: imports
 - [[NookDriver · swift]]: imported by

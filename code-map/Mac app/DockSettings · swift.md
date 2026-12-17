@@ -12,9 +12,8 @@ Part of [[Mac app]].
 - [[DockController · swift]]: used by ×2
 - [[DockMiniParts · swift]]: implemented by ×2
 - [[DockOptions · swift]]: called by, used by
+- [[HistoryTab · swift]]: calls, imports
 - [[NotchGlass · swift]]: implemented by ×2
+- [[AppDelegate · swift]]: imports
 - [[DockView · swift]]: implemented by
-- [[HistoryTab · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[WidgetBoard · swift]]: calls
-- [[WidgetOptions · swift]]: imports

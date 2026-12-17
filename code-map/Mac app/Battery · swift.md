@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by ×2
 - [[NotchModel · swift]]: used by ×2
 - [[ThemeShots · swift]]: called by ×2
+- [[AppDelegate · swift]]: imports
 - [[DockMiniWidgets · swift]]: used by
-- [[ModelStore · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NextMeeting · swift]]: imports
 - [[StatusItems · swift]]: used by
+- [[WindowCheck · swift]]: imports

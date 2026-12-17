@@ -9,10 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[WidgetOptions · swift]]: called by ×2, imports
 - [[NotchModel · swift]]: calls ×2
+- [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
+- [[AppDelegate · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[NextMeeting · swift]]: imports
 - [[Prompt · swift]]: calls
 - [[WidgetSettings · swift]]: uses

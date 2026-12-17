@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[ControlsPanel · swift]]: called by ×11, used by ×2
 - [[StatusItems · swift]]: calls ×2, imports ×3
+- [[AppDelegate · swift]]: imports
 - [[AirPods · swift]]: imports
 - [[Demo · swift]]: called by
-- [[NextMeeting · swift]]: imports
 - [[NotchModel · swift]]: called by
 - [[Screens · swift]]: called by

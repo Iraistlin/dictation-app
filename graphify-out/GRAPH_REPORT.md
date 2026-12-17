@@ -1,17 +1,17 @@
 # Graph Report - dictation-app  (2026-12-17)
 
 ## Corpus Check
-- 193 files · ~166,348 words
+- 193 files · ~166,560 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: .xml 18, (none) 5, .keystore 1)
 
 ## Summary
 - 4006 nodes · 8107 edges · 224 communities (167 shown, 57 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 647 edges (avg confidence: 0.85)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 646 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `46b90589`
+- Built from commit: `c901ab88`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -238,16 +238,16 @@
 10. `MenuReader` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `One component system, every state` --references--> `Waveform`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Pill.swift
-- `House UI checklist` --references--> `DS`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
-- `House UI checklist` --references--> `FlowLayout`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
-- `One component system, every state` --references--> `FlowLayout`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
-- `The rules` --references--> `FlowLayout`  [INFERRED]
-  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
+- `Layers` --references--> `HistoryTab`  [INFERRED]
+  docs/ARCHITECTURE.md → mac/Sources/Dictation/HistoryTab.swift
+- `House UI checklist` --references--> `LevelMeter`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
+- `One component system, every state` --references--> `LevelMeter`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
+- `House UI checklist` --references--> `Palette`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
+- `House UI checklist` --references--> `RecordButton`  [INFERRED]
+  docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 
 ## Import Cycles
 - None detected.
@@ -923,24 +923,24 @@ Cohesion: 0.33
 Nodes (3): NoteMirror, .lastWrite, .url
 
 ## Knowledge Gaps
-- **637 isolated node(s):** `.block`, `.corner`, `.body`, `.plain`, `.plain` (+632 more)
+- **637 isolated node(s):** `.canBecomeKey`, `.canBecomeMain`, `Security`, `idle`, `checking` (+632 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1409 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **57 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Log` connect `Log` to `HistoryEntry`, `ClipboardHistory`, `SettingsScreen.kt`, `NotchActions`, `Engine`, `ModelStore`, `CameraView`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+- **Why does `Dictator` connect `Dictator` to `Hotkey`, `NookNotes`, `DictationText`, `NookTheme`, `.run`, `DictateTab`, `ModelClient`, `done`, `ObservableObject`, `NotchActions`, `NotchPanel`, `ModelStore`, `Tab`, `.deliver`, `.shootNotch`, `Recorder`, `build-llm.sh`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `NotchModel` (e.g. with `.init()` and `.order`) actually correct?**
   _`NotchModel` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.block`, `.corner`, `.body` to the rest of the system?**
+- **What connects `.canBecomeKey`, `.canBecomeMain`, `Security` to the rest of the system?**
   _637 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `WidgetKind` be split into smaller, more focused modules?**
   _Cohesion score 0.07807807807807808 - nodes in this community are weakly interconnected._
-- **Why does `os` connect `Log` to `make_vault.py`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `AppKit` connect `AppKit` to `NookCommand`, `Updater`, `NookNotes`, `TextModel`, `Foundation`, `MessagesReader`, `Mover`, `NookDriver.swift`, `done`, `NotchActions`, `CardLabel`, `NotchSettings`, `NotchTabs.swift`, `Tab`, `Hotkey`, `PillModel`, `DockMiniWidgets.swift`, `WidgetBoardView`, `DictationText`, `FocusDND`, `DockSettings`, `StatusItems.swift`, `MenuReader`, `NotchShape`, `DockOptions`, `NotchPanel`, `NookTheme`, `done`, `.shootNotch`, `SpotifyReader`, `WidgetHeader`, `Flash`, `GlassFill`, `NotchView.swift`, `ClipboardHistory`, `SettingsScreen.kt`, `DockMiniParts.swift`, `NoteMirror`, `Dictator`, `.sync`, `FakePlayer.swift`, `NotchActions`, `AppSettings`, `SwiftUI`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Should `MessagesReader` be split into smaller, more focused modules?**
   _Cohesion score 0.09915966386554621 - nodes in this community are weakly interconnected._
-- **Why does `main()` connect `make_vault.py` to `Log`, `json`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `Log` connect `Log` to `HistoryEntry`, `ClipboardHistory`, `SettingsScreen.kt`, `NotchActions`, `Engine`, `ModelStore`, `CameraView`?**
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._

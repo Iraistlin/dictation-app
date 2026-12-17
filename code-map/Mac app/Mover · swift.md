@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[AppDelegate · swift]]: called by, imports
 - [[Leftovers · swift]]: called by, used by
-- [[AppDelegate · swift]]: called by
-- [[NextMeeting · swift]]: imports
 - [[Prompt · swift]]: calls
 - [[Relaunch · swift]]: calls
 - [[Updater · swift]]: called by

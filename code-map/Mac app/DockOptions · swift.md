@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[AppDelegate · swift]]: calls, imports
 - [[DockSettings · swift]]: calls, uses
-- [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
-- [[NextMeeting · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[WidgetOptions · swift]]: imports

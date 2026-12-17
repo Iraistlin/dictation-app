@@ -11,15 +11,14 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by ×6
 - [[Components · swift]]: implemented by ×3
 - [[DictateTab · swift]]: called by ×3
+- [[HistoryTab · swift]]: called by ×2, imports
 - [[SnippetsTab · swift]]: called by ×2, implemented by
 - [[WordsTab · swift]]: called by ×2, implemented by
-- [[HistoryTab · swift]]: called by ×2
 - [[MainView · swift]]: implemented by ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
-- [[NextMeeting · swift]]: imports
+- [[AppDelegate · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
 - [[Theme · swift]]: uses
-- [[WidgetOptions · swift]]: imports
