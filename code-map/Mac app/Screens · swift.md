@@ -11,13 +11,14 @@ Part of [[Mac app]].
 - [[Battery · swift]]: calls ×4
 - [[ToolsStore · swift]]: calls ×3
 - [[Dictator · swift]]: uses ×2
-- [[DockMiniWidgets · swift]]: imports ×2
 - [[History · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetBoard · swift]]: calls ×2
+- [[AppDelegate · swift]]: imports
 - [[Design · swift]]: calls
 - [[Focus · swift]]: calls
+- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls

@@ -8,6 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: imports
+- [[AppDelegate · swift]]: imports
 - [[MenuReader · swift]]: imports
 - [[WeatherWidget · swift]]: calls

@@ -9,15 +9,14 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Design · swift]]: calls ×3, implements ×2, uses
-- [[LLM · swift]]: calls, imports, uses ×3
+- [[LLM · swift]]: calls, uses ×3
+- [[HistoryTab · swift]]: imports ×3
 - [[Settings · swift]]: calls ×2, uses
 - [[Components · swift]]: calls ×2
 - [[Dictator · swift]]: calls, uses
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
-- [[DockMiniWidgets · swift]]: imports
-- [[HistoryTab · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by

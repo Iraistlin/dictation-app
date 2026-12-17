@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Focus · swift]]: calls ×3, uses
 - [[NotchTabs · swift]]: called by, calls
-- [[DockMiniWidgets · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[WidgetBoard · swift]]: calls
 - [[WidgetOptions · swift]]: called by

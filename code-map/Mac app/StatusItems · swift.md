@@ -11,7 +11,8 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by ×4
 - [[SystemControls · swift]]: called by ×2, imported by
 - [[Audio · swift]]: imports ×2
-- [[DockMiniWidgets · swift]]: imports ×2
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
+- [[AppDelegate · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[Battery · swift]]: uses

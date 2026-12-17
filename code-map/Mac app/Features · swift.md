@@ -11,9 +11,8 @@ Part of [[Mac app]].
 - [[AirPods · swift]]: calls ×2
 - [[Brightness · swift]]: calls ×2
 - [[DownloadWatcher · swift]]: calls ×2
+- [[Focus · swift]]: calls, imports
 - [[FolderWatch · swift]]: calls ×2
 - [[WidgetKind · swift]]: called by ×2
-- [[Focus · swift]]: calls
-- [[LLM · swift]]: imports
+- [[AppDelegate · swift]]: imports
 - [[NotchModel · swift]]: called by
-- [[NowPlaying · swift]]: imports

@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[LLM · swift]]: imports
+- [[Focus · swift]]: imports
 - [[SystemControls · swift]]: imported by
 - [[DiscordWidget · swift]]: calls
 - [[TabWidgets · swift]]: uses

@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by ×3
 - [[StatusItems · swift]]: imported by ×2
 - [[SystemControls · swift]]: imported by ×2
+- [[Focus · swift]]: imports
 - [[HistoryTab · swift]]: imports
-- [[LLM · swift]]: imports

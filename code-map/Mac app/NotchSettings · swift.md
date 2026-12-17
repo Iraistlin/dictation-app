@@ -10,12 +10,12 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: uses ×9
 - [[TrayTab · swift]]: used by ×3
-- [[DockMiniWidgets · swift]]: imports ×2
+- [[AppDelegate · swift]]: imports ×2
 - [[Haptics · swift]]: calls, used by
 - [[StatusItems · swift]]: used by ×2
+- [[HistoryTab · swift]]: imports
 - [[ControlsPanel · swift]]: used by
 - [[Demo · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[NowPlaying · swift]]: imports
 - [[CalendarWidget · swift]]: used by
 - [[TabWidgets · swift]]: calls

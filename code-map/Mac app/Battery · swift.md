@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by ×2
 - [[Demo · swift]]: called by ×2
 - [[NotchModel · swift]]: used by ×2
+- [[AppDelegate · swift]]: imports
 - [[DockMiniWidgets · swift]]: used by
-- [[LLM · swift]]: imports
+- [[Focus · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NowPlaying · swift]]: imports
 - [[StatusItems · swift]]: used by

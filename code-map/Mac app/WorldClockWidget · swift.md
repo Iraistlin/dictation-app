@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[WidgetSettings · swift]]: uses ×2
 - [[WidgetView · swift]]: called by, calls
-- [[DockMiniWidgets · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
