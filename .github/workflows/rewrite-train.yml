@@ -253,6 +253,12 @@ jobs:
           xargs cat < parts.txt > rewrites.jsonl
           python3 -I tools/cleanup-train/mix.py cleanup-data rewrites.jsonl data --valid-notes 15 $MIX_ARGS
 
+      - name: Make preference pairs
+        if: github.event_name == 'workflow_dispatch' && contains(inputs.train_args, '--dpo')
+        run: |
+          mkdir -p dpo
+          python3 -I tools/cleanup-train/dpo_pairs.py data dpo/pairs.jsonl --cleanup 900 --summaries 300
+
       - name: Train
         env:
           RESUME: ${{ (github.event_name == 'workflow_dispatch' && inputs.resume_run != '') && '--resume prev/adapter' || '' }}
