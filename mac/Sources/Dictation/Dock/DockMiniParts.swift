@@ -63,6 +63,10 @@ struct SymbolTile: View {
         switch ThemeStore.look.theme {
         case .pixel: PixelTile(icon: icon, tint: tint, badge: badge)
         case .fantasy: FantasyTile(icon: icon, tint: tint, badge: badge)
+        case .cyberpunk: CyberTile(icon: icon, tint: tint, badge: badge)
+        case .scriptorium: ScriptoriumTile(icon: icon, tint: tint, badge: badge)
+        case .christmas: PresentTile(icon: icon, tint: tint, badge: badge)
+        case .japan: LacquerTile(icon: icon, tint: tint, badge: badge)
         case .standard: plain
         }
     }
@@ -98,6 +102,10 @@ struct DateBlock: View {
         switch ThemeStore.look.theme {
         case .pixel: PixelDate(date: date)
         case .fantasy: FantasyDate(date: date)
+        case .cyberpunk: CyberDate(date: date)
+        case .scriptorium: ScriptoriumDate(date: date)
+        case .christmas: ChristmasDate(date: date)
+        case .japan: ScrollDate(date: date)
         case .standard: plain
         }
     }
@@ -130,6 +138,10 @@ struct GaugeRing<Inner: View>: View {
         switch ThemeStore.look.theme {
         case .pixel: PixelRing(value: value, color: color) { inner }
         case .fantasy: FantasyRing(value: value, color: color) { inner }
+        case .cyberpunk: CyberRing(value: value, color: color) { inner }
+        case .scriptorium: ScriptoriumRing(value: value, color: color) { inner }
+        case .christmas: WreathRing(value: value, color: color) { inner }
+        case .japan: BrushRing(value: value, color: color) { inner }
         case .standard: plain
         }
     }
@@ -184,6 +196,10 @@ struct CoffeeCup: View {
         switch ThemeStore.look.theme {
         case .pixel: PixelMug(time: time, line: line, accent: accent)
         case .fantasy: FantasyMug(time: time, line: line, accent: accent)
+        case .cyberpunk: CyberMug(time: time, line: line, accent: accent)
+        case .scriptorium: IlluminatedClock(time: time, line: line, accent: accent)
+        case .christmas: ChristmasMug(time: time, line: line, accent: accent)
+        case .japan: TeaBowl(time: time, line: line, accent: accent)
         case .standard: plain
         }
     }
@@ -294,6 +310,10 @@ struct BatteryGlyph: View {
         switch ThemeStore.look.theme {
         case .pixel: PixelBattery(percent: percent, charging: charging, color: color)
         case .fantasy: FantasyBattery(percent: percent, charging: charging, color: color)
+        case .cyberpunk: CyberBattery(percent: percent, charging: charging, color: color)
+        case .scriptorium: CandleBattery(percent: percent, charging: charging, color: color)
+        case .christmas: CandyCaneBattery(percent: percent, charging: charging, color: color)
+        case .japan: BambooBattery(percent: percent, charging: charging, color: color)
         case .standard: plain
         }
     }
@@ -353,6 +373,10 @@ struct RoundBars: View {
         switch ThemeStore.look.theme {
         case .pixel: PixelBars(minutes: minutes, color: color)
         case .fantasy: FantasyBars(minutes: minutes, color: color)
+        case .cyberpunk: CyberBars(minutes: minutes, color: color)
+        case .scriptorium: ScriptoriumBars(minutes: minutes, color: color)
+        case .christmas: PresentBars(minutes: minutes, color: color)
+        case .japan: BannerBars(minutes: minutes, color: color)
         case .standard: plain
         }
     }

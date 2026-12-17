@@ -202,7 +202,7 @@ struct DockWidgetPanel: View {
             .overlay {
                 if theme != .standard {
                     ThemeEdge(theme: theme, shape: shape)
-                    if theme == .fantasy { FantasyTrim(inner: shape).padding(6) }
+                    ThemeTrim(theme: theme, inner: shape).padding(6)
                 }
             }
             .overlay {

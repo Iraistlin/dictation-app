@@ -25,6 +25,14 @@ struct ThemeFill: View {
                 RadialGradient(colors: [Color(red: 0.75, green: 0.78, blue: 1).opacity(0.09), .clear],
                                center: .topTrailing, startRadius: 0, endRadius: 420)
             }
+        case .cyberpunk:
+            CyberPanel()
+        case .scriptorium:
+            ScriptoriumPanel()
+        case .christmas:
+            ChristmasPanel()
+        case .japan:
+            JapanPanel()
         }
     }
 }
@@ -83,6 +91,28 @@ struct ThemeEdge<S: Shape>: View {
             .clipShape(shape)
         case .fantasy:
             shape.stroke(Self.gold.opacity(0.7), lineWidth: 3).clipShape(shape)
+        case .cyberpunk:
+            // A neon tube: a soft glow under a thin bright line.
+            ZStack {
+                shape.stroke(ArtInk.cpCyan.opacity(0.35), lineWidth: 8).blur(radius: 3)
+                shape.stroke(ArtInk.cpCyan.opacity(0.9), lineWidth: 2.5)
+            }
+            .clipShape(shape)
+        case .scriptorium:
+            ZStack {
+                shape.stroke(ArtInk.scGold.opacity(0.7), lineWidth: 3)
+                shape.stroke(ArtInk.scWalnutDeep, lineWidth: 1)
+            }
+            .clipShape(shape)
+        case .christmas:
+            // A candy cane: red with white stripes.
+            ZStack {
+                shape.stroke(ArtInk.xmRed, lineWidth: 4)
+                shape.stroke(Color.white.opacity(0.92), style: StrokeStyle(lineWidth: 4, dash: [5, 7]))
+            }
+            .clipShape(shape)
+        case .japan:
+            shape.stroke(ArtInk.jpShu.opacity(0.85), lineWidth: 3).clipShape(shape)
         }
     }
 
@@ -96,6 +126,52 @@ struct FantasyTrim<S: Shape>: View {
 
     var body: some View {
         inner.stroke(ThemeEdge<S>.gold.opacity(0.32), lineWidth: 1)
+    }
+}
+
+/// A theme's second line, set in from the edge. Pixel art and Cyberpunk have none.
+struct ThemeTrim<S: Shape>: View {
+    let theme: NookTheme
+    let inner: S
+
+    var body: some View {
+        switch theme {
+        case .fantasy: FantasyTrim(inner: inner)
+        case .scriptorium: inner.stroke(ArtInk.scRubric.opacity(0.5), lineWidth: 0.75)
+        case .christmas: inner.stroke(ArtInk.xmGold.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [1.5, 4]))
+        case .japan: inner.stroke(ArtInk.jpSakura.opacity(0.3), lineWidth: 0.75)
+        case .standard, .pixel, .cyberpunk: EmptyView()
+        }
+    }
+}
+
+/// A small mark set on the middle of a panel's edge: a gold diamond in Fantasy, a neon bar in
+/// Cyberpunk, a red and gold fleuron in Scriptorium, a star at Christmas, a blossom in Japan.
+struct ThemeCrest: View {
+    let theme: NookTheme
+
+    var body: some View {
+        switch theme {
+        case .fantasy:
+            GoldDiamond()
+        case .cyberpunk:
+            Capsule().fill(ArtInk.cpMagenta)
+                .frame(width: 26, height: 3)
+                .shadow(color: ArtInk.cpMagenta.opacity(0.9), radius: 4)
+        case .scriptorium:
+            HStack(spacing: 3) {
+                Circle().fill(ArtInk.scGold).frame(width: 3, height: 3)
+                Rectangle().fill(ArtInk.scRubric).frame(width: 6, height: 6).rotationEffect(.degrees(45))
+                Circle().fill(ArtInk.scGold).frame(width: 3, height: 3)
+            }
+        case .christmas:
+            StarShape().fill(ArtInk.xmGold).frame(width: 11, height: 11)
+                .shadow(color: ArtInk.xmGold.opacity(0.7), radius: 3)
+        case .japan:
+            Blossom().fill(ArtInk.jpSakura).frame(width: 10, height: 10)
+        case .standard, .pixel:
+            EmptyView()
+        }
     }
 }
 
@@ -117,7 +193,7 @@ struct CardFill: View {
         let shape = RoundedRectangle(cornerRadius: look.cardRadius, style: .continuous)
         shape.fill(look.card)
             .overlay {
-                if let e = look.cardEdge { shape.strokeBorder(e, lineWidth: look.theme == .pixel ? 2 : 1) }
+                if let e = look.cardEdge { shape.strokeBorder(e, lineWidth: look.theme == .pixel || look.theme == .christmas ? 2 : 1) }
             }
     }
 }

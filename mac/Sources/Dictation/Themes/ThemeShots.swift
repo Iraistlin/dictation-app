@@ -49,7 +49,8 @@ enum ThemeShots {
         }
         SetupCard.hideForPreview = true
         var ok = true
-        let themes = (ProcessInfo.processInfo.environment["NOOK_THEME_SHOTS"] ?? "pixel,fantasy,standard")
+        let every = "pixel,fantasy,cyberpunk,scriptorium,christmas,japan,standard"
+        let themes = (ProcessInfo.processInfo.environment["NOOK_THEME_SHOTS"] ?? every)
             .split(separator: ",").compactMap { NookTheme(rawValue: String($0)) }
         for theme in themes {
             ThemeStore.shared.preview(theme)

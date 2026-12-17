@@ -25,12 +25,10 @@ struct NotchFill: View {
                 ThemeFill(theme: theme)
                 ThemeEdge(theme: theme, shape: NotchMask(width: outline.width, height: outline.height,
                                                           top: outline.top, bottom: outline.bottom, edgeOnly: true))
-                if theme == .fantasy {
-                    let inset: CGFloat = 6
-                    FantasyTrim(inner: NotchMask(width: outline.width - 2 * inset, height: outline.height - inset,
-                                                 top: outline.top, bottom: max(outline.bottom - inset, 0), edgeOnly: true))
-                    GoldDiamond().offset(y: outline.height - 5)
-                }
+                let inset: CGFloat = 6
+                ThemeTrim(theme: theme, inner: NotchMask(width: outline.width - 2 * inset, height: outline.height - inset,
+                                                         top: outline.top, bottom: max(outline.bottom - inset, 0), edgeOnly: true))
+                ThemeCrest(theme: theme).offset(y: outline.height - 5)
                 // The camera's strip stays black, so the open notch still hides it.
                 LinearGradient(colors: [.black, .black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
                     .frame(height: cameraHeight + 14)

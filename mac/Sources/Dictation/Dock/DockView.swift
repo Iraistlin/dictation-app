@@ -198,10 +198,8 @@ struct DockView: View {
         .overlay {
             if theme != .standard {
                 ThemeEdge(theme: theme, shape: shape)
-                if theme == .fantasy {
-                    FantasyTrim(inner: shape).padding(6)
-                    GoldDiamond().frame(maxHeight: .infinity, alignment: .top).offset(y: -3.5)
-                }
+                ThemeTrim(theme: theme, inner: shape).padding(6)
+                ThemeCrest(theme: theme).frame(maxHeight: .infinity, alignment: .top).offset(y: -3.5)
             }
         }
         .overlay {

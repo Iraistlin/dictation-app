@@ -177,11 +177,11 @@ private struct NotchLookOptions: View {
                 Picker("Theme", selection: Binding(get: { themes.theme }, set: { themes.pick($0) })) {
                     ForEach(NookTheme.allCases) { Text($0.title).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 Text(themes.theme.detail).font(.caption).foregroundColor(.secondary)
                 Toggle(isOn: $themes.setsWallpaper) {
                     Text("Set the wallpaper too")
-                    Text("With Pixel art or Fantasy picked. Pick Mac or turn this off and your old wallpaper comes back, or the Mac's own if that one is gone.")
+                    Text("With any theme but Mac picked. Pick Mac or turn this off and your old wallpaper comes back, or the Mac's own if that one is gone.")
                 }
                 if themes.theme == .standard {
                     Picker("Open notch", selection: $notch.style) {

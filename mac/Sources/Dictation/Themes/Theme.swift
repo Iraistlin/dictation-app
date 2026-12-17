@@ -12,7 +12,7 @@ import SwiftUI
 /// and `DockLook` (the dock's previews) read from the current theme, so their call sites
 /// stay as they were.
 enum NookTheme: String, CaseIterable, Identifiable {
-    case standard, pixel, fantasy
+    case standard, pixel, fantasy, cyberpunk, scriptorium, christmas, japan
     var id: String { rawValue }
 
     var title: String {
@@ -20,6 +20,10 @@ enum NookTheme: String, CaseIterable, Identifiable {
         case .standard: return "Mac"
         case .pixel: return "Pixel art"
         case .fantasy: return "Fantasy"
+        case .cyberpunk: return "Cyberpunk"
+        case .scriptorium: return "Scriptorium"
+        case .christmas: return "Christmas"
+        case .japan: return "Feudal Japan"
         }
     }
 
@@ -28,6 +32,10 @@ enum NookTheme: String, CaseIterable, Identifiable {
         case .standard: return "Nook's own look, black or Liquid Glass as picked below. Your wallpaper stays yours."
         case .pixel: return "A pixel-art dusk: a lake, mountains and a cabin, with a pixel font to match."
         case .fantasy: return "A moonlit castle, with deep blue panels trimmed in gold."
+        case .cyberpunk: return "A neon city in the rain, with glowing cyan and magenta on near-black glass."
+        case .scriptorium: return "A candlelit monk's desk: walnut panels, parchment, red ink and an illuminated clock."
+        case .christmas: return "A snowy village on Christmas Eve, with pine green panels, candy canes and gifts."
+        case .japan: return "A castle and a torii on a lake at dusk, with ink, vermilion and cherry blossoms."
         }
     }
 
@@ -37,6 +45,10 @@ enum NookTheme: String, CaseIterable, Identifiable {
         case .standard: return nil
         case .pixel: return "pixel.png"
         case .fantasy: return "fantasy.jpg"
+        case .cyberpunk: return "cyberpunk.jpg"
+        case .scriptorium: return "scriptorium.jpg"
+        case .christmas: return "christmas.jpg"
+        case .japan: return "japan.jpg"
         }
     }
 }
@@ -69,6 +81,10 @@ struct ThemeLook {
     var shadow: Color = .black
     /// A font drawn for the theme, used in place of the system font everywhere in Nook's panels.
     var fontName: String? = nil
+    /// Or a design of the system font: monospaced for Cyberpunk, serif for Scriptorium.
+    var fontDesign: Font.Design? = nil
+    /// Ink for text written on a light page, like Scriptorium's parchment note.
+    var paperInk: Color? = nil
 
     static let standard = ThemeLook(theme: .standard)
 
@@ -112,11 +128,97 @@ struct ThemeLook {
         amber: Color(red: 1.0, green: 0.8, blue: 0.45),
         shadow: Color(red: 0.03, green: 0.03, blue: 0.14))
 
+    /// Near-black violet glass lit by cyan and magenta neon, from the rainy city wallpaper.
+    static let cyberpunk = ThemeLook(
+        theme: .cyberpunk,
+        text: Color(red: 0.88, green: 0.98, blue: 1.0),
+        secondary: Color(red: 0.55, green: 0.7, blue: 0.86),
+        row: Color(red: 0.16, green: 0.92, blue: 1).opacity(0.06),
+        rowHover: Color(red: 0.16, green: 0.92, blue: 1).opacity(0.12),
+        card: Color(red: 0.55, green: 0.3, blue: 1).opacity(0.1),
+        cardRadius: 6,
+        cardEdge: Color(red: 0.16, green: 0.92, blue: 1).opacity(0.3),
+        tileEdge: Color(red: 0.16, green: 0.92, blue: 1).opacity(0.45),
+        tileCorner: 0.12,
+        blockCorner: 0.12,
+        block: Color(red: 0.3, green: 0.15, blue: 0.55).opacity(0.3),
+        accent: Color(red: 0.16, green: 0.92, blue: 1.0),
+        green: Color(red: 0.4, green: 1.0, blue: 0.62),
+        amber: Color(red: 1.0, green: 0.72, blue: 0.25),
+        shadow: Color(red: 0.05, green: 0.0, blue: 0.12),
+        fontDesign: .monospaced)
+
+    /// Walnut and candlelight, with cream text, red rubric and gold leaf.
+    static let scriptorium = ThemeLook(
+        theme: .scriptorium,
+        text: Color(red: 0.96, green: 0.9, blue: 0.77),
+        secondary: Color(red: 0.78, green: 0.68, blue: 0.52),
+        row: Color(red: 0.9, green: 0.75, blue: 0.5).opacity(0.07),
+        rowHover: Color(red: 0.9, green: 0.75, blue: 0.5).opacity(0.13),
+        card: Color(red: 0.95, green: 0.82, blue: 0.6).opacity(0.08),
+        cardRadius: 6,
+        cardEdge: Color(red: 0.82, green: 0.62, blue: 0.32).opacity(0.3),
+        tileEdge: Color(red: 0.82, green: 0.62, blue: 0.32).opacity(0.45),
+        tileCorner: 0.12,
+        blockCorner: 0.12,
+        block: Color(red: 0.95, green: 0.82, blue: 0.6).opacity(0.1),
+        accent: Color(red: 0.9, green: 0.38, blue: 0.24),
+        green: Color(red: 0.55, green: 0.78, blue: 0.45),
+        amber: Color(red: 0.95, green: 0.72, blue: 0.35),
+        shadow: Color(red: 0.08, green: 0.04, blue: 0.02),
+        fontDesign: .serif,
+        paperInk: Color(red: 0.2, green: 0.12, blue: 0.08))
+
+    /// Pine green and snow, with candy-cane red and gold, from the village wallpaper.
+    static let christmas = ThemeLook(
+        theme: .christmas,
+        text: Color(red: 0.98, green: 0.97, blue: 0.95),
+        secondary: Color(red: 0.75, green: 0.86, blue: 0.8),
+        row: Color.white.opacity(0.06),
+        rowHover: Color.white.opacity(0.11),
+        card: Color.white.opacity(0.07),
+        cardRadius: 14,
+        cardEdge: Color(red: 0.98, green: 0.8, blue: 0.42).opacity(0.28),
+        tileEdge: Color(red: 0.98, green: 0.8, blue: 0.42).opacity(0.4),
+        tileCorner: 0.26,
+        blockCorner: 0.22,
+        block: Color.white.opacity(0.09),
+        accent: Color(red: 0.96, green: 0.32, blue: 0.34),
+        green: Color(red: 0.5, green: 0.9, blue: 0.6),
+        amber: Color(red: 0.98, green: 0.8, blue: 0.42),
+        shadow: Color(red: 0.0, green: 0.06, blue: 0.04),
+        fontDesign: .rounded)
+
+    /// Indigo dusk with sumi ink, vermilion lacquer and cherry blossom, from the castle wallpaper.
+    static let japan = ThemeLook(
+        theme: .japan,
+        text: Color(red: 0.97, green: 0.94, blue: 0.91),
+        secondary: Color(red: 0.8, green: 0.72, blue: 0.76),
+        row: Color(red: 1, green: 0.8, blue: 0.86).opacity(0.06),
+        rowHover: Color(red: 1, green: 0.8, blue: 0.86).opacity(0.12),
+        card: Color(red: 1, green: 0.8, blue: 0.86).opacity(0.07),
+        cardRadius: 8,
+        cardEdge: Color(red: 0.84, green: 0.3, blue: 0.22).opacity(0.35),
+        tileEdge: Color(red: 0.84, green: 0.3, blue: 0.22).opacity(0.5),
+        tileCorner: 0.16,
+        blockCorner: 0.14,
+        block: Color(red: 1, green: 0.8, blue: 0.86).opacity(0.09),
+        accent: Color(red: 1.0, green: 0.62, blue: 0.74),
+        green: Color(red: 0.55, green: 0.82, blue: 0.55),
+        amber: Color(red: 0.96, green: 0.74, blue: 0.4),
+        shadow: Color(red: 0.05, green: 0.03, blue: 0.1),
+        fontDesign: .serif,
+        paperInk: Color(red: 0.12, green: 0.1, blue: 0.13))
+
     static func of(_ t: NookTheme) -> ThemeLook {
         switch t {
         case .standard: return .standard
         case .pixel: return .pixel
         case .fantasy: return .fantasy
+        case .cyberpunk: return .cyberpunk
+        case .scriptorium: return .scriptorium
+        case .christmas: return .christmas
+        case .japan: return .japan
         }
     }
 }
@@ -291,7 +393,7 @@ extension Font {
         if let name = ThemeStore.look.fontName {
             return .custom(name, fixedSize: PixelFont.size(size))
         }
-        return .system(size: size, weight: weight, design: design)
+        return .system(size: size, weight: weight, design: design ?? ThemeStore.look.fontDesign)
     }
 }
 

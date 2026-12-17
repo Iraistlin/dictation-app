@@ -690,8 +690,8 @@ struct FantasyBars: View {
 
 // MARK: Note paper
 
-/// The note's paper in each theme: a sticky note on the Mac, a stepped pixel page, or a
-/// small scroll with rolled gold ends.
+/// The note's paper in each theme: a sticky note on the Mac, a stepped pixel page, a small
+/// scroll with rolled gold ends, a terminal, parchment, a Christmas card or washi paper.
 struct NotePaper: View {
     let accent: Color
 
@@ -735,6 +735,10 @@ struct NotePaper: View {
                     .padding(.vertical, -h * 0.04)
                 }
             }
+        case .cyberpunk: CyberNote()
+        case .scriptorium: ScriptoriumNote()
+        case .christmas: ChristmasNote()
+        case .japan: WashiNote()
         }
     }
 }

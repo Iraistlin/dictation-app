@@ -304,15 +304,18 @@ private struct MiniNote: View {
     let side: CGFloat
     let accent: Color
 
+    /// Dark ink when the theme's note is a light page, like parchment or washi.
+    private var ink: Color? { ThemeStore.look.paperInk }
+
     var body: some View {
         let lines = notes.note.split(whereSeparator: \.isNewline).map(String.init)
         let shown = Array(lines.prefix(side >= 40 ? 2 : 1))
         VStack(alignment: .leading, spacing: side * 0.03) {
             if shown.isEmpty {
-                Text("Empty note").foregroundColor(NotchStyle.secondary)
+                Text("Empty note").foregroundColor(ink.map { $0.opacity(0.55) } ?? NotchStyle.secondary)
             } else {
                 ForEach(Array(shown.enumerated()), id: \.offset) { i, line in
-                    Text(line).foregroundColor(i == 0 ? .white : NotchStyle.text.opacity(0.78))
+                    Text(line).foregroundColor(i == 0 ? ink ?? .white : (ink ?? NotchStyle.text).opacity(0.78))
                 }
             }
         }
@@ -505,7 +508,8 @@ private struct MiniMirror: View {
     }
 }
 
-/// A to-do's box: round on the Mac, square in pixel art, a diamond in fantasy.
+/// A to-do's box: round on the Mac, square in pixel art, a diamond in fantasy, and each
+/// newer theme's own.
 private struct TodoBox: View {
     let color: Color
     let line: CGFloat
@@ -515,6 +519,11 @@ private struct TodoBox: View {
         case .standard: Circle().strokeBorder(color, lineWidth: line)
         case .pixel: Rectangle().strokeBorder(color, lineWidth: max(2, line.rounded()))
         case .fantasy: Rectangle().strokeBorder(ArtInk.gold, lineWidth: line).rotationEffect(.degrees(45)).scaleEffect(0.78)
+        case .cyberpunk: ChamferShape(cut: 0.3).stroke(ArtInk.cpCyan, lineWidth: line).shadow(color: ArtInk.cpCyan, radius: 2)
+        case .scriptorium: Rectangle().strokeBorder(ArtInk.scRubric, lineWidth: line)
+        case .christmas: Circle().strokeBorder(ArtInk.xmRed, lineWidth: line)
+            .overlay(alignment: .top) { Rectangle().fill(ArtInk.xmGold).frame(width: line * 2.5, height: line * 1.6).offset(y: -line) }
+        case .japan: RoundedRectangle(cornerRadius: 2).strokeBorder(ArtInk.jpShu, lineWidth: line)
         }
     }
 }
