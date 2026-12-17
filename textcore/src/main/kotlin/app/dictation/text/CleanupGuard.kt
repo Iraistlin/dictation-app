@@ -26,7 +26,7 @@ object CleanupGuard {
         if (reply.isBlank()) return Rejection.EMPTY
         val src = words(source)
         val out = words(reply)
-        if (!isSubsequence(out, src)) return Rejection.CHANGED_WORDS
+        if (!onlyDeletions(source, src, out)) return Rejection.CHANGED_WORDS
         val floor = if (hasCorrectionCue(source)) 0.3 else 0.5
         if (out.size < floor * src.size) return Rejection.CUT_TOO_MUCH
         if (reply.count { it == '\n' } < source.count { it == '\n' }) return Rejection.DROPPED_LINE_BREAK
@@ -80,7 +80,7 @@ object CleanupGuard {
             have = false
             lastSmall = null
         }
-        for (w in ws) {
+        for ((i, w) in ws.withIndex()) {
             val v = numberWords[w]
             val scale = scales[w]
             val ord = ordinals[w]
@@ -100,7 +100,8 @@ object CleanupGuard {
                     flush()
                     out.add(ord.toString())
                 }
-                w == "and" && have -> {}
+                // "one hundred and five", but not "at ten and he"
+                w == "and" && have && ws.getOrNull(i + 1)?.let { it in numberWords } == true -> {}
                 else -> {
                     flush()
                     out.add(w)
@@ -109,6 +110,28 @@ object CleanupGuard {
         }
         flush()
         return out
+    }
+
+    /** Words that start a spoken correction, after [words] has run. */
+    private val cueWords = setOf("wait", "no", "sorry", "actually", "mean", "scratch", "rather", "make", "meant")
+
+    /**
+     * The reply only takes words out. After a correction cue, the corrected words may also
+     * move up to where the mistake was ("two dozen eggs, wait, make that three dozen" to
+     * "three dozen eggs").
+     */
+    private fun onlyDeletions(source: String, src: List<String>, out: List<String>): Boolean {
+        if (isSubsequence(out, src)) return true
+        val cue = src.indexOfFirst { it in cueWords }
+        if (cue < 0 || src.size > 40 || !hasCorrectionCue(source)) return false
+        for (a in cue + 1 until src.size) {
+            for (b in a + 1..src.size) {
+                val block = src.subList(a, b)
+                val rest = src.subList(0, a) + src.subList(b, src.size)
+                if ((0 until a).any { p -> isSubsequence(out, rest.subList(0, p) + block + rest.subList(p, rest.size)) }) return true
+            }
+        }
+        return false
     }
 
     private fun isSubsequence(small: List<String>, big: List<String>): Boolean {

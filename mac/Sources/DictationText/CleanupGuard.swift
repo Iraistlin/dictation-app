@@ -22,7 +22,7 @@ public enum CleanupGuard {
     public static func check(source: String, reply: String) -> Rejection? {
         if reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .empty }
         let src = words(source), out = words(reply)
-        if !isSubsequence(out, of: src) { return .changedWords }
+        if !onlyDeletions(source, src, out) { return .changedWords }
         let floor = hasCorrectionCue(source) ? 0.3 : 0.5
         if Double(out.count) < floor * Double(src.count) { return .cutTooMuch }
         if count("\n", in: reply) < count("\n", in: source) { return .droppedLineBreak }
@@ -88,7 +88,7 @@ public enum CleanupGuard {
             if have { out.append(String(cur)) }
             cur = 0; have = false; lastSmall = nil
         }
-        for w in ws {
+        for (i, w) in ws.enumerated() {
             if let v = numberWords[w] {
                 if have, let last = lastSmall, v >= 10 || last < 10 || last % 10 != 0 { flush() }
                 cur += v; have = true; lastSmall = v
@@ -97,14 +97,37 @@ public enum CleanupGuard {
                 lastSmall = nil
             } else if let v = ordinals[w] {
                 flush(); out.append(String(v))
-            } else if w == "and" && have {
-                continue
+            } else if w == "and" && have && i + 1 < ws.count && numberWords[ws[i + 1]] != nil {
+                continue  // "one hundred and five", but not "at ten and he"
             } else {
                 flush(); out.append(w)
             }
         }
         flush()
         return out
+    }
+
+    /// Words that start a spoken correction, after `words` has run.
+    static let cueWords: Set<String> = ["wait", "no", "sorry", "actually", "mean", "scratch", "rather", "make", "meant"]
+
+    /// The reply only takes words out. After a correction cue, the corrected words may also
+    /// move up to where the mistake was ("two dozen eggs, wait, make that three dozen" to
+    /// "three dozen eggs").
+    static func onlyDeletions(_ source: String, _ src: [String], _ out: [String]) -> Bool {
+        if isSubsequence(out, of: src) { return true }
+        guard let cue = src.firstIndex(where: { cueWords.contains($0) }), src.count <= 40, hasCorrectionCue(source) else {
+            return false
+        }
+        for a in (cue + 1)..<max(cue + 1, src.count) {
+            for b in (a + 1)...src.count {
+                let block = Array(src[a..<b])
+                let rest = Array(src[..<a]) + Array(src[b...])
+                for p in 0..<a where isSubsequence(out, of: Array(rest[..<p]) + block + Array(rest[p...])) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     static func isSubsequence(_ small: [String], of big: [String]) -> Bool {

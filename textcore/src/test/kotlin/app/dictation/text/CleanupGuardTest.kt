@@ -27,6 +27,18 @@ class CleanupGuardTest {
         assertEquals("cut too much", check("We should get pizza for the whole team tonight.", "Pizza."))
     }
 
+    @Test fun correctedWordsMayMoveUp() {
+        assertNull(check("We need two dozen eggs, wait, make that three dozen.", "We need 3 dozen eggs."))
+        assertEquals("changed words", check("Send it to Ann.", "Ann to send it."))
+    }
+
+    @Test fun andAfterNumbers() {
+        assertNull(check("um so the plumber is coming tomorrow at ten and he said it'll be like two hours",
+            "So the plumber is coming tomorrow at 10 and he said it'll be like 2 hours."))
+        assertNull(check("It cost one hundred and five dollars.", "It cost \$105."))
+        assertEquals("changed words", check("The repair was like four hundred dollars.", "The repair was \$4,000."))
+    }
+
     @Test fun rejections() {
         assertEquals("changed words", check("Send it to Mark.", "Send it to Mike."))
         assertEquals("dropped a line break", check("Dear Sam\nThanks for the update.", "Dear Sam, thanks for the update."))
