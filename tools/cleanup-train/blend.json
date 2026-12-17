@@ -1,11 +1,12 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16: the second ask (retry) helps the thirds blend most (summaries 9 to 10 of 12). imatrix \"shuffled\": measure the importance matrix on a random spread of training examples, since the first rows of the rewrites file may all be one kind. Dec 17: new held-out set fresh3 (50 harder cases) and a fixed word check; this run scores the build-125 blend (thirds, shuffled imatrix), the build-117 blend (thirds, plain) and the apps' round 8 on all five cleanup sets as the baseline.",
+ "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16: the second ask (retry) helps the thirds blend most (summaries 9 to 10 of 12). imatrix \"shuffled\": measure the importance matrix on a random spread of training examples, since the first rows of the rewrites file may all be one kind. Dec 17: preference round (DPO from r11, run 49984422826) scored 44/48 on fresh3 (build 125: 39) and summaries 11/12 alone; this run blends it with r8 and r10 and scores cleanup and rewrites on a Mac.",
  "runs": {
   "r8": 49121024949,
   "r10": 49582384513,
   "r11": 49631460355,
   "rs": 49708869296,
-  "rn": 49744791484
+  "rn": 49744791484,
+  "dpo": 49984422826
  },
  "sets": [
   "cases",
@@ -17,27 +18,46 @@
  "app_rewrites": [],
  "blends": [
   {
-   "name": "r8r10r11-imx-shuf",
+   "name": "dpo-imx-shuf",
    "mix": {
-    "r8": 0.34,
-    "r10": 0.33,
-    "r11": 0.33
+    "dpo": 1.0
    },
    "imatrix": "shuffled",
-   "rewrites": [],
+   "rewrites": [
+    "dictations",
+    "fresh2"
+   ],
    "retry": false
   },
   {
-   "name": "r8r10r11",
+   "name": "r8r10dpo-imx-shuf",
    "mix": {
     "r8": 0.34,
     "r10": 0.33,
-    "r11": 0.33
+    "dpo": 0.33
    },
-   "rewrites": [],
+   "imatrix": "shuffled",
+   "rewrites": [
+    "dictations",
+    "fresh2"
+   ],
+   "retry": false
+  },
+  {
+   "name": "r8r10dpo2-imx-shuf",
+   "mix": {
+    "r8": 0.25,
+    "r10": 0.25,
+    "dpo": 0.5
+   },
+   "imatrix": "shuffled",
+   "rewrites": [
+    "dictations",
+    "fresh2"
+   ],
    "retry": false
   }
  ],
- "runner": "ubuntu-latest",
- "skip_app": false
+ "runner": "macos-15",
+ "skip_app": true
 }
