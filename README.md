@@ -51,4 +51,4 @@ Models load when needed and unload when idle (both after 30 seconds; they load w
 ## Measured
 
 - Speech, Galaxy S26 Ultra: an 11 s clip in 0.82 s (13.5x real time).
-- Text model, rounds 8, 10 and 11 blended, shrunk with an importance matrix from a random spread of training examples (Q4_K_M, 688 MB): cleanup 158 of 158 (round 8: 149) and 35 of 40 on a held-out set (round 8: 32); summaries 9 of 12 with the second try (round 8: 6); rewrites 90 of 120 with the second try (round 8: 89).
+- Text model, a quarter each of rounds 8 and 10 and half a preference round (trained to keep words, amounts and short summaries), shrunk with an importance matrix from a random spread of training examples (Q4_K_M, 688 MB): cleanup 158 of 158 (round 8: 149), 37 of 40 and 45 of 48 on two held-out sets (build 125: 37 and 39); summaries 10 of 12 on the first try (build 125: 5); rewrites 90 of 120 on the first try (build 125: 85).

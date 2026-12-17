@@ -26,7 +26,7 @@ env:
   # model replaces it once its scores are reviewed.
   LLM_REPO: openbmb/MiniCPM5-1B-GGUF
   # The trained text model the app downloads; the checks run this file.
-  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf
+  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpo/dictation-text-q4_k_m.gguf
 
 jobs:
   build:
