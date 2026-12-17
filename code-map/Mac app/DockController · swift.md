@@ -16,16 +16,17 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by, calls
 - [[DockSettings · swift]]: uses ×2
 - [[Battery · swift]]: calls ×2
-- [[NotchPanel · swift]]: calls, imports
 - [[ToolsStore · swift]]: calls ×2
 - [[ThemeShots · swift]]: used by ×2
 - [[WidgetServices · swift]]: calls ×2
 - [[Focus · swift]]: calls
 - [[NextMeeting · swift]]: calls
+- [[NotchPanel · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[TrayStore · swift]]: calls
-- [[DiscordWidget · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses
-- [[main · swift]]: imports
+- [[WidgetSettings · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

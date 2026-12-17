@@ -12,7 +12,8 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: calls ×3, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
 - [[DockView · swift]]: imported by
+- [[DropSend · swift]]: imported by
 - [[TrayTab · swift]]: imported by
-- [[DiscordWidget · swift]]: imports
 - [[WidgetView · swift]]: calls
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -653,6 +653,20 @@ jobs:
           kill -9 "$PID" 2>/dev/null || true
           grep -E "Wallpaper (test|check)" discord/wallpaper.log || cat discord/wallpaper.log
 
+      - name: "Drop to send: AirDrop, Messages and Mail can take a file, and the targets come and go with a drag"
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          set -x
+          mkdir -p drop
+          NOOK_DROP_TEST=1 Nook.app/Contents/MacOS/Dictation > drop/app.log 2>&1 &
+          PID=$!
+          sleep 8
+          kill "$PID" || true
+          sleep 1
+          kill -9 "$PID" 2>/dev/null || true
+          grep "Drop test" drop/app.log || cat drop/app.log
+
       - name: "Restart the way an update does: never two copies of Nook at once"
         continue-on-error: true
         timeout-minutes: 3

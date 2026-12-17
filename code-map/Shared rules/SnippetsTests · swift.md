@@ -9,5 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[LLM · swift]]: imports
-- [[YourWordsTests · swift]]: imports
+- [[YourWordsTests · swift]]: imports ×2

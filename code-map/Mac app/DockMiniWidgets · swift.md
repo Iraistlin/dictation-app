@@ -21,5 +21,5 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: uses
 - [[NowPlaying · swift]]: calls
 - [[ThemeArt · swift]]: calls
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

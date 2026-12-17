@@ -12,9 +12,9 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: calls ×2, uses
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Audio · swift]]: imports
-- [[LLM · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[FolderWatch · swift]]: calls ×2
 - [[WidgetKind · swift]]: called by ×2
 - [[Focus · swift]]: calls
-- [[LLM · swift]]: imports
 - [[NotchModel · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[Settings · swift]]: calls
+- [[WidgetSettings · swift]]: imports
+- [[WindowCheck · swift]]: imports

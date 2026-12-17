@@ -11,11 +11,11 @@ Part of [[Mac app]].
 - [[History · swift]]: calls ×3, uses ×3
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Audio · swift]]: imports
 - [[Components · swift]]: calls
 - [[DockSettings · swift]]: called by
 - [[Inserter · swift]]: calls
-- [[LLM · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

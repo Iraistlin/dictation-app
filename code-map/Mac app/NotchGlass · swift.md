@@ -16,5 +16,5 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: called by
 - [[NotchGeometry · swift]]: calls
 - [[Theme · swift]]: uses
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

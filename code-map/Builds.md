@@ -8,6 +8,7 @@ Back to [[Start here]].
 - [[build · yml]]
 - [[checks · yml]]
 - [[dock-results · yml]]
+- [[drop-shots · yml]]
 - [[graph · yml]]
 - [[mac · yml]]
 - [[publish-text-model · yml]]

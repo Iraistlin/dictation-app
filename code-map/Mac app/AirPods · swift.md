@@ -9,6 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
-- [[LLM · swift]]: imports
 - [[SystemControls · swift]]: imports
 - [[TabWidgets · swift]]: uses
+- [[WindowCheck · swift]]: imports

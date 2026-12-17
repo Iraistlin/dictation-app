@@ -6,8 +6,8 @@ to see the real files and how they connect, colored by area. The folders beside 
 the app's actual code. The map is rebuilt from the code after every change on main.
 
 - [[Phone app]]: The Android app: screens, recording, the speech engine and the text model. (14 files)
-- [[Mac app]]: The Mac app: the window, the hotkey pill, typing into other apps, and the engines. (105 files)
+- [[Mac app]]: The Mac app: the window, the hotkey pill, typing into other apps, and the engines. (106 files)
 - [[Shared rules]]: Voice commands, cleanup and your words, written once for the phone and once for the Mac. (32 files)
 - [[Training]]: Making examples, training the text model and grading it. (21 files)
-- [[Builds]]: GitHub Actions workflows that build, test and release both apps. (10 files)
+- [[Builds]]: GitHub Actions workflows that build, test and release both apps. (11 files)
 - [[Docs]]: Notes and guides in the repo. (9 files)

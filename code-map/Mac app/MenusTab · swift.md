@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×3, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

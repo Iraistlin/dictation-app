@@ -11,9 +11,9 @@ Part of [[Mac app]].
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[Audio · swift]]: imports
-- [[LLM · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

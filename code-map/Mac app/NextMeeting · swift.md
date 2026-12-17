@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: used by ×2
 - [[DockController · swift]]: called by
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
 - [[CalendarWidget · swift]]: called by
-- [[main · swift]]: imports
+- [[WidgetSettings · swift]]: imports
+- [[NookDriver · swift]]: imports

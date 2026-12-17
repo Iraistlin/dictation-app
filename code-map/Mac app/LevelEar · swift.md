@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports

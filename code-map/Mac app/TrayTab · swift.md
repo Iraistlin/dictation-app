@@ -10,10 +10,11 @@ Part of [[Mac app]].
 
 - [[TrayStore · swift]]: calls ×8, uses ×7
 - [[NotchSettings · swift]]: uses ×4
+- [[DropSend · swift]]: called by, calls ×2
 - [[HomeTab · swift]]: calls ×3
 - [[ThemeViews · swift]]: calls ×2
-- [[TabWidgets · swift]]: called by ×2
 - [[NotchView · swift]]: called by
-- [[DiscordWidget · swift]]: imports
+- [[TabWidgets · swift]]: called by
 - [[WidgetBoardView · swift]]: imports
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

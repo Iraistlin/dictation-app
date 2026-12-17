@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls
 - [[NotchSettings · swift]]: uses
 - [[ThemeArt · swift]]: called by
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports

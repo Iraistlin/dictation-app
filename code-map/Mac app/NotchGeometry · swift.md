@@ -17,5 +17,5 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: called by
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

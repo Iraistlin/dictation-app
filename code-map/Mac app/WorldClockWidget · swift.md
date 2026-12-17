@@ -11,4 +11,4 @@ Part of [[Mac app]].
 - [[WidgetSettings · swift]]: uses ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports

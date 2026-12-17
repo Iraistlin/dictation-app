@@ -19,9 +19,9 @@ Part of [[Mac app]].
 - [[NotchGlass · swift]]: calls
 - [[Theme · swift]]: uses
 - [[ThemeShots · swift]]: called by
-- [[DiscordWidget · swift]]: imports
 - [[WidgetBoard · swift]]: uses
 - [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
 - [[CleanupGuard · swift]]: called by
+- [[NookDriver · swift]]: imports

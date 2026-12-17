@@ -14,6 +14,7 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: called by ×2
 - [[Theme · swift]]: uses ×2
 - [[ControlsPanel · swift]]: called by
+- [[DropSend · swift]]: called by
 - [[HomeTab · swift]]: called by
 - [[ToolsTab · swift]]: called by
-- [[DiscordWidget · swift]]: imports
+- [[WordsTab · swift]]: imports

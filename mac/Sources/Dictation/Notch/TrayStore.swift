@@ -92,9 +92,9 @@ final class FileTray: ObservableObject {
     }
 
     /// Sends the files with AirDrop, which shows its own window to pick a device.
+    /// The notch steps aside first so it never covers that window.
     func airDrop(_ urls: [URL]) {
-        guard !urls.isEmpty, let service = NSSharingService(named: .sendViaAirDrop) else { return }
-        if service.canPerform(withItems: urls) { service.perform(withItems: urls) }
+        DropSend.shared.send(urls, .airDrop)
     }
 
     /// For pictures of the app: a few sample files that exist on any Mac.

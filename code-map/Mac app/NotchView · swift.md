@@ -31,5 +31,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by
 - [[ThemeArt · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

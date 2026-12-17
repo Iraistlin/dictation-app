@@ -188,6 +188,8 @@ enum Screens {
             ("notch-33-settings-widgets", make { m, _ in m.settingsPage = .widgets; m.previewOpen(.settings) }, open),
             ("notch-34-added-from-settings", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-35-widget-sizes", make { m, _ in m.previewOpen(.home) }, open),
+            ("notch-36-drop-to-send", make { m, _ in m.previewOpen(.tray) }, open),
+            ("notch-37-drop-on-airdrop", make { m, _ in m.previewOpen(.tray) }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true
@@ -254,7 +256,10 @@ enum Screens {
                 NowPlaying.shared.previewStop()
                 BatteryMonitor.shared.preview(BatteryState(percent: 100, charging: true, onPower: true, minutesLeft: nil))
             },
+            "notch-36-drop-to-send": { DropSend.shared.preview(nil) },
+            "notch-37-drop-on-airdrop": { DropSend.shared.preview(.airDrop) },
         ]
+        DropSend.shared.previewEnd()
         before[name]?()
         setUpBoard(name)
     }
