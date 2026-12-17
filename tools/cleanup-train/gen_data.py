@@ -554,8 +554,157 @@ def multiline_example(utts, rnd):
     return src, tgt
 
 
+# Round 13 (Dec 17): targeted cases for what still slipped past the round 8/10/11
+# blend on held-out sets: "like" before an amount (the model wrote "$4,000" for
+# "like four hundred dollars"), corrections inside lists and of an amount, false
+# starts that restart as a question, cue words used as real words, and repeats.
+# Numbers stay as spoken words in the answer, so the model learns to copy them.
+T_ITEMS = ["paper towels", "dish soap", "lemons", "coffee filters", "trash bags", "a birthday card",
+           "printer ink", "frozen peas", "oat milk", "light bulbs", "dog treats", "rice", "sponges",
+           "a phone charger", "shampoo", "apples", "tortillas", "cough drops"]
+T_PEOPLE = ["Maya", "Omar", "Lena", "Theo", "Rosa", "Kenji", "Hana", "Felix", "Nadia", "Victor", "Iris", "Ravi"]
+T_AMOUNTS = [  # (subject, verbs, unit, low, high): each subject with amounts that fit it
+    ("The bill", ["was", "came to"], "dollars", 20, 900), ("The repair", ["was", "cost"], "bucks", 40, 900),
+    ("The ride over", ["took", "was"], "minutes", 10, 59), ("The line", ["was", "took"], "minutes", 5, 50),
+    ("My commute", ["is", "takes"], "minutes", 10, 90), ("The quote", ["was", "came in at"], "dollars", 100, 900),
+    ("The meeting", ["ran", "went"], "minutes", 20, 90), ("The crowd", ["was", "had"], "people", 30, 400),
+    ("The report", ["is", "runs"], "pages", 5, 80), ("It", ["was", "got up to"], "degrees", 40, 110),
+    ("My inbox", ["has", "is at"], "emails", 20, 300), ("The drive", ["took", "was"], "hours", 2, 12),
+    ("The hike", ["was", "ended up"], "miles", 3, 20), ("Parking", ["was", "cost"], "bucks", 5, 60)]
+T_LEAD = ["Um, ", "Uh, ", "So, ", "", "", ""]
+T_CUES = ["no wait,", "sorry,", "I mean", "actually,", "wait, no,"]
+T_INTROS = ["Grab", "Pick up", "We still need", "Add", "Don't forget"]
+T_Q = [("Did you, have you {vp}?", "Have you {vp}?"),
+       ("Can you, could you {vp}?", "Could you {vp}?"),
+       ("Are we, should we {vp}?", "Should we {vp}?"),
+       ("Is it, do you think it's {adj}?", "Do you think it's {adj}?"),
+       ("Who's, who is {vping}?", "Who is {vping}?"),
+       ("How long does, how long did the {np} take?", "How long did the {np} take?"),
+       ("Where are the, where did you leave the {obj}?", "Where did you leave the {obj}?")]
+T_VP = ["called the insurance company", "paid the water bill", "booked the movers", "fed the cat",
+        "checked the mail", "watered the plants", "signed the permission slip", "charged the camera"]
+T_VP2 = ["send me the photos", "pick up the cake", "move the car", "look at the sink", "print two copies"]
+T_SVP = ["cancel the dinner", "order more paper", "push the trip back", "tell the neighbors", "fix the gate"]
+T_ADJ = ["too late to call", "going to rain", "worth fixing", "too cold for the beach"]
+T_VPING = ["driving tomorrow", "bringing the chairs", "watching the kids", "handling the deposit"]
+T_NP = ["oil change", "inspection", "haircut", "flight", "install"]
+T_OBJ = ["garage remote", "spare batteries", "good scissors", "car keys", "ladder"]
+T_STATE = [("The, my {np} is {x}.", "My {np} is {x}."), ("A, the {np} is {x}.", "The {np} is {x}."),
+           ("We need to, let's {v}.", "Let's {v}."), ("I was going to, I'll {v} tonight.", "I'll {v} tonight."),
+           ("It's, it was {x}.", "It was {x}.")]
+T_SNP = ["sink", "laptop", "back tire", "phone screen", "kitchen light"]
+T_SX = ["leaking again", "acting up", "finally fixed", "out of warranty"]
+T_KEEP = ["The {np} is actually {x}.", "No, I haven't {vp} yet.", "We'll wait for {p} before we {v}.",
+          "I'd rather {v} than wait.", "Make sure {p} gets the {obj}.", "Sorry I missed your call, I was {vping}.",
+          "Actually, that works for me.", "No worries, {p} already {vp}.", "I mean every word of it.",
+          "We can wait until {p} gets back."]
+T_REP = [("I need to, I need to {v}.", "I need to {v}."), ("Can you, can you {v}?", "Can you {v}?"),
+         ("We should we should {v}.", "We should {v}."), ("Did you get the the {obj}?", "Did you get the {obj}?"),
+         ("It was really, really {x}.", "It was really, really {x}.")]
+T_DOZEN = ["eggs", "donuts", "bagels", "roses", "cupcakes"]
+
+
+def _amount(rnd):
+    subj, verbs, unit, lo, hi = rnd.choice(T_AMOUNTS)
+    n = rnd.randint(lo, hi)
+    if n > 100:
+        n -= n % 10
+    s = say(n)
+    if unit in ("hours", "miles") and rnd.random() < 0.3:
+        s += " and a half"
+    return subj, rnd.choice(verbs), f"{s} {unit}"
+
+
+def targeted_example(rnd):
+    k = rnd.random()
+    lead = rnd.choice(T_LEAD)
+    if k < 0.24:   # filler "like" before an amount: drop it, keep the spoken number as it was said
+        subj, verb, amt = _amount(rnd)
+        comma = rnd.choice(["", ","])
+        src = f"{lead}{subj if not lead else subj[0].lower() + subj[1:]} {verb}{comma} like{comma} {amt}."
+        if rnd.random() < 0.3:
+            src = src.rstrip(".") + f", which is {rnd.choice(['a lot', 'fine', 'way more than last time', 'normal'])}."
+            return src, f"{subj} {verb} {amt}, " + src.rsplit(', which is ', 1)[1].join(["which is ", ""]), "t-like-amount"
+        return src, f"{subj} {verb} {amt}.", "t-like-amount"
+    if k < 0.46:   # a correction inside a list, or of an amount
+        sub = rnd.random()
+        intro = rnd.choice(T_INTROS)
+        a, b, c, d = rnd.sample(T_ITEMS, 4)
+        cue = rnd.choice(T_CUES)
+        if sub < 0.3:     # take an item back out
+            return (f"{intro} {a}, {b}, and, {cue} not {b}, {c}.", f"{intro} {a} and {c}.", "t-list-drop")
+        if sub < 0.6:     # swap an item
+            return (f"{intro} {a}, {b}, {cue} {d}, and {c}.", f"{intro} {a}, {d}, and {c}.", "t-list-swap")
+        if sub < 0.8:     # change a count in a list
+            n1, n2, n3 = rnd.sample(range(2, 13), 3)
+            x, y = rnd.sample(["plates", "forks", "chairs", "towels", "folders", "cups"], 2)
+            return (f"We need {say(n1)} {x}, {say(n2)} {y}, {cue} {say(n3)} {y}, and {c}.",
+                    f"We need {say(n1)} {x}, {say(n3)} {y}, and {c}.", "t-list-count")
+        n1, n2 = rnd.sample(range(1, 7), 2)   # "two dozen eggs, wait, make that three dozen"
+        item = rnd.choice(T_DOZEN)
+        return (f"{lead}we need {say(n1)} dozen {item}, wait, make that {say(n2)} dozen.",
+                f"We need {say(n2)} dozen {item}.", "t-amount-fix")
+    if k < 0.66:   # a false start that restarts, often as a question
+        if rnd.random() < 0.6:
+            s, t = rnd.choice(T_Q)
+            f = dict(vp=rnd.choice(T_VP), adj=rnd.choice(T_ADJ), vping=rnd.choice(T_VPING),
+                     np=rnd.choice(T_NP), obj=rnd.choice(T_OBJ))
+            f["vp"] = rnd.choice(T_VP2) if s.startswith(("Can", "Are")) else f["vp"]
+            if s.startswith("Are"):
+                f["vp"] = rnd.choice(T_SVP)
+            src = lead + (s.format(**f) if not lead else s.format(**f)[0].lower() + s.format(**f)[1:])
+            return src, t.format(**f), "t-false-start-q"
+        s, t = rnd.choice(T_STATE)
+        f = dict(np=rnd.choice(T_SNP), x=rnd.choice(T_SX), v=rnd.choice(T_SVP))
+        src = lead + (s.format(**f) if not lead else s.format(**f)[0].lower() + s.format(**f)[1:])
+        return src, t.format(**f), "t-false-start"
+    if k < 0.86:   # cue words used as real words: keep every word
+        t = rnd.choice(T_KEEP).format(np=rnd.choice(T_SNP), x=rnd.choice(T_SX), vp=rnd.choice(T_VP),
+                                      p=rnd.choice(T_PEOPLE), v=rnd.choice(T_SVP), obj=rnd.choice(T_OBJ),
+                                      vping=rnd.choice(T_VPING))
+        src = t if rnd.random() < 0.7 else re.sub(r"[.,!?]", "", t)
+        return src, t, "t-keep-cue"
+    s, t = rnd.choice(T_REP)
+    f = dict(v=rnd.choice(T_SVP), obj=rnd.choice(T_OBJ), x=rnd.choice(["loud", "good", "slow", "cold"]))
+    return lead + (s.format(**f) if not lead else s.format(**f)[0].lower() + s.format(**f)[1:]), t.format(**f), "t-repeat"
+
+
+# Short summaries of spoken to-do lists (the summaries that ran long on held-out
+# notes were lists): one sentence with each task and name, the reasons left out.
+TODO = [("call {p} about the {thing}", "because {why}"), ("pick up {p} from {place} at {time}", "since {why}"),
+        ("email {p} the {doc}", "because {why}"), ("book the {svc} for {day}", "since {why}"),
+        ("pay the {bill} bill", "because {why}"), ("drop the {obj} off at {p}'s", "since {why}"),
+        ("text {p} about {day}", "because {why}"), ("return the {obj} to the store", "since {why}")]
+TODO_FILL = dict(thing=["deposit", "lease", "leak", "invoice", "schedule"], place=["practice", "school", "the gym", "work"],
+                 time=["five", "four thirty", "noon", "six"], doc=["slides", "contract", "photos", "receipts"],
+                 svc=["vet", "plumber", "haircut", "dentist"], day=["Friday", "Monday", "Saturday", "Thursday"],
+                 bill=["electric", "phone", "internet", "water"], obj=["ladder", "drill", "cooler", "stroller"])
+TODO_WHY = ["it's due soon", "they asked twice already", "I keep forgetting", "the deadline is close",
+            "it got pushed last week", "they're leaving town", "the late fee kicks in after that"]
+TODO_OPEN = ["Okay so today I need to", "Um, so my list for tomorrow is, I need to", "Alright, things to do, I gotta",
+             "So, uh, before the weekend I have to", "Okay, brain dump, I need to"]
+
+
+def todo_summary_example(rnd):
+    picks = rnd.sample(TODO, rnd.randint(3, 4))
+    people = rnd.sample(T_PEOPLE, 4)
+    acts = []
+    for i, (act, why) in enumerate(picks):
+        f = {k: rnd.choice(v) for k, v in TODO_FILL.items()}
+        acts.append((act.format(p=people[i], **f), why.format(why=rnd.choice(TODO_WHY))))
+    note = rnd.choice(TODO_OPEN) + " "
+    parts = [f"{a} {w}" for a, w in acts]
+    note += ", ".join(parts[:-1]) + ", and oh, also " + parts[-1] + "."
+    summary = "Today's list: " if "today" in note else "To do: "
+    summary += ", ".join(a for a, _ in acts[:-1]) + ", and " + acts[-1][0] + "."
+    if len(summary.split()) > 0.55 * len(note.split()):  # keep it well inside a summary's length
+        return todo_summary_example(rnd)
+    return note, summary
+
+
 HARD_SHARE = 0.0
 KEEP_OPENING_SHARE = 0.0
+TARGETED_SHARE = 0.0
 
 
 def build(utts, n, rnd):
@@ -571,6 +720,9 @@ def build(utts, n, rnd):
         out.append(keep_example(rnd)); kinds["keep-template"] = kinds.get("keep-template", 0) + 1
     for _ in range(int(n * HARD_SHARE)):
         src, tgt, kind = hard_example(rnd)
+        out.append((src, tgt)); kinds[kind] = kinds.get(kind, 0) + 1
+    for _ in range(int(n * TARGETED_SHARE)):
+        src, tgt, kind = targeted_example(rnd)
         out.append((src, tgt)); kinds[kind] = kinds.get(kind, 0) + 1
     for u in utts:
         if len(out) >= n:
@@ -617,10 +769,14 @@ def main():
                     help="share of targeted smart-cleanup examples (round 10 used 0.10)")
     ap.add_argument("--keep-opening", type=float, default=0.0,
                     help="share of the targeted examples that keep a sentence's opening words (round 11 used 0.5)")
+    ap.add_argument("--targeted", type=float, default=0.0,
+                    help="share of round 13's targeted examples (like before amounts, list corrections, false starts)")
+    ap.add_argument("--todo-summaries", type=int, default=0,
+                    help="also write this many short to-do list summaries to ./rewrites-todo.jsonl")
     a = ap.parse_args()
     ap_keep = a.keep_opening
-    global HARD_SHARE, KEEP_OPENING_SHARE
-    HARD_SHARE, KEEP_OPENING_SHARE = a.hard, ap_keep
+    global HARD_SHARE, KEEP_OPENING_SHARE, TARGETED_SHARE
+    HARD_SHARE, KEEP_OPENING_SHARE, TARGETED_SHARE = a.hard, ap_keep, a.targeted
     rnd = random.Random(a.seed)
     utts = fetch_soda(os.path.expanduser("~/.cache/soda"))
     rnd.shuffle(utts)
@@ -656,6 +812,17 @@ def main():
                                                  {"role": "assistant", "content": tgt}]}) + "\n")
     for src, tgt in pairs[:12]:
         print("IN :", src); print("OUT:", tgt); print()
+    if a.todo_summaries:
+        tasks = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tasks.json")))
+        trnd = random.Random(a.seed + 1)
+        with open("rewrites-todo.jsonl", "w") as f:
+            for _ in range(a.todo_summaries):
+                note, summ = todo_summary_example(trnd)
+                f.write(json.dumps({"messages": [{"role": "system", "content": tasks["summary"]},
+                                                 {"role": "user", "content": note},
+                                                 {"role": "assistant", "content": summ}],
+                                    "task": "summary", "kind": "summary", "note": note}) + "\n")
+        print("to-do summaries:", a.todo_summaries, "example:", note, "->", summ)
 
 
 if __name__ == "__main__":

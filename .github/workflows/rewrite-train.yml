@@ -283,6 +283,7 @@ jobs:
           tools/cleanup-train/eval_gguf.sh "Hard cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/hard.txt
           tools/cleanup-train/eval_gguf.sh "Fresh cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh.txt
           tools/cleanup-train/eval_gguf.sh "Fresh2 cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh2.txt
+          tools/cleanup-train/eval_gguf.sh "Fresh3 cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh3.txt
           if curl -sfL -o app-model.gguf "$APP_MODEL"; then
             tools/cleanup-train/eval_gguf.sh "Hard cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/hard.txt
             tools/cleanup-train/eval_gguf.sh "Fresh cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/fresh.txt
