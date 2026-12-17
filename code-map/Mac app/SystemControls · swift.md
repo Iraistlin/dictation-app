@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[AirPods · swift]]: imported by
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
+- [[Prompt · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SelfCheck · swift]]: imports
-- [[NookDriver · swift]]: imports

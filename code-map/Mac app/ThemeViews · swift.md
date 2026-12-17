@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[Theme · swift]]: uses ×2
 - [[ControlsPanel · swift]]: called by
 - [[HomeTab · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[ToolsTab · swift]]: called by
-- [[WordsTab · swift]]: imports

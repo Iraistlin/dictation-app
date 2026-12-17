@@ -10,7 +10,8 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by ×2
 - [[Dictator · swift]]: called by ×2
-- [[NookDriver · swift]]: imports ×2
 - [[copilot-instructions · md]]: used by
 - [[DictateTab · swift]]: called by
 - [[HistoryTab · swift]]: called by
+- [[Prompt · swift]]: imports
+- [[NookDriver · swift]]: imports

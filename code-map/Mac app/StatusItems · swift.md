@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
+- [[NotchPanel · swift]]: imports
+- [[Prompt · swift]]: imports
 - [[SelfCheck · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

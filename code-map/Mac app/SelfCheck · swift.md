@@ -11,10 +11,10 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×5, imported by
 - [[Engine · swift]]: calls ×4, uses
 - [[LLM · swift]]: calls ×2
+- [[AppDelegate · swift]]: imports
 - [[LLMCheck · swift]]: called by
 - [[StatusItems · swift]]: imported by
 - [[SystemControls · swift]]: imported by
 - [[DictationFormatter · swift]]: calls
 - [[YourWordsTests · swift]]: imports
-- [[FakePlayer · swift]]: imports
 - [[WindowCheck · swift]]: imports

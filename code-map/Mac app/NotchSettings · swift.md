@@ -8,7 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchTabs · swift]]: called by ×5, used by ×12
 - [[NotchModel · swift]]: called by ×2, used by ×3, uses ×9
 - [[NotchView · swift]]: used by ×7
 - [[ToolsTab · swift]]: used by ×4
@@ -18,15 +17,13 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: used by ×2
 - [[Haptics · swift]]: calls, used by
 - [[HomeTab · swift]]: used by ×2
+- [[NotchPanel · swift]]: imports ×2
 - [[StatusItems · swift]]: used by ×2
 - [[Screens · swift]]: called by ×2
-- [[Theme · swift]]: used by, uses
 - [[FocusLogWidget · swift]]: used by
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: used by
+- [[NotchTabs · swift]]: called by
+- [[Prompt · swift]]: imports
 - [[CalendarWidget · swift]]: used by
 - [[WidgetOptions · swift]]: used by
-- [[WidgetSettings · swift]]: imports
 - [[WidgetView · swift]]: used by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

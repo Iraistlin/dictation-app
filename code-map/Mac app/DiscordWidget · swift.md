@@ -10,7 +10,8 @@ Part of [[Mac app]].
 
 - [[DockAccess · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
-- [[NookDriver · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[NotchPanel · swift]]: imports
+- [[Prompt · swift]]: imports
+- [[NookDriver · swift]]: imports

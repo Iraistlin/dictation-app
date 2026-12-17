@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[DockView · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[NotchGeometry · swift]]: calls
+- [[NotchPanel · swift]]: imports
+- [[Prompt · swift]]: imports
 - [[Theme · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -22,12 +22,12 @@ Part of [[Mac app]].
 - [[MenuReader · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[Pill · swift]]: calls
+- [[Prompt · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetBoard · swift]]: calls
 - [[WidgetKind · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

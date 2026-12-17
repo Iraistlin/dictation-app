@@ -20,7 +20,7 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
 - [[DockWidgets · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: uses
+- [[Prompt · swift]]: imports
 - [[WidgetBoardView · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

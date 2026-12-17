@@ -19,9 +19,9 @@ Part of [[Mac app]].
 - [[ThemeShots · swift]]: called by ×2
 - [[Log · swift]]: uses
 - [[Demo · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
+- [[Prompt · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
-- [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports
 - [[WindowCheck · swift]]: imports

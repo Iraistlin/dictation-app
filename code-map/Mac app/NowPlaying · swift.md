@@ -16,7 +16,7 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by
 - [[DockMiniWidgets · swift]]: called by
 - [[Demo · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
+- [[Prompt · swift]]: imports
 - [[ThemeShots · swift]]: called by
-- [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls ×3
 - [[ThemeViews · swift]]: calls ×2
 - [[TabWidgets · swift]]: called by ×2
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[Prompt · swift]]: imports
 - [[WidgetBoardView · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

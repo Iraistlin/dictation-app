@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: called by ×2
 - [[Focus · swift]]: calls
 - [[NotchModel · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[Settings · swift]]: calls
-- [[WidgetSettings · swift]]: imports
 - [[WindowCheck · swift]]: imports

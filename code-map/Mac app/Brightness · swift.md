@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
+- [[Prompt · swift]]: imports
 - [[Relaunch · swift]]: called by
 - [[TabWidgets · swift]]: uses
-- [[NookDriver · swift]]: imports
 - [[WindowCheck · swift]]: imports

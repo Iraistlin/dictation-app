@@ -19,17 +19,16 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
 - [[NotchGlass · swift]]: calls ×2
+- [[NotchPanel · swift]]: called by, imports
 - [[Design · swift]]: calls
 - [[DockMiniWidgets · swift]]: used by
 - [[LevelEar · swift]]: calls
 - [[ControlsPanel · swift]]: calls
-- [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses
 - [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
+- [[Prompt · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeArt · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -8,8 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Prompt · swift]]: calls ×3
+- [[Prompt · swift]]: calls ×3, imports
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
 - [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports
