@@ -234,8 +234,16 @@ enum DiscordTest {
         print("Discord test: Accessibility allowed: \(AXIsProcessTrusted() ? "yes" : "no")")
         func state(_ what: String) {
             let w = DiscordKeys.standardWindows(app)
+            var v: CFTypeRef?
+            let err = AXUIElementCopyAttributeValue(AXUIElementCreateApplication(app.processIdentifier),
+                                                    kAXWindowsAttribute as CFString, &v)
+            let all = (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? [])
+                .filter { ($0[kCGWindowOwnerPID as String] as? Int32) == app.processIdentifier }
+            let onScreen = all.filter { ($0[kCGWindowIsOnscreen as String] as? Bool) == true }
             print("Discord test: \(what): \(w.count) window(s), \(w.filter { DiscordKeys.minimizedState($0) }.count) "
-                + "minimized, hidden: \(app.isHidden ? "yes" : "no")")
+                + "minimized, hidden: \(app.isHidden ? "yes" : "no"); accessibility read: \(err.rawValue), "
+                + "\((v as? [AXUIElement])?.count ?? -1) window(s) before the filter; window server: \(all.count), "
+                + "\(onScreen.count) on screen")
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { state("before mute"); DiscordKeys.toggleMute(app) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6.5) { state("after mute") }

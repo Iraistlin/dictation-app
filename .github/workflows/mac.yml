@@ -597,7 +597,7 @@ jobs:
           mkdir -p discord
           NOOK_WALLPAPER_TEST=1 Nook.app/Contents/MacOS/Dictation > discord/wallpaper.log 2>&1 &
           PID=$!
-          sleep 8
+          sleep 14
           kill "$PID" || true
           sleep 1
           kill -9 "$PID" 2>/dev/null || true

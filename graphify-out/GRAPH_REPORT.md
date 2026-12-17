@@ -1,7 +1,7 @@
 # Graph Report - nook-discord  (2026-12-17)
 
 ## Corpus Check
-- 194 files · ~168,076 words
+- 194 files · ~168,210 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 29 file(s) not represented in the graph (top: .xml 18, (none) 6, .keystore 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c610f5be`
+- Built from commit: `0a8442ec`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -245,12 +245,12 @@
   docs/ARCHITECTURE.md → mac/Sources/Dictation/HistoryTab.swift
 - `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
   .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
+- `House UI checklist` --references--> `DS`  [INFERRED]
+  docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
 - `House UI checklist` --references--> `HangingQuote`  [INFERRED]
   docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
 - `The rules` --references--> `HangingQuote`  [INFERRED]
   docs/ui-checklist.md → mac/Sources/Dictation/Design.swift
-- `Adding things` --references--> `Task`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/LLM.swift
 
 ## Import Cycles
 - None detected.
@@ -966,7 +966,7 @@ Cohesion: 0.33
 Nodes (3): Darwin, MemoryRelief, WallpaperTest
 
 ## Knowledge Gaps
-- **635 isolated node(s):** `.count`, `.appURL`, `.running`, `.center`, `.entry` (+630 more)
+- **635 isolated node(s):** `CoreText`, `standard`, `pixel`, `fantasy`, `.id` (+630 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1430 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -974,16 +974,16 @@ Nodes (3): Darwin, MemoryRelief, WallpaperTest
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `Hotkey`, `NookNotes`, `ObservableObject`, `NookTheme`, `FocusLog`, `Phase`, `DictationText`, `DictateTab`, `AppDelegate`, `NotchActions`, `WidgetHeader`, `NotchPanel`, `ModelStore`, `DockWidgetPopup`, `.deliver`, `.shootNotch`, `Recorder`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `NotchSettings` (e.g. with `.body` and `.init()`) actually correct?**
   _`NotchSettings` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.count`, `.appURL`, `.running` to the rest of the system?**
+- **What connects `CoreText`, `standard`, `pixel` to the rest of the system?**
   _635 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `String` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
 - **Why does `AppKit` connect `AppKit` to `NookCommand`, `StatusItems.swift`, `Mover`, `StripView`, `NookDriver.swift`, `CardLabel`, `NotchSettings`, `Updater`, `View`, `Hotkey`, `Design.swift`, `View`, `Foundation`, `PillModel`, `FocusLog`, `DockWidgetTile`, `DockSettings`, `MenuReader`, `NotchShape`, `NotchPanel`, `NookTheme`, `Haptics`, `.shootNotch`, `SpotifyReader`, `.body`, `.offerToQuit`, `GlassFill`, `KeyView`, `Leftovers`, `ClipboardHistory`, `DockHider`, `ClipboardCard`, `DockMiniParts.swift`, `NookTimer`, `Dictator`, `BrightnessKeys`, `FakePlayer.swift`, `.run`, `AppSettings`, `CameraView`, `NotchView.swift`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Should `WidgetKind` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
-- **Why does `MainActivity` connect `MainActivity` to `Hotkey`, `Recorder.kt`, `.render`, `MainActivity.kt`, `Engine`, `TextTask`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Why does `NotchSettings` connect `NotchSettings` to `NookNotes`, `StatusItems.swift`, `CalendarWidget`, `Accent`, `OpenDelay`, `NotchActions`, `CardLabel`, `WidgetHeader`, `View`, `BarsView`, `ControlCard`, `PillModel`, `Motion`, `ObservableObject`, `FileTray`, `DockSettings`, `NotchModel`, `.body`, `NotchView.swift`, `GlowStrength`, `ClipboardCard`, `GlowView`, `PressGrow`, `MusicSides`, `StatusStrip`, `.body`, `NotchRoot`, `CaseIterable`, `Ear`, `CameraView`, `NotchView.swift`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._

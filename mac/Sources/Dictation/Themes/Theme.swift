@@ -236,23 +236,33 @@ enum WallpaperTest {
     static func startIfAsked() {
         guard ProcessInfo.processInfo.environment["NOOK_WALLPAPER_TEST"] != nil,
               let screen = NSScreen.main else { return }
+        setlinebuf(stdout)
         func now() -> String { NSWorkspace.shared.desktopImageURL(for: screen)?.path ?? "none" }
-        let start = now()
-        print("Wallpaper test: at start: \(start)")
-        Wallpaper.apply(.pixel)
-        let themed = now()
-        Wallpaper.apply(.standard)
-        let back = now()
-        print("Wallpaper check: Pixel art set it: \(Wallpaper.isNooks(URL(fileURLWithPath: themed)) ? "yes" : "no"); "
-            + "Mac put the old one back: \(back == start ? "yes" : "no") (\(back))")
-        Wallpaper.apply(.pixel)
-        UserDefaults.standard.set([screen.localizedName: "/nowhere/gone.heic"], forKey: "nook.theme.previousWallpapers")
-        Wallpaper.apply(.standard)
-        let fallback = now()
-        print("Wallpaper check: with the old one gone, Mac set the default: "
-            + "\(fallback == Wallpaper.macDefault?.path ? "yes" : "no") (\(fallback))")
-        if start != "none" { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: start), for: screen, options: [:]) }
-        fflush(stdout)
+        // macOS takes a moment to switch the picture, and a person switches themes seconds
+        // apart, so each step waits 2 s before the next.
+        var steps: [() -> Void] = []
+        var start = "", themed = ""
+        steps.append { start = now(); print("Wallpaper test: at start: \(start)"); Wallpaper.apply(.pixel) }
+        steps.append { themed = now(); Wallpaper.apply(.standard) }
+        steps.append {
+            let back = now()
+            print("Wallpaper check: Pixel art set it: \(Wallpaper.isNooks(URL(fileURLWithPath: themed)) ? "yes" : "no"); "
+                + "Mac put the old one back: \(back == start ? "yes" : "no") (\(back))")
+            Wallpaper.apply(.pixel)
+        }
+        steps.append {
+            UserDefaults.standard.set([screen.localizedName: "/nowhere/gone.heic"], forKey: "nook.theme.previousWallpapers")
+            Wallpaper.apply(.standard)
+        }
+        steps.append {
+            let fallback = now()
+            print("Wallpaper check: with the old one gone, Mac set the default: "
+                + "\(fallback == Wallpaper.macDefault?.path ? "yes" : "no") (\(fallback))")
+            if start != "none" { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: start), for: screen, options: [:]) }
+        }
+        for (i, step) in steps.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2 * Double(i), execute: step)
+        }
     }
 }
 
