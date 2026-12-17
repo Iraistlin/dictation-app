@@ -22,8 +22,8 @@ import java.util.concurrent.TimeUnit
 class TextModel(private val context: Context) {
 
     companion object {
-        const val URL = "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11/dictation-text-q4_k_m.gguf"
-        const val FILE_NAME = "dictation-text-r8r10r11-q4_k_m.gguf"
+        const val URL = "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf"
+        const val FILE_NAME = "dictation-text-r8r10r11s-q4_k_m.gguf"
         const val OLD_PREFIX = "dictation-text-"
         const val APPROX_BYTES = 688_067_200L
         private const val CONTEXT = 2048

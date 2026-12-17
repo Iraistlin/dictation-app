@@ -22,7 +22,7 @@ env:
   # llama.cpp (MIT) runs the trained text model. Same tag as the Mac app.
   LLAMA_TAG: b13190
   # The text model the helper is checked with (same file the app downloads).
-  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11/dictation-text-q4_k_m.gguf
+  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf
   ENGINE_FLAGS: >-
     -DANDROID_ABI=arm64-v8a
     -DANDROID_PLATFORM=android-30
