@@ -523,6 +523,22 @@ jobs:
           cp ~/Library/Logs/DiagnosticReports/*Dictation* clickthrough/ 2>/dev/null || true
           ls clickthrough | head -50
 
+      - name: "Update prompt with the notch open: shown on top, not hidden behind the notch"
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set -x
+          mkdir -p updateprompt
+          swiftc -O mac/Tools/WindowCheck.swift -o windowcheck
+          NOOK_OFFER_TEST=1 Nook.app/Contents/MacOS/Dictation > updateprompt/app.log 2>&1 &
+          PID=$!
+          sleep 12
+          screencapture -x updateprompt/prompt.png || true
+          ./windowcheck "$PID" | tee updateprompt/windows.txt
+          kill "$PID" || true
+          sleep 1
+          kill -9 "$PID" 2>/dev/null || true
+
       - name: Memory with use over time (fresh, after opening every tab again and again, then idle)
         continue-on-error: true
         timeout-minutes: 20
@@ -604,6 +620,7 @@ jobs:
             motion
             clickthrough
             memory
+            updateprompt
           if-no-files-found: ignore
 
   publish:
