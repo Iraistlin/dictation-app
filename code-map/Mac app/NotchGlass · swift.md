@@ -16,5 +16,5 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: called by
 - [[NotchGeometry · swift]]: calls
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
 - [[Theme · swift]]: uses
+- [[Updater · swift]]: imports

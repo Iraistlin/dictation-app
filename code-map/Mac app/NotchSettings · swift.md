@@ -23,7 +23,7 @@ Part of [[Mac app]].
 - [[FocusLogWidget · swift]]: used by
 - [[Demo · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: used by
 - [[WidgetOptions · swift]]: used by
 - [[WidgetView · swift]]: used by

@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: used by ×2
 - [[NotchPanel · swift]]: imports ×2
 - [[Log · swift]]: uses
-- [[Prompt · swift]]: imports
 - [[ThemeShots · swift]]: used by
+- [[Updater · swift]]: imports

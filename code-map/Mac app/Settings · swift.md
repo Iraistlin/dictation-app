@@ -15,9 +15,9 @@ Part of [[Mac app]].
 - [[Features · swift]]: called by
 - [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: used by
-- [[Prompt · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
+- [[Updater · swift]]: imports
 - [[WordsTab · swift]]: used by
 - [[YourWordsTests · swift]]: imports

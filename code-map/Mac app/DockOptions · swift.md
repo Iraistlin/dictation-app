@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: calls
 - [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

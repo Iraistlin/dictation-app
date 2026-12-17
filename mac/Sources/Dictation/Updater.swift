@@ -203,7 +203,7 @@ final class Updater: ObservableObject {
         ditto.waitUntilExit()
         guard ditto.terminationStatus == 0 else { throw UpdateError.unzip }
         let names = try fm.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".app") }
-        guard names.count == 1 else { throw UpdateError.notOurs }
+        guard names.count == 1 else { throw UpdateError.notOurs("it held \(names.count) apps") }
         let app = dir.appendingPathComponent(names[0])
         try check(app, build: build)
         return app
@@ -212,12 +212,14 @@ final class Updater: ObservableObject {
     /// The new app must be this app (same bundle id), the build it claims to
     /// be, and signed the same way as the copy that is running.
     static func check(_ app: URL, build: Int?) throws {
-        guard let bundle = Bundle(url: app), bundle.bundleIdentifier == Bundle.main.bundleIdentifier else {
-            throw UpdateError.notOurs
+        guard let bundle = Bundle(url: app) else { throw UpdateError.notOurs("its app couldn't be read") }
+        guard bundle.bundleIdentifier == Bundle.main.bundleIdentifier else {
+            throw UpdateError.notOurs("its app id is \(bundle.bundleIdentifier ?? "missing"), "
+                + "this copy's is \(Bundle.main.bundleIdentifier ?? "missing")")
         }
-        if let build = build,
-           Int(bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") != build {
-            throw UpdateError.notOurs
+        let version = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        if let build = build, Int(version) != build {
+            throw UpdateError.notOurs("it says build \(version.isEmpty ? "nothing" : version), not \(build)")
         }
         var me: SecCode?
         var meStatic: SecStaticCode?
@@ -257,13 +259,13 @@ final class Updater: ObservableObject {
     // MARK: Words
 
     enum UpdateError: LocalizedError {
-        case badReply, unzip, notOurs, signature, readOnly
+        case badReply, unzip, notOurs(String), signature, readOnly
 
         var errorDescription: String? {
             switch self {
             case .badReply: return "GitHub didn't answer as expected. Try again in a minute."
             case .unzip: return "The download couldn't be unzipped."
-            case .notOurs: return "The download isn't a Nook build, so it wasn't installed."
+            case .notOurs(let why): return "The download isn't a Nook build (\(why)), so it wasn't installed."
             case .signature: return "The download isn't signed like this copy of Nook, so it wasn't installed."
             case .readOnly: return "Nook can't replace itself where it is. Move it into Applications first."
             }

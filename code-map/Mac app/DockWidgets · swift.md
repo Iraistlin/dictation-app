@@ -18,11 +18,12 @@ Part of [[Mac app]].
 - [[DockAccess · swift]]: calls ×2
 - [[DockMiniWidgets · swift]]: calls ×2
 - [[NotchView · swift]]: uses ×2
-- [[Prompt · swift]]: called by, imports
 - [[ThemeShots · swift]]: called by ×2
 - [[Dictator · swift]]: uses
 - [[DockHider · swift]]: called by
 - [[DockOptions · swift]]: called by
 - [[HomeTab · swift]]: calls
 - [[NotchGlass · swift]]: calls
+- [[Prompt · swift]]: called by
+- [[Updater · swift]]: imports
 - [[WidgetView · swift]]: calls

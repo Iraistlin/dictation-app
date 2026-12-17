@@ -8,13 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5, imported by
+- [[Audio · swift]]: calls ×5, imports ×3
 - [[Engine · swift]]: calls ×4, uses
 - [[LLM · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
 - [[LLMCheck · swift]]: called by
-- [[StatusItems · swift]]: imported by
-- [[SystemControls · swift]]: imported by
 - [[DictationFormatter · swift]]: calls
 - [[YourWordsTests · swift]]: imports
-- [[WindowCheck · swift]]: imports

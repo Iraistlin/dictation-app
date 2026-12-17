@@ -26,6 +26,6 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[StrayFiles · swift]]: calls

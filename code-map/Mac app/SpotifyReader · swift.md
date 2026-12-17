@@ -10,4 +10,4 @@ Part of [[Mac app]].
 
 - [[NowPlaying · swift]]: called by ×5, calls ×3, uses
 - [[NotchModel · swift]]: calls
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

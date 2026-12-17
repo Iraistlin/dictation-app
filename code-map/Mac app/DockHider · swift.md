@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[Log · swift]]: uses ×2
 - [[DockWidgets · swift]]: calls
 - [[Focus · swift]]: calls
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

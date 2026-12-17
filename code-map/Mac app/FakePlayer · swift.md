@@ -6,5 +6,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports
-- [[Prompt · swift]]: imports
+- [[Audio · swift]]: imports
+- [[Updater · swift]]: imports

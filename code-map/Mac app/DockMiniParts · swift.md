@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements ×2
 - [[HomeTab · swift]]: calls
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

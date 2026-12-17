@@ -24,7 +24,7 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[TrayStore · swift]]: calls
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses

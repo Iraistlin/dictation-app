@@ -16,7 +16,7 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: imports
+- [[Audio · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchPanel · swift]]: imports

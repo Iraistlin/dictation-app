@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

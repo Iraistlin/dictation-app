@@ -18,9 +18,9 @@ Part of [[Mac app]].
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
 - [[Theme · swift]]: uses
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports
 - [[WidgetBoard · swift]]: uses
 - [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses

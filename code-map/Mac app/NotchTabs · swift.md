@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by ×2, calls ×3
-- [[Updater · swift]]: calls ×3, uses
+- [[Updater · swift]]: calls ×3, imports, uses
 - [[NotchModel · swift]]: uses ×3
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
@@ -22,7 +22,6 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: calls
 - [[TrayStore · swift]]: calls
-- [[Prompt · swift]]: imports
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls

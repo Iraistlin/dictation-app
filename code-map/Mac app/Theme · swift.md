@@ -17,4 +17,4 @@ Part of [[Mac app]].
 - [[NotchGlass · swift]]: used by
 - [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports

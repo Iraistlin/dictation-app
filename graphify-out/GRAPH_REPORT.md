@@ -1,17 +1,17 @@
 # Graph Report - nook-discord  (2026-12-17)
 
 ## Corpus Check
-- 194 files · ~167,897 words
+- 194 files · ~167,939 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 29 file(s) not represented in the graph (top: .xml 18, (none) 6, .keystore 1)
 
 ## Summary
-- 4057 nodes · 8249 edges · 216 communities (169 shown, 47 thin omitted)
+- 4057 nodes · 8251 edges · 216 communities (169 shown, 47 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 666 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5ab91cce`
+- Built from commit: `fa987787`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -231,16 +231,16 @@
 10. `MenuReader` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Layers` --references--> `SnippetsTab`  [INFERRED]
+  docs/ARCHITECTURE.md → mac/Sources/Dictation/SnippetsTab.swift
+- `Layers` --references--> `WordsTab`  [INFERRED]
+  docs/ARCHITECTURE.md → mac/Sources/Dictation/WordsTab.swift
 - `House UI checklist` --references--> `Palette`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 - `House UI checklist` --references--> `RecordButton`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
 - `One component system, every state` --references--> `RecordButton`  [INFERRED]
   docs/ui-checklist.md → app/src/main/java/app/dictation/Ui.kt
-- `Layers` --references--> `HistoryTab`  [INFERRED]
-  docs/ARCHITECTURE.md → mac/Sources/Dictation/HistoryTab.swift
-- `Notes for Copilot` --references--> `MainActivity`  [INFERRED]
-  .github/copilot-instructions.md → app/src/main/java/app/dictation/MainActivity.kt
 
 ## Import Cycles
 - None detected.
@@ -924,7 +924,7 @@ Cohesion: 0.33
 Nodes (3): Darwin, MemoryRelief, WallpaperTest
 
 ## Knowledge Gaps
-- **635 isolated node(s):** `ServiceManagement`, `.micStatus`, `.isOn`, `dictate`, `history` (+630 more)
+- **635 isolated node(s):** `Security`, `idle`, `checking`, `upToDate`, `available` (+630 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1432 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -932,16 +932,16 @@ Nodes (3): Darwin, MemoryRelief, WallpaperTest
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Dictator` connect `Dictator` to `Hotkey`, `NookNotes`, `ObservableObject`, `NookTheme`, `FocusLog`, `Phase`, `DictateTab`, `AppDelegate`, `.shootNotch`, `DictationFormatterTests`, `WidgetHeader`, `NotchActions`, `ModelStore`, `DockWidgetPopup`, `.deliver`, `.init`, `Recorder`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `NotchSettings` (e.g. with `.body` and `.init()`) actually correct?**
   _`NotchSettings` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ServiceManagement`, `.micStatus`, `.isOn` to the rest of the system?**
+- **What connects `Security`, `idle`, `checking` to the rest of the system?**
   _635 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `WidgetKind` be split into smaller, more focused modules?**
   _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
 - **Why does `AppKit` connect `AppKit` to `NookCommand`, `MessagesReader`, `NookNotes`, `DockView`, `StatusItems.swift`, `NookDriver.swift`, `NotchActions`, `CardLabel`, `NotchSettings`, `.deliver`, `View`, `Hotkey`, `FirstClickHostingView`, `Design.swift`, `View`, `PillModel`, `ObservableObject`, `WidgetSize`, `FileTray`, `WidgetBoardView`, `FocusLog`, `DockWidgetTile`, `DockSettings`, `MenuReader`, `NotchShape`, `SwiftUI`, `NookTheme`, `Haptics`, `.shootNotch`, `SpotifyReader`, `.body`, `.offerToQuit`, `GlassFill`, `NotchView.swift`, `KeyView`, `ClipboardHistory`, `DockHider`, `DockMiniParts.swift`, `NookTimer`, `FakePlayer.swift`, `.run`, `AppSettings`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Should `MessagesReader` be split into smaller, more focused modules?**
   _Cohesion score 0.059887005649717516 - nodes in this community are weakly interconnected._
 - **Why does `MainActivity` connect `MainActivity` to `Hotkey`, `Recorder.kt`, `.render`, `MainActivity.kt`, `Palette`, `DictationScreen`, `TextTask`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._

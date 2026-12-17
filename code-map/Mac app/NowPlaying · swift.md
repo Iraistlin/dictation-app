@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[Prompt · swift]]: imports
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports

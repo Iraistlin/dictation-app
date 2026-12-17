@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by ×2
 - [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[WidgetBoardView · swift]]: imports

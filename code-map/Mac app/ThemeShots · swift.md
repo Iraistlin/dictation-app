@@ -26,7 +26,7 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[Pill · swift]]: calls
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetBoard · swift]]: calls

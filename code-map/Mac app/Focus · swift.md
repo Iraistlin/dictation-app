@@ -13,14 +13,15 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls, uses ×2
 - [[NotchModel · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
-- [[Prompt · swift]]: calls, imports
+- [[Audio · swift]]: imports
 - [[DockController · swift]]: called by
 - [[DockHider · swift]]: called by
 - [[DockMiniWidgets · swift]]: used by
 - [[Features · swift]]: called by
 - [[NotchPanel · swift]]: imports
+- [[Prompt · swift]]: calls
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[YourWordsTests · swift]]: calls
-- [[WindowCheck · swift]]: imports

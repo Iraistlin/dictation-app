@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[Log · swift]]: uses ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: called by
+- [[Audio · swift]]: imports
 - [[Dictator · swift]]: used by
 - [[History · swift]]: used by
 - [[LLM · swift]]: calls
 - [[MainView · swift]]: used by
-- [[WindowCheck · swift]]: imports

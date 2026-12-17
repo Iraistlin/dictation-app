@@ -18,6 +18,6 @@ Part of [[Mac app]].
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports

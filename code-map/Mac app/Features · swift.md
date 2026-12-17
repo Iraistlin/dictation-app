@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[DownloadWatcher · swift]]: calls ×2
 - [[FolderWatch · swift]]: calls ×2
 - [[WidgetKind · swift]]: called by ×2
+- [[Audio · swift]]: imports
 - [[Focus · swift]]: calls
 - [[NotchModel · swift]]: called by
 - [[NotchPanel · swift]]: imports
 - [[Settings · swift]]: calls
-- [[WindowCheck · swift]]: imports

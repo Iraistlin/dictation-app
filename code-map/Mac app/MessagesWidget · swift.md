@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by
 - [[HomeTab · swift]]: calls
 - [[NotchModel · swift]]: calls
-- [[Prompt · swift]]: imports
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports
 - [[RewriteCheck · swift]]: called by

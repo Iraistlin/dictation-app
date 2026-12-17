@@ -22,5 +22,5 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: called by
 - [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: uses
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[WidgetBoardView · swift]]: called by

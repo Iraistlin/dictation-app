@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[DockView · swift]]: imported by
 - [[NotchPanel · swift]]: imports
 - [[TrayTab · swift]]: imported by
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[WidgetView · swift]]: calls

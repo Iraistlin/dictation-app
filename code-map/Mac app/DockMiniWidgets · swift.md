@@ -21,5 +21,5 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: uses
 - [[NowPlaying · swift]]: calls
-- [[Prompt · swift]]: imports
 - [[ThemeArt · swift]]: calls
+- [[Updater · swift]]: imports

@@ -10,9 +10,10 @@ Part of [[Mac app]].
 
 - [[Dictator · swift]]: calls ×4, uses
 - [[NotchModel · swift]]: calls ×2
-- [[Prompt · swift]]: calls, imports
 - [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[NotchPanel · swift]]: imports
+- [[Prompt · swift]]: calls
+- [[Updater · swift]]: imports
 - [[WidgetSettings · swift]]: uses

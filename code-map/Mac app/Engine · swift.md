@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[SelfCheck · swift]]: called by ×4, used by
 - [[ModelHost · swift]]: called by, calls ×3, implements
 - [[ModelStore · swift]]: called by ×2
+- [[Audio · swift]]: imports
 - [[Log · swift]]: uses
 - [[MemoryRelief · swift]]: calls
 - [[YourWordsTests · swift]]: imports
-- [[WindowCheck · swift]]: imports

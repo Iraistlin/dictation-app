@@ -8,11 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×6
+- [[Audio · swift]]: calls ×6, imports
 - [[ModelStore · swift]]: calls ×3, uses
-- [[AppDelegate · swift]]: calls, imports
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
+- [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchPanel · swift]]: imports

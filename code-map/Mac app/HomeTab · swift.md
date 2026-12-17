@@ -22,8 +22,8 @@ Part of [[Mac app]].
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
 - [[ThemeViews · swift]]: calls
+- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by
 - [[DiscordWidget · swift]]: called by

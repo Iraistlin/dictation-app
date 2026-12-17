@@ -10,12 +10,12 @@ Part of [[Mac app]].
 
 - [[NotchSettings · swift]]: called by, used by, uses ×2
 - [[NotchModel · swift]]: called by, uses ×2
-- [[Prompt · swift]]: imports, used by ×2
+- [[Updater · swift]]: imports, used by ×2
 - [[WidgetView · swift]]: called by ×2, calls
 - [[Dictator · swift]]: calls, uses
 - [[DownloadWatcher · swift]]: used by ×2
 - [[TrayTab · swift]]: calls ×2
-- [[Updater · swift]]: used by ×2
+- [[Prompt · swift]]: used by ×2
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by

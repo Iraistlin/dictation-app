@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by, imports
 - [[Settings · swift]]: uses ×2
+- [[AppDelegate · swift]]: called by
+- [[Audio · swift]]: imports
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls

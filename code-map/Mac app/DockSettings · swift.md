@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: calls
 - [[NotchGeometry · swift]]: implemented by
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
+- [[Updater · swift]]: imports
 - [[WidgetBoard · swift]]: calls

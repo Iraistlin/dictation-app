@@ -10,8 +10,8 @@ Part of [[Mac app]].
 
 - [[DockMiniWidgets · swift]]: called by ×2, used by
 - [[WidgetView · swift]]: called by, calls
+- [[Audio · swift]]: imports
 - [[DockController · swift]]: called by
 - [[HomeTab · swift]]: calls
 - [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: called by
-- [[WindowCheck · swift]]: imports

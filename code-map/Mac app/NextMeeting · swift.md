@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by
 - [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: imports
-- [[Prompt · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: called by

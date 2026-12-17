@@ -49,7 +49,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: imported by
 - [[TrayTab · swift]]: imported by
 - [[Pill · swift]]: imported by
-- [[Prompt · swift]]: imports
 - [[Screens · swift]]: imported by
 - [[Settings · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
@@ -59,6 +58,7 @@ Part of [[Mac app]].
 - [[ThemeArt · swift]]: imported by
 - [[ThemeShots · swift]]: imported by
 - [[ThemeViews · swift]]: imported by
+- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: imported by
 - [[CaptureWidget · swift]]: imported by
 - [[DiscordWidget · swift]]: imported by

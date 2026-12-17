@@ -28,7 +28,7 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: uses
 - [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
-- [[Prompt · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeArt · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[Updater · swift]]: imports
