@@ -65,6 +65,11 @@ final class Updater: ObservableObject {
             }
             return
         }
+        // For the build's checks only: restart into this same copy, the way an update does.
+        if ProcessInfo.processInfo.environment["NOOK_RELAUNCH_TEST"] != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { Self.relaunch(Bundle.main.bundleURL) }
+            return
+        }
         guard ProcessInfo.processInfo.environment["CI"] == nil else { return }
         schedule()
         if automatic {
