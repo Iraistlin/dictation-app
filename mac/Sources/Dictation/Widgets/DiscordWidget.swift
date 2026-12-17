@@ -133,8 +133,8 @@ struct DiscordWidget: View {
 ///
 /// Discord only acts on its shortcuts when it has a window on screen: minimized to
 /// the Dock or hidden, it drops them. So in that case its window comes back for a
-/// moment, takes the shortcut, and goes back where it was, and whatever app was in
-/// front stays in front.
+/// moment, comes forward to take the shortcut, and goes back where it was, and
+/// whatever app was in front is put back in front.
 enum DiscordKeys {
     static let bundleIDs = ["com.hnc.Discord", "com.hnc.DiscordPTB", "com.hnc.DiscordCanary"]
 
@@ -168,12 +168,15 @@ enum DiscordKeys {
         if wasHidden { app.unhide() }
         if let window { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
         waitUntilShown(app, window, tries: 30) {
-            press(key, app)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            // A window back on screen still isn't the one with the keyboard while another
+            // app is in front, so Discord comes forward for the moment of the press.
+            bringForward(app)
+            waitUntilActive(app, tries: 10) { press(key, app) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
                 if let window { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue) }
                 if wasHidden { app.hide() }
                 if let front, front != app, NSWorkspace.shared.frontmostApplication == app {
-                    front.activate(options: [])
+                    bringForward(front)
                 }
                 busy = false
             }
@@ -194,6 +197,26 @@ enum DiscordKeys {
         }
     }
 
+    /// Puts an app in front. Since macOS 14 an app in the background, like Nook, can't
+    /// just ask for that, so it goes through Accessibility, which can.
+    private static func bringForward(_ app: NSRunningApplication) {
+        AXUIElementSetAttributeValue(AXUIElementCreateApplication(app.processIdentifier),
+                                     kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+        if !app.isActive {
+            if #available(macOS 14, *) { NSApp.yieldActivation(to: app) }
+            app.activate(options: [.activateIgnoringOtherApps])
+        }
+    }
+
+    /// Checks every 50 ms (0.5 s at most) until Discord is in front, then presses.
+    private static func waitUntilActive(_ app: NSRunningApplication, tries: Int, then go: @escaping () -> Void) {
+        if app.isActive || tries == 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: go)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { waitUntilActive(app, tries: tries - 1, then: go) }
+    }
+
     static func standardWindows(_ app: NSRunningApplication) -> [AXUIElement] {
         guard AXIsProcessTrusted() else { return [] }
         let root = AXUIElementCreateApplication(app.processIdentifier)
@@ -203,7 +226,8 @@ enum DiscordKeys {
         return windows.filter { w in
             var r: CFTypeRef?
             AXUIElementCopyAttributeValue(w, kAXSubroleAttribute as CFString, &r)
-            return (r as? String) == kAXStandardWindowSubrole as String
+            // A window in the Dock doesn't always call itself a standard window.
+            return (r as? String) == kAXStandardWindowSubrole as String || minimizedState(w)
         }
     }
 
@@ -247,6 +271,15 @@ enum DiscordTest {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { state("before mute"); DiscordKeys.toggleMute(app) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6.5) { state("after mute") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) {
+            print("Discord test: in front before mute: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "none")")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) {
+            print("Discord test: in front after mute: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "none")")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 17) {
+            print("Discord test: in front after deafen: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "none")")
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { state("before deafen"); DiscordKeys.toggleDeafen(app) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 16.5) { state("after deafen") }
     }
