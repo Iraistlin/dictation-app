@@ -9,8 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockSettings · swift]]: calls, uses
+- [[Screens · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
 - [[NotchTabs · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

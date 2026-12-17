@@ -166,6 +166,9 @@ enum Screens {
                 p.phase = .message("Heard nothing from AirPods Pro. Pick another mic in Settings, under Dictation.", isError: true)
             }, closed),
             ("notch-15-tray", make { m, _ in m.previewOpen(.tray) }, open),
+            // Taken here, before a later board puts the Tray on Home and moves these to Home.
+            ("notch-36-drop-to-send", make { m, _ in m.previewOpen(.tray) }, open),
+            ("notch-37-drop-on-airdrop", make { m, _ in m.previewOpen(.tray) }, open),
             ("notch-16-settings-tray", make { m, _ in m.settingsPage = .tray; m.previewOpen(.settings) }, open),
             ("notch-17-widgets-editing", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-18-timer-beside-notch", make { _, _ in }, closed),
@@ -188,8 +191,6 @@ enum Screens {
             ("notch-33-settings-widgets", make { m, _ in m.settingsPage = .widgets; m.previewOpen(.settings) }, open),
             ("notch-34-added-from-settings", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-35-widget-sizes", make { m, _ in m.previewOpen(.home) }, open),
-            ("notch-36-drop-to-send", make { m, _ in m.previewOpen(.tray) }, open),
-            ("notch-37-drop-on-airdrop", make { m, _ in m.previewOpen(.tray) }, open),
         ]
         var ok = true
         SetupCard.hideForPreview = true

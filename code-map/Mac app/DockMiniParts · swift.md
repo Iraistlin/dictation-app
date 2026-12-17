@@ -11,6 +11,5 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: called by ×25, used by
 - [[ThemeArt · swift]]: called by, calls ×12
 - [[DockSettings · swift]]: implements ×2
+- [[Screens · swift]]: imports ×2
 - [[HomeTab · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -17,4 +17,4 @@ Part of [[Mac app]].
 - [[DropSend · swift]]: called by
 - [[HomeTab · swift]]: called by
 - [[ToolsTab · swift]]: called by
-- [[WordsTab · swift]]: imports
+- [[Screens · swift]]: imports

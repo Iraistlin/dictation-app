@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
 - [[Prompt · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[Screens · swift]]: imports

@@ -12,9 +12,8 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: uses ×4
 - [[DropSend · swift]]: called by, calls ×2
 - [[HomeTab · swift]]: calls ×3
+- [[Screens · swift]]: imports ×2
 - [[ThemeViews · swift]]: calls ×2
 - [[NotchView · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WidgetBoardView · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

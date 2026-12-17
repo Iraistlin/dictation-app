@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NookDriver · swift]]: imports
+- [[Screens · swift]]: imports

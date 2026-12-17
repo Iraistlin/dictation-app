@@ -10,4 +10,4 @@ Part of [[Mac app]].
 
 - [[AppDelegate · swift]]: called by
 - [[Prompt · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[Screens · swift]]: imports

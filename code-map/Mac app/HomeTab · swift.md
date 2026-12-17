@@ -17,6 +17,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls, uses
 - [[NotchSettings · swift]]: uses ×2
 - [[NotchView · swift]]: called by, calls
+- [[Screens · swift]]: imports ×2
 - [[DockMiniParts · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[FocusLogWidget · swift]]: called by
@@ -30,5 +31,3 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
 - [[WorldClockWidget · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

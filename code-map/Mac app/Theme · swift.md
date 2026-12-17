@@ -10,6 +10,7 @@ Part of [[Mac app]].
 
 - [[ThemeShots · swift]]: called by, used by ×3
 - [[NotchSettings · swift]]: used by, uses
+- [[Screens · swift]]: imports ×2
 - [[ThemeViews · swift]]: used by ×2
 - [[AppDelegate · swift]]: called by
 - [[Design · swift]]: used by
@@ -17,5 +18,3 @@ Part of [[Mac app]].
 - [[MemoryRelief · swift]]: calls
 - [[NotchGlass · swift]]: used by
 - [[NotchTabs · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -12,9 +12,8 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements ×2
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
+- [[Screens · swift]]: imports ×2
 - [[DockView · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[NotchGeometry · swift]]: calls
 - [[Theme · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

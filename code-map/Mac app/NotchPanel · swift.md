@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×10, uses ×2
 - [[NotchGeometry · swift]]: calls ×4
 - [[AppDelegate · swift]]: called by, used by ×2
+- [[Screens · swift]]: imports ×2
 - [[Dictator · swift]]: uses
 - [[DockController · swift]]: called by
 - [[DockWidgets · swift]]: called by
@@ -20,5 +21,3 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: calls
 - [[WidgetBoard · swift]]: uses
 - [[WidgetSettings · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

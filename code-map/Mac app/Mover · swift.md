@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[Prompt · swift]]: calls
 - [[Relaunch · swift]]: calls
+- [[Screens · swift]]: imports
 - [[Updater · swift]]: called by
-- [[NookDriver · swift]]: imports

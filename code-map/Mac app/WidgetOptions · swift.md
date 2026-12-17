@@ -16,4 +16,4 @@ Part of [[Mac app]].
 - [[ExtrasOptions · swift]]: calls
 - [[NotchSettings · swift]]: uses
 - [[ToolsStore · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[Screens · swift]]: imports

@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[Screens · swift]]: imports
 - [[Settings · swift]]: uses
-- [[WordsTab · swift]]: imports
 - [[YourWordsTests · swift]]: imports
 - [[FakePlayer · swift]]: imports
