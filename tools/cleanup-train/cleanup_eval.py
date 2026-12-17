@@ -158,7 +158,7 @@ def norm_numbers(ws):
         if have:
             out.append(str(cur))
         cur, have, last_small = 0, False, None
-    for w in ws:
+    for i, w in enumerate(ws):
         if w in NUM:
             v = NUM[w]
             if have and (last_small is not None and (v >= 10 or last_small < 10 or last_small % 10)):
@@ -172,8 +172,8 @@ def norm_numbers(ws):
             last_small = None
         elif w in ORD:
             flush(); out.append(str(ORD[w]))
-        elif w == "and" and have:
-            continue
+        elif w == "and" and have and i + 1 < len(ws) and ws[i + 1] in NUM:
+            continue  # "one hundred and five", but not "at ten and he"
         else:
             flush(); out.append(w)
     flush()
@@ -201,9 +201,29 @@ def layout(s):
     return "\n".join(lines)
 
 
+def subsequence(small, big):
+    it = iter(big)
+    return all(any(w == x for x in it) for w in small)
+
+
+CUE_WORDS = {"wait", "no", "sorry", "actually", "mean", "scratch", "rather", "make", "meant"}
+
+
 def only_deletions(src, out):
-    it = iter(words(src))
-    return all(any(w == x for x in it) for w in words(out))
+    """Only words taken out. After a correction cue the corrected words may also move up
+    to where the mistake was ("two dozen eggs, wait, make that three dozen" -> "3 dozen eggs")."""
+    s, o = words(src), words(out)
+    if subsequence(o, s):
+        return True
+    cues = [i for i, w in enumerate(s) if w in CUE_WORDS]
+    if not cues or len(s) > 40 or not CORRECTION_CUE.search(src):
+        return False
+    for a in range(cues[0] + 1, len(s)):
+        for b in range(a + 1, len(s) + 1):
+            rest = s[:a] + s[b:]
+            if any(subsequence(o, rest[:p] + s[a:b] + rest[p:]) for p in range(a)):
+                return True
+    return False
 
 
 # A spoken correction ("left, wait, right") can rightly remove half the words,
