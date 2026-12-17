@@ -15,7 +15,6 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: called by
 - [[Dictator · swift]]: used by
-- [[Focus · swift]]: imports
 - [[History · swift]]: used by
 - [[LLM · swift]]: calls
 - [[MainView · swift]]: used by
