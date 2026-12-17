@@ -8,12 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: imports ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
-- [[DockWidgets · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NotchModel · swift]]: calls
 - [[ThemeShots · swift]]: called by
+- [[WidgetSettings · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[RewriteCheck · swift]]: called by
+- [[NookDriver · swift]]: imports

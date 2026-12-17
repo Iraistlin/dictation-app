@@ -8,5 +8,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by, imports
+- [[AppDelegate · swift]]: called by
 - [[Prompt · swift]]: calls
+- [[NookDriver · swift]]: imports

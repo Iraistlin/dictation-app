@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×2
 - [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[Prompt · swift]]: calls
 - [[WidgetSettings · swift]]: uses
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

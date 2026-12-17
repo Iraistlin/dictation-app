@@ -12,13 +12,12 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×3
 - [[Dictator · swift]]: uses ×2
 - [[History · swift]]: calls ×2
+- [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[WidgetBoard · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
 - [[Design · swift]]: calls
 - [[Focus · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
@@ -27,3 +26,6 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
 - [[WidgetKind · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[StrayFiles · swift]]: calls
+- [[NookDriver · swift]]: imports

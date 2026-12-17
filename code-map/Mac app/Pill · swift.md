@@ -15,9 +15,9 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by, used by
 - [[NotchGlass · swift]]: called by, calls
 - [[ui-checklist · md]]: used by
-- [[AppDelegate · swift]]: imports
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

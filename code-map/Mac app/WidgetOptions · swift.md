@@ -8,10 +8,12 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[WidgetBoard · swift]]: calls ×3, uses
+- [[WidgetKind · swift]]: calls ×2, uses
 - [[NotchTabs · swift]]: called by, calls
 - [[CaptureWidget · swift]]: calls ×2
-- [[WidgetKind · swift]]: calls ×2
 - [[WidgetSettings · swift]]: uses ×2
 - [[ExtrasOptions · swift]]: calls
-- [[HistoryTab · swift]]: imports
+- [[NotchSettings · swift]]: uses
 - [[ToolsStore · swift]]: calls
+- [[WordsTab · swift]]: imports

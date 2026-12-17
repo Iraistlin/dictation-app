@@ -12,9 +12,9 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements ×2
 - [[NotchView · swift]]: called by ×2
 - [[Pill · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
 - [[DockView · swift]]: called by
 - [[DockWidgets · swift]]: called by
-- [[HistoryTab · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[Theme · swift]]: uses
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

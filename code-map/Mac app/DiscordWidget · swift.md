@@ -2,18 +2,15 @@
 
 File: [[mac/Sources/Dictation/Widgets/DiscordWidget.swift]] · Mac app
 
-**Defines:** DiscordKeys, DiscordWidget, DockBadge
+**Defines:** DiscordKeys, DiscordTest, DiscordWidget, DockBadge
 
 Part of [[Mac app]].
 
 ## Connects to
 
+- [[DockAccess · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
-- [[AppDelegate · swift]]: imports
-- [[DockWidgets · swift]]: called by
-- [[AirPods · swift]]: called by
-- [[HistoryTab · swift]]: imports
-- [[Inserter · swift]]: imported by
+- [[NookDriver · swift]]: imports ×2
+- [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[MenuReader · swift]]: imported by
-- [[NookDriver · swift]]: imported by
+- [[WordsTab · swift]]: imports

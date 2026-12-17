@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Pill · swift]]: calls ×7, uses ×3
-- [[AppDelegate · swift]]: called by ×4, imports, used by
 - [[Audio · swift]]: calls ×6
 - [[Engine · swift]]: calls ×4, uses ×2
+- [[AppDelegate · swift]]: called by ×4, used by
 - [[FocusLogWidget · swift]]: called by ×4, used by
 - [[CaptureWidget · swift]]: called by ×4, used by
 - [[LLM · swift]]: calls ×4
@@ -24,13 +24,14 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by, used by
 - [[Screens · swift]]: used by ×2
 - [[TabWidgets · swift]]: called by, used by
+- [[Snippets · swift]]: calls ×2
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[DockWidgets · swift]]: used by
-- [[HistoryTab · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
 - [[ThemeShots · swift]]: called by
 - [[LiveText · swift]]: calls
-- [[Snippets · swift]]: calls
+- [[YourWordsTests · swift]]: imports
+- [[NookDriver · swift]]: imports
