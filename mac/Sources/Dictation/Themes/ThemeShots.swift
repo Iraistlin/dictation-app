@@ -64,7 +64,9 @@ enum ThemeShots {
                     .environmentObject(History.shared)
                     .environmentObject(NotchSettings.shared)
                     .environment(\.colorScheme, .dark)
-                if !shoot(view, to: out.appendingPathComponent("\(theme.rawValue)-\(shot.name).png")) { ok = false }
+                autoreleasepool {
+                    if !shoot(view, to: out.appendingPathComponent("\(theme.rawValue)-\(shot.name).png")) { ok = false }
+                }
             }
         }
         ThemeStore.shared.preview(.standard)
@@ -134,8 +136,7 @@ enum ThemeShots {
 
     @ViewBuilder
     private static func wallpaper(_ theme: NookTheme) -> some View {
-        if let file = theme.wallpaper, let url = ThemeStore.folder?.appendingPathComponent(file),
-           let img = NSImage(contentsOf: url) {
+        if let img = wallpaperImage(theme) {
             Image(nsImage: img)
                 .resizable()
                 .interpolation(theme == .pixel ? .none : .high)
@@ -145,6 +146,17 @@ enum ThemeShots {
             LinearGradient(colors: [Color(red: 0.24, green: 0.32, blue: 0.62), Color(red: 0.55, green: 0.33, blue: 0.55)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
         }
+    }
+
+    /// Each wallpaper is read once, so seven themes' pictures don't pile up large images.
+    private static var wallpapers: [NookTheme: NSImage] = [:]
+
+    private static func wallpaperImage(_ theme: NookTheme) -> NSImage? {
+        if let img = wallpapers[theme] { return img }
+        guard let file = theme.wallpaper, let url = ThemeStore.folder?.appendingPathComponent(file),
+              let img = NSImage(contentsOf: url) else { return nil }
+        wallpapers[theme] = img
+        return img
     }
 
     private static func notchModel(_ s: NotchState) -> NotchModel {
@@ -167,7 +179,8 @@ enum ThemeShots {
         w.contentView = host
         w.setFrameOrigin(NSPoint(x: 0, y: 0))
         w.orderFrontRegardless()
-        RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+        // Long enough for the notch's open animation to finish even on a slow, shared Mac.
+        RunLoop.main.run(until: Date().addingTimeInterval(2.5))
         defer { w.orderOut(nil) }
         host.layoutSubtreeIfNeeded()
         // Twice the points, like a Retina screen, so the pictures stay sharp when cropped.

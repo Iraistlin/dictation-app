@@ -55,13 +55,14 @@ struct ChristmasMug: View {
                         .frame(maxHeight: .infinity, alignment: .top)
                         .padding(.top, cupH * 0.14)
                         // Whipped cream over the rim.
-                        HStack(spacing: -cupW * 0.05) {
-                            ForEach(0..<4, id: \.self) { _ in
-                                Circle().fill(ArtInk.xmSnow).frame(width: cupW * 0.28, height: cupH * 0.22)
+                        HStack(spacing: -cupW * 0.1) {
+                            ForEach(0..<5, id: \.self) { i in
+                                Ellipse().fill(ArtInk.xmSnow)
+                                    .frame(width: cupW * 0.26, height: cupH * (i % 2 == 0 ? 0.2 : 0.26))
                             }
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
-                        .offset(y: -cupH * 0.12)
+                        .offset(y: -cupH * 0.1)
                     }
                     .frame(width: cupW, height: cupH)
                     .overlay(alignment: .bottomLeading) {
@@ -213,8 +214,9 @@ struct CandyCaneBattery: View {
                     Text("\(percent)%").font(.nook(size: h * 0.44, weight: .heavy, design: .rounded).monospacedDigit())
                 }
                 .foregroundColor(.white)
-                .shadow(color: ArtInk.xmGreenDeep, radius: 1.5)
-                .shadow(color: ArtInk.xmGreenDeep, radius: 1.5)
+                // A green tag under the number, so it reads over the stripes.
+                .padding(.horizontal, h * 0.2)
+                .background(Capsule().fill(ArtInk.xmGreenDeep.opacity(0.85)))
                 .frame(maxWidth: .infinity)
             }
             .frame(width: w, height: h)
@@ -499,7 +501,9 @@ struct BambooBattery: View {
                     Text("\(percent)%").font(.nook(size: h * 0.42, weight: .semibold, design: .serif).monospacedDigit())
                 }
                 .foregroundColor(ArtInk.jpWashi)
-                .shadow(color: .black.opacity(0.85), radius: 2)
+                // A sumi tag under the number, so it reads over the segments.
+                .padding(.horizontal, h * 0.2)
+                .background(RoundedRectangle(cornerRadius: 2).fill(ArtInk.jpSumi.opacity(0.85)))
             }
             .frame(width: w, height: h)
         }
