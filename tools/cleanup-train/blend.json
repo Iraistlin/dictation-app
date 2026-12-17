@@ -1,123 +1,61 @@
 {
-  "note": "Sampling test on summaries with build 125's model (second try after an empty-runs fix)",
-  "runs": {},
-  "sets": [],
+  "note": "Dec 17: round 13 (targeted, run 49984443803) alone scored cleanup 157/158 and fresh3 45/48 but summaries 7/12; the preference round (run 49984422826) scored fresh3 44/48 and summaries 11/12. This run blends them with rounds 8 and 10 on a Mac (cleanup on all five sets, summaries and rewrites on dictations and fresh2).",
+  "runs": {
+    "r8": 49121024949,
+    "r10": 49582384513,
+    "r13": 49984443803,
+    "dpo": 49984422826
+  },
+  "sets": [
+    "cases",
+    "hard",
+    "fresh",
+    "fresh2",
+    "fresh3"
+  ],
   "app_rewrites": [],
   "blends": [
     {
-      "name": "build125",
-      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf",
-      "rewrites": [],
-      "retry": false,
-      "variants": [
-        {
-          "name": "greedy",
-          "args": [
-            "--tasks",
-            "summary"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        },
-        {
-          "name": "s3t04-seed1",
-          "args": [
-            "--tasks",
-            "summary",
-            "--samples",
-            "3",
-            "--retry-temp",
-            "0.4",
-            "--seed",
-            "1"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        },
-        {
-          "name": "s3t04-seed2",
-          "args": [
-            "--tasks",
-            "summary",
-            "--samples",
-            "3",
-            "--retry-temp",
-            "0.4",
-            "--seed",
-            "2"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        },
-        {
-          "name": "s3t04-seed3",
-          "args": [
-            "--tasks",
-            "summary",
-            "--samples",
-            "3",
-            "--retry-temp",
-            "0.4",
-            "--seed",
-            "3"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        },
-        {
-          "name": "t03-seed1",
-          "args": [
-            "--tasks",
-            "summary",
-            "--temp",
-            "0.3",
-            "--seed",
-            "1"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        },
-        {
-          "name": "t03-seed2",
-          "args": [
-            "--tasks",
-            "summary",
-            "--temp",
-            "0.3",
-            "--seed",
-            "2"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        },
-        {
-          "name": "t03-seed3",
-          "args": [
-            "--tasks",
-            "summary",
-            "--temp",
-            "0.3",
-            "--seed",
-            "3"
-          ],
-          "sets": [
-            "dictations",
-            "fresh2"
-          ]
-        }
-      ]
+      "name": "r13dpo",
+      "mix": {
+        "r13": 0.5,
+        "dpo": 0.5
+      },
+      "imatrix": "shuffled",
+      "rewrites": [
+        "dictations",
+        "fresh2"
+      ],
+      "retry": false
+    },
+    {
+      "name": "r8r10r13dpo",
+      "mix": {
+        "r8": 0.25,
+        "r10": 0.25,
+        "r13": 0.25,
+        "dpo": 0.25
+      },
+      "imatrix": "shuffled",
+      "rewrites": [
+        "dictations",
+        "fresh2"
+      ],
+      "retry": false
+    },
+    {
+      "name": "r10r13dpo",
+      "mix": {
+        "r10": 0.34,
+        "r13": 0.33,
+        "dpo": 0.33
+      },
+      "imatrix": "shuffled",
+      "rewrites": [
+        "dictations",
+        "fresh2"
+      ],
+      "retry": false
     }
   ],
   "runner": "macos-15",
