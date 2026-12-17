@@ -130,6 +130,11 @@ struct DiscordWidget: View {
 /// Sends Discord its own mute and deafen shortcuts, straight to its process,
 /// so it works while Discord is in the background. Needs Accessibility,
 /// which Nook already has for the Menus tab.
+///
+/// Discord only acts on its shortcuts when it has a window on screen: minimized to
+/// the Dock or hidden, it drops them. So in that case its window comes back for a
+/// moment, takes the shortcut, and goes back where it was, and whatever app was in
+/// front stays in front.
 enum DiscordKeys {
     static let bundleIDs = ["com.hnc.Discord", "com.hnc.DiscordPTB", "com.hnc.DiscordCanary"]
 
@@ -141,8 +146,72 @@ enum DiscordKeys {
         NSWorkspace.shared.runningApplications.first { bundleIDs.contains($0.bundleIdentifier ?? "") }
     }
 
-    static func toggleMute(_ app: NSRunningApplication) { press(46, app) }   // M
-    static func toggleDeafen(_ app: NSRunningApplication) { press(2, app) }  // D
+    static func toggleMute(_ app: NSRunningApplication) { send(46, to: app) }   // M
+    static func toggleDeafen(_ app: NSRunningApplication) { send(2, to: app) }  // D
+
+    /// A press already waiting for Discord's window, so a double click sends one.
+    private static var busy = false
+
+    private static func send(_ key: CGKeyCode, to app: NSRunningApplication) {
+        let windows = standardWindows(app)
+        let minimized = windows.filter { minimizedState($0) }
+        let wasHidden = app.isHidden
+        // A window already on screen: nothing to bring back.
+        guard wasHidden || (!windows.isEmpty && minimized.count == windows.count) else {
+            press(key, app)
+            return
+        }
+        guard !busy else { return }
+        busy = true
+        let front = NSWorkspace.shared.frontmostApplication
+        let window = minimized.first
+        if wasHidden { app.unhide() }
+        if let window { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
+        waitUntilShown(app, window, tries: 30) {
+            press(key, app)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                if let window { AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue) }
+                if wasHidden { app.hide() }
+                if let front, front != app, NSWorkspace.shared.frontmostApplication == app {
+                    front.activate(options: [])
+                }
+                busy = false
+            }
+        }
+    }
+
+    /// Checks every 50 ms (1.5 s at most) until the window is out of the Dock, then
+    /// gives Discord a moment to put its keyboard focus back in it.
+    private static func waitUntilShown(_ app: NSRunningApplication, _ window: AXUIElement?,
+                                       tries: Int, then go: @escaping () -> Void) {
+        let shown = !app.isHidden && (window.map { !minimizedState($0) } ?? true)
+        if shown || tries == 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: go)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            waitUntilShown(app, window, tries: tries - 1, then: go)
+        }
+    }
+
+    private static func standardWindows(_ app: NSRunningApplication) -> [AXUIElement] {
+        guard AXIsProcessTrusted() else { return [] }
+        let root = AXUIElementCreateApplication(app.processIdentifier)
+        var v: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(root, kAXWindowsAttribute as CFString, &v) == .success,
+              let windows = v as? [AXUIElement] else { return [] }
+        return windows.filter { w in
+            var r: CFTypeRef?
+            AXUIElementCopyAttributeValue(w, kAXSubroleAttribute as CFString, &r)
+            return (r as? String) == kAXStandardWindowSubrole as String
+        }
+    }
+
+    private static func minimizedState(_ w: AXUIElement) -> Bool {
+        var m: CFTypeRef?
+        AXUIElementCopyAttributeValue(w, kAXMinimizedAttribute as CFString, &m)
+        return (m as? Bool) ?? false
+    }
 
     private static func press(_ key: CGKeyCode, _ app: NSRunningApplication) {
         let src = CGEventSource(stateID: .hidSystemState)
@@ -151,5 +220,18 @@ enum DiscordKeys {
             e.flags = [.maskCommand, .maskShift]
             e.postToPid(app.processIdentifier)
         }
+    }
+}
+
+/// For the build's checks only: with NOOK_DISCORD_TEST set to a process id, sends
+/// that app the mute shortcut after 5 seconds and the deafen shortcut after 15, the
+/// way the Discord buttons do. A stand-in app plays Discord, minimized, then hidden.
+enum DiscordTest {
+    static func startIfAsked() {
+        guard let s = ProcessInfo.processInfo.environment["NOOK_DISCORD_TEST"], let pid = Int32(s),
+              let app = NSRunningApplication(processIdentifier: pid) else { return }
+        print("Discord test: Accessibility allowed: \(AXIsProcessTrusted() ? "yes" : "no")")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { DiscordKeys.toggleMute(app) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { DiscordKeys.toggleDeafen(app) }
     }
 }

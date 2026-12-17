@@ -79,16 +79,8 @@ enum DiscordControl {
 
     static func isDiscord(_ bundleID: String?) -> Bool { bundleID.map(bundleIDs.contains) ?? false }
 
-    static func toggleMute(_ app: NSRunningApplication) { press(46, app) }   // M
-    static func toggleDeafen(_ app: NSRunningApplication) { press(2, app) }  // D
-
-    private static func press(_ key: CGKeyCode, _ app: NSRunningApplication) {
-        let src = CGEventSource(stateID: .hidSystemState)
-        let flags: CGEventFlags = [.maskCommand, .maskShift]
-        for down in [true, false] {
-            guard let e = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: down) else { continue }
-            e.flags = flags
-            e.postToPid(app.processIdentifier)
-        }
-    }
+    /// Sent the same way as the notch's Discord widget, including when Discord is
+    /// minimized or hidden.
+    static func toggleMute(_ app: NSRunningApplication) { DiscordKeys.toggleMute(app) }
+    static func toggleDeafen(_ app: NSRunningApplication) { DiscordKeys.toggleDeafen(app) }
 }

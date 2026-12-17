@@ -543,6 +543,43 @@ jobs:
           sleep 1
           kill -9 "$PID" 2>/dev/null || true
 
+      - name: "Discord buttons with Discord minimized or hidden (a stand-in app plays Discord)"
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set -x
+          mkdir -p discord
+          swiftc -O mac/Tools/FakeDiscord.swift -o fakediscord
+          # The old way, for comparison: the shortcut sent straight to a minimized window.
+          cat > postkey.swift <<'SWIFT'
+          import CoreGraphics
+          let pid = Int32(CommandLine.arguments[1])!
+          for down in [true, false] {
+              let e = CGEvent(keyboardEventSource: CGEventSource(stateID: .hidSystemState), virtualKey: 46, keyDown: down)!
+              e.flags = [.maskCommand, .maskShift]
+              e.postToPid(pid)
+          }
+          SWIFT
+          swiftc -O postkey.swift -o postkey
+          ./fakediscord > discord/before.log 2>&1 &
+          FD=$!
+          sleep 6
+          ./postkey "$FD"
+          wait "$FD" || true
+          echo "Before the fix:"; grep "Discord check" discord/before.log || cat discord/before.log
+          # Now Nook's own buttons.
+          ./fakediscord > discord/after.log 2>&1 &
+          FD=$!
+          sleep 1
+          NOOK_DISCORD_TEST="$FD" Nook.app/Contents/MacOS/Dictation > discord/nook.log 2>&1 &
+          PID=$!
+          wait "$FD" || true
+          kill "$PID" || true
+          sleep 1
+          kill -9 "$PID" 2>/dev/null || true
+          grep "Discord test" discord/nook.log || true
+          echo "With the fix:"; cat discord/after.log
+
       - name: "Restart the way an update does: never two copies of Nook at once"
         continue-on-error: true
         timeout-minutes: 3
@@ -646,6 +683,7 @@ jobs:
             clickthrough
             memory
             updateprompt
+            discord
           if-no-files-found: ignore
 
   publish:

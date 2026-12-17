@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Updater.shared.isBusy = { [weak self] in self?.dictator.phase != .idle }
         Demo.showPill(dictator.pill)
         Updater.shared.start()
+        DiscordTest.startIfAsked()
         if NotchSettings.shared.useNotch {
             // The notch replaces the menu bar icon and the Dictation window.
             notch = NotchPanel(dictator: dictator)
