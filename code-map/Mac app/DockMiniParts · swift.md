@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements ×2
 - [[HomeTab · swift]]: calls
 - [[DiscordWidget · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: calls
 - [[Relaunch · swift]]: calls
 - [[Updater · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

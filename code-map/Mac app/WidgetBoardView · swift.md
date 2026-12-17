@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: imported by
 - [[DiscordWidget · swift]]: imports
 - [[WidgetView · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

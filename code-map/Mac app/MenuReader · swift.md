@@ -10,6 +10,7 @@ Part of [[Mac app]].
 
 - [[MenusTab · swift]]: called by ×2, used by ×7
 - [[NotchModel · swift]]: called by ×4, used by ×3
-- [[NookDriver · swift]]: imports ×2
 - [[History · swift]]: calls
 - [[ThemeShots · swift]]: called by
+- [[main · swift]]: imports
+- [[NookDriver · swift]]: imports

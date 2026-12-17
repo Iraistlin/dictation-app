@@ -6,6 +6,6 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: imports
 - [[Brightness · swift]]: imported by
+- [[LLM · swift]]: imports
 - [[WidgetKind · swift]]: imported by

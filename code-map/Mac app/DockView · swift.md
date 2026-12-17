@@ -23,5 +23,5 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: uses
 - [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses
+- [[main · swift]]: imports
 - [[CleanupGuard · swift]]: called by
-- [[NookDriver · swift]]: imports

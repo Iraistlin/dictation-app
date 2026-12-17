@@ -28,4 +28,4 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: called by
 - [[Theme · swift]]: calls
 - [[Updater · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

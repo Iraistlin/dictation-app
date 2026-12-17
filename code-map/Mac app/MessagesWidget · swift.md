@@ -16,5 +16,5 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: called by
 - [[DiscordWidget · swift]]: imports
+- [[main · swift]]: imports
 - [[RewriteCheck · swift]]: called by
-- [[NookDriver · swift]]: imports

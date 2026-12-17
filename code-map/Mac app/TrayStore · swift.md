@@ -23,4 +23,4 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[TabWidgets · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

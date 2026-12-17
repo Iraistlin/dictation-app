@@ -9,7 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheckTests · swift]]: called by ×5
-- [[LLM · swift]]: called by ×2
-- [[Audio · swift]]: imports
+- [[LLM · swift]]: called by ×2, imports
 - [[DictateTab · swift]]: called by
 - [[MessagesWidget · swift]]: calls

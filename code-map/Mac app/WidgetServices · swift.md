@@ -10,5 +10,5 @@ Part of [[Mac app]].
 
 - [[DockController · swift]]: called by ×2
 - [[MessagesWidget · swift]]: calls ×2
-- [[Audio · swift]]: imports
+- [[LLM · swift]]: imports
 - [[NotchModel · swift]]: called by

@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[HistoryStats · swift]]: calls ×4, uses ×3
-- [[YourWordsTests · swift]]: imports ×2
+- [[LLM · swift]]: imports
+- [[YourWordsTests · swift]]: imports

@@ -9,7 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[CleanupGuardTests · swift]]: called by ×3
-- [[Audio · swift]]: imports
+- [[LLM · swift]]: called by, imports
 - [[DockView · swift]]: calls
-- [[LLM · swift]]: called by
 - [[LLMCheck · swift]]: called by

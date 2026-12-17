@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[Features · swift]]: called by ×2
 - [[Relaunch · swift]]: called by
 - [[TabWidgets · swift]]: uses
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports
 - [[WindowCheck · swift]]: imports

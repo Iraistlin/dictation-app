@@ -19,4 +19,4 @@ Part of [[Mac app]].
 - [[NotchGeometry · swift]]: implemented by
 - [[DiscordWidget · swift]]: imports
 - [[WidgetBoard · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

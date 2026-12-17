@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
 - [[DiscordWidget · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

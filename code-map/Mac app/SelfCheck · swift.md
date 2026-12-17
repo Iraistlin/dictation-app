@@ -8,9 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5, imports ×3
-- [[Engine · swift]]: calls ×4, uses
-- [[LLM · swift]]: calls ×2
+- [[Audio · swift]]: calls ×5, imports ×2
+- [[Engine · swift]]: calls ×5, uses ×2
+- [[LLM · swift]]: calls ×3, imports ×2
+- [[DictationFormatter · swift]]: calls ×2
 - [[LLMCheck · swift]]: called by
-- [[DictationFormatter · swift]]: calls
-- [[YourWordsTests · swift]]: imports

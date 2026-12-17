@@ -29,4 +29,4 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
 - [[WorldClockWidget · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

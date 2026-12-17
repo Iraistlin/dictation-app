@@ -27,4 +27,4 @@ Part of [[Mac app]].
 - [[DiscordWidget · swift]]: imports
 - [[WidgetOptions · swift]]: used by
 - [[WidgetView · swift]]: used by
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

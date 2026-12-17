@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by ×2
 - [[NotchModel · swift]]: used by ×2
 - [[ThemeShots · swift]]: called by ×2
-- [[Audio · swift]]: imports
 - [[DockMiniWidgets · swift]]: used by
+- [[LLM · swift]]: imports
 - [[HomeTab · swift]]: used by
 - [[NotchPanel · swift]]: imports
 - [[StatusItems · swift]]: used by

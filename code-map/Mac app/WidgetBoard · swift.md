@@ -15,8 +15,8 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports, used by
 - [[TrayStore · swift]]: calls ×2
 - [[Screens · swift]]: called by ×2
-- [[Audio · swift]]: imports
 - [[DockSettings · swift]]: called by
 - [[DockView · swift]]: used by
 - [[ExtrasOptions · swift]]: called by
+- [[LLM · swift]]: imports
 - [[ThemeShots · swift]]: called by

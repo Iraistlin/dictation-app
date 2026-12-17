@@ -9,4 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[ModelHost · swift]]: builds on, calls ×8, uses
-- [[YourWordsTests · swift]]: imports ×2
+- [[LLM · swift]]: imports
+- [[YourWordsTests · swift]]: imports

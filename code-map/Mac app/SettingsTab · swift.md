@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
+- [[LLM · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
 - [[DiscordWidget · swift]]: imports
-- [[YourWordsTests · swift]]: imports

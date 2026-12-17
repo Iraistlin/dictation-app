@@ -16,4 +16,4 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by
 - [[DiscordWidget · swift]]: imports
 - [[WidgetBoardView · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

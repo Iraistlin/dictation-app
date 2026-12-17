@@ -119,6 +119,8 @@ jobs:
           set -eux
           swift build --package-path mac -c release --arch arm64 --product Dictation
           echo "BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation" >> "$GITHUB_ENV"
+          # The engine's precompiled graphics code, beside the bare binary for the checks below.
+          cp engine-mac/*.metallib "$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/"
 
       - name: Take pictures of the window and the pill
         continue-on-error: true
@@ -301,6 +303,54 @@ jobs:
           grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
           grep -E '^(peak memory|smart cleanup|residue)' whole-dictation.txt | sed 's/^/Whole dictation, text model on the CPU: /' | tee -a out/stats.txt || true
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
+
+      - name: "Memory after dictations: macOS's large-block cache on and off, graphics code compiled while running and precompiled"
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -x
+          WAV="$RUNNER_TEMP/crispasr/samples/jfk.wav"
+          BINDIR=$(dirname "$BIN")
+          mkdir -p "$RUNNER_TEMP/metallib-away"
+          run() { # $1 cache (1 on, unset off), $2 graphics (runtime|precompiled), $3 label
+            if [ "$2" = runtime ]; then
+              mv "$BINDIR"/*.metallib "$RUNNER_TEMP/metallib-away/"
+              export GGML_METAL_PATH_RESOURCES="$GITHUB_WORKSPACE/engine-mac/metal-src"
+            fi
+            if [ "$1" = 1 ]; then export MallocLargeCache=1; else unset MallocLargeCache; fi
+            DICTATION_ENGINE_DIR="$GITHUB_WORKSPACE/engine-mac" \
+            DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
+              "$BIN" --memory-check "$WAV" 4 > "mem-$3.txt" 2> "mem-$3.err" || true
+            cat "mem-$3.txt"; grep -iE "metallib|library|kernel sources" "mem-$3.err" | head -5 || true
+            unset GGML_METAL_PATH_RESOURCES MallocLargeCache
+            if [ "$2" = runtime ]; then mv "$RUNNER_TEMP/metallib-away/"*.metallib "$BINDIR/"; fi
+            sed -n 's/^memory check: /Memory after dictations, '"$3"': /p' "mem-$3.txt" | tee -a out/stats.txt
+          }
+          run 1 runtime "build 130's way (cache on, graphics compiled while running)"
+          run 0 runtime "large-block cache off only"
+          run 1 precompiled "precompiled graphics only"
+          run 0 precompiled "both fixes"
+          # The finished app on its own: finds its graphics code in Contents/Resources.
+          DICTATION_MODEL_PATH="$GITHUB_WORKSPACE/model/nano-q8_0.gguf" \
+            out/Nook.app/Contents/MacOS/Dictation --memory-check "$WAV" 4 > mem-app.txt 2> mem-app.err || true
+          cat mem-app.txt; grep -iE "metallib|library" mem-app.err | head -5 || true
+          sed -n 's/^memory check: /Memory after dictations, the finished app: /p' mem-app.txt | tee -a out/stats.txt
+          # The cache setting reaches the app however it starts: from Finder (Info.plist)...
+          open -n -g out/Nook.app
+          sleep 8
+          PID=$(pgrep -nf "out/Nook.app/Contents/MacOS/Dictation" || true)
+          VIA_OPEN=$( [ -n "$PID" ] && ps eww -p "$PID" | tr ' ' '\n' | grep -m1 '^MallocLargeCache=' || echo none)
+          [ -n "$PID" ] && kill "$PID" || true
+          sleep 2
+          # ...and from a terminal, where Nook starts itself once more with it set.
+          out/Nook.app/Contents/MacOS/Dictation > direct.log 2>&1 &
+          PID=$!
+          sleep 8
+          VIA_DIRECT=$(ps eww -p "$PID" | tr ' ' '\n' | grep -m1 '^MallocLargeCache=' || echo none)
+          ALIVE=$(kill -0 "$PID" 2>/dev/null && echo yes || echo no)
+          kill "$PID" || true
+          sleep 2
+          printf 'Large-block cache setting: opened like Finder does: %s; started from a terminal: %s (same process still running: %s).\n' "$VIA_OPEN" "$VIA_DIRECT" "$ALIVE" | tee -a out/stats.txt
 
       - name: Measure the app at rest (notch closed, no models loaded)
         continue-on-error: true

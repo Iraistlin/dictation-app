@@ -84,6 +84,10 @@ final class Engine {
             ?? Bundle.main.privateFrameworksURL
             ?? Bundle.main.bundleURL.appendingPathComponent("Contents/Frameworks")
         let path = frameworks.appendingPathComponent("libcrispasr.dylib").path
+        // The precompiled graphics code (Contents/Resources/default.metallib) is built
+        // for macOS 13, which has no bfloat16 kernels, so the engine mustn't ask for them.
+        // The speech model is 8-bit and doesn't use them.
+        setenv("GGML_METAL_BF16_DISABLE", "1", 0)
         guard let handle = dlopen(path, RTLD_NOW | RTLD_LOCAL) else {
             let why = dlerror().map { String(cString: $0) } ?? "not found"
             throw EngineError.libraryMissing(why)

@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: calls ×3
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[LLM · swift]]: imports
+- [[main · swift]]: imports

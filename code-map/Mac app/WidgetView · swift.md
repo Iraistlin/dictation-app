@@ -22,4 +22,4 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: called by
 - [[NotchSettings · swift]]: uses
 - [[WidgetBoardView · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

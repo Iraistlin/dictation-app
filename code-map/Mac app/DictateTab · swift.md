@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[LLM · swift]]: calls, uses ×3
+- [[LLM · swift]]: calls, imports, uses ×3
 - [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×3
 - [[Settings · swift]]: calls ×2, uses
@@ -22,4 +22,3 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by
 - [[DiscordWidget · swift]]: imports
 - [[RewriteCheck · swift]]: calls
-- [[YourWordsTests · swift]]: imports

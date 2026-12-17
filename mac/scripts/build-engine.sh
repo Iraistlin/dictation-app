@@ -2,11 +2,33 @@
 # Builds the CrispASR speech engine for Apple silicon, with Metal, as dylibs.
 # Usage: build-engine.sh <crispasr source dir> <output dir>
 # The output dir gets libcrispasr.dylib and every dylib it needs, each with
-# @loader_path as its search path, ready to drop into Dictation.app/Contents/Frameworks.
+# @loader_path as its search path, ready to drop into Dictation.app/Contents/Frameworks,
+# and the engine's graphics code, compiled ahead of time (default.metallib, plus
+# ggml-tensor.metallib for the newest chips), for Contents/Resources.
+#
+# Compiled ahead of time, macOS maps the graphics code from the file instead of
+# compiling all 37 kernel libraries into Nook's own memory on the first
+# dictation, where they stayed (about 27 MB) until Nook quit.
+# metal-src/ holds the kernel sources, only so the build can measure the old way.
 set -euo pipefail
 SRC=$1
 OUT=$2
 BUILD=$(mktemp -d)
+
+# Xcode 26 ships the Metal compiler as a separate download.
+if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+  xcodebuild -downloadComponent MetalToolchain || sudo xcodebuild -downloadComponent MetalToolchain
+fi
+xcrun -sdk macosx metal --version
+
+# ggml passes both -mmacosx-version-min and -mtargetos=macos26.0 to the tensor
+# kernels (newest chips only, macOS 26), which the Metal compiler refuses. Those
+# kernels only ever run on macOS 26, so they drop the macOS 13 minimum.
+CM="$SRC/ggml/src/ggml-metal/CMakeLists.txt"
+if ! grep -q XC_FLAGS_TENSOR_BASE "$CM"; then
+  perl -0pi -e 's/set\(XC_FLAGS_TENSOR \$\{XC_FLAGS\} /set(XC_FLAGS_TENSOR_BASE \${XC_FLAGS})\n        list(FILTER XC_FLAGS_TENSOR_BASE EXCLUDE REGEX "^-mmacosx-version-min")\n        set(XC_FLAGS_TENSOR \${XC_FLAGS_TENSOR_BASE} /' "$CM"
+fi
+grep -n "XC_FLAGS_TENSOR" "$CM"
 
 cmake -S "$SRC" -B "$BUILD" \
   -DCMAKE_BUILD_TYPE=Release \
@@ -20,10 +42,11 @@ cmake -S "$SRC" -B "$BUILD" \
   -DCRISPASR_BUILD_EXAMPLES=OFF \
   -DCRISPASR_CURL=OFF \
   -DGGML_METAL=ON \
-  -DGGML_METAL_EMBED_LIBRARY=ON \
+  -DGGML_METAL_EMBED_LIBRARY=OFF \
+  -DGGML_METAL_MACOSX_VERSION_MIN=13.3 \
   -DGGML_NATIVE=OFF \
   -DGGML_OPENMP=OFF
-cmake --build "$BUILD" --target crispasr-lib -j"$(sysctl -n hw.ncpu)"
+cmake --build "$BUILD" --target crispasr-lib ggml-metal-lib -j"$(sysctl -n hw.ncpu)"
 
 ENTRY=$(find "$BUILD" -name 'libcrispasr.dylib' | head -n1)
 test -n "$ENTRY"
@@ -57,5 +80,14 @@ for f in "$OUT"/*.dylib; do
     exit 1
   fi
 done
+# The precompiled graphics code.
+test -s "$BUILD/bin/default.metallib"
+cp "$BUILD/bin/default.metallib" "$OUT/"
+if [ -s "$BUILD/bin/ggml-tensor.metallib" ]; then cp "$BUILD/bin/ggml-tensor.metallib" "$OUT/"; fi
+# Kernel sources for the build's before-and-after measurement (never shipped).
+M="$SRC/ggml/src/ggml-metal"
+mkdir -p "$OUT/metal-src/kernels"
+cp "$M"/kernels/*.metal "$M"/kernels/*.h "$OUT/metal-src/kernels/"
+cp "$M/ggml-metal-impl.h" "$SRC/ggml/src/ggml-common.h" "$OUT/metal-src/"
 echo "Engine libraries:"
 ls -la "$OUT"

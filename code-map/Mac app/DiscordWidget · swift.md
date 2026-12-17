@@ -12,7 +12,6 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by, imported by
 - [[DockAccess · swift]]: called by ×2
 - [[HomeTab · swift]]: calls, imported by
-- [[NookDriver · swift]]: imports ×2
 - [[Components · swift]]: imported by
 - [[Design · swift]]: imported by
 - [[DictateTab · swift]]: imported by
@@ -58,3 +57,5 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: imported by
 - [[WorldClockWidget · swift]]: imported by
 - [[WordsTab · swift]]: imported by
+- [[main · swift]]: imports
+- [[NookDriver · swift]]: imports

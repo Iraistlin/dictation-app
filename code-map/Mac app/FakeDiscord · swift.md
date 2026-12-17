@@ -8,4 +8,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

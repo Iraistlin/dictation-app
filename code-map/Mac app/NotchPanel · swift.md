@@ -30,4 +30,4 @@ Part of [[Mac app]].
 - [[DiscordWidget · swift]]: imports
 - [[MessagesWidget · swift]]: imported by
 - [[WidgetSettings · swift]]: imported by
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports

@@ -16,4 +16,4 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: calls
 - [[DiscordWidget · swift]]: imports
 - [[WidgetSettings · swift]]: uses
-- [[NookDriver · swift]]: imports
+- [[main · swift]]: imports
