@@ -21,6 +21,15 @@ if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
 fi
 xcrun -sdk macosx metal --version
 
+# ggml passes both -mmacosx-version-min and -mtargetos=macos26.0 to the tensor
+# kernels (newest chips only, macOS 26), which the Metal compiler refuses. Those
+# kernels only ever run on macOS 26, so they drop the macOS 13 minimum.
+CM="$SRC/ggml/src/ggml-metal/CMakeLists.txt"
+if ! grep -q XC_FLAGS_TENSOR_BASE "$CM"; then
+  perl -0pi -e 's/set\(XC_FLAGS_TENSOR \$\{XC_FLAGS\} /set(XC_FLAGS_TENSOR_BASE \${XC_FLAGS})\n        list(FILTER XC_FLAGS_TENSOR_BASE EXCLUDE REGEX "^-mmacosx-version-min")\n        set(XC_FLAGS_TENSOR \${XC_FLAGS_TENSOR_BASE} /' "$CM"
+fi
+grep -n "XC_FLAGS_TENSOR" "$CM"
+
 cmake -S "$SRC" -B "$BUILD" \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_OSX_ARCHITECTURES=arm64 \
