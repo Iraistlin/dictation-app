@@ -1,0 +1,26 @@
+name: Update probe
+on:
+  push:
+    branches: [nook-debug-update]
+jobs:
+  probe:
+    runs-on: macos-15
+    steps:
+      - name: Build 129's updater checks build 130's download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -x
+          for n in 129 130; do
+            mkdir -p b$n
+            gh release download mac-build-$n -R "$GITHUB_REPOSITORY" -p "Nook-mac-$n.zip" -D b$n
+            ditto -x -k b$n/Nook-mac-$n.zip b$n/x
+            ls -la b$n/x
+            plutil -p b$n/x/Nook.app/Contents/Info.plist | grep -E "CFBundleIdentifier|CFBundleVersion|CFBundleExecutable"
+            codesign -dv --verbose=2 b$n/x/Nook.app 2>&1 | grep -E "Identifier|Authority|TeamIdentifier|Signature|Format" || true
+            codesign -d -r- b$n/x/Nook.app 2>&1 | tail -2 || true
+            codesign --verify --deep --strict b$n/x/Nook.app && echo "build $n: signature valid" || echo "build $n: signature NOT valid"
+          done
+          b129/x/Nook.app/Contents/MacOS/Dictation --update-check "$PWD/b130/x/Nook.app" || true
+          b129/x/Nook.app/Contents/MacOS/Dictation --update-check "$PWD/b129/x/Nook.app" || true
+          b130/x/Nook.app/Contents/MacOS/Dictation --update-check "$PWD/b130/x/Nook.app" || true
