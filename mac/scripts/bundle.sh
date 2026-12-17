@@ -49,15 +49,18 @@ security create-keychain -p "$KCPASS" "$KC"
 security set-keychain-settings -lut 3600 "$KC"
 security unlock-keychain -p "$KCPASS" "$KC"
 # The key comes from the repo's Actions secrets SIGNING_P12_BASE64 and
-# SIGNING_P12_PASSWORD (made once with scripts/make-signing-key.sh). Until those
-# exist, the old public key in signing/ is used, with a warning.
-if [ -n "${SIGNING_P12_BASE64:-}" ] && [ -n "${SIGNING_P12_PASSWORD:-}" ]; then
+# SIGNING_P12_PASSWORD (made once with scripts/make-signing-key.sh), but only when
+# NOOK_SIGN_WITH_NEW_KEY=1: moving to the new key means a one-time manual install
+# and allowing Microphone and Accessibility again, so it waits for Zach's yes.
+# Until then the old public key in signing/ is used, with a warning.
+P12_B64=$(printf '%s' "${SIGNING_P12_BASE64:-}" | tr -d '[:space:]')
+if [ "${NOOK_SIGN_WITH_NEW_KEY:-}" = 1 ] && [ -n "$P12_B64" ] && [ -n "${SIGNING_P12_PASSWORD:-}" ]; then
   P12="$RUNNER_TEMP/nook-signing.p12"
-  printf '%s' "$SIGNING_P12_BASE64" | base64 --decode > "$P12"
+  printf '%s' "$P12_B64" | base64 --decode > "$P12"
   security import "$P12" -k "$KC" -P "$SIGNING_P12_PASSWORD" -T /usr/bin/codesign
   rm -f "$P12"
 else
-  echo "::warning::Signing with the old public key in mac/signing; add the SIGNING_P12 secrets to replace it."
+  echo "::warning::Signing with the old public key in mac/signing; the new key waits for NOOK_SIGN_WITH_NEW_KEY=1."
   security import "$HERE/signing/dictation-selfsigned.p12" -k "$KC" -P dictation -T /usr/bin/codesign
 fi
 security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
