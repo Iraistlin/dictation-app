@@ -18,6 +18,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Dictation"
 cp "$ENGINE"/*.dylib "$APP/Contents/Frameworks/"
+# The speech engine's graphics code, compiled ahead of time (see build-engine.sh).
+cp "$ENGINE"/*.metallib "$APP/Contents/Resources/"
 if [ -n "$LLM" ]; then
   mkdir -p "$APP/Contents/Frameworks/llm"
   cp "$LLM"/*.dylib "$APP/Contents/Frameworks/llm/"

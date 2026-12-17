@@ -9,4 +9,3 @@ Part of [[Training]].
 ## Connects to
 
 - [[graph · yml]]: used by
-- [[Log · swift]]: calls

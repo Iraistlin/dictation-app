@@ -12,11 +12,11 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by, used by ×3
 - [[Dictator · swift]]: called by ×4
 - [[LLMCheck · swift]]: called by ×2, used by
-- [[SelfCheck · swift]]: called by ×2
+- [[SelfCheck · swift]]: called by ×3
 - [[RewriteCheck · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[HistoryTab · swift]]: imports
 - [[MemoryRelief · swift]]: calls
 - [[ModelStore · swift]]: called by
 - [[CleanupGuard · swift]]: calls
+- [[YourWordsTests · swift]]: imports
 - [[WindowCheck · swift]]: imports

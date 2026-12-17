@@ -1,5 +1,21 @@
 import AppKit
 
+// Large freed memory goes straight back to macOS. With macOS's cache for large
+// freed blocks on (its default), up to about 200 MB from a dictation could stay
+// counted as Nook's for minutes. Off, Nook settled at 57 MB after dictating, for
+// a few hundredths of a second more per dictation. The setting is read only when
+// a process starts, so Info.plist sets it (LSEnvironment) for every launch from
+// Finder, the Dock, login and updates; anything else (Terminal, or macOS still
+// remembering the old Info.plist after an update) starts Nook once more with it set.
+// MallocLargeCache=1 keeps the cache, which the build uses to measure the difference.
+if getenv("MallocLargeCache") == nil {
+    setenv("MallocLargeCache", "0", 1)
+    if let exe = Bundle.main.executablePath {
+        execv(exe, CommandLine.unsafeArgv)
+    }
+    // Only reached if that failed: carry on with the cache as it is.
+}
+
 // `Dictation --dock-watchdog <pid>` waits for that copy of Nook to exit and puts the
 // macOS Dock back if Nook's dock left it hidden (see Dock/DockHider.swift).
 if let i = CommandLine.arguments.firstIndex(of: "--dock-watchdog"), i + 1 < CommandLine.arguments.count,
@@ -11,6 +27,13 @@ if let i = CommandLine.arguments.firstIndex(of: "--dock-watchdog"), i + 1 < Comm
 // it to prove the engine, the model and the cleanup rules work together.
 if let i = CommandLine.arguments.firstIndex(of: "--check"), i + 1 < CommandLine.arguments.count {
     exit(SelfCheck.run(file: CommandLine.arguments[i + 1]))
+}
+
+// `Dictation --memory-check file.wav [rounds]` dictates a file a few times and
+// prints the memory left behind after each, for the build's memory measurements.
+if let i = CommandLine.arguments.firstIndex(of: "--memory-check"), i + 1 < CommandLine.arguments.count {
+    let rounds = i + 2 < CommandLine.arguments.count ? Int(CommandLine.arguments[i + 2]) ?? 4 : 4
+    exit(SelfCheck.runMemory(file: CommandLine.arguments[i + 1], rounds: rounds))
 }
 
 // `Dictation --mic-check <mic name> <seconds> [rate]` records from a mic and transcribes it.

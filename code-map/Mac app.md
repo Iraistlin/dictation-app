@@ -12,6 +12,7 @@ Back to [[Start here]].
 - [[Design · swift]]
 - [[DictateTab · swift]]
 - [[Dictator · swift]]
+- [[DockAccess · swift]]
 - [[DockController · swift]]
 - [[DockHider · swift]]
 - [[DockMiniParts · swift]]

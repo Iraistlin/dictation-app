@@ -54,6 +54,44 @@ enum SelfCheck {
         }
     }
 
+    /// `--memory-check file.wav [rounds]` dictates the file several times the way the
+    /// app does (load, transcribe, let the model go) and prints what stays behind
+    /// after each round and 10 seconds later. With DICTATION_CHECK_SMART set, each
+    /// round also runs the text model's cleanup, like a whole dictation.
+    static func runMemory(file: String, rounds: Int) -> Int32 {
+        do {
+            let pcm = try readMono16k(URL(fileURLWithPath: file))
+            let engine = Engine.shared
+            let smart = ProcessInfo.processInfo.environment["DICTATION_CHECK_SMART"] != nil
+            let base = footprintMB()
+            var after: [Int] = []
+            var times: [Int] = []
+            for _ in 0..<max(rounds, 1) {
+                let r = try engine.queue.sync { try engine.transcribe(pcm, clean: true, hotwords: []) }
+                times.append(r.elapsedMs)
+                if smart { _ = LLM.shared.cleanup(DictationFormatter().format(r.text)) }
+                after.append(unloadBoth())
+                Thread.sleep(forTimeInterval: 1)
+            }
+            let oneSecond = footprintMB()
+            Thread.sleep(forTimeInterval: 10)
+            let settled = footprintMB()
+            let cache = getenv("MallocLargeCache").map { String(cString: $0) } == "0" ? "off" : "on"
+            let graphics = Bundle.main.path(forResource: "default", ofType: "metallib") != nil
+                ? "precompiled" : "compiled while running"
+            print("memory check: large-block cache \(cache), graphics code \(graphics)\(smart ? ", with text cleanup" : "")")
+            print("memory check: \(base) MB before; after each dictation with the models let go: "
+                + after.map { "\($0)" }.joined(separator: ", ") + " MB; 1 s later \(oneSecond) MB; 10 s later \(settled) MB; "
+                + "peak \(peakFootprintMB()) MB")
+            print(String(format: "memory check: transcribing %.1f s of audio took ", Double(pcm.count) / 16_000)
+                + times.map { "\($0)" }.joined(separator: ", ") + " ms (the first includes loading the graphics code)")
+            return 0
+        } catch {
+            printError("memory check failed: \(error.localizedDescription)")
+            return 2
+        }
+    }
+
     /// Writes one line to standard error.
     private static func printError(_ line: String) {
         FileHandle.standardError.write("\(line)\n".data(using: .utf8)!)

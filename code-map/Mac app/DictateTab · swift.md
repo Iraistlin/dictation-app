@@ -9,10 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[LLM · swift]]: calls, uses ×3
+- [[Components · swift]]: calls ×3
 - [[Design · swift]]: calls ×3
-- [[HistoryTab · swift]]: imports ×3
 - [[Settings · swift]]: calls ×2, uses
-- [[Components · swift]]: calls ×2
 - [[Dictator · swift]]: calls, uses
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
@@ -20,4 +19,7 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[WordsTab · swift]]: imports
 - [[RewriteCheck · swift]]: calls
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

@@ -10,7 +10,6 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×6
 - [[ModelStore · swift]]: calls ×3, uses
-- [[HistoryTab · swift]]: imports ×3
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
@@ -18,3 +17,6 @@ Part of [[Mac app]].
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
+- [[WordsTab · swift]]: imports
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

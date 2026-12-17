@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[AppDelegate · swift]]: called by, imports
 - [[Leftovers · swift]]: called by, used by
+- [[AppDelegate · swift]]: called by
 - [[Prompt · swift]]: calls
 - [[Relaunch · swift]]: calls
 - [[Updater · swift]]: called by
+- [[NookDriver · swift]]: imports

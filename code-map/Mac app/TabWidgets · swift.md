@@ -2,26 +2,27 @@
 
 File: [[mac/Sources/Dictation/Widgets/TabWidgets.swift]] · Mac app
 
-**Defines:** DictationWidget, NotchActions, NotchSettings, TrayWidget
+**Defines:** DictationWidget, NotchActions, TrayWidget
 
 Part of [[Mac app]].
 
 ## Connects to
 
+- [[NotchSettings · swift]]: called by, used by, uses ×2
+- [[NotchModel · swift]]: called by, uses ×2
 - [[WidgetView · swift]]: called by ×2, calls
 - [[Dictator · swift]]: calls, uses
 - [[DownloadWatcher · swift]]: used by ×2
-- [[NotchModel · swift]]: uses ×2
 - [[TrayTab · swift]]: calls ×2
 - [[Prompt · swift]]: used by ×2
 - [[Updater · swift]]: used by ×2
-- [[AppDelegate · swift]]: imports
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by
 - [[Focus · swift]]: used by
 - [[FolderWatch · swift]]: used by
-- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[NotchSettings · swift]]: called by
+- [[NotchTabs · swift]]: called by
 - [[TrayStore · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -11,9 +11,11 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×10, uses ×7
 - [[HomeTab · swift]]: calls ×9
 - [[WidgetView · swift]]: called by ×5
+- [[NotchSettings · swift]]: uses ×4
 - [[Dictator · swift]]: calls, uses
-- [[HistoryTab · swift]]: imports ×2
-- [[AppDelegate · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[Screens · swift]]: called by
 - [[ThemeViews · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[FakePlayer · swift]]: imports
+- [[NookDriver · swift]]: imports

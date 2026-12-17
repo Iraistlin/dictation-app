@@ -8,10 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×5
-- [[Engine · swift]]: calls ×4, uses
-- [[HistoryTab · swift]]: imports ×2
-- [[LLM · swift]]: calls ×2
+- [[Engine · swift]]: calls ×5, uses ×2
+- [[Audio · swift]]: calls ×5, imported by
+- [[LLM · swift]]: calls ×3
+- [[DictationFormatter · swift]]: calls ×2
 - [[LLMCheck · swift]]: called by
-- [[StatusItems · swift]]: imports
+- [[StatusItems · swift]]: imported by
+- [[SystemControls · swift]]: imported by
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports
 - [[WindowCheck · swift]]: imports

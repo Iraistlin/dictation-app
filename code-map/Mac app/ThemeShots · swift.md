@@ -9,18 +9,16 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Theme · swift]]: calls, uses ×3
-- [[DockController · swift]]: called by, uses ×2
+- [[DockController · swift]]: uses ×2
 - [[DockWidgets · swift]]: calls ×2
 - [[Battery · swift]]: calls ×2
 - [[NotchModel · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
 - [[Dictator · swift]]: calls
 - [[DockModel · swift]]: uses
 - [[DockView · swift]]: calls
 - [[Focus · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[MenuReader · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
@@ -29,3 +27,7 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
+- [[WidgetBoard · swift]]: calls
+- [[WidgetKind · swift]]: uses
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

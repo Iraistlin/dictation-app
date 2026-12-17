@@ -9,16 +9,14 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ui-checklist · md]]: used by ×6
-- [[Components · swift]]: implemented by ×3
 - [[DictateTab · swift]]: called by ×3
-- [[HistoryTab · swift]]: called by ×2, imports
-- [[SnippetsTab · swift]]: called by ×2, implemented by
-- [[WordsTab · swift]]: called by ×2, implemented by
-- [[MainView · swift]]: implemented by ×2
+- [[WordsTab · swift]]: called by ×2, imports
+- [[HistoryTab · swift]]: called by ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
+- [[SnippetsTab · swift]]: called by ×2
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
 - [[Theme · swift]]: uses
+- [[NookDriver · swift]]: imports

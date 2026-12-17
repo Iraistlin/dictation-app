@@ -8,7 +8,7 @@ Part of [[Phone app]].
 
 ## Connects to
 
+- [[Recorder · kt]]: called by ×3, used by ×2
 - [[MainActivity · kt]]: called by ×2, used by
-- [[Recorder · kt]]: called by ×3
 - [[SettingsActivity · kt]]: called by ×2
 - [[DictationScreen · kt]]: used by

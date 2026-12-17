@@ -9,5 +9,4 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[CleanupGuard · swift]]: calls ×3
-- [[HistoryTab · swift]]: imports
-- [[StrayFilesTests · swift]]: imports
+- [[YourWordsTests · swift]]: imports ×2

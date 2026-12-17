@@ -8,11 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[SystemControls · swift]]: called by ×2, imported by ×3
 - [[NotchView · swift]]: called by ×4
-- [[Audio · swift]]: imported by ×2
+- [[SystemControls · swift]]: called by ×2, imports ×2
 - [[ControlsPanel · swift]]: called by ×2
-- [[AppDelegate · swift]]: imports
-- [[HistoryTab · swift]]: imports
+- [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[SelfCheck · swift]]: imported by
+- [[SelfCheck · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

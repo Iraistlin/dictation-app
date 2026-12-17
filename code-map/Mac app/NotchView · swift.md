@@ -10,7 +10,8 @@ Part of [[Mac app]].
 
 - [[NotchModel · swift]]: calls ×6, uses ×4
 - [[Pill · swift]]: calls ×6, uses ×3
-- [[NotchTabs · swift]]: called by ×3, calls ×3
+- [[NotchSettings · swift]]: uses ×7
+- [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
 - [[DockView · swift]]: called by, calls ×2
 - [[DockWidgets · swift]]: used by ×2
@@ -18,11 +19,9 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: called by, calls
 - [[NextMeeting · swift]]: uses ×2
 - [[NotchGlass · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
 - [[Design · swift]]: calls
 - [[DockMiniWidgets · swift]]: used by
 - [[LevelEar · swift]]: calls
-- [[HistoryTab · swift]]: imports
 - [[ControlsPanel · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NowPlaying · swift]]: uses
@@ -30,6 +29,7 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by
 - [[TrayTab · swift]]: calls
 - [[Screens · swift]]: called by
-- [[Theme · swift]]: calls
 - [[ThemeArt · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -16,4 +16,3 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: used by
 - [[TrayStore · swift]]: used by
 - [[Relaunch · swift]]: used by
-- [[make_vault · py]]: called by
