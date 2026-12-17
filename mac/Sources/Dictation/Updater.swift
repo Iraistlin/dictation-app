@@ -54,6 +54,17 @@ final class Updater: ObservableObject {
 
     /// Checks a minute after launch, then every six hours, when automatic checks are on.
     func start() {
+        // For the build's checks only: open the notch, then offer a pretend update while it's open,
+        // the way the prompt ended up hidden behind the open notch.
+        if ProcessInfo.processInfo.environment["NOOK_OFFER_TEST"] != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { NotchActions.openHome?() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
+                guard let zip = URL(string: "https://github.com/Iraistlin/dictation-app/releases/download/test/Nook-mac-0.zip")
+                else { return }
+                self?.offer(Build(number: Self.currentBuild + 1, zip: zip, bytes: 24_000_000))
+            }
+            return
+        }
         guard ProcessInfo.processInfo.environment["CI"] == nil else { return }
         schedule()
         if automatic {
