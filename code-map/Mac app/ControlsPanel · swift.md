@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: uses ×2
 - [[StatusItems · swift]]: calls ×2
 - [[NotchModel · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[ThemeViews · swift]]: calls
+- [[DiscordWidget · swift]]: imports

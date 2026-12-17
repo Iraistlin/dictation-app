@@ -17,13 +17,14 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: used by ×2
 - [[Haptics · swift]]: calls, used by
 - [[HomeTab · swift]]: used by ×2
-- [[NotchPanel · swift]]: imports ×2
 - [[StatusItems · swift]]: used by ×2
 - [[Screens · swift]]: called by ×2
 - [[FocusLogWidget · swift]]: used by
 - [[Demo · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: used by
+- [[DiscordWidget · swift]]: imports
 - [[WidgetOptions · swift]]: used by
 - [[WidgetView · swift]]: used by
+- [[NookDriver · swift]]: imports

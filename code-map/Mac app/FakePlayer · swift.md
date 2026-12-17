@@ -7,4 +7,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Audio · swift]]: imports
-- [[Updater · swift]]: imports
+- [[NookDriver · swift]]: imports

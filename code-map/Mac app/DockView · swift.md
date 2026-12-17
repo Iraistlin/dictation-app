@@ -17,11 +17,11 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[Theme · swift]]: uses
 - [[ThemeShots · swift]]: called by
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WidgetBoard · swift]]: uses
 - [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses
 - [[CleanupGuard · swift]]: called by
+- [[NookDriver · swift]]: imports

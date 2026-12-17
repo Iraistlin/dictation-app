@@ -22,6 +22,6 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
-- [[Updater · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
+- [[NookDriver · swift]]: imports

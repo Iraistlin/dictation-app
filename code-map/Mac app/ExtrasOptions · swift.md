@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Focus · swift]]: calls ×3, uses
 - [[NotchTabs · swift]]: called by, calls
-- [[NotchPanel · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WidgetBoard · swift]]: calls
 - [[WidgetOptions · swift]]: called by

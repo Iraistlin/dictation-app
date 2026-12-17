@@ -15,9 +15,9 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: called by ×2
 - [[SnippetsTab · swift]]: called by ×2
 - [[WordsTab · swift]]: called by ×2
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
 - [[Theme · swift]]: uses
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
+- [[NookDriver · swift]]: imports

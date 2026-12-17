@@ -17,17 +17,16 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls, uses
 - [[NotchSettings · swift]]: uses ×2
 - [[NotchView · swift]]: called by, calls
+- [[DiscordWidget · swift]]: called by, imports
 - [[DockMiniParts · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[ThemeViews · swift]]: calls
-- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by
-- [[DiscordWidget · swift]]: called by
 - [[MessagesWidget · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
 - [[WorldClockWidget · swift]]: called by
+- [[NookDriver · swift]]: imports

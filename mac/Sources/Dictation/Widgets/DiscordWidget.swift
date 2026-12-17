@@ -194,7 +194,7 @@ enum DiscordKeys {
         }
     }
 
-    private static func standardWindows(_ app: NSRunningApplication) -> [AXUIElement] {
+    static func standardWindows(_ app: NSRunningApplication) -> [AXUIElement] {
         guard AXIsProcessTrusted() else { return [] }
         let root = AXUIElementCreateApplication(app.processIdentifier)
         var v: CFTypeRef?
@@ -207,7 +207,7 @@ enum DiscordKeys {
         }
     }
 
-    private static func minimizedState(_ w: AXUIElement) -> Bool {
+    static func minimizedState(_ w: AXUIElement) -> Bool {
         var m: CFTypeRef?
         AXUIElementCopyAttributeValue(w, kAXMinimizedAttribute as CFString, &m)
         return (m as? Bool) ?? false
@@ -230,8 +230,16 @@ enum DiscordTest {
     static func startIfAsked() {
         guard let s = ProcessInfo.processInfo.environment["NOOK_DISCORD_TEST"], let pid = Int32(s),
               let app = NSRunningApplication(processIdentifier: pid) else { return }
+        setlinebuf(stdout)  // the check reads this log after the app is stopped
         print("Discord test: Accessibility allowed: \(AXIsProcessTrusted() ? "yes" : "no")")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { DiscordKeys.toggleMute(app) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { DiscordKeys.toggleDeafen(app) }
+        func state(_ what: String) {
+            let w = DiscordKeys.standardWindows(app)
+            print("Discord test: \(what): \(w.count) window(s), \(w.filter { DiscordKeys.minimizedState($0) }.count) "
+                + "minimized, hidden: \(app.isHidden ? "yes" : "no")")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { state("before mute"); DiscordKeys.toggleMute(app) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6.5) { state("after mute") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { state("before deafen"); DiscordKeys.toggleDeafen(app) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 16.5) { state("after deafen") }
     }
 }

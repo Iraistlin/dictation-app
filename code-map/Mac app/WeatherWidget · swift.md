@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imports
 - [[DockController · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: called by
+- [[DiscordWidget · swift]]: imports

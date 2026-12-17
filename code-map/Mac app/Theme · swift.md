@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[DockView · swift]]: used by
 - [[MemoryRelief · swift]]: calls
 - [[NotchGlass · swift]]: used by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
+- [[NookDriver · swift]]: imports

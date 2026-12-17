@@ -17,6 +17,6 @@ Part of [[Mac app]].
 - [[DockView · swift]]: implemented by
 - [[HistoryTab · swift]]: calls
 - [[NotchGeometry · swift]]: implemented by
-- [[NotchPanel · swift]]: imports
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WidgetBoard · swift]]: calls
+- [[NookDriver · swift]]: imports

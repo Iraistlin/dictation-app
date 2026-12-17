@@ -18,8 +18,8 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: uses ×2
 - [[Focus · swift]]: uses
 - [[Battery · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: uses
 - [[NowPlaying · swift]]: calls
 - [[ThemeArt · swift]]: calls
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Features · swift]]: called by ×2
 - [[Relaunch · swift]]: called by
-- [[Updater · swift]]: imports
 - [[TabWidgets · swift]]: uses
+- [[NookDriver · swift]]: imports
 - [[WindowCheck · swift]]: imports

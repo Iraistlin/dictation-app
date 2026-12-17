@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by ×2, calls ×3
-- [[Updater · swift]]: calls ×3, imports, uses
+- [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
@@ -19,7 +19,6 @@ Part of [[Mac app]].
 - [[DockOptions · swift]]: calls
 - [[HistoryTab · swift]]: calls
 - [[Haptics · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[Settings · swift]]: uses
@@ -27,4 +26,6 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
 - [[Theme · swift]]: calls
+- [[DiscordWidget · swift]]: imports
 - [[WordsTab · swift]]: calls
+- [[NookDriver · swift]]: imports

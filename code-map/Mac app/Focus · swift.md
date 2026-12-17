@@ -22,6 +22,6 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: calls
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[Updater · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[YourWordsTests · swift]]: calls
+- [[NookDriver · swift]]: imports

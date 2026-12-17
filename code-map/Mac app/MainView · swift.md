@@ -15,11 +15,11 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
+- [[DiscordWidget · swift]]: imports
 - [[WordsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by

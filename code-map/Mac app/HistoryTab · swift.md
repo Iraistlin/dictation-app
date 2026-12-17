@@ -16,6 +16,6 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: called by
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[DiscordWidget · swift]]: imports
 - [[YourWordsTests · swift]]: imports

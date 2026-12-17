@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[ARCHITECTURE · md]]: used by
 - [[Audio · swift]]: imports
 - [[MainView · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
+- [[DiscordWidget · swift]]: imports
 - [[YourWordsTests · swift]]: imports

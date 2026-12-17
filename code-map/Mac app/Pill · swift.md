@@ -17,7 +17,7 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
+- [[NookDriver · swift]]: imports

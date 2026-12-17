@@ -567,7 +567,16 @@ jobs:
           ./postkey "$FD"
           wait "$FD" || true
           echo "Before the fix:"; grep "Discord check" discord/before.log || cat discord/before.log
-          # Now Nook's own buttons.
+          # Now Nook's own buttons. Nook needs Accessibility, as on a real Mac: grant it the
+          # way a person would in System Settings (this Mac allows writing the permission list).
+          for svc in kTCCServiceAccessibility kTCCServicePostEvent; do
+            for c in "app.dictation.mac|0" "$PWD/Nook.app/Contents/MacOS/Dictation|1"; do
+              sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+                "insert or replace into access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags, last_modified) values ('$svc', '${c%|*}', ${c#*|}, 2, 3, 1, 'UNUSED', 0, strftime('%s','now'));" || true
+            done
+          done
+          sudo killall tccd 2>/dev/null || true
+          sleep 2
           ./fakediscord > discord/after.log 2>&1 &
           FD=$!
           sleep 1

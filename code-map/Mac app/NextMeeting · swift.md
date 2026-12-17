@@ -17,5 +17,5 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[Updater · swift]]: imports
 - [[CalendarWidget · swift]]: called by
+- [[NookDriver · swift]]: imports

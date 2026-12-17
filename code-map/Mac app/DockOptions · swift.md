@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: calls, uses
 - [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
+- [[NookDriver · swift]]: imports

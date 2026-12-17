@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: calls ×3, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
 - [[DockView · swift]]: imported by
-- [[NotchPanel · swift]]: imports
 - [[TrayTab · swift]]: imported by
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WidgetView · swift]]: calls
+- [[NookDriver · swift]]: imports

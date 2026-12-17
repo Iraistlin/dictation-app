@@ -22,5 +22,5 @@ Part of [[Mac app]].
 - [[Log · swift]]: uses
 - [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Updater · swift]]: imports
 - [[TabWidgets · swift]]: called by
+- [[NookDriver · swift]]: imports

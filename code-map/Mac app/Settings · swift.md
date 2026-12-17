@@ -18,6 +18,6 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
-- [[Updater · swift]]: imports
 - [[WordsTab · swift]]: used by
 - [[YourWordsTests · swift]]: imports
+- [[NookDriver · swift]]: imports

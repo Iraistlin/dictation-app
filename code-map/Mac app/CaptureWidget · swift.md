@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[Prompt · swift]]: calls
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WidgetSettings · swift]]: uses
+- [[NookDriver · swift]]: imports

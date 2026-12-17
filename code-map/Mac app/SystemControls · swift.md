@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
 - [[Screens · swift]]: called by
-- [[Updater · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -19,7 +19,7 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[DiscordWidget · swift]]: imports
 - [[RewriteCheck · swift]]: calls
 - [[YourWordsTests · swift]]: imports

@@ -21,11 +21,11 @@ Part of [[Mac app]].
 - [[MainView · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsTab · swift]]: calls
 - [[Pill · swift]]: calls
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[StrayFiles · swift]]: calls
+- [[NookDriver · swift]]: imports

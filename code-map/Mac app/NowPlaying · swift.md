@@ -19,4 +19,4 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
 - [[ThemeShots · swift]]: called by
-- [[Updater · swift]]: imports
+- [[NookDriver · swift]]: imports

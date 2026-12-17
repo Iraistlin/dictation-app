@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
 - [[Battery · swift]]: uses
-- [[NotchPanel · swift]]: imports
-- [[Updater · swift]]: imports
+- [[DiscordWidget · swift]]: imports
+- [[NookDriver · swift]]: imports

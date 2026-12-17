@@ -9,7 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Leftovers · swift]]: called by ×3
-- [[Updater · swift]]: called by, imports
 - [[TabWidgets · swift]]: uses ×2
 - [[DockWidgets · swift]]: calls
 - [[Focus · swift]]: called by
@@ -17,4 +16,6 @@ Part of [[Mac app]].
 - [[NotchGeometry · swift]]: calls
 - [[OtherCopies · swift]]: called by
 - [[Relaunch · swift]]: called by
+- [[Updater · swift]]: called by
 - [[CaptureWidget · swift]]: called by
+- [[NookDriver · swift]]: imports
