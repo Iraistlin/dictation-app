@@ -87,8 +87,10 @@ final class Updater: ObservableObject {
                         self.state = .upToDate
                         return
                     }
+                    // No pop-up: a prompt that opened under the open notch left Macs waiting on
+                    // a window nobody could see. The update waits in Settings > Updates, where
+                    // Install and Restart is one click.
                     self.state = .available(build)
-                    if !userAsked { self.offer(build) }
                 }
             }
         }
