@@ -572,7 +572,7 @@ T_AMOUNTS = [  # (subject, verbs, unit, low, high): each subject with amounts th
     ("My inbox", ["has", "is at"], "emails", 20, 300), ("The drive", ["took", "was"], "hours", 2, 12),
     ("The hike", ["was", "ended up"], "miles", 3, 20), ("Parking", ["was", "cost"], "bucks", 5, 60)]
 T_LEAD = ["Um, ", "Uh, ", "So, ", "", "", ""]
-T_CUES = ["no wait,", "sorry,", "I mean", "actually,", "wait, no,"]
+T_CUES = ["no wait,", "sorry,", "I mean", "actually,", "wait, no,", "or rather,"]
 T_INTROS = ["Grab", "Pick up", "We still need", "Add", "Don't forget"]
 T_Q = [("Did you, have you {vp}?", "Have you {vp}?"),
        ("Can you, could you {vp}?", "Could you {vp}?"),
@@ -597,7 +597,7 @@ T_SX = ["leaking again", "acting up", "finally fixed", "out of warranty"]
 T_KEEP = ["The {np} is actually {x}.", "No, I haven't {vp} yet.", "We'll wait for {p} before we {v}.",
           "I'd rather {v} than wait.", "Make sure {p} gets the {obj}.", "Sorry I missed your call, I was {vping}.",
           "Actually, that works for me.", "No worries, {p} already {vp}.", "I mean every word of it.",
-          "We can wait until {p} gets back."]
+          "We can wait until {p} gets back.", "I knew that that {np} was {x}.", "She said that that {np} is {x}."]
 T_REP = [("I need to, I need to {v}.", "I need to {v}."), ("Can you, can you {v}?", "Can you {v}?"),
          ("We should we should {v}.", "We should {v}."), ("Did you get the the {obj}?", "Did you get the {obj}?"),
          ("It was really, really {x}.", "It was really, really {x}.")]
