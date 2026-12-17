@@ -208,8 +208,7 @@ final class FocusLog: ObservableObject {
         panel.canChooseFiles = false
         panel.prompt = "Use this folder"
         panel.message = "Choose where the focus log goes, such as your vault's daily notes folder."
-        NSApp.activate(ignoringOtherApps: true)
-        if panel.runModal() == .OK, let url = panel.url { Features.settings.focusLogFolder = url.path }
+        if Prompt.run(panel) == .OK, let url = panel.url { Features.settings.focusLogFolder = url.path }
     }
 
     private func write(_ e: Entry) {

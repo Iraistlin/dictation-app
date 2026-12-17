@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: used by ×2
 - [[DockWidgets · swift]]: called by
-- [[Brightness · swift]]: imported by
 - [[NotchModel · swift]]: uses
 - [[ToolsStore · swift]]: called by
 - [[Screens · swift]]: called by
+- [[WindowCheck · swift]]: imports

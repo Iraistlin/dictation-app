@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[Snippets · swift]]: calls ×5, uses
-- [[LLM · swift]]: imports
+- [[Settings · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

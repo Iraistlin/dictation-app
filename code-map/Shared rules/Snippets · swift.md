@@ -10,5 +10,5 @@ Part of [[Shared rules]].
 
 - [[SnippetsTests · swift]]: called by ×5, used by
 - [[Dictator · swift]]: called by
-- [[LLM · swift]]: imports
 - [[MainView · swift]]: calls
+- [[WindowCheck · swift]]: imports

@@ -10,6 +10,8 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×5, imports
 - [[Engine · swift]]: calls ×4, uses
-- [[LLM · swift]]: calls ×2, imports ×2
+- [[LLM · swift]]: calls ×2
 - [[HistoryTab · swift]]: imports
 - [[LLMCheck · swift]]: called by
+- [[Settings · swift]]: imports
+- [[WindowCheck · swift]]: imports

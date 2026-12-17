@@ -36,8 +36,7 @@ enum Mover {
         alert.addButton(withTitle: "Not Now")
         alert.showsSuppressionButton = true
         alert.suppressionButton?.title = "Don't ask again"
-        NSApp.activate(ignoringOtherApps: true)
-        let answer = alert.runModal()
+        let answer = Prompt.run(alert)
         if alert.suppressionButton?.state == .on { UserDefaults.standard.set(true, forKey: dontAskKey) }
         guard answer == .alertFirstButtonReturn else { return false }
 
@@ -48,7 +47,7 @@ enum Mover {
             let failed = NSAlert()
             failed.messageText = "Couldn't move Nook"
             failed.informativeText = "\(error.localizedDescription)\n\nYou can drag Nook into Applications in Finder instead."
-            failed.runModal()
+            Prompt.run(failed)
             return false
         }
     }
@@ -90,11 +89,7 @@ enum Mover {
             try? fm.trashItem(at: original, resultingItemURL: nil)
         }
 
-        let config = NSWorkspace.OpenConfiguration()
-        config.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: target, configuration: config) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
-        }
+        Relaunch.to(target)
     }
 
     /// Copies of this app (same bundle id, any name) in /Applications and

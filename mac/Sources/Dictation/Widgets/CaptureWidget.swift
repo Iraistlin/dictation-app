@@ -98,8 +98,7 @@ enum Capture {
         panel.allowsMultipleSelection = false
         panel.prompt = "Use this vault"
         panel.message = "Choose your Obsidian vault, or a folder inside it. Captures go to Nook Inbox.md there."
-        NSApp.activate(ignoringOtherApps: true)
-        if panel.runModal() == .OK, let url = panel.url {
+        if Prompt.run(panel) == .OK, let url = panel.url {
             WidgetSettings.shared.obsidianFolder = url.path
         }
     }

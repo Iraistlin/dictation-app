@@ -9,5 +9,5 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[CleanupGuard · swift]]: calls ×3
-- [[LLM · swift]]: imports
+- [[Settings · swift]]: imports
 - [[StrayFilesTests · swift]]: imports

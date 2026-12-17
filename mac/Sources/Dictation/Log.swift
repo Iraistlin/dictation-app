@@ -10,4 +10,5 @@ enum Log {
     static let notch = Logger(subsystem: subsystem, category: "notch")
     static let dock = Logger(subsystem: subsystem, category: "dock")
     static let storage = Logger(subsystem: subsystem, category: "storage")
+    static let updates = Logger(subsystem: subsystem, category: "updates")
 }

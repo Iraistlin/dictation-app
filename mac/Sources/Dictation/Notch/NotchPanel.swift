@@ -65,6 +65,8 @@ final class NotchPanel: NSPanel {
             DispatchQueue.main.async { self?.openChanged(open) }
         }.store(in: &bag)
         startMonitors()
+        NotchActions.close = { [weak self] in self?.model.close() }
+        NotchActions.isOpen = { [weak self] in self?.model.isOpen ?? false }
     }
 
     override var canBecomeKey: Bool { model.isOpen }

@@ -8,6 +8,8 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[LLM · swift]]: calls ×2, imports ×2, uses
+- [[LLM · swift]]: calls ×2, uses
 - [[SelfCheck · swift]]: calls
+- [[Settings · swift]]: imports
 - [[CleanupGuard · swift]]: calls
+- [[WindowCheck · swift]]: imports

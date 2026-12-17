@@ -56,8 +56,7 @@ enum Leftovers {
                         + "nook-mac) for older copies of the app, download zips and model files, and in its "
                         + "temporary folder for unfinished downloads. Files already in the Trash don't count; "
                         + "empty the Trash to free that space."
-                    NSApp.activate(ignoringOtherApps: true)
-                    alert.runModal()
+                    Prompt.run(alert)
                 }
             }
         }
@@ -123,8 +122,7 @@ enum Leftovers {
             + "then choose Find Old Nook Files again."
         alert.addButton(withTitle: "Open Settings")
         alert.addButton(withTitle: "Not Now")
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn,
+        guard Prompt.run(alert) == .alertFirstButtonReturn,
               let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders")
         else { return }
         NSWorkspace.shared.open(url)
@@ -143,8 +141,7 @@ enum Leftovers {
             + "You can get them back from the Trash until you empty it."
         alert.addButton(withTitle: "Move to Trash")
         alert.addButton(withTitle: "Keep Them")
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard Prompt.run(alert) == .alertFirstButtonReturn else { return }
         for item in items { try? FileManager.default.trashItem(at: item.url, resultingItemURL: nil) }
     }
 

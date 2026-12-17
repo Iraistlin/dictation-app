@@ -14,12 +14,11 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by ×2
 - [[ToolsStore · swift]]: called by ×2
 - [[Screens · swift]]: called by ×2
+- [[Settings · swift]]: imports ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[WidgetSettings · swift]]: called by ×2
 - [[DockController · swift]]: called by
-- [[DockMiniWidgets · swift]]: imports
 - [[FolderWatch · swift]]: called by
 - [[Log · swift]]: uses
 - [[NotchTabs · swift]]: called by
-- [[NowPlaying · swift]]: imports
 - [[TabWidgets · swift]]: called by

@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[StatusItems · swift]]: imported by ×2
 - [[SystemControls · swift]]: imported by ×2
 - [[HistoryTab · swift]]: imports
-- [[LLM · swift]]: imports
+- [[WindowCheck · swift]]: imports

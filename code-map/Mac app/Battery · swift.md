@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by ×2
 - [[NotchModel · swift]]: used by ×2
 - [[DockMiniWidgets · swift]]: used by
-- [[LLM · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NowPlaying · swift]]: imports
 - [[StatusItems · swift]]: used by
+- [[Settings · swift]]: imports
+- [[WindowCheck · swift]]: imports

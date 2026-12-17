@@ -8,5 +8,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: imports
+- [[HistoryTab · swift]]: imports
 - [[NotchView · swift]]: called by

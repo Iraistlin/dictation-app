@@ -9,6 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×3
-- [[Settings · swift]]: uses ×2
+- [[Settings · swift]]: imports, uses ×2
 - [[copilot-instructions · md]]: used by
-- [[DockMiniWidgets · swift]]: imports

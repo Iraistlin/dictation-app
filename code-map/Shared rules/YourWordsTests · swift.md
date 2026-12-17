@@ -11,6 +11,6 @@ Part of [[Shared rules]].
 - [[YourWords · swift]]: calls ×10
 - [[DictationFormatter · swift]]: calls ×2
 - [[Focus · swift]]: called by
-- [[LLM · swift]]: imports
+- [[Settings · swift]]: imports
 - [[ModelHost · swift]]: called by
 - [[StrayFilesTests · swift]]: imports

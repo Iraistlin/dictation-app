@@ -61,13 +61,13 @@ final class Updater: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
                 guard let zip = URL(string: "https://github.com/Iraistlin/dictation-app/releases/download/test/Nook-mac-0.zip")
                 else { return }
-                self?.offer(Build(number: Self.currentBuild + 1, zip: zip, bytes: 24_000_000))
+                self?.offer(Build(number: Self.currentBuild + 1, zip: zip, bytes: 24_000_000), evenIfOpen: true)
             }
             return
         }
         // For the build's checks only: restart into this same copy, the way an update does.
         if ProcessInfo.processInfo.environment["NOOK_RELAUNCH_TEST"] != nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { Self.relaunch(Bundle.main.bundleURL) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { Relaunch.to(Bundle.main.bundleURL) }
             return
         }
         guard ProcessInfo.processInfo.environment["CI"] == nil else { return }
@@ -142,9 +142,10 @@ final class Updater: ObservableObject {
 
     // MARK: Offering
 
-    private func offer(_ build: Build) {
+    /// Waits while dictating or while the notch is open, so it never pops up over what you're doing.
+    private func offer(_ build: Build, evenIfOpen: Bool = false) {
         guard UserDefaults.standard.integer(forKey: Self.skippedKey) != build.number else { return }
-        if isBusy() {
+        if isBusy() || (!evenIfOpen && NotchActions.isOpen?() == true) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in self?.offer(build) }
             return
         }
@@ -154,8 +155,7 @@ final class Updater: ObservableObject {
             + "and your words, snippets and permissions stay as they are."
         alert.addButton(withTitle: "Install and Restart")
         alert.addButton(withTitle: "Later")
-        NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertFirstButtonReturn {
+        if Prompt.run(alert) == .alertFirstButtonReturn {
             install(build)
         } else {
             // Don't ask again for this build; Settings still offers it.
@@ -170,23 +170,21 @@ final class Updater: ObservableObject {
         state = .installing
         let here = Mover.realBundleURL
         URLSession.shared.downloadTask(with: build.zip) { [weak self] file, response, error in
+            // Unzipping, checking and swapping the files all happen here, off the main thread,
+            // so the notch and the rest of Nook never freeze while it installs.
             let result: Result<URL, Error> = Result {
                 if let error = error { throw error }
                 guard let file = file, (response as? HTTPURLResponse)?.statusCode == 200 else { throw UpdateError.badReply }
-                return try Self.unpackAndCheck(zip: file, build: build.number)
+                let newApp = try Self.unpackAndCheck(zip: file, build: build.number)
+                return try Self.swap(newApp, into: here)
             }
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 switch result {
                 case .failure(let error):
                     self.state = .failed(Self.plain(error))
-                case .success(let newApp):
-                    do {
-                        let installed = try Self.swap(newApp, into: here)
-                        Self.relaunch(installed)
-                    } catch {
-                        self.state = .failed(Self.plain(error))
-                    }
+                case .success(let installed):
+                    Relaunch.to(installed)
                 }
             }
         }.resume()
@@ -253,14 +251,6 @@ final class Updater: ObservableObject {
         Mover.clearQuarantine(target)
         try? fm.removeItem(at: newApp.deletingLastPathComponent())
         return target
-    }
-
-    private static func relaunch(_ app: URL) {
-        let config = NSWorkspace.OpenConfiguration()
-        config.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: app, configuration: config) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
-        }
     }
 
     // MARK: Words

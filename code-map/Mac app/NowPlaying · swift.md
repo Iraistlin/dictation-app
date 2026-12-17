@@ -10,25 +10,11 @@ Part of [[Mac app]].
 
 - [[SpotifyReader · swift]]: called by ×3, calls ×5, used by
 - [[HomeTab · swift]]: called by ×2, used by ×4
-- [[NotchModel · swift]]: called by ×2, imported by, used by
-- [[DockController · swift]]: called by, imported by
-- [[DockMiniWidgets · swift]]: called by, imports
+- [[NotchModel · swift]]: called by ×2, used by
 - [[Commands · swift]]: called by, used by
 - [[Screens · swift]]: called by ×2
-- [[AppDelegate · swift]]: imported by
-- [[DockModel · swift]]: imported by
-- [[DockWidgets · swift]]: imported by
-- [[Features · swift]]: imported by
-- [[Focus · swift]]: imported by
-- [[Battery · swift]]: imported by
+- [[Settings · swift]]: imports ×2
+- [[DockController · swift]]: called by
+- [[DockMiniWidgets · swift]]: called by
 - [[Demo · swift]]: called by
-- [[NextMeeting · swift]]: imported by
-- [[NotchPanel · swift]]: imported by
-- [[NotchSettings · swift]]: imported by
 - [[NotchView · swift]]: used by
-- [[ToolsStore · swift]]: imported by
-- [[TrayStore · swift]]: imported by
-- [[Settings · swift]]: imported by
-- [[MessagesWidget · swift]]: imported by
-- [[WidgetBoard · swift]]: imported by
-- [[WidgetSettings · swift]]: imported by

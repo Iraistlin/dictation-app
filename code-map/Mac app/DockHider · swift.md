@@ -10,5 +10,6 @@ Part of [[Mac app]].
 
 - [[DockController · swift]]: called by ×7
 - [[Log · swift]]: uses ×2
-- [[DockMiniWidgets · swift]]: imports
+- [[DockWidgets · swift]]: calls
 - [[Focus · swift]]: calls
+- [[Settings · swift]]: imports

@@ -8,8 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[DockMiniWidgets · swift]]: imports ×2
 - [[WidgetView · swift]]: called by, calls
 - [[AirPods · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[MenuReader · swift]]: imports
+- [[Settings · swift]]: imports

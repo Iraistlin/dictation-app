@@ -8,13 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchModel · swift]]: calls ×9, uses ×2
+- [[NotchModel · swift]]: calls ×10, uses ×2
 - [[NotchGeometry · swift]]: calls ×4
 - [[AppDelegate · swift]]: called by, used by ×2
-- [[DockMiniWidgets · swift]]: imports ×2
+- [[Settings · swift]]: imports ×2
 - [[Dictator · swift]]: uses
 - [[DockController · swift]]: called by
 - [[DockWidgets · swift]]: called by
+- [[HistoryTab · swift]]: imports
 - [[Demo · swift]]: calls
 - [[NotchView · swift]]: calls
-- [[NowPlaying · swift]]: imports

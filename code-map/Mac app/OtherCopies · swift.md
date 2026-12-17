@@ -9,4 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
-- [[DockMiniWidgets · swift]]: imports
+- [[Prompt · swift]]: calls
+- [[Settings · swift]]: imports

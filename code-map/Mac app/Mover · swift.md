@@ -10,5 +10,7 @@ Part of [[Mac app]].
 
 - [[Leftovers · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
-- [[DockMiniWidgets · swift]]: imports
+- [[Prompt · swift]]: calls
+- [[Relaunch · swift]]: calls
+- [[Settings · swift]]: imports
 - [[Updater · swift]]: called by

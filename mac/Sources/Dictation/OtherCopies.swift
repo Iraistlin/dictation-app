@@ -27,8 +27,7 @@ enum OtherCopies {
                 + "and the old copy can't go in the Trash."
             alert.addButton(withTitle: others.count == 1 ? "Quit the Other Copy" : "Quit the Other Copies")
             alert.addButton(withTitle: "Leave Them")
-            NSApp.activate(ignoringOtherApps: true)
-            guard alert.runModal() == .alertFirstButtonReturn else { return next() }
+            guard Prompt.run(alert) == .alertFirstButtonReturn else { return next() }
 
             others.forEach { $0.terminate() }
             // An old build stuck on a mic or a model may ignore a polite quit.

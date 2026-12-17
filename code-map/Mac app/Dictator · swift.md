@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[Engine · swift]]: calls ×4, uses ×2
 - [[AppDelegate · swift]]: called by ×4, used by
 - [[FocusLogWidget · swift]]: called by ×4, used by
-- [[LLM · swift]]: calls ×4, imports
 - [[CaptureWidget · swift]]: called by ×4, used by
+- [[LLM · swift]]: calls ×4
 - [[Commands · swift]]: calls ×2, uses
 - [[Hotkey · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×3
@@ -23,10 +23,10 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls ×2
 - [[ToolsTab · swift]]: called by, used by
 - [[Screens · swift]]: used by ×2
+- [[Settings · swift]]: imports ×2
 - [[TabWidgets · swift]]: called by, used by
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
-- [[DockMiniWidgets · swift]]: imports
 - [[DockWidgets · swift]]: used by
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
