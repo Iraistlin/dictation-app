@@ -33,8 +33,8 @@ class CleanupGuardTest {
     }
 
     @Test fun andAfterNumbers() {
-        assertNull(check("um so the plumber is coming tomorrow at ten and he said it'll be like two hours",
-            "So the plumber is coming tomorrow at 10 and he said it'll be like 2 hours."))
+        val plumber = "um so the plumber is coming tomorrow at ten and he said it'll be like two hours"
+        assertNull(check(plumber, "So the plumber is coming tomorrow at 10 and he said it'll be like 2 hours."))
         assertNull(check("It cost one hundred and five dollars.", "It cost \$105."))
         assertEquals("changed words", check("The repair was like four hundred dollars.", "The repair was \$4,000."))
     }
