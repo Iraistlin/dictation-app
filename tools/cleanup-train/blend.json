@@ -1,125 +1,125 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16: the second ask (retry) helps the thirds blend most (summaries 9 to 10 of 12). imatrix \"shuffled\": measure the importance matrix on a random spread of training examples, since the first rows of the rewrites file may all be one kind. Dec 17 (research-r14): sampling on summaries only, cleanup stays greedy. The build-125 model, downloaded as published: greedy with the second ask (baseline), the second ask as 3 samples at 0.4, and a first try at 0.3 with a greedy second ask, each sampled one over three seeds.",
- "runs": {},
- "sets": [],
- "app_rewrites": [],
- "blends": [
-  {
-   "name": "build125",
-   "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf",
-   "rewrites": [],
-   "retry": false,
-   "variants": [
+  "note": "Sampling test on summaries with build 125's model (second try after an empty-runs fix)",
+  "runs": {},
+  "sets": [],
+  "app_rewrites": [],
+  "blends": [
     {
-     "name": "greedy",
-     "args": [
-      "--tasks",
-      "summary"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
-    },
-    {
-     "name": "s3t04-seed1",
-     "args": [
-      "--tasks",
-      "summary",
-      "--samples",
-      "3",
-      "--retry-temp",
-      "0.4",
-      "--seed",
-      "1"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
-    },
-    {
-     "name": "s3t04-seed2",
-     "args": [
-      "--tasks",
-      "summary",
-      "--samples",
-      "3",
-      "--retry-temp",
-      "0.4",
-      "--seed",
-      "2"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
-    },
-    {
-     "name": "s3t04-seed3",
-     "args": [
-      "--tasks",
-      "summary",
-      "--samples",
-      "3",
-      "--retry-temp",
-      "0.4",
-      "--seed",
-      "3"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
-    },
-    {
-     "name": "t03-seed1",
-     "args": [
-      "--tasks",
-      "summary",
-      "--temp",
-      "0.3",
-      "--seed",
-      "1"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
-    },
-    {
-     "name": "t03-seed2",
-     "args": [
-      "--tasks",
-      "summary",
-      "--temp",
-      "0.3",
-      "--seed",
-      "2"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
-    },
-    {
-     "name": "t03-seed3",
-     "args": [
-      "--tasks",
-      "summary",
-      "--temp",
-      "0.3",
-      "--seed",
-      "3"
-     ],
-     "sets": [
-      "dictations",
-      "fresh2"
-     ]
+      "name": "build125",
+      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf",
+      "rewrites": [],
+      "retry": false,
+      "variants": [
+        {
+          "name": "greedy",
+          "args": [
+            "--tasks",
+            "summary"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        },
+        {
+          "name": "s3t04-seed1",
+          "args": [
+            "--tasks",
+            "summary",
+            "--samples",
+            "3",
+            "--retry-temp",
+            "0.4",
+            "--seed",
+            "1"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        },
+        {
+          "name": "s3t04-seed2",
+          "args": [
+            "--tasks",
+            "summary",
+            "--samples",
+            "3",
+            "--retry-temp",
+            "0.4",
+            "--seed",
+            "2"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        },
+        {
+          "name": "s3t04-seed3",
+          "args": [
+            "--tasks",
+            "summary",
+            "--samples",
+            "3",
+            "--retry-temp",
+            "0.4",
+            "--seed",
+            "3"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        },
+        {
+          "name": "t03-seed1",
+          "args": [
+            "--tasks",
+            "summary",
+            "--temp",
+            "0.3",
+            "--seed",
+            "1"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        },
+        {
+          "name": "t03-seed2",
+          "args": [
+            "--tasks",
+            "summary",
+            "--temp",
+            "0.3",
+            "--seed",
+            "2"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        },
+        {
+          "name": "t03-seed3",
+          "args": [
+            "--tasks",
+            "summary",
+            "--temp",
+            "0.3",
+            "--seed",
+            "3"
+          ],
+          "sets": [
+            "dictations",
+            "fresh2"
+          ]
+        }
+      ]
     }
-   ]
-  }
- ],
- "runner": "macos-15",
- "skip_app": true
+  ],
+  "runner": "macos-15",
+  "skip_app": true
 }

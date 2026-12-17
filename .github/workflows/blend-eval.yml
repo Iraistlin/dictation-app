@@ -93,7 +93,7 @@ jobs:
           while read -r name run; do
             gh run download "$run" -R "$GITHUB_REPOSITORY" -n rewrite-train -D "runs/$name"
           done
-          ls runs/*/adapter
+          ls -d runs/*/adapter 2>/dev/null || echo "no adapters to fetch (published models only)"
       - name: Write cleanup examples for the importance matrix
         run: '"$MERGE_PY" -I tools/cleanup-train/gen_data.py calib-cleanup --train 300 --valid 10 || echo "no cleanup examples; rewrites only"'
       - name: Score the model in the apps, then make and score each blend
