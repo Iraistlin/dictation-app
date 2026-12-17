@@ -539,6 +539,27 @@ jobs:
           sleep 1
           kill -9 "$PID" 2>/dev/null || true
 
+      - name: "Restart the way an update does: never two copies of Nook at once"
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set -x
+          mkdir -p updateprompt
+          APP="$PWD/Nook.app/Contents/MacOS/Dictation"
+          count() { ps -axo command= | grep -F "$APP" | grep -v -e "--" -e grep | wc -l | tr -d ' '; }
+          NOOK_RELAUNCH_TEST=1 "$APP" > updateprompt/relaunch.log 2>&1 &
+          FIRST=$!
+          MAX=0; NEW=no
+          for i in $(seq 1 250); do
+            n=$(count); [ "$n" -gt "$MAX" ] && MAX=$n
+            if ! kill -0 "$FIRST" 2>/dev/null && [ "$n" -ge 1 ]; then NEW=yes; fi
+            sleep 0.08
+          done
+          echo "Restart check: most copies running at once: $MAX; old copy quit and a new one opened: $NEW" | tee updateprompt/relaunch.txt
+          pkill -f "$APP" || true
+          sleep 1
+          pkill -9 -f "$APP" || true
+
       - name: Memory with use over time (fresh, after opening every tab again and again, then idle)
         continue-on-error: true
         timeout-minutes: 20
