@@ -580,6 +580,20 @@ jobs:
           grep "Discord test" discord/nook.log || true
           echo "With the fix:"; cat discord/after.log
 
+      - name: "Wallpaper: going back to the Mac theme puts the old one back, or the Mac's default"
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          set -x
+          mkdir -p discord
+          NOOK_WALLPAPER_TEST=1 Nook.app/Contents/MacOS/Dictation > discord/wallpaper.log 2>&1 &
+          PID=$!
+          sleep 8
+          kill "$PID" || true
+          sleep 1
+          kill -9 "$PID" 2>/dev/null || true
+          grep -E "Wallpaper (test|check)" discord/wallpaper.log || cat discord/wallpaper.log
+
       - name: "Restart the way an update does: never two copies of Nook at once"
         continue-on-error: true
         timeout-minutes: 3

@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Demo.showPill(dictator.pill)
         Updater.shared.start()
         DiscordTest.startIfAsked()
+        WallpaperTest.startIfAsked()
         if NotchSettings.shared.useNotch {
             // The notch replaces the menu bar icon and the Dictation window.
             notch = NotchPanel(dictator: dictator)

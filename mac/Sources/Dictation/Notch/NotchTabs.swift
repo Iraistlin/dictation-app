@@ -181,7 +181,7 @@ private struct NotchLookOptions: View {
                 Text(themes.theme.detail).font(.caption).foregroundColor(.secondary)
                 Toggle(isOn: $themes.setsWallpaper) {
                     Text("Set the wallpaper too")
-                    Text("With Pixel art or Fantasy picked. Your own wallpaper comes back when you turn this off or pick Mac.")
+                    Text("With Pixel art or Fantasy picked. Pick Mac or turn this off and your old wallpaper comes back, or the Mac's own if that one is gone.")
                 }
                 if themes.theme == .standard {
                     Picker("Open notch", selection: $notch.style) {

@@ -196,12 +196,63 @@ enum Wallpaper {
                 .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue, .allowClipping: true,
             ]
             for s in NSScreen.screens { try? ws.setDesktopImageURL(url, for: s, options: options) }
-        } else if t == .standard, let old = d.dictionary(forKey: key) as? [String: String] {
-            for s in NSScreen.screens {
-                if let p = old[s.localizedName] { try? ws.setDesktopImageURL(URL(fileURLWithPath: p), for: s, options: [:]) }
-            }
+        } else if t == .standard {
+            // Back to the Mac look: each screen still showing a Nook picture gets the wallpaper
+            // it had before, or the Mac's own default when that one is gone. A wallpaper you
+            // picked yourself in the meantime stays.
+            let old = d.dictionary(forKey: key) as? [String: String] ?? [:]
             d.removeObject(forKey: key)
+            for s in NSScreen.screens {
+                guard let now = ws.desktopImageURL(for: s), isNooks(now) else { continue }
+                let saved = old[s.localizedName].map { URL(fileURLWithPath: $0) }
+                let back = saved.flatMap { FileManager.default.fileExists(atPath: $0.path) && !isNooks($0) ? $0 : nil }
+                if let url = back ?? macDefault { try? ws.setDesktopImageURL(url, for: s, options: [:]) }
+            }
         }
+    }
+
+    /// One of the themes' own pictures, from this copy of Nook or an older one.
+    static func isNooks(_ url: URL) -> Bool {
+        url.deletingLastPathComponent().lastPathComponent == "Themes"
+            && NookTheme.allCases.contains { $0.wallpaper == url.lastPathComponent }
+    }
+
+    /// The wallpaper a new Mac starts with.
+    static var macDefault: URL? {
+        let fm = FileManager.default
+        for p in ["/System/Library/CoreServices/DefaultDesktop.heic", "/System/Library/CoreServices/DefaultDesktop.jpg"]
+        where fm.fileExists(atPath: p) { return URL(fileURLWithPath: p) }
+        let dir = URL(fileURLWithPath: "/System/Library/Desktop Pictures")
+        let pictures = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return pictures.filter { ["heic", "jpg", "png"].contains($0.pathExtension.lowercased()) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }.first
+    }
+}
+
+/// For the build's checks only: with NOOK_WALLPAPER_TEST set, picks Pixel art and then Mac
+/// twice, once with the old wallpaper remembered and once with it gone, printing the
+/// wallpaper after each step.
+enum WallpaperTest {
+    static func startIfAsked() {
+        guard ProcessInfo.processInfo.environment["NOOK_WALLPAPER_TEST"] != nil,
+              let screen = NSScreen.main else { return }
+        func now() -> String { NSWorkspace.shared.desktopImageURL(for: screen)?.path ?? "none" }
+        let start = now()
+        print("Wallpaper test: at start: \(start)")
+        Wallpaper.apply(.pixel)
+        let themed = now()
+        Wallpaper.apply(.standard)
+        let back = now()
+        print("Wallpaper check: Pixel art set it: \(Wallpaper.isNooks(URL(fileURLWithPath: themed)) ? "yes" : "no"); "
+            + "Mac put the old one back: \(back == start ? "yes" : "no") (\(back))")
+        Wallpaper.apply(.pixel)
+        UserDefaults.standard.set([screen.localizedName: "/nowhere/gone.heic"], forKey: "nook.theme.previousWallpapers")
+        Wallpaper.apply(.standard)
+        let fallback = now()
+        print("Wallpaper check: with the old one gone, Mac set the default: "
+            + "\(fallback == Wallpaper.macDefault?.path ? "yes" : "no") (\(fallback))")
+        if start != "none" { try? NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: start), for: screen, options: [:]) }
+        fflush(stdout)
     }
 }
 
