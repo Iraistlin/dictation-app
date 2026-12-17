@@ -38,9 +38,11 @@ def read_dictations(path):
     return out
 
 
-def ask(server, system, text):
+def ask(server, system, text, temp=0.0, seed=None):
     body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
-            "temperature": 0, "max_tokens": 450, "chat_template_kwargs": {"enable_thinking": False}}
+            "temperature": temp, "max_tokens": 450, "chat_template_kwargs": {"enable_thinking": False}}
+    if temp and seed is not None:
+        body["seed"] = seed
     req = urllib.request.Request(server + "/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
@@ -77,21 +79,27 @@ def hint(text, out, kind):
 def cmd_run(a):
     rows = []
     for i, (name, text) in enumerate(read_dictations(a.dictations)):
-        jobs = [(t, None) for t in REWRITES]
-        if "instruct" in TASKS:
+        jobs = [(t, None) for t in REWRITES if not a.tasks or t in a.tasks]
+        if "instruct" in TASKS and not a.tasks:
             jobs += [("instruct", spoken.TEST[i % len(spoken.TEST)]), ("instruct", spoken.TEST[(i + 5) % len(spoken.TEST)])]
         for t, req in jobs:
             kind = req[1] if req else t
             t0 = time.time()
             user = spoken.user_text(req[0], text) if req else text
-            out = ask(a.server, TASKS[t], user)
+            out = ask(a.server, TASKS[t], user, a.temp, a.seed + i)
             probs, bad = facts.check(text, out, kind), facts.shape(text, out, kind)
             h = hint(text, out, kind) if a.retry else None
             if h:
-                again = ask(a.server, TASKS[t] + "\n" + h, user)
-                p2, b2 = facts.check(text, again, kind), facts.shape(text, again, kind)
-                if len(p2) + bool(b2) < len(probs) + bool(bad):
-                    out, probs, bad = again, p2, b2
+                # the second try: greedy, or a few samples (each with its own seed); keep the first
+                # that has no problems, else the one with the fewest
+                for k in range(max(1, a.samples)):
+                    temp = a.retry_temp if a.samples > 1 else 0.0
+                    again = ask(a.server, TASKS[t] + "\n" + h, user, temp, a.seed + 1000 * (k + 1) + i)
+                    p2, b2 = facts.check(text, again, kind), facts.shape(text, again, kind)
+                    if len(p2) + bool(b2) < len(probs) + bool(bad):
+                        out, probs, bad = again, p2, b2
+                    if not probs and not bad:
+                        break
             ms = round((time.time() - t0) * 1000)
             rows.append({"name": name, "task": t, "kind": kind, "request": req[0] if req else None,
                          "in": text, "out": out, "ms": ms, "facts": probs, "shape": bad})
@@ -163,6 +171,11 @@ def main():
     r = sp.add_parser("run"); r.add_argument("dictations"); r.add_argument("--server", default="http://127.0.0.1:8080")
     r.add_argument("--label", required=True); r.add_argument("--out", required=True)
     r.add_argument("--retry", action="store_true", help="ask once more when a summary leaves out names or runs long")
+    r.add_argument("--tasks", type=lambda v: v.split(","), default=None, help="only these rewrites (comma list)")
+    r.add_argument("--temp", type=float, default=0.0, help="sampling temperature for the first try (0 = greedy)")
+    r.add_argument("--samples", type=int, default=1, help="second try: this many samples at --retry-temp")
+    r.add_argument("--retry-temp", type=float, default=0.4)
+    r.add_argument("--seed", type=int, default=1)
     j = sp.add_parser("judge"); j.add_argument("outputs", nargs="+"); j.add_argument("--judge", default="mlx-community/Qwen3-8B-4bit")
     a = ap.parse_args()
     cmd_run(a) if a.cmd == "run" else cmd_judge(a)

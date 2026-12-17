@@ -31,7 +31,7 @@ def sh(*cmd, check=True):
     return subprocess.run(cmd, check=check)
 
 
-def score(label, model, rewrites, retry=False):
+def score(label, model, rewrites, retry=False, variants=()):
     for s in SETS:
         sh("tools/cleanup-train/eval_gguf.sh", f"{label} {s}", model, "trained", f"testdata/cleanup-eval/{s}.txt",
            check=False)
@@ -43,6 +43,16 @@ def score(label, model, rewrites, retry=False):
                 sh("tools/cleanup-train/rewrite_gguf.sh", f"{label} rewrites {r} retry", model, REWRITE_FILES[r],
                    check=False)
                 del os.environ["RETRY"]
+        # sampling variants: {"name", "args": rewrite_eval.py run options, "retry": bool}
+        for v in variants:
+            for r in v.get("sets", rewrites):
+                os.environ["RW_ARGS"] = " ".join(v["args"])
+                if v.get("retry", True):
+                    os.environ["RETRY"] = "1"
+                sh("tools/cleanup-train/rewrite_gguf.sh", f"{label} rewrites {r} {v['name']}", model, REWRITE_FILES[r],
+                   check=False)
+                os.environ.pop("RETRY", None)
+                del os.environ["RW_ARGS"]
 
 
 def calibration(shuffle=False):
@@ -81,13 +91,17 @@ def main():
         os.remove("app-model.gguf")
     for b in P["blends"]:
         try:  # one blend failing shouldn't lose the others' scores
-            out = make(b)
+            if b.get("url"):  # a published model: no need to blend it again
+                out = f"blend-{b['name']}.gguf"
+                sh("curl", "-sfL", "-o", out, b["url"])
+            else:
+                out = make(b)
         except (subprocess.CalledProcessError, OSError, AssertionError) as e:
             print("blend", b["name"], "failed:", e, flush=True)
             continue
         finally:
             sh("rm", "-rf", *(os.path.abspath(p) for p in ("merged", "f16.gguf", "imatrix.gguf")))
-        score(f"Blend {b['name']}", out, b.get("rewrites", []), b.get("retry", False))
+        score(f"Blend {b['name']}", out, b.get("rewrites", []), b.get("retry", False), b.get("variants", ()))
     sh("ls", "-la", *[f for f in os.listdir(".") if f.endswith(".gguf")])
 
 
