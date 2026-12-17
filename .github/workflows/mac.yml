@@ -534,7 +534,11 @@ jobs:
           PID=$!
           sleep 12
           screencapture -x updateprompt/prompt.png || true
-          ./windowcheck "$PID" | tee updateprompt/windows.txt
+          ./windowcheck "$PID" | tee updateprompt/windows.txt || true
+          # Escape answers Later; the notch should come back once the prompt is gone.
+          osascript -e 'tell application "System Events" to key code 53' || true
+          sleep 2
+          ./windowcheck "$PID" --after | tee -a updateprompt/windows.txt || true
           kill "$PID" || true
           sleep 1
           kill -9 "$PID" 2>/dev/null || true

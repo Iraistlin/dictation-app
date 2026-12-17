@@ -65,7 +65,17 @@ final class NotchPanel: NSPanel {
             DispatchQueue.main.async { self?.openChanged(open) }
         }.store(in: &bag)
         startMonitors()
-        NotchActions.close = { [weak self] in self?.model.close() }
+        NotchActions.close = { [weak self] in
+            guard let self else { return }
+            self.model.close()
+            if self.isVisible { self.steppedAside = true }
+            self.orderOut(nil)
+        }
+        NotchActions.comeBack = { [weak self] in
+            guard let self, self.steppedAside else { return }
+            self.steppedAside = false
+            self.orderFrontRegardless()
+        }
         NotchActions.isOpen = { [weak self] in self?.model.isOpen ?? false }
     }
 
@@ -73,6 +83,9 @@ final class NotchPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 
     func show() { orderFrontRegardless() }
+
+    /// True while a prompt has taken the notch off the screen.
+    private var steppedAside = false
 
     // MARK: Placement
 

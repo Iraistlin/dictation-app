@@ -108,8 +108,10 @@ enum NotchActions {
     static var openDictation: (() -> Void)?
     /// Opens Home and keeps it open (the focus log asks its question there).
     static var openHome: (() -> Void)?
-    /// Closes the notch, so a prompt never opens underneath it.
+    /// Closes the notch and takes its window off the screen, so a prompt never opens
+    /// underneath it. `comeBack` puts it back once the prompt is answered.
     static var close: (() -> Void)?
+    static var comeBack: (() -> Void)?
     /// True while the notch is open.
     static var isOpen: (() -> Bool)?
     /// Shows a short note beside the closed notch, for this many seconds.

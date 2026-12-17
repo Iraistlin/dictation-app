@@ -6,8 +6,10 @@ import AppKit
 /// level. So when an update was offered while the notch was open, its prompt opened
 /// underneath the notch: hidden, waiting for an answer, with the keyboard and clicks
 /// going to a window nobody could see. Every prompt goes through here instead: the
-/// notch and any dock widget close first, the prompt sits one level above the notch,
-/// and it opens lower down, under the room the open notch can take.
+/// notch and any dock widget close first and the notch's window leaves the screen
+/// until the prompt is answered, and the prompt opens lower down, under the room the
+/// open notch can take. (Asking for a higher level alone isn't enough: a modal alert
+/// gets the modal panel level back once its loop starts, as GitHub's Mac showed.)
 enum Prompt {
     /// One above the notch's window (main menu + 3).
     static let level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 4)
@@ -22,6 +24,7 @@ enum Prompt {
         place(alert.window)
         // The alert may center itself once its modal loop starts; put it back.
         RunLoop.main.perform(inModes: [.modalPanel]) { place(alert.window) }
+        defer { NotchActions.comeBack?() }
         return alert.runModal()
     }
 
@@ -30,10 +33,12 @@ enum Prompt {
         clearTheWay()
         NSApp.activate(ignoringOtherApps: true)
         panel.level = level
+        defer { NotchActions.comeBack?() }
         return panel.runModal()
     }
 
-    /// Closes the notch and any open dock widget, so nothing of Nook's sits over a prompt.
+    /// Closes the notch (its window leaves the screen until the prompt is answered) and
+    /// any open dock widget, so nothing of Nook's sits over a prompt.
     static func clearTheWay() {
         NotchActions.close?()
         DockWidgetPopup.shared.close()

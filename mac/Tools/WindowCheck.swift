@@ -4,7 +4,7 @@ import Foundation
 // Lists the windows of one process, front to back, and says whether the update
 // prompt is covered by another of its windows. Used by the build's checks.
 guard CommandLine.arguments.count > 1, let pid = Int32(CommandLine.arguments[1]) else {
-    print("usage: windowcheck <pid>")
+    print("usage: windowcheck <pid> [--after]")
     exit(2)
 }
 let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -20,6 +20,11 @@ for w in list where (w[kCGWindowOwnerPID as String] as? Int32) == pid {
     mine.append((layer, r))
 }
 // The prompt: alert-sized, and not the dock along the bottom edge.
+let notchBack = mine.contains { $0.layer >= 25 && $0.rect.height > 300 }
+if CommandLine.arguments.count > 2, CommandLine.arguments[2] == "--after" {
+    print("After pressing Later: notch window back on screen: \(notchBack ? "yes" : "no")")
+    exit(notchBack ? 0 : 1)
+}
 guard let index = mine.firstIndex(where: {
     $0.rect.width >= 250 && $0.rect.width < 700 && $0.rect.height >= 100 && $0.rect.height < 500
         && $0.rect.maxY < screenHeight - 2

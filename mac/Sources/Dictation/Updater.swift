@@ -155,6 +155,7 @@ final class Updater: ObservableObject {
             + "and your words, snippets and permissions stay as they are."
         alert.addButton(withTitle: "Install and Restart")
         alert.addButton(withTitle: "Later")
+        alert.buttons.last?.keyEquivalent = "\u{1b}"  // Escape means Later
         if Prompt.run(alert) == .alertFirstButtonReturn {
             install(build)
         } else {
