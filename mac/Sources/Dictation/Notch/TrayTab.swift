@@ -23,13 +23,18 @@ struct TrayTab: View {
 
 struct FilesCard: View {
     @ObservedObject var tray: FileTray
+    @ObservedObject var drop = DropSend.shared
     @EnvironmentObject var notch: NotchSettings
     @State private var targeted = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                CardLabel(icon: "doc.on.doc", text: tray.items.isEmpty ? "Files" : "Files · \(tray.items.count)")
+                if drop.dragging {
+                    CardLabel(icon: "tray.and.arrow.down", text: "Drop here to keep it")
+                } else {
+                    CardLabel(icon: "doc.on.doc", text: tray.items.isEmpty ? "Files" : "Files · \(tray.items.count)")
+                }
                 Spacer()
                 if !tray.items.isEmpty {
                     ControlButton(icon: "airplayaudio", size: 12, label: "Send all with AirDrop") {

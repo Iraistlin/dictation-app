@@ -15,7 +15,7 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[Screens · swift]]: imports ×2
+- [[TrayTab · swift]]: imports ×2
 - [[DockOptions · swift]]: called by
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls

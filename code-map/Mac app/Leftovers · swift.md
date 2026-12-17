@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: calls ×3
 - [[AppDelegate · swift]]: called by ×2
 - [[Mover · swift]]: calls, uses
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[YourWordsTests · swift]]: imports

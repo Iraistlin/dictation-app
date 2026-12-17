@@ -10,12 +10,13 @@ Part of [[Mac app]].
 
 - [[ui-checklist · md]]: used by ×6
 - [[DictateTab · swift]]: called by ×3
-- [[Screens · swift]]: called by, imports ×2
 - [[HistoryTab · swift]]: called by ×2
+- [[TrayTab · swift]]: imports ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
 - [[SnippetsTab · swift]]: called by ×2
 - [[WordsTab · swift]]: called by ×2
 - [[NotchView · swift]]: called by
 - [[Pill · swift]]: called by
+- [[Screens · swift]]: called by
 - [[Theme · swift]]: uses

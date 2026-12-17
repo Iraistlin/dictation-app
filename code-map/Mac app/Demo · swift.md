@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[WindowCheck · swift]]: imports

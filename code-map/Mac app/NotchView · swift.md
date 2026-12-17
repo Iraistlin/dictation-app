@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by ×3, calls ×2
 - [[StatusItems · swift]]: calls ×4
 - [[DockView · swift]]: called by, calls ×2
-- [[Screens · swift]]: called by, imports ×2
+- [[TrayTab · swift]]: calls, imports ×2
 - [[DockWidgets · swift]]: used by ×2
 - [[HomeTab · swift]]: called by, calls
 - [[MenusTab · swift]]: called by, calls
@@ -28,6 +28,6 @@ Part of [[Mac app]].
 - [[NowPlaying · swift]]: uses
 - [[ToolsStore · swift]]: uses
 - [[ToolsTab · swift]]: called by
-- [[TrayTab · swift]]: calls
+- [[Screens · swift]]: called by
 - [[ThemeArt · swift]]: called by
 - [[ThemeShots · swift]]: called by

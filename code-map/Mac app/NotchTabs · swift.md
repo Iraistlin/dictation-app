@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses ×3
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
-- [[Screens · swift]]: imports ×2
+- [[TrayTab · swift]]: imports ×2
 - [[WidgetOptions · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls

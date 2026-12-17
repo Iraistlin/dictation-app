@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Features · swift]]: called by ×2
+- [[TrayTab · swift]]: imports
 - [[Relaunch · swift]]: called by
-- [[Screens · swift]]: imports
 - [[TabWidgets · swift]]: uses
 - [[WindowCheck · swift]]: imports

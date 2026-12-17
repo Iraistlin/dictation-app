@@ -19,7 +19,7 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[RewriteCheck · swift]]: calls
 - [[YourWordsTests · swift]]: imports
 - [[FakePlayer · swift]]: imports

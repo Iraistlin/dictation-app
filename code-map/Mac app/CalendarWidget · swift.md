@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[ThemeArt · swift]]: called by

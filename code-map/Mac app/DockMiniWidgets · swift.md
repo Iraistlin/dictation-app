@@ -16,7 +16,7 @@ Part of [[Mac app]].
 - [[DockModel · swift]]: uses ×2
 - [[DockWidgets · swift]]: called by ×2
 - [[ToolsStore · swift]]: uses ×2
-- [[Screens · swift]]: imports ×2
+- [[TrayTab · swift]]: imports ×2
 - [[Focus · swift]]: uses
 - [[Battery · swift]]: uses
 - [[NotchView · swift]]: uses

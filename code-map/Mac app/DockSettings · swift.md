@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[DockOptions · swift]]: called by, used by
 - [[NotchGlass · swift]]: implemented by ×2
 - [[NotchSettings · swift]]: calls, uses
-- [[Screens · swift]]: imports ×2
+- [[TrayTab · swift]]: imports ×2
 - [[DockView · swift]]: implemented by
 - [[HistoryTab · swift]]: calls
 - [[NotchGeometry · swift]]: implemented by

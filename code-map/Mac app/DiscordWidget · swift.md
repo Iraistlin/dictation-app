@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockAccess · swift]]: called by ×2
-- [[Screens · swift]]: imports ×2
+- [[TrayTab · swift]]: imports ×2
 - [[WidgetView · swift]]: called by, calls
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls

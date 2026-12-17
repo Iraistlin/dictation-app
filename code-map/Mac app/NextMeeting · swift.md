@@ -12,9 +12,10 @@ Part of [[Mac app]].
 - [[HomeTab · swift]]: called by, used by
 - [[NotchModel · swift]]: called by ×2
 - [[NotchView · swift]]: used by ×2
-- [[Screens · swift]]: called by, imports
 - [[DockController · swift]]: called by
 - [[Demo · swift]]: called by
+- [[TrayTab · swift]]: imports
+- [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
 - [[CalendarWidget · swift]]: called by
 - [[WidgetSettings · swift]]: imports

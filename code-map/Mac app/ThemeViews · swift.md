@@ -11,10 +11,9 @@ Part of [[Mac app]].
 - [[DockView · swift]]: called by ×4
 - [[NotchGlass · swift]]: called by ×4
 - [[DockWidgets · swift]]: called by ×3
-- [[TrayTab · swift]]: called by ×2
+- [[TrayTab · swift]]: called by ×2, imports
 - [[Theme · swift]]: uses ×2
 - [[ControlsPanel · swift]]: called by
 - [[DropSend · swift]]: called by
 - [[HomeTab · swift]]: called by
 - [[ToolsTab · swift]]: called by
-- [[Screens · swift]]: imports

@@ -9,8 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ToolsTab · swift]]: called by ×10, used by ×7
-- [[Screens · swift]]: called by ×3, imports
 - [[Focus · swift]]: called by, used by ×2
+- [[Screens · swift]]: called by ×3
 - [[DockController · swift]]: called by ×2
 - [[DockMiniWidgets · swift]]: used by ×2
 - [[Commands · swift]]: called by ×2
@@ -20,6 +20,7 @@ Part of [[Mac app]].
 - [[Log · swift]]: uses
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
+- [[TrayTab · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
 - [[WidgetSettings · swift]]: imports

@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[DockAccess · swift]]: imported by
 - [[Inserter · swift]]: imported by
 - [[MenuReader · swift]]: imported by
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[DiscordWidget · swift]]: imported by

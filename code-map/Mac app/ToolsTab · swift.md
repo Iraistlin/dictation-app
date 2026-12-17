@@ -13,7 +13,7 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by ×5
 - [[NotchSettings · swift]]: uses ×4
 - [[Dictator · swift]]: calls, uses
-- [[Screens · swift]]: imports ×2
+- [[TrayTab · swift]]: imports ×2
 - [[NotchView · swift]]: calls
 - [[ThemeViews · swift]]: calls
 - [[FakePlayer · swift]]: imports

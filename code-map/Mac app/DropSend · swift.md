@@ -8,9 +8,9 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Screens · swift]]: called by ×2, imports ×2
-- [[TrayTab · swift]]: called by ×2, calls
+- [[TrayTab · swift]]: called by ×2, calls, imports ×3
 - [[NotchSettings · swift]]: uses ×2
+- [[Screens · swift]]: called by ×2
 - [[TabWidgets · swift]]: called by, uses
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls
@@ -18,4 +18,3 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: called by
 - [[Prompt · swift]]: calls
 - [[ThemeViews · swift]]: calls
-- [[WidgetBoardView · swift]]: imports

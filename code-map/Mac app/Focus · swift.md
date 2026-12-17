@@ -12,12 +12,13 @@ Part of [[Mac app]].
 - [[FocusLogWidget · swift]]: called by ×2, used by
 - [[ToolsStore · swift]]: calls, uses ×2
 - [[TrayStore · swift]]: calls ×2
-- [[Screens · swift]]: called by, imports
 - [[DockController · swift]]: called by
 - [[DockHider · swift]]: called by
 - [[DockMiniWidgets · swift]]: used by
 - [[Features · swift]]: called by
+- [[TrayTab · swift]]: imports
 - [[Prompt · swift]]: calls
+- [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
 - [[TabWidgets · swift]]: uses
 - [[WidgetSettings · swift]]: imports

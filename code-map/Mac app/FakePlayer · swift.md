@@ -12,7 +12,7 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: imported by
 - [[MainView · swift]]: imported by
 - [[ToolsTab · swift]]: imported by
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by

@@ -8,13 +8,13 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[TrayTab · swift]]: called by ×8, used by ×7
+- [[TrayTab · swift]]: called by ×8, imports, used by ×7
 - [[NotchModel · swift]]: called by ×4
-- [[Screens · swift]]: called by ×2, imports
 - [[WidgetSettings · swift]]: called by ×2, imports
 - [[Focus · swift]]: called by ×2
 - [[Demo · swift]]: called by ×2
 - [[ToolsStore · swift]]: called by ×2
+- [[Screens · swift]]: called by ×2
 - [[ThemeShots · swift]]: called by ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[DockController · swift]]: called by

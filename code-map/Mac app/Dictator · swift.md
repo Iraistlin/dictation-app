@@ -17,12 +17,12 @@ Part of [[Mac app]].
 - [[LLM · swift]]: calls ×4
 - [[Commands · swift]]: calls ×2, uses
 - [[Hotkey · swift]]: calls ×3
-- [[Screens · swift]]: imports, used by ×2
 - [[DictationFormatter · swift]]: calls ×3
 - [[DictateTab · swift]]: called by, used by
 - [[History · swift]]: calls ×2
 - [[Inserter · swift]]: calls ×2
 - [[ToolsTab · swift]]: called by, used by
+- [[Screens · swift]]: used by ×2
 - [[TabWidgets · swift]]: called by, used by
 - [[Snippets · swift]]: calls ×2
 - [[VoiceEdit · swift]]: calls ×2
@@ -31,6 +31,7 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
+- [[TrayTab · swift]]: imports
 - [[ThemeShots · swift]]: called by
 - [[LiveText · swift]]: calls
 - [[YourWordsTests · swift]]: imports

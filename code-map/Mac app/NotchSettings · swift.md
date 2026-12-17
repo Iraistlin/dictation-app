@@ -11,9 +11,8 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by ×5, used by ×12
 - [[NotchModel · swift]]: called by ×2, used by ×3, uses ×9
 - [[NotchView · swift]]: used by ×7
+- [[TrayTab · swift]]: imports ×2, used by ×4
 - [[ToolsTab · swift]]: used by ×4
-- [[TrayTab · swift]]: used by ×4
-- [[Screens · swift]]: called by ×2, imports ×2
 - [[TabWidgets · swift]]: calls, used by ×2, uses
 - [[DockSettings · swift]]: called by, used by
 - [[ControlsPanel · swift]]: used by ×2
@@ -21,6 +20,7 @@ Part of [[Mac app]].
 - [[Haptics · swift]]: calls, used by
 - [[HomeTab · swift]]: used by ×2
 - [[StatusItems · swift]]: used by ×2
+- [[Screens · swift]]: called by ×2
 - [[Theme · swift]]: used by, uses
 - [[FocusLogWidget · swift]]: used by
 - [[Demo · swift]]: called by

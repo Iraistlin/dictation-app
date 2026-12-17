@@ -10,4 +10,4 @@ Part of [[Mac app]].
 
 - [[NotchSettings · swift]]: called by, uses
 - [[NotchTabs · swift]]: called by
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports

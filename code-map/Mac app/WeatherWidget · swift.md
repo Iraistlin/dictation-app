@@ -12,6 +12,6 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[Screens · swift]]: imports
+- [[TrayTab · swift]]: imports
 - [[ThemeShots · swift]]: called by
 - [[WindowCheck · swift]]: imports
