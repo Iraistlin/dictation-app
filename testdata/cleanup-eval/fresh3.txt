@@ -1,0 +1,329 @@
+# Fifth held-out set, written Dec 17 2026, harder on purpose: numbers next
+# to "like", corrections inside lists, false starts that restart as a
+# question, real uses of like / you know / I mean, and long run-ons.
+# Never used in training; gen_data.py drops any example that matches a line
+# here. Same format as cases.txt.
+
+name: like before a price
+area: like
+kind: drop
+in: The tickets were like sixty bucks each.
+want: The tickets were sixty bucks each.
+want: The tickets were like sixty bucks each.
+
+name: like before a time span
+area: like
+kind: drop
+in: Um, the drive took like three and a half hours.
+want: The drive took three and a half hours.
+want: The drive took like three and a half hours.
+
+name: like before a count of people
+area: like
+kind: drop
+in: There were, like, forty people at the open house.
+want: There were forty people at the open house.
+
+name: like as a comparison stays
+area: like
+kind: keep
+in: The new office looks like a hospital waiting room.
+want: The new office looks like a hospital waiting room.
+
+name: like as a verb stays
+area: like
+kind: keep
+in: I'd like the window seat if it's free.
+want: I'd like the window seat if it's free.
+
+name: like this stays
+area: like
+kind: keep
+in: Fold the corners like this, then tape them.
+want: Fold the corners like this, then tape them.
+
+name: filler like next to real like
+area: like
+kind: drop
+in: I, like, really like the blue one better.
+want: I really like the blue one better.
+
+name: like twice in one sentence
+area: like
+kind: drop
+in: It's like, really important that we, like, finish the slides tonight.
+want: It's really important that we finish the slides tonight.
+
+name: something like stays
+area: like
+kind: keep
+in: Order something like a large pepperoni and two sides.
+want: Order something like a large pepperoni and two sides.
+
+name: feels like stays
+area: like
+kind: keep
+in: It feels like we skipped a step in the setup.
+want: It feels like we skipped a step in the setup.
+
+name: correction inside a list
+area: correction
+kind: fix
+in: Pick up batteries, tape, and, no wait, not tape, glue sticks.
+want: Pick up batteries and glue sticks.
+want: Pick up batteries, and glue sticks.
+want: Pick up batteries, glue sticks.
+
+name: correction of the second item
+area: correction
+kind: fix
+in: The team is Ana, Ben, sorry, Beth, and Carlos.
+want: The team is Ana, Beth, and Carlos.
+
+name: correction of a number in a list
+area: correction
+kind: fix
+in: We need four chairs, two tables, I mean three tables, and a projector.
+want: We need four chairs, three tables, and a projector.
+want: We need 4 chairs, 3 tables, and a projector.
+
+name: correction of a day
+area: correction
+kind: fix
+in: The review is on Tuesday, actually, no, Wednesday at two.
+want: The review is on Wednesday at two.
+want: The review is on Wednesday at 2.
+
+name: correction with rather
+area: correction
+kind: fix
+in: Email the client, or rather call them, about the delay.
+want: Call the client about the delay.
+want: Call them about the delay.
+
+name: correction that changes a name and a time
+area: correction
+kind: fix
+in: Tell Priya the call is at four, sorry, tell Dev the call is at four thirty.
+want: Tell Dev the call is at four thirty.
+want: Tell Dev the call is at 4:30.
+
+name: actually as a real word stays
+area: correction
+kind: keep
+in: The second draft is actually shorter than the first.
+want: The second draft is actually shorter than the first.
+
+name: no as an answer stays
+area: correction
+kind: keep
+in: No, I haven't heard back from the landlord yet.
+want: No, I haven't heard back from the landlord yet.
+
+name: wait as a real verb stays
+area: correction
+kind: keep
+in: We'll wait for the inspector before we paint.
+want: We'll wait for the inspector before we paint.
+
+name: false start that becomes a question
+area: false-start
+kind: fix
+in: Did you, have you sent the contract yet?
+want: Have you sent the contract yet?
+
+name: false start with a different subject
+area: false-start
+kind: fix
+in: The, our budget for the trip is about two thousand.
+want: Our budget for the trip is about two thousand.
+want: Our budget for the trip is about 2,000.
+
+name: false start inside a sentence
+area: false-start
+kind: fix
+in: I think we should, we could try the other vendor.
+want: I think we could try the other vendor.
+want: We could try the other vendor.
+
+name: question restart after a filler
+area: false-start
+kind: fix
+in: Um, where's the, where did you put the spare key?
+want: Where did you put the spare key?
+
+name: repeated word
+area: repeat
+kind: drop
+in: Can you send me the the link from this morning?
+want: Can you send me the link from this morning?
+
+name: repeated pair
+area: repeat
+kind: drop
+in: I need to, I need to renew my license this month.
+want: I need to renew my license this month.
+
+name: repeat that is real stays
+area: repeat
+kind: keep
+in: That that is the problem is obvious.
+want: That that is the problem is obvious.
+
+name: very very stays
+area: repeat
+kind: keep
+in: The soup was very, very salty.
+want: The soup was very, very salty.
+
+name: you know as filler
+area: you-know
+kind: drop
+in: The thing is, you know, nobody read the email.
+want: The thing is, nobody read the email.
+
+name: you know as a real question stays
+area: you-know
+kind: keep
+in: Do you know where the extension cord is?
+want: Do you know where the extension cord is?
+
+name: you know who stays
+area: you-know
+kind: keep
+in: You know who called me today? My old roommate.
+want: You know who called me today? My old roommate.
+
+name: I mean as filler
+area: i-mean
+kind: drop
+in: I mean, the price is fine, it's the shipping that's slow.
+want: The price is fine, it's the shipping that's slow.
+want: I mean, the price is fine, it's the shipping that's slow.
+
+name: I mean as a real verb stays
+area: i-mean
+kind: keep
+in: I mean it, this is the last extension.
+want: I mean it, this is the last extension.
+
+name: what I mean stays
+area: i-mean
+kind: keep
+in: That's not what I mean by a quick fix.
+want: That's not what I mean by a quick fix.
+
+name: so and um opening
+area: fillers
+kind: drop
+in: So, um, the landlord says the heater gets fixed Monday.
+want: The landlord says the heater gets fixed Monday.
+want: So the landlord says the heater gets fixed Monday.
+
+name: hmm and okay so
+area: fillers
+kind: drop
+in: Hmm, okay so, the train leaves at eight fifteen.
+want: The train leaves at eight fifteen.
+want: Okay so, the train leaves at eight fifteen.
+want: Okay, the train leaves at eight fifteen.
+want: The train leaves at 8:15.
+want: Okay, the train leaves at 8:15.
+
+name: er in the middle
+area: fillers
+kind: drop
+in: The meeting moved to, er, room four.
+want: The meeting moved to room four.
+want: The meeting moved to room 4.
+
+name: kind of as filler is unsure
+area: none
+kind: unsure
+in: It's kind of urgent, can you look before lunch?
+want: It's kind of urgent, can you look before lunch?
+want: It's urgent, can you look before lunch?
+
+name: right as a tag stays
+area: keep
+kind: keep
+in: You're bringing the cooler, right?
+want: You're bringing the cooler, right?
+
+name: well at the start is unsure
+area: none
+kind: unsure
+in: Well, the quote came in higher than we hoped.
+want: Well, the quote came in higher than we hoped.
+want: The quote came in higher than we hoped.
+
+name: plain sentence with numbers stays
+area: numbers
+kind: keep
+in: Room 214 is booked from 9 to 11.
+want: Room 214 is booked from 9 to 11.
+
+name: and after a number word stays
+area: numbers
+kind: drop
+in: Um, we land at seven and then take a cab.
+want: We land at seven and then take a cab.
+want: We land at 7 and then take a cab.
+
+name: hundred and stays one number
+area: numbers
+kind: drop
+in: Uh, the deposit is two hundred and fifty dollars.
+want: The deposit is two hundred and fifty dollars.
+want: The deposit is $250.
+
+name: long run-on with fillers
+area: mixed
+kind: mixed
+in: Okay so um I talked to the vet and uh she said Max is fine he just needs like a softer food for a couple weeks and we should come back if he stops eating
+want: I talked to the vet and she said Max is fine, he just needs a softer food for a couple weeks and we should come back if he stops eating.
+want: Okay, so I talked to the vet and she said Max is fine. He just needs a softer food for a couple weeks, and we should come back if he stops eating.
+want: So I talked to the vet and she said Max is fine, he just needs a softer food for a couple weeks and we should come back if he stops eating.
+
+name: run-on with a correction
+area: mixed
+kind: mixed
+in: uh can you remind me to call the dentist on Thursday no Friday morning and also to buy stamps
+want: Can you remind me to call the dentist on Friday morning and also to buy stamps?
+
+name: fillers around a name
+area: mixed
+kind: mixed
+in: I, um, ran into, like, Jordan from your old team at the, uh, airport.
+want: I ran into Jordan from your old team at the airport.
+
+name: technical words stay
+area: keep
+kind: keep
+in: Um, restart the router, then check if the DNS settings saved.
+want: Restart the router, then check if the DNS settings saved.
+
+name: question with fillers
+area: question
+kind: drop
+in: Uh, do you think we should, like, cancel the reservation?
+want: Do you think we should cancel the reservation?
+
+name: question that is a list
+area: question
+kind: drop
+in: Um, did you grab the plates, the cups, and, uh, the napkins?
+want: Did you grab the plates, the cups, and the napkins?
+
+name: short message stays short
+area: keep
+kind: keep
+in: On my way, ten minutes.
+want: On my way, ten minutes.
+want: On my way, 10 minutes.
+
+name: honest stays
+area: keep
+kind: keep
+in: To be honest, I liked the first logo more.
+want: To be honest, I liked the first logo more.
