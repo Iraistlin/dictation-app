@@ -65,7 +65,7 @@ jobs:
               RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
               screencapture -x "motion/$t-$alive.png" || true
               if [ "$alive" = 1 ]; then
-                screencapture -x -v -V 4 "motion/$t-alive.mov" > /dev/null 2>&1 || true
+                screencapture -x -v -V 8 "motion/$t-alive.mov" > /dev/null 2>&1 || true
                 if [ ! -s "motion/$t-alive.mov" ]; then
                   mkdir -p "motion/$t-frames"
                   for i in $(seq -w 1 24); do screencapture -x -t jpg "motion/$t-frames/$i.jpg"; done
