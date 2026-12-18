@@ -382,6 +382,7 @@ private struct MiniWeather: View {
                 .symbolRenderingMode(.multicolor)
                 .resizable().scaledToFit()
                 .frame(width: side * 0.5, height: side * 0.5)
+                .ambience(weather.report.map { AmbientSlot.weather($0.code) } ?? .weather(-1))
             VStack(alignment: .leading, spacing: 0) {
                 if let r = weather.report {
                     Text("\(Int(r.temperature.rounded()))°")

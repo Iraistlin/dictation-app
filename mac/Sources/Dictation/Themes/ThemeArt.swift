@@ -695,7 +695,9 @@ struct FantasyBars: View {
 struct NotePaper: View {
     let accent: Color
 
-    var body: some View {
+    var body: some View { art.ambience(AmbientSlot.note) }
+
+    @ViewBuilder private var art: some View {
         switch ThemeStore.look.theme {
         case .standard:
             StickyShape()

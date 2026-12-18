@@ -134,7 +134,9 @@ struct GaugeRing<Inner: View>: View {
     let color: Color
     @ViewBuilder var inner: Inner
 
-    var body: some View {
+    var body: some View { art.ambience(AmbientSlot.ring) }
+
+    @ViewBuilder private var art: some View {
         switch ThemeStore.look.theme {
         case .pixel: PixelRing(value: value, color: color) { inner }
         case .fantasy: FantasyRing(value: value, color: color) { inner }
@@ -186,13 +188,16 @@ struct MiniControl: View {
 
 /// A cup of coffee in Nook's colors, with the time on the cup. Pixel art draws a pixel mug and
 /// Fantasy a gold-banded tankard (Themes/ThemeArt.swift). The steam is drawn, not
-/// animated, so the cup costs nothing between the once-a-minute redraws.
+/// animated, so the cup costs nothing between the once-a-minute redraws; with the theme alive,
+/// Core Animation layers add rising steam on top (Themes/Ambient.swift).
 struct CoffeeCup: View {
     let time: String
     let line: String?
     let accent: Color
 
-    var body: some View {
+    var body: some View { art.ambience(AmbientSlot.cup) }
+
+    @ViewBuilder private var art: some View {
         switch ThemeStore.look.theme {
         case .pixel: PixelMug(time: time, line: line, accent: accent)
         case .fantasy: FantasyMug(time: time, line: line, accent: accent)
@@ -297,6 +302,7 @@ struct Steam: View {
             .stroke(LinearGradient(colors: [color, color.opacity(0)], startPoint: .bottom, endPoint: .top),
                     style: StrokeStyle(lineWidth: max(1, h * 0.12), lineCap: .round))
         }
+        .ambience(AmbientSlot.steam(NSColor(color)))
     }
 }
 
@@ -306,7 +312,9 @@ struct BatteryGlyph: View {
     let charging: Bool
     let color: Color
 
-    var body: some View {
+    var body: some View { art.ambience(AmbientSlot.battery) }
+
+    @ViewBuilder private var art: some View {
         switch ThemeStore.look.theme {
         case .pixel: PixelBattery(percent: percent, charging: charging, color: color)
         case .fantasy: FantasyBattery(percent: percent, charging: charging, color: color)

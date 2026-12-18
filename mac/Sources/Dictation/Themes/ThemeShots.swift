@@ -88,10 +88,15 @@ enum ThemeShots {
     }
 
     @ViewBuilder
-    private static func desktop(theme: NookTheme, shot: Shot, dock: DockModel, state: DockController.State) -> some View {
-        let w = screen.width, h = screen.height
+    private static func desktop(theme: NookTheme, shot: Shot, dock: DockModel, state: DockController.State,
+                                size: CGSize = screen, live: Bool = false) -> some View {
+        let w = size.width, h = size.height
         ZStack(alignment: .top) {
             wallpaper(theme).frame(width: w, height: h).clipped()
+            if live {
+                // The live wallpaper's touches, placed as the desktop window places them.
+                AmbientOverlay(spots: AmbientSlot.wallpaper(theme)).frame(width: w, height: h)
+            }
             // The menu bar: the wallpaper shows through, a little shaded, as on macOS.
             menuBarStrip.frame(width: w, height: menuBar)
             // The camera housing the notch hides behind.
@@ -193,5 +198,50 @@ enum ThemeShots {
         host.cacheDisplay(in: host.bounds, to: rep)
         guard let png = rep.representation(using: .png, properties: [:]) else { return false }
         return (try? png.write(to: url)) != nil
+    }
+}
+
+// MARK: Motion demo
+
+/// `Dictation --motion-demo <theme> <seconds>` shows the theme's desktop (wallpaper, open notch,
+/// dock with the clock, battery, weather, timer and note) in an ordinary window filling the
+/// screen, then quits. The build machine measures it with `NOOK_ALIVE=0` and `=1` and films it,
+/// because a CI Mac shows no real dock. Nothing is saved to settings.
+extension ThemeShots {
+    static func demo(theme: NookTheme, seconds: Double) -> Int32 {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        fillWithSamples()
+        let code = Int(ProcessInfo.processInfo.environment["NOOK_WEATHER_CODE"] ?? "") ?? 63
+        WeatherReader.shared.preview(code: code)
+        ThemeStore.shared.preview(theme)
+        let shot = Shot(name: "demo", notch: .home, home: [.weather, .battery, .timer],
+                        dock: [.worldClock, .battery, .weather, .timer, .note])
+        WidgetBoard.home.preview(shot.home)
+        WidgetBoard.dock.preview(shot.dock)
+        SetupCard.hideForPreview = true
+        let dock = DockModel()
+        let state = DockController.State()
+        state.shown = true
+        state.side = 52
+        let frame = NSScreen.main?.frame ?? NSRect(origin: .zero, size: screen)
+        let view = desktop(theme: theme, shot: shot, dock: dock, state: state, size: frame.size, live: true)
+            .environmentObject(Dictator())
+            .environmentObject(AppSettings.shared)
+            .environmentObject(ModelStore.shared)
+            .environmentObject(History.shared)
+            .environmentObject(NotchSettings.shared)
+            .environment(\.colorScheme, .dark)
+        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.level = .floating
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: view)
+        window.setFrame(frame, display: true)
+        window.orderFrontRegardless()
+        app.activate(ignoringOtherApps: true)
+        // Previews save nothing, so quitting straight away leaves settings as they were.
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { exit(0) }
+        app.run()
+        return 0
     }
 }

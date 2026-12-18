@@ -1,0 +1,89 @@
+# Films and measures "Bring the theme to life" on the themes-motion branch only.
+# Nothing here publishes: results go on a draft release, which Nook's updater never
+# reads (Updater.swift skips drafts) and which holds no Nook-mac zip.
+name: Nook theme motion
+
+on:
+  push:
+    branches: [themes-motion]
+    paths: ["mac/**", ".github/workflows/motion.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: motion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  motion:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          swift --version
+
+      - name: Tests
+        run: swift test --package-path mac
+
+      - name: Build the app
+        run: swift build --package-path mac -c release --arch arm64 --product Dictation
+
+      - name: Measure and film each theme, still and alive
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          set -x
+          BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
+          export NOOK_THEMES_DIR="$PWD/mac/Support/Themes"
+          mkdir -p motion
+          : > motion/numbers.txt
+          # CPU seconds a process has used, from ps's TIME column ([[H:]M]M:SS.ss).
+          secs() { ps -o time= -p "$1" | awk -F: '{s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s}'; }
+          WS=$(pgrep -x WindowServer | head -1)
+          for t in standard pixel fantasy cyberpunk scriptorium christmas japan; do
+            for alive in 0 1; do
+              NOOK_ALIVE=$alive "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
+              PID=$!
+              sleep 12
+              A0=$(secs "$PID"); W0=$(secs "$WS"); T0=$(date +%s)
+              sleep 20
+              A1=$(secs "$PID"); W1=$(secs "$WS"); T1=$(date +%s)
+              footprint "$PID" > "foot-$t-$alive.txt" 2>&1 || true
+              FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "foot-$t-$alive.txt")
+              RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
+              screencapture -x "motion/$t-$alive.png" || true
+              if [ "$alive" = 1 ]; then
+                screencapture -x -v -V 4 "motion/$t-alive.mov" > /dev/null 2>&1 || true
+                if [ ! -s "motion/$t-alive.mov" ]; then
+                  mkdir -p "motion/$t-frames"
+                  for i in $(seq -w 1 24); do screencapture -x -t jpg "motion/$t-frames/$i.jpg"; done
+                fi
+              fi
+              kill "$PID" || true
+              sleep 3
+              awk -v t="$t" -v a="$alive" -v a0="$A0" -v a1="$A1" -v w0="$W0" -v w1="$W1" -v d=$((T1 - T0)) \
+                -v f="${FOOT:-?}" -v r="$RSS" 'BEGIN {
+                  printf "%s alive=%s: Nook %.2f%% CPU, WindowServer %.2f%% CPU, %s memory (%s MB resident)\n",
+                    t, a, 100 * (a1 - a0) / d, 100 * (w1 - w0) / d, f, r }' | tee -a motion/numbers.txt
+            done
+          done
+
+      - name: Put the films and numbers on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -laR motion | head -80
+          cd motion && zip -qr "../motion-${GITHUB_RUN_NUMBER}.zip" . && cd ..
+          gh release create "motion-test-${GITHUB_RUN_NUMBER}" --draft --target "${GITHUB_SHA}" \
+            --title "Theme motion test ${GITHUB_RUN_NUMBER} (draft, not a Nook release)" \
+            --notes "Theme motion on the themes-motion branch. Draft only; never published." \
+            "motion-${GITHUB_RUN_NUMBER}.zip"

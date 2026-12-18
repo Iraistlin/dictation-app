@@ -29,6 +29,19 @@ struct NotchFill: View {
                 ThemeTrim(theme: theme, inner: NotchMask(width: outline.width - 2 * inset, height: outline.height - inset,
                                                          top: outline.top, bottom: max(outline.bottom - inset, 0), edgeOnly: true))
                 ThemeCrest(theme: theme).offset(y: outline.height - 5)
+                // The theme's moving touches, below the camera's strip and inside the outline.
+                GeometryReader { g in
+                    let b = outline.body(in: CGRect(origin: .zero, size: g.size))
+                    let top = cameraHeight + 4
+                    AmbientOverlay(spots: AmbientSlot.spots(.panel, theme).map { spot in
+                        var s = spot
+                        s.corner = outline.bottom
+                        s.clips = true
+                        return s
+                    })
+                    .frame(width: b.width, height: max(b.height - top, 0))
+                    .offset(x: b.minX, y: top)
+                }
                 // The camera's strip stays black, so the open notch still hides it.
                 LinearGradient(colors: [.black, .black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
                     .frame(height: cameraHeight + 14)

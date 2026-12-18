@@ -195,6 +195,12 @@ struct DockView: View {
         }
         .frame(width: w + 2 * flare, height: h, alignment: .top)
         .clipShape(shape)
+        .ambience(AmbientSlot.spots(.panel, theme).map { spot in
+            var s = spot
+            s.corner = r
+            s.clips = true
+            return s
+        })
         .overlay {
             if theme != .standard {
                 ThemeEdge(theme: theme, shape: shape)

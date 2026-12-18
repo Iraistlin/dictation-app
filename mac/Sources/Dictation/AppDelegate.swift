@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             notch?.show()
             DockWidgetPopup.shared.dictator = dictator
             DockController.shared.start()
+            AmbientWallpaper.shared.start()
         } else {
             statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             setIcon(recording: false)

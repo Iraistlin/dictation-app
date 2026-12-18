@@ -66,6 +66,12 @@ if let i = CommandLine.arguments.firstIndex(of: "--theme-shots"), i + 1 < Comman
     exit(ThemeShots.run(dir: CommandLine.arguments[i + 1]))
 }
 
+// `Dictation --motion-demo <theme> <seconds>` shows a theme alive (or not, with NOOK_ALIVE=0) and quits.
+if let i = CommandLine.arguments.firstIndex(of: "--motion-demo"), i + 2 < CommandLine.arguments.count,
+   let theme = NookTheme(rawValue: CommandLine.arguments[i + 1]), let seconds = Double(CommandLine.arguments[i + 2]) {
+    exit(ThemeShots.demo(theme: theme, seconds: seconds))
+}
+
 // A menu-bar app: no Dock icon, no main window until it's asked for.
 let app = NSApplication.shared
 let delegate = AppDelegate()
