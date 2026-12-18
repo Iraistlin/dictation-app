@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[Engine · swift]]: calls ×4, uses ×2
 - [[AppDelegate · swift]]: called by ×4, used by
 - [[FocusLogWidget · swift]]: called by ×4, used by
-- [[LLM · swift]]: calls ×4, imports
 - [[CaptureWidget · swift]]: called by ×4, used by
+- [[LLM · swift]]: calls ×4
 - [[Commands · swift]]: calls ×2, uses
 - [[Hotkey · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×3
@@ -31,6 +31,7 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
+- [[TrayTab · swift]]: imports
 - [[ThemeShots · swift]]: called by
-- [[main · swift]]: imports
 - [[LiveText · swift]]: calls
+- [[YourWordsTests · swift]]: imports

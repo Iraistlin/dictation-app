@@ -48,6 +48,7 @@ Back to [[Start here]].
 - [[Battery · swift]]
 - [[ControlsPanel · swift]]
 - [[Demo · swift]]
+- [[DropSend · swift]]
 - [[Haptics · swift]]
 - [[HomeTab · swift]]
 - [[MenuReader · swift]]

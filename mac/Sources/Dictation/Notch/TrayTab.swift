@@ -9,7 +9,7 @@ struct TrayTab: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             FilesCard(tray: FileTray.shared)
-            ClipboardCard(history: ClipboardHistory.shared)
+            ClipboardOrSend()
                 .frame(width: 292)
         }
         .padding(.horizontal, 20)
@@ -23,13 +23,18 @@ struct TrayTab: View {
 
 struct FilesCard: View {
     @ObservedObject var tray: FileTray
+    @ObservedObject var drop = DropSend.shared
     @EnvironmentObject var notch: NotchSettings
     @State private var targeted = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                CardLabel(icon: "doc.on.doc", text: tray.items.isEmpty ? "Files" : "Files · \(tray.items.count)")
+                if drop.dragging {
+                    CardLabel(icon: "tray.and.arrow.down", text: "Drop here to keep it")
+                } else {
+                    CardLabel(icon: "doc.on.doc", text: tray.items.isEmpty ? "Files" : "Files · \(tray.items.count)")
+                }
                 Spacer()
                 if !tray.items.isEmpty {
                     ControlButton(icon: "airplayaudio", size: 12, label: "Send all with AirDrop") {
@@ -76,7 +81,7 @@ struct FilesCard: View {
                 .foregroundColor(targeted ? notch.accentColor : NotchStyle.secondary)
             Text("Drop files here to keep them handy")
                 .font(.nook(size: 14, weight: .semibold))
-            Text("Drag one onto the closed notch and it opens here. Drag them out when you need them.")
+            Text("Drag one onto the closed notch and it opens here, with AirDrop, Messages and Mail beside it. Drag them out when you need them.")
                 .font(.nook(size: 12))
                 .foregroundColor(NotchStyle.secondary)
                 .multilineTextAlignment(.center)
@@ -119,6 +124,8 @@ private struct FileTile: View {
             Button("Open") { NSWorkspace.shared.open(url) }
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
             Button("Send with AirDrop") { tray.airDrop([url]) }
+            Button("Send with Messages") { DropSend.shared.send([url], .messages) }
+            Button("Send with Mail") { DropSend.shared.send([url], .mail) }
             Divider()
             Button("Remove from Tray") { tray.remove(item) }
         }

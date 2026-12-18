@@ -8,14 +8,15 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Audio · swift]]: calls ×6, imports
+- [[Audio · swift]]: calls ×6
 - [[ModelStore · swift]]: calls ×3, uses
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
 - [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
-- [[LLM · swift]]: imports
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[TrayTab · swift]]: imports
 - [[Settings · swift]]: uses
-- [[DiscordWidget · swift]]: imports
+- [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

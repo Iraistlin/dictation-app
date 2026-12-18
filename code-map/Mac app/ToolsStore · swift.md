@@ -17,11 +17,11 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[TrayStore · swift]]: calls ×2
 - [[ThemeShots · swift]]: called by ×2
-- [[LLM · swift]]: imports
 - [[Log · swift]]: uses
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
+- [[TrayTab · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
-- [[main · swift]]: imports
+- [[WidgetSettings · swift]]: imports
+- [[WindowCheck · swift]]: imports

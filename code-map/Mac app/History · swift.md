@@ -11,8 +11,9 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: called by ×3, used by ×3
 - [[HistoryStats · swift]]: calls ×2, uses
 - [[Dictator · swift]]: called by ×2
-- [[LLM · swift]]: imports ×2
 - [[Screens · swift]]: called by ×2
 - [[Log · swift]]: uses
 - [[ModelStore · swift]]: uses
 - [[MenuReader · swift]]: called by
+- [[YourWordsTests · swift]]: imports
+- [[WindowCheck · swift]]: imports

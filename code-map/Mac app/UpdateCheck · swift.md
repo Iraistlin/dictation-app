@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Updater · swift]]: calls ×3
-- [[LLM · swift]]: imports
+- [[WindowCheck · swift]]: imports

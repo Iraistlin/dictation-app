@@ -9,10 +9,11 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ControlsPanel · swift]]: called by ×11, used by ×2
-- [[StatusItems · swift]]: calls ×2, imported by
-- [[Audio · swift]]: imports ×2
+- [[StatusItems · swift]]: calls ×2, imported by ×2
+- [[Audio · swift]]: imported by
 - [[AirPods · swift]]: imported by
 - [[Demo · swift]]: called by
 - [[NotchModel · swift]]: called by
+- [[TrayTab · swift]]: imports
 - [[Screens · swift]]: called by
-- [[main · swift]]: imports
+- [[SelfCheck · swift]]: imports

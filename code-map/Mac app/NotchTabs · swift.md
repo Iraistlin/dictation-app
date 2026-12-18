@@ -8,24 +8,25 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[NotchSettings · swift]]: calls ×5, uses ×12
 - [[NotchView · swift]]: called by ×2, calls ×3
 - [[Updater · swift]]: calls ×3, uses
 - [[NotchModel · swift]]: uses ×3
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
+- [[TrayTab · swift]]: imports ×2
 - [[WidgetOptions · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[DockOptions · swift]]: calls
 - [[HistoryTab · swift]]: calls
+- [[Battery · swift]]: calls
 - [[Haptics · swift]]: calls
-- [[NotchSettings · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
 - [[Theme · swift]]: calls
-- [[DiscordWidget · swift]]: imports
+- [[TabWidgets · swift]]: calls
 - [[WordsTab · swift]]: calls
-- [[main · swift]]: imports

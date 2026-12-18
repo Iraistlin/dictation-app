@@ -13,9 +13,7 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by ×5
 - [[NotchSettings · swift]]: uses ×4
 - [[Dictator · swift]]: calls, uses
-- [[Audio · swift]]: imports
+- [[TrayTab · swift]]: imports ×2
 - [[NotchView · swift]]: calls
-- [[Screens · swift]]: called by
 - [[ThemeViews · swift]]: calls
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[FakePlayer · swift]]: imports

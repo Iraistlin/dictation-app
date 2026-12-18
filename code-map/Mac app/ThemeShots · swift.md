@@ -15,6 +15,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
+- [[TrayTab · swift]]: imports ×2
 - [[Dictator · swift]]: calls
 - [[DockModel · swift]]: uses
 - [[DockView · swift]]: calls
@@ -25,9 +26,7 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[Pill · swift]]: calls
-- [[DiscordWidget · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetBoard · swift]]: calls
 - [[WidgetKind · swift]]: uses
-- [[main · swift]]: imports

@@ -9,6 +9,7 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[RewriteCheckTests · swift]]: called by ×5
-- [[LLM · swift]]: called by ×2, imports
+- [[LLM · swift]]: called by ×2
 - [[DictateTab · swift]]: called by
 - [[MessagesWidget · swift]]: calls
+- [[WindowCheck · swift]]: imports

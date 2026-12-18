@@ -13,11 +13,11 @@ Part of [[Mac app]].
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
 - [[Features · swift]]: called by
-- [[LLM · swift]]: imports
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: used by
+- [[TrayTab · swift]]: imports
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
+- [[WidgetSettings · swift]]: imports
 - [[WordsTab · swift]]: used by
-- [[main · swift]]: imports
+- [[YourWordsTests · swift]]: imports

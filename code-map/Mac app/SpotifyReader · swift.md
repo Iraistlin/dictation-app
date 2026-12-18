@@ -9,5 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NowPlaying · swift]]: called by ×5, calls ×3, uses
-- [[NotchModel · swift]]: calls
-- [[main · swift]]: imports
+- [[TrayTab · swift]]: imports

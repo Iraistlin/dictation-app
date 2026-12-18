@@ -10,7 +10,7 @@ Part of [[Mac app]].
 
 - [[Leftovers · swift]]: called by, used by
 - [[AppDelegate · swift]]: called by
+- [[TrayTab · swift]]: imports
 - [[Prompt · swift]]: calls
 - [[Relaunch · swift]]: calls
 - [[Updater · swift]]: called by
-- [[main · swift]]: imports

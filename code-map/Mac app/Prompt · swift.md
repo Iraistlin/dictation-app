@@ -13,9 +13,10 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: calls
 - [[Focus · swift]]: called by
 - [[Mover · swift]]: called by
+- [[DropSend · swift]]: called by
 - [[NotchGeometry · swift]]: calls
+- [[TrayTab · swift]]: imports
 - [[OtherCopies · swift]]: called by
 - [[Relaunch · swift]]: called by
 - [[Updater · swift]]: called by
 - [[CaptureWidget · swift]]: called by
-- [[main · swift]]: imports

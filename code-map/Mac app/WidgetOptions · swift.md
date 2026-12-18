@@ -16,4 +16,4 @@ Part of [[Mac app]].
 - [[ExtrasOptions · swift]]: calls
 - [[NotchSettings · swift]]: uses
 - [[ToolsStore · swift]]: calls
-- [[DiscordWidget · swift]]: imports
+- [[TrayTab · swift]]: imports

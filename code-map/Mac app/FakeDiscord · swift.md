@@ -8,4 +8,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[main · swift]]: imports
+- [[TrayTab · swift]]: imports

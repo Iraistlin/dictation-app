@@ -13,8 +13,7 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: used by ×3
 - [[DockAccess · swift]]: calls ×2
 - [[DockMiniWidgets · swift]]: used by ×2
+- [[TrayTab · swift]]: imports ×2
 - [[Log · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: used by
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WidgetSettings · swift]]: imports

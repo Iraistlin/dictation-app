@@ -14,6 +14,5 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
-- [[NotchModel · swift]]: calls
+- [[TrayTab · swift]]: imports
 - [[Prompt · swift]]: calls
-- [[main · swift]]: imports

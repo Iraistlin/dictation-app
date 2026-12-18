@@ -9,10 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by ×4
-- [[SystemControls · swift]]: called by ×2, imports
-- [[Audio · swift]]: imports ×2
+- [[SystemControls · swift]]: called by ×2, imports ×2
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
+- [[TrayTab · swift]]: imports ×2
 - [[Battery · swift]]: uses
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[SelfCheck · swift]]: imports

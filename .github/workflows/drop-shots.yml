@@ -1,0 +1,54 @@
+# Pictures of drop to send (the Tray with AirDrop, Messages and Mail targets),
+# from the nook-drop branch only. Nothing here publishes: the pictures go on a
+# draft release, which Nook's updater never reads (Updater.swift skips drafts)
+# and which holds no Nook-mac zip.
+name: Nook drop to send pictures
+
+on:
+  push:
+    branches: [nook-drop]
+    paths: ["mac/**", ".github/workflows/drop-shots.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drop-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          swift --version
+
+      - name: Build the app (no speech engine needed for pictures)
+        run: swift build --package-path mac -c release --arch arm64 --product Dictation
+
+      - name: Take the pictures
+        run: |
+          set -x
+          BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
+          mkdir -p screens drop
+          "$BIN" --screens screens || true
+          cp screens/notch-15-tray.png screens/notch-36-*.png screens/notch-37-*.png drop/ || true
+          ls -la drop
+
+      - name: Put the pictures on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd drop && zip -q "../drop-${GITHUB_RUN_NUMBER}.zip" * && cd ..
+          gh release create "drop-test-${GITHUB_RUN_NUMBER}" --draft --target "${GITHUB_SHA}" \
+            --title "Drop to send test ${GITHUB_RUN_NUMBER} (draft, not a Nook release)" \
+            --notes "Pictures of drop to send on the nook-drop branch. Draft only; never published." \
+            "drop-${GITHUB_RUN_NUMBER}.zip"

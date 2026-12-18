@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements ×3
 - [[DockMiniWidgets · swift]]: called by
 - [[NotchView · swift]]: calls
+- [[TrayTab · swift]]: imports
 - [[CalendarWidget · swift]]: calls
-- [[DiscordWidget · swift]]: imports

@@ -9,23 +9,25 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[Audio · swift]]: calls ×3, imports
-- [[NotchPanel · swift]]: calls, imports, uses ×2
+- [[Audio · swift]]: calls ×3
+- [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
 - [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[DiscordWidget · swift]]: calls, imports
+- [[TrayTab · swift]]: imports ×2
 - [[DockOptions · swift]]: called by
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
 - [[Demo · swift]]: calls
+- [[DropSend · swift]]: calls
 - [[MenusTab · swift]]: called by
-- [[NotchModel · swift]]: calls
 - [[NotchTabs · swift]]: called by
 - [[OtherCopies · swift]]: calls
 - [[SettingsTab · swift]]: called by
 - [[Theme · swift]]: calls
 - [[Updater · swift]]: calls
-- [[main · swift]]: imports
+- [[DiscordWidget · swift]]: calls
+- [[WidgetSettings · swift]]: imports
+- [[FakePlayer · swift]]: imports

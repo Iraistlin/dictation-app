@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[DiscordWidget · swift]]: imports
+- [[TrayTab · swift]]: imports

@@ -9,8 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockSettings · swift]]: calls, uses
+- [[TrayTab · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
 - [[NotchTabs · swift]]: called by
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports

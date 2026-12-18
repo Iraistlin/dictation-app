@@ -166,6 +166,9 @@ enum Screens {
                 p.phase = .message("Heard nothing from AirPods Pro. Pick another mic in Settings, under Dictation.", isError: true)
             }, closed),
             ("notch-15-tray", make { m, _ in m.previewOpen(.tray) }, open),
+            // Taken here, before a later board puts the Tray on Home and moves these to Home.
+            ("notch-36-drop-to-send", make { m, _ in m.previewOpen(.tray) }, open),
+            ("notch-37-drop-on-airdrop", make { m, _ in m.previewOpen(.tray) }, open),
             ("notch-16-settings-tray", make { m, _ in m.settingsPage = .tray; m.previewOpen(.settings) }, open),
             ("notch-17-widgets-editing", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-18-timer-beside-notch", make { _, _ in }, closed),
@@ -254,7 +257,10 @@ enum Screens {
                 NowPlaying.shared.previewStop()
                 BatteryMonitor.shared.preview(BatteryState(percent: 100, charging: true, onPower: true, minutesLeft: nil))
             },
+            "notch-36-drop-to-send": { DropSend.shared.preview(nil) },
+            "notch-37-drop-on-airdrop": { DropSend.shared.preview(.airDrop) },
         ]
+        DropSend.shared.previewEnd()
         before[name]?()
         setUpBoard(name)
     }

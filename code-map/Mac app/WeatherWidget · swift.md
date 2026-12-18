@@ -11,7 +11,7 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: called by ×2, used by
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
-- [[LLM · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[TrayTab · swift]]: imports
 - [[ThemeShots · swift]]: called by
-- [[DiscordWidget · swift]]: imports
+- [[WindowCheck · swift]]: imports

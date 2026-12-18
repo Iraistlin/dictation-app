@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by ×6
 - [[DictateTab · swift]]: called by ×3
 - [[HistoryTab · swift]]: called by ×2
+- [[TrayTab · swift]]: imports ×2
 - [[SettingsTab · swift]]: called by ×2
 - [[SetupCard · swift]]: called by ×2
 - [[SnippetsTab · swift]]: called by ×2
@@ -19,5 +20,3 @@ Part of [[Mac app]].
 - [[Pill · swift]]: called by
 - [[Screens · swift]]: called by
 - [[Theme · swift]]: uses
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports

@@ -8,13 +8,11 @@ Part of [[Mac app]].
 
 ## Connects to
 
+- [[TrayTab · swift]]: imports ×2
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[NotchModel · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: called by
-- [[DiscordWidget · swift]]: imports
-- [[main · swift]]: imports
+- [[WidgetSettings · swift]]: imports
 - [[RewriteCheck · swift]]: called by

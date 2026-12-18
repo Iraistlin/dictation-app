@@ -14,7 +14,7 @@ struct TrayWidget: View {
     var body: some View {
         HStack(spacing: 8) {
             FilesCard(tray: FileTray.shared)
-            ClipboardCard(history: ClipboardHistory.shared)
+            ClipboardOrSend()
         }
         .onAppear { FileTray.shared.prune() }
     }
