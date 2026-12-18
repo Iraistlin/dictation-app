@@ -29,6 +29,8 @@ final class Ambience: ObservableObject {
 
     private let d = UserDefaults.standard
     private var asleep = false
+    /// The build machine has Reduce Motion on; `NOOK_IGNORE_REDUCE_MOTION=1` lets it film the motion anyway.
+    private let honorsReduceMotion = ProcessInfo.processInfo.environment["NOOK_IGNORE_REDUCE_MOTION"] != "1"
     private var watchers: [NSObjectProtocol] = []
 
     private init() {
@@ -63,7 +65,7 @@ final class Ambience: ObservableObject {
 
     private func update() {
         let now = alive && !asleep && !ProcessInfo.processInfo.isLowPowerModeEnabled
-            && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            && !(honorsReduceMotion && NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         guard now != running else { return }
         running = now
         NotificationCenter.default.post(name: Self.changed, object: nil)

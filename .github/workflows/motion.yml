@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: christmas fantasy
+  THEMES: pixel fantasy cyberpunk scriptorium christmas japan standard
 
 jobs:
   motion:
@@ -50,7 +50,7 @@ jobs:
           WS=$(pgrep -x WindowServer | head -1)
           for t in $THEMES; do
             for alive in 0 1; do
-              NOOK_AMBIENT_LOG=1 NOOK_ALIVE=$alive "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
+              NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$alive "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
               PID=$!
               sleep 12
               A0=$(secs "$PID"); W0=$(secs "$WS"); T0=$(date +%s)
