@@ -95,7 +95,7 @@ enum ThemeShots {
             wallpaper(theme).frame(width: w, height: h).clipped()
             if live {
                 // The live wallpaper's touches, placed as the desktop window places them.
-                AmbientOverlay(spots: AmbientSlot.wallpaper(theme)).frame(width: w, height: h)
+                AmbientOverlay(spots: AmbientSlot.wallpaper(theme), picture: AmbientSlot.pictureSize).frame(width: w, height: h)
             }
             // The menu bar: the wallpaper shows through, a little shaded, as on macOS.
             menuBarStrip.frame(width: w, height: menuBar)
@@ -225,7 +225,8 @@ extension ThemeShots {
         state.shown = true
         state.side = 52
         let frame = NSScreen.main?.frame ?? NSRect(origin: .zero, size: screen)
-        let view = desktop(theme: theme, shot: shot, dock: dock, state: state, size: frame.size, live: true)
+        let view = desktop(theme: theme, shot: shot, dock: dock, state: state, size: frame.size,
+                           live: Ambience.shared.liveWallpaper)
             .environmentObject(Dictator())
             .environmentObject(AppSettings.shared)
             .environmentObject(ModelStore.shared)

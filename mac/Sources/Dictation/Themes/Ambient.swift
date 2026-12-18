@@ -38,7 +38,8 @@ final class Ambience: ObservableObject {
         let env = ProcessInfo.processInfo.environment["NOOK_ALIVE"]
         let saved = UserDefaults.standard
         alive = env.map { $0 == "1" } ?? saved.bool(forKey: "nook.theme.alive")
-        liveWallpaper = saved.object(forKey: "nook.theme.liveWallpaper") as? Bool ?? true
+        liveWallpaper = ProcessInfo.processInfo.environment["NOOK_LIVE_WALLPAPER"].map { $0 == "1" }
+            ?? saved.object(forKey: "nook.theme.liveWallpaper") as? Bool ?? true
         let nc = NotificationCenter.default
         let ws = NSWorkspace.shared.notificationCenter
         watchers = [
@@ -214,10 +215,12 @@ struct AmbientView: NSViewRepresentable {
 struct AmbientOverlay: View {
     @ObservedObject private var ambience = Ambience.shared
     let spots: [AmbientSpot]
+    /// For the wallpaper: spots are fractions of this picture, filled into the view as macOS fills it.
+    var picture: CGSize?
 
     var body: some View {
         if ambience.alive, !spots.isEmpty {
-            AmbientView(spots: spots).allowsHitTesting(false)
+            AmbientView(spots: spots, picture: picture).allowsHitTesting(false)
         }
     }
 }

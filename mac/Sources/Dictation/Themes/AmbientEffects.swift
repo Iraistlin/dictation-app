@@ -190,7 +190,7 @@ enum AmbientEffects {
         e.emitterPosition = CGPoint(x: s.width / 2, y: s.height / 2)
         e.emitterSize = s
         let c = cell(Texture.dot, color.withAlphaComponent(0.55))
-        c.birthRate = Float(max(0.5, s.width * s.height / 9000))
+        c.birthRate = Float(min(10, max(0.5, s.width * s.height / 9000)))
         c.lifetime = 7
         c.velocity = 4
         c.velocityRange = 3
@@ -234,6 +234,8 @@ extension AmbientEffects {
         a.isRemovedOnCompletion = false
         a.beginTime = CACurrentMediaTime() + begin
         a.fillMode = .both
+        // Slow touches look the same at 30 frames a second and cost half of 60 (or a quarter of 120).
+        a.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
         return a
     }
 
