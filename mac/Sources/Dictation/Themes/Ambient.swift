@@ -168,6 +168,7 @@ final class AmbientLayerView: NSView {
         }
         guard Ambience.shared.running, seen, bounds.width > 4, bounds.height > 4 else { return }
         let scale = window?.backingScaleFactor ?? 2
+        if Self.tinyOnly { return tiny(in: root) }
         for spot in spots {
             let frame = place(spot.area)
             guard frame.width > 1, frame.height > 1 else { continue }
@@ -181,6 +182,27 @@ final class AmbientLayerView: NSView {
             AmbientEffects.build(spot.effect, in: box, scale: scale)
             root.addSublayer(box)
         }
+    }
+
+    /// Build machine test (`NOOK_AMBIENT_TINY=1`): one 4-point dot pulsing, in the first view only,
+    /// to tell what any motion costs from what these touches cost.
+    private static let tinyOnly = ProcessInfo.processInfo.environment["NOOK_AMBIENT_TINY"] == "1"
+    private static var tinyBuilt = false
+    private func tiny(in root: CALayer) {
+        guard !Self.tinyBuilt else { return }
+        Self.tinyBuilt = true
+        let dot = CALayer()
+        dot.frame = CGRect(x: bounds.midX, y: bounds.midY, width: 4, height: 4)
+        dot.backgroundColor = NSColor.white.cgColor
+        let o = CABasicAnimation(keyPath: "opacity")
+        o.fromValue = 0.2
+        o.toValue = 1
+        o.duration = 1
+        o.autoreverses = true
+        o.repeatCount = .infinity
+        o.preferredFrameRateRange = AmbientEffects.frameRate
+        dot.add(o, forKey: "t")
+        root.addSublayer(dot)
     }
 
     /// A unit area (from the top left) in this view's layer, which counts from the bottom left.

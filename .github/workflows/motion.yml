@@ -18,7 +18,8 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: pixel fantasy cyberpunk scriptorium christmas japan standard
+  THEMES: standard christmas
+  MODES: 0 tiny fps15 widgets 1
 
 jobs:
   motion:
@@ -49,11 +50,17 @@ jobs:
           secs() { ps -o time= -p "$1" | awk -F: '{s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s}'; }
           WS=$(pgrep -x WindowServer | head -1)
           for t in $THEMES; do
-            # off: still; widgets: alive without the live wallpaper; 1: alive with it.
-            for alive in 0 widgets 1; do
-              live=1; on=$alive
-              if [ "$alive" = widgets ]; then live=0; on=1; fi
+            # off: still; tiny: one pulsing dot; fps15 / widgets: widgets at 15 / 30 a second; 1: with the live wallpaper.
+            for alive in $MODES; do
+              live=1; on=1; tiny=0; fps=30
+              case "$alive" in
+                0) on=0 ;;
+                tiny) tiny=1 ;;
+                fps15) live=0; fps=15 ;;
+                widgets) live=0 ;;
+              esac
               NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live \
+                NOOK_AMBIENT_TINY=$tiny NOOK_AMBIENT_FPS=$fps \
                 "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
               PID=$!
               sleep 12

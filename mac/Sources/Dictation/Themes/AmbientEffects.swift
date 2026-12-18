@@ -228,6 +228,12 @@ enum AmbientEffects {
 
 extension AmbientEffects {
 
+    /// 30 a second; `NOOK_AMBIENT_FPS` lets the build machine try others.
+    static let frameRate: CAFrameRateRange = {
+        let fps = Float(ProcessInfo.processInfo.environment["NOOK_AMBIENT_FPS"] ?? "") ?? 30
+        return CAFrameRateRange(minimum: min(15, fps), maximum: fps, preferred: fps)
+    }()
+
     /// `begin` spreads repeating layers out so they never move in step.
     private static func forever(_ a: CAAnimation, begin: CFTimeInterval = 0) -> CAAnimation {
         a.repeatCount = .infinity
@@ -235,7 +241,7 @@ extension AmbientEffects {
         a.beginTime = CACurrentMediaTime() + begin
         a.fillMode = .both
         // Slow touches look the same at 30 frames a second and cost half of 60 (or a quarter of 120).
-        a.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+        a.preferredFrameRateRange = frameRate
         return a
     }
 
