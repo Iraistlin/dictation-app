@@ -16,6 +16,10 @@ concurrency:
   group: motion-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The themes to film; the Checks workflow runs the tests.
+  THEMES: christmas fantasy
+
 jobs:
   motion:
     runs-on: macos-15
@@ -28,9 +32,6 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
           if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
           swift --version
-
-      - name: Tests
-        run: swift test --package-path mac
 
       - name: Build the app
         run: swift build --package-path mac -c release --arch arm64 --product Dictation
@@ -47,9 +48,9 @@ jobs:
           # CPU seconds a process has used, from ps's TIME column ([[H:]M]M:SS.ss).
           secs() { ps -o time= -p "$1" | awk -F: '{s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s}'; }
           WS=$(pgrep -x WindowServer | head -1)
-          for t in standard pixel fantasy cyberpunk scriptorium christmas japan; do
+          for t in $THEMES; do
             for alive in 0 1; do
-              NOOK_ALIVE=$alive "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
+              NOOK_AMBIENT_LOG=1 NOOK_ALIVE=$alive "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
               PID=$!
               sleep 12
               A0=$(secs "$PID"); W0=$(secs "$WS"); T0=$(date +%s)

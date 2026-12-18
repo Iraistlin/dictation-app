@@ -215,7 +215,7 @@ extension ThemeShots {
         let code = Int(ProcessInfo.processInfo.environment["NOOK_WEATHER_CODE"] ?? "") ?? 63
         WeatherReader.shared.preview(code: code)
         ThemeStore.shared.preview(theme)
-        let shot = Shot(name: "demo", notch: .home, home: [.weather, .battery, .timer],
+        let shot = Shot(name: "demo", notch: .home, home: [.music, .battery, .timer],
                         dock: [.worldClock, .battery, .weather, .timer, .note])
         WidgetBoard.home.preview(shot.home)
         WidgetBoard.dock.preview(shot.dock)
@@ -233,12 +233,18 @@ extension ThemeShots {
             .environmentObject(NotchSettings.shared)
             .environment(\.colorScheme, .dark)
         let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.level = .floating
+        // Above the build machine's own menu bar and Dock, so Nook's dock shows.
+        window.level = .screenSaver
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: view)
         window.setFrame(frame, display: true)
         window.orderFrontRegardless()
         app.activate(ignoringOtherApps: true)
+        let a = Ambience.shared
+        let line = "motion demo \(theme.rawValue): alive \(a.alive), running \(a.running), low power "
+            + "\(ProcessInfo.processInfo.isLowPowerModeEnabled), reduce motion "
+            + "\(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)\n"
+        FileHandle.standardError.write(Data(line.utf8))
         // Previews save nothing, so quitting straight away leaves settings as they were.
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { exit(0) }
         app.run()

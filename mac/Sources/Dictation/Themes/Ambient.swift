@@ -120,6 +120,9 @@ final class AmbientLayerView: NSView {
         if let occlusion { NotificationCenter.default.removeObserver(occlusion) }
     }
 
+    /// `NOOK_AMBIENT_LOG=1` says on stderr each time the layers are built, for the build machine.
+    private static let logs = ProcessInfo.processInfo.environment["NOOK_AMBIENT_LOG"] == "1"
+
     override var isFlipped: Bool { false }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -155,6 +158,11 @@ final class AmbientLayerView: NSView {
         defer { CATransaction.commit() }
         root.sublayers?.forEach { $0.removeAllAnimations(); $0.removeFromSuperlayer() }
         built = bounds.size
+        if Self.logs {
+            let line = "ambient \(spots.count) spots, \(bounds.size), running \(Ambience.shared.running), seen \(seen), "
+                + "occlusion \(window?.occlusionState.rawValue ?? 0)\n"
+            FileHandle.standardError.write(Data(line.utf8))
+        }
         guard Ambience.shared.running, seen, bounds.width > 4, bounds.height > 4 else { return }
         let scale = window?.backingScaleFactor ?? 2
         for spot in spots {
