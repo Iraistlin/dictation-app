@@ -215,7 +215,9 @@ extension ThemeShots {
         let code = Int(ProcessInfo.processInfo.environment["NOOK_WEATHER_CODE"] ?? "") ?? 63
         WeatherReader.shared.preview(code: code)
         ThemeStore.shared.preview(theme)
-        let shot = Shot(name: "demo", notch: .home, home: [.music, .battery, .timer],
+        // `NOOK_DEMO_CLOSED=1` keeps the notch shut, so the whole wallpaper shows.
+        let closed = ProcessInfo.processInfo.environment["NOOK_DEMO_CLOSED"] == "1"
+        let shot = Shot(name: "demo", notch: closed ? .closed : .home, home: [.music, .battery, .timer],
                         dock: [.worldClock, .battery, .weather, .timer, .note])
         WidgetBoard.home.preview(shot.home)
         WidgetBoard.dock.preview(shot.dock)
