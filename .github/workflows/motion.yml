@@ -24,7 +24,7 @@ env:
 jobs:
   motion:
     runs-on: macos-15
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
