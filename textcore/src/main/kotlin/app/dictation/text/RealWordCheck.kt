@@ -62,6 +62,7 @@ object RealWordCheck {
         "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
         "make", "get", "go", "give", "text", "email",
     ) + verbs
+
     // A bare verb after one of these goes on with the phrase ("we should, leave" is one phrase).
     private val leadsToVerb = setOf(
         "can", "could", "should", "would", "will", "might", "must", "to", "gonna", "wanna", "gotta", "need",
