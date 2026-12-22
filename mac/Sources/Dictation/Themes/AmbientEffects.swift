@@ -303,7 +303,7 @@ extension AmbientEffects {
         move.toValue = s.width + bw
         move.duration = 1.2
         move.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        band.add(forever(every(7, [move]), begin: Double.random(in: 0.5...5)), forKey: "g")
+        band.add(forever(every(7, [move]), begin: Double.random(in: 0.5...3)), forKey: "g")
         return band
     }
 
@@ -413,7 +413,7 @@ extension AmbientEffects {
         move.duration = 0.9
         move.timingFunction = CAMediaTimingFunction(name: .easeIn)
         let fade = keyframes("opacity", [0, 1, 1, 0], 0.9, times: [0, 0.15, 0.7, 1])
-        l.add(forever(every(13, [move, fade]), begin: Double.random(in: 2...6)), forKey: "s")
+        l.add(forever(every(13, [move, fade]), begin: Double.random(in: 0.5...3)), forKey: "s")
         return l
     }
 
@@ -441,7 +441,7 @@ extension AmbientEffects {
         let move = CAKeyframeAnimation(keyPath: "position")
         move.path = path
         move.duration = seconds
-        car.add(forever(every(seconds * 1.6, [move]), begin: Double.random(in: 0...seconds)), forKey: "m")
+        car.add(forever(every(seconds * 1.6, [move]), begin: Double.random(in: 0...min(seconds, 2))), forKey: "m")
         return car
     }
 
@@ -467,8 +467,8 @@ extension AmbientEffects {
             }
             let move = CAKeyframeAnimation(keyPath: "position")
             move.path = path
-            move.duration = 11 + Double(i) * 3
-            l.add(forever(every(move.duration + 6, [move]), begin: Double(i) * 4 + 0.5), forKey: "m")
+            move.duration = 5 + Double(i)
+            l.add(forever(every(move.duration + 6, [move]), begin: Double(i) * 1.2 + 0.3), forKey: "m")
             box.addSublayer(l)
         }
     }

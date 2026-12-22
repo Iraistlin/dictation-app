@@ -69,7 +69,53 @@ final class Ambience: ObservableObject {
             && !(honorsReduceMotion && NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         guard now != running else { return }
         running = now
+        burstTimer?.invalidate()
+        burstTimer = nil
+        moving = false
+        if now { startBursts() }
         NotificationCenter.default.post(name: Self.changed, object: nil)
+    }
+
+    // MARK: Moments
+
+    /// The dock and wallpaper stay on screen all day, and anything moving there makes macOS
+    /// redraw it every frame. So they move in short moments (10 seconds every 45)
+    /// and are perfectly still in between, with nothing left running. The open notch, which is
+    /// only up while you're looking, moves the whole time.
+    /// `NOOK_MOMENTS=on,every` changes the timing for the build machine; `NOOK_MOMENTS=0` never pauses.
+    static let moments: (burst: TimeInterval, cycle: TimeInterval)? = {
+        let raw = ProcessInfo.processInfo.environment["NOOK_MOMENTS"] ?? ""
+        if raw == "0" { return nil }
+        let parts = raw.split(separator: ",").compactMap { Double($0) }
+        if parts.count == 2, parts[0] > 0, parts[1] > parts[0] { return (parts[0], parts[1]) }
+        return (10, 45)
+    }()
+    static let momentChanged = Notification.Name("nook.ambient.moment")
+    /// In a moment: the dock and wallpaper may move.
+    private(set) var moving = false
+    private var burstTimer: Timer?
+
+    private func startBursts() {
+        guard let m = Self.moments else { moving = true; return }
+        setMoving(true)
+        burstTimer = Timer.scheduledTimer(withTimeInterval: m.burst, repeats: false) { [weak self] _ in
+            self?.pause(m)
+        }
+    }
+
+    private func pause(_ m: (burst: TimeInterval, cycle: TimeInterval)) {
+        setMoving(false)
+        burstTimer = Timer.scheduledTimer(withTimeInterval: m.cycle - m.burst, repeats: false) { [weak self] _ in
+            guard let self, self.running else { return }
+            self.startBursts()
+        }
+        burstTimer?.tolerance = 2
+    }
+
+    private func setMoving(_ on: Bool) {
+        guard on != moving else { return }
+        moving = on
+        NotificationCenter.default.post(name: Self.momentChanged, object: nil)
     }
 }
 
@@ -113,6 +159,27 @@ final class AmbientLayerView: NSView {
         watchers.append(NotificationCenter.default.addObserver(forName: Ambience.changed, object: nil, queue: .main) {
             [weak self] _ in self?.rebuild()
         })
+        watchers.append(NotificationCenter.default.addObserver(forName: Ambience.momentChanged, object: nil,
+                                                               queue: .main) { [weak self] _ in self?.moment() }
+        )
+    }
+
+    /// The open notch moves the whole time; everything else only in moments.
+    private var steady: Bool { window is NotchPanel }
+
+    private func moment() {
+        guard !steady else { return }
+        if Ambience.shared.moving { return rebuild(fadeIn: true) }
+        // Fade the touches out, then take them away, so nothing is left for macOS to redraw.
+        guard let root = layer, let boxes = root.sublayers, !boxes.isEmpty else { return }
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(0.8)
+        CATransaction.setCompletionBlock { [weak self] in
+            guard let self, !Ambience.shared.moving || self.steady else { return }
+            boxes.forEach { $0.removeAllAnimations(); $0.removeFromSuperlayer() }
+        }
+        boxes.forEach { $0.opacity = 0 }
+        CATransaction.commit()
     }
 
     @available(*, unavailable)
@@ -154,7 +221,9 @@ final class AmbientLayerView: NSView {
         return window.isVisible && window.occlusionState.contains(.visible)
     }
 
-    func rebuild() {
+    func rebuild() { rebuild(fadeIn: false) }
+
+    private func rebuild(fadeIn: Bool) {
         guard let root = layer else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -166,9 +235,9 @@ final class AmbientLayerView: NSView {
                 + "occlusion \(window?.occlusionState.rawValue ?? 0)\n"
             FileHandle.standardError.write(Data(line.utf8))
         }
-        guard Ambience.shared.running, seen, bounds.width > 4, bounds.height > 4 else { return }
+        guard Ambience.shared.running, steady || Ambience.shared.moving, seen,
+              bounds.width > 4, bounds.height > 4 else { return }
         let scale = window?.backingScaleFactor ?? 2
-        if Self.tinyOnly { return tiny(in: root) }
         for spot in spots {
             let frame = place(spot.area)
             guard frame.width > 1, frame.height > 1 else { continue }
@@ -180,29 +249,15 @@ final class AmbientLayerView: NSView {
                 box.cornerRadius = spot.corner.isInfinite ? min(frame.width, frame.height) / 2 : spot.corner
             }
             AmbientEffects.build(spot.effect, in: box, scale: scale)
+            if fadeIn {
+                let f = CABasicAnimation(keyPath: "opacity")
+                f.fromValue = 0
+                f.toValue = 1
+                f.duration = 0.6
+                box.add(f, forKey: "in")
+            }
             root.addSublayer(box)
         }
-    }
-
-    /// Build machine test (`NOOK_AMBIENT_TINY=1`): one 4-point dot pulsing, in the first view only,
-    /// to tell what any motion costs from what these touches cost.
-    private static let tinyOnly = ProcessInfo.processInfo.environment["NOOK_AMBIENT_TINY"] == "1"
-    private static var tinyBuilt = false
-    private func tiny(in root: CALayer) {
-        guard !Self.tinyBuilt else { return }
-        Self.tinyBuilt = true
-        let dot = CALayer()
-        dot.frame = CGRect(x: bounds.midX, y: bounds.midY, width: 4, height: 4)
-        dot.backgroundColor = NSColor.white.cgColor
-        let o = CABasicAnimation(keyPath: "opacity")
-        o.fromValue = 0.2
-        o.toValue = 1
-        o.duration = 1
-        o.autoreverses = true
-        o.repeatCount = .infinity
-        o.preferredFrameRateRange = AmbientEffects.frameRate
-        dot.add(o, forKey: "t")
-        root.addSublayer(dot)
     }
 
     /// A unit area (from the top left) in this view's layer, which counts from the bottom left.
@@ -290,34 +345,9 @@ final class AmbientWallpaper {
         guard let theme, theme != .standard else { return }
         let spots = AmbientSlot.wallpaper(theme)
         guard !spots.isEmpty else { return }
-        let env = ProcessInfo.processInfo.environment
-        let split = env["NOOK_WALLPAPER_SPLIT"] == "1", opaque = env["NOOK_WALLPAPER_OPAQUE"] == "1"
         for screen in NSScreen.screens {
-            if split {
-                // One small window per touch, so macOS redraws only those corners of the screen.
-                let size = screen.frame.size
-                for spot in spots {
-                    let r = AmbientLayerView.placed(spot.area, in: size, picture: AmbientSlot.pictureSize)
-                        .intersection(CGRect(origin: .zero, size: size))
-                    guard r.width > 1, r.height > 1 else { continue }
-                    let one = AmbientSpot(spot.effect, corner: spot.corner, clips: spot.clips)
-                    windows.append(window(frame: r.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY),
-                                          view: AmbientLayerView(spots: [one], picture: nil)))
-                }
-                continue
-            }
             let view = AmbientLayerView(spots: spots, picture: AmbientSlot.pictureSize)
-            if opaque, let file = theme.wallpaper, let url = ThemeStore.folder?.appendingPathComponent(file),
-               let image = NSImage(contentsOf: url) {
-                // The picture itself under the touches, so the window hides the desktop beneath it.
-                view.wantsLayer = true
-                view.layer?.contents = image
-                view.layer?.contentsGravity = .resizeAspectFill
-                view.layer?.isOpaque = true
-            }
-            let w = window(frame: screen.frame, view: view)
-            if opaque { w.isOpaque = true; w.backgroundColor = .black }
-            windows.append(w)
+            windows.append(window(frame: screen.frame, view: view))
         }
     }
 

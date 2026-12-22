@@ -21,8 +21,7 @@ env:
   THEMES: standard pixel fantasy cyberpunk scriptorium christmas japan
   MODES: ""
   # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
-  # w15: wallpaper at 15 a second; wsplit: a small window per touch; wopaque: the picture inside the window.
-  REST_MODES: 0 widgets 1 w15 wsplit wopaque
+  REST_MODES: 0 widgets 1
 
 jobs:
   motion:
@@ -119,28 +118,27 @@ jobs:
             fi
             for alive in $REST_MODES; do
               if [ "$t" = standard ] && [ "$alive" != 0 ] && [ "$alive" != widgets ]; then continue; fi
-              on=1; live=1; fps=30; split=0; opaque=0
+              on=1; live=1
               case "$alive" in
                 0) on=0 ;;
                 widgets) live=0 ;;
-                w15) fps=15 ;;
-                wsplit) split=1 ;;
-                wopaque) opaque=1 ;;
               esac
-              NOOK_AMBIENT_FPS=$fps NOOK_WALLPAPER_SPLIT=$split NOOK_WALLPAPER_OPAQUE=$opaque \
               NOOK_DEMO=1 NOOK_DOCK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
                 NOOK_AMBIENT_LOG=1 "$APP/Contents/MacOS/Dictation" > "motion/rest/app-$t-$alive.log" 2>&1 &
               PID=$!
-              sleep 20
+              # The dock and wallpaper move for 10 s every 45 s, starting at launch: film the first moment,
+              # then measure two whole cycles (90 s) so moments and pauses count fairly.
+              sleep 3
+              if [ "$alive" = 1 ]; then
+                screencapture -x -v -V 8 "motion/rest/$t-alive.mov" > /dev/null 2>&1 || true
+              fi
+              sleep 10
               A0=$(secs "$PID"); W0=$(secs "$WS"); T0=$(date +%s)
-              sleep 30
+              sleep 90
               A1=$(secs "$PID"); W1=$(secs "$WS"); T1=$(date +%s)
               footprint "$PID" > "rfoot-$t-$alive.txt" 2>&1 || true
               FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "rfoot-$t-$alive.txt")
               screencapture -x "motion/rest/$t-$alive.png" || true
-              if [ "$alive" = 1 ]; then
-                screencapture -x -v -V 8 "motion/rest/$t-alive.mov" > /dev/null 2>&1 || true
-              fi
               kill "$PID" || true
               sleep 3
               awk -v t="$t" -v a="$alive" -v a0="$A0" -v a1="$A1" -v w0="$W0" -v w1="$W1" -v d=$((T1 - T0)) \

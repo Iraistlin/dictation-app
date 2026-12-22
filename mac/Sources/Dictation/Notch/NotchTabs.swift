@@ -186,7 +186,7 @@ private struct NotchLookOptions: View {
                 }
                 Toggle(isOn: $ambience.alive) {
                     Text("Bring the theme to life")
-                    Text("Steam off the cup, candlelight, snow, rain on the weather. macOS animates them, and they stop when hidden.")
+                    Text("Steam, candlelight, snow, rain on the weather. Always moving in the open notch; on the dock, 10 s of every 45.")
                 }
                 if ambience.alive {
                     Toggle(isOn: $ambience.liveWallpaper) {
