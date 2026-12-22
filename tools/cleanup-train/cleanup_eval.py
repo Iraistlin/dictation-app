@@ -58,12 +58,83 @@ LITERAL_BEFORE = {"a", "an", "the", "this", "that", "these", "those", "each", "e
 LITERAL_AFTER = {"of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had"}
 
 
+RESTART_FIRST = {"the", "a", "an", "my", "your", "our", "their", "some"}
+RESTART_DETS = {"the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those", "some"}
+RESTART_PREPS = {"to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "under", "over",
+                 "behind", "near", "inside", "outside", "beside", "above", "below", "between", "through", "around"}
+RESTART_POSS = {"my", "your", "his", "her", "our", "their"}
+# Verbs that start a request ("Tell, uh, ask Priya"). Leaves out words that are also calls to attention
+# ("stop", "wait", "look", "come", "go", "see", "listen").
+RESTART_VERBS = {"tell", "ask", "send", "forward", "call", "text", "email", "bring", "take", "get", "grab", "put",
+                 "move", "set", "check", "buy", "pick", "give", "show", "add", "book", "cancel", "find", "make",
+                 "remind", "write", "read", "open", "close", "turn", "pay", "order", "invite", "schedule", "drop"}
+RESTART_WH = {"what", "where", "when", "who", "why", "how", "which"}
+RESTART_AUX = {"did", "do", "does", "is", "are", "was", "were", "can", "could", "will", "would", "should", "has",
+               "have"}
+
+
+def restarts(ws):
+    """Drops the plainest false starts before anything else runs: a cut-off word said again in full
+    ("res-, reschedule", "the stap- the stapler") and a little word swapped for another of its kind
+    ("a, the cake", "the, my charger", "on the, under the mat")."""
+    out = []
+    i = 0
+    while i < len(ws):
+        w = ws[i]
+        m = re.fullmatch(r"([A-Za-z]{2,8})-,?", w)
+        if m:
+            frag = m.group(1).lower()
+            ahead = [key(x) for x in ws[i + 1:i + 3]]
+            if any(a.startswith(frag) and len(a) > len(frag) for a in ahead):
+                i += 1
+                continue
+
+        def ok_after(j):   # the swapped-in word isn't the start of a list ("this, that, and the other")
+            return j + 1 >= len(ws) or (not ws[j].endswith(",") and key(ws[j + 1]) not in ("and", "or"))
+        if (w.endswith(",") and key(w) in RESTART_FIRST and i + 1 < len(ws) and key(ws[i + 1]) in RESTART_DETS
+                and key(ws[i + 1]) != key(w) and ok_after(i + 1)):
+            i += 1
+            continue
+        if (i + 3 < len(ws) and key(w) in RESTART_PREPS and ws[i + 1].endswith(",") and key(ws[i + 1]) in RESTART_DETS
+                and key(ws[i + 2]) in RESTART_PREPS and key(ws[i + 3]) in RESTART_DETS and ok_after(i + 3)
+                and not w.endswith(",")):
+            i += 2
+            continue
+        starts = i == 0 or ws[i - 1][-1:] in ".?!"
+        nxt = i + 1
+        while nxt < len(ws) and key(ws[nxt]) in FILLERS:
+            nxt += 1
+        # "Tell, uh, ask Priya": a request verb swapped for another
+        if (starts and w.endswith(",") and key(w) in RESTART_VERBS and nxt < len(ws)
+                and key(ws[nxt]) in RESTART_VERBS and key(ws[nxt]) != key(w) and ok_after(nxt)):
+            i += 1
+            continue
+        # "my brother's, my cousin": an owner swapped for another
+        if (i + 3 < len(ws) and key(w) in RESTART_POSS | RESTART_FIRST and not w.endswith(",")
+                and ws[i + 1].endswith("'s,") and key(ws[i + 2]) in RESTART_POSS and ok_after(i + 3)):
+            i += 2
+            continue
+        # "Where did, when did you": a question word swapped for another before the question went anywhere
+        if starts and key(w) in RESTART_WH and not w.endswith(","):
+            j = i + 1
+            while j < min(len(ws), i + 3) and not ws[j].endswith(","):
+                j += 1
+            mid = [key(x) for x in ws[i + 1:j + 1]]
+            if (j < min(len(ws), i + 3) and j + 1 < len(ws) and all(m in RESTART_AUX for m in mid)
+                    and key(ws[j + 1]) in RESTART_WH and key(ws[j + 1]) != key(w)):
+                i = j + 1
+                continue
+        out.append(w)
+        i += 1
+    return out
+
+
 def rules(text):
-    """A Python copy of DictationFormatter's main parts: um/uh, doubled words and
-    the voice commands. Close enough to score against; the Kotlin and Swift
-    versions are the real ones."""
+    """A Python copy of DictationFormatter's main parts: um/uh, doubled words, plain
+    restarts and the voice commands. Close enough to score against; the Kotlin and
+    Swift versions are the real ones."""
     ws = re.sub(r"\n", " \n ", text).split(" ")
-    ws = [w for w in ws if w.strip() or w == "\n"]
+    ws = restarts([w for w in ws if w.strip() or w == "\n"])
     out = []  # strings; "\n" items are line breaks
 
     def cap_next():
@@ -236,7 +307,8 @@ def guarded(src, reply):
         return src, "empty"
     if not only_deletions(src, reply):
         return src, "changed words"
-    floor = 0.3 if CORRECTION_CUE.search(src) else 0.5
+    # A cut the word check reads as false starts ("So I was, the thing we, we need ...") may go as low too.
+    floor = 0.3 if CORRECTION_CUE.search(src) or strict_guard.check(src, reply) == [] else 0.5
     if len(words(reply)) < floor * len(words(src)):
         return src, "cut too much"
     if reply.count("\n") < src.count("\n"):

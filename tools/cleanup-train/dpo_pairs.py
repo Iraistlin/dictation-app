@@ -8,6 +8,7 @@ Cleanup mistakes (the right answer is always the cleanup target):
   amount        a spoken amount turned into the wrong number
   untouched     fillers left in (so preferring short answers can't win by deleting less)
   false-start   the dropped phrase left in (fillers taken out)
+  fs-wrong-half the dropped word kept and the real one cut ("and the, my boots" -> "and the boots")
   fs-over-cut   a look-alike (opening clause, quoted speech, tag question) cut as if it were a false start
 Summary mistakes (the right answer is a short summary):
   long          the same summary with a sentence of the note added on
@@ -77,6 +78,41 @@ def over_cut(src, tgt, rnd):
     items.pop(rnd.randrange(len(items)))
     rest = items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
     return f"{m.group(1)} {rest}."
+
+
+PAUSES = {"uh", "um", "no", "wait", "sorry", "actually", "i", "mean", "so"}
+
+
+def wrong_half(src, tgt):
+    """The cleaned text with the dropped words kept in place of the ones said instead, or None.
+    'and the, my good boots' -> 'and the good boots'; 'Tell, uh, ask Priya' -> 'Tell Priya'."""
+    sw, tw = src.split(), tgt.split()
+    bare = lambda w: re.sub(r"[^\w']", "", w).lower()
+    while sw and tw and bare(sw[0]) != bare(tw[0]) and bare(sw[0]) in {"um", "uh", "so"}:
+        sw = sw[1:]
+    i = 0
+    while i < min(len(sw), len(tw)) and bare(sw[i]) == bare(tw[i]):
+        i += 1
+    j = i
+    while j < len(sw) and (bare(sw[j]) != bare(tw[i]) if i < len(tw) else True):
+        j += 1
+    dropped = [w for w in sw[i:j] if bare(w) not in PAUSES]
+    key = [bare(w) for w in dropped]
+    if key in ([bare(w) for w in tw[i:i + len(key)]], [bare(w) for w in tw[max(0, i - len(key)):i]]):
+        return None   # the same words said again: a repeat, not a swap
+    # words said again at the restart ("Ask Marcus, ask Priya") belong to the kept part
+    while dropped and i and len(dropped) > 1 and [bare(w) for w in dropped[-1:]] == [bare(w) for w in tw[i - 1:i]]:
+        dropped = dropped[:-1]
+    if not 1 <= len(dropped) <= 2 or i + len(dropped) > len(tw):
+        return None
+    dropped = [w.rstrip(",.") for w in dropped]
+    if i == 0:
+        dropped[0] = dropped[0][:1].upper() + dropped[0][1:]
+    out = tw[:i] + dropped + tw[i + len(dropped):]
+    if len(out) != len(tw) or any(bare(a) == bare(b) for a, b in zip(out, out[1:])):
+        return None   # a plain repeat ("the, the contract") has no wrong half
+    res = " ".join(out)
+    return None if res == tgt else res
 
 
 def todo_pair(rnd, system):
@@ -180,6 +216,8 @@ def main():
                 sents = re.split(r"(?<=[.?!])\s+", tgt)
                 cut = " ".join(sents[1:]) if len(sents) > 1 else drop_one(tgt, rnd)
             add(msgs, tgt, cut[0].upper() + cut[1:] if cut else None, "fs-over-cut")
+        elif kind in ("fs-verb", "fs-name", "fs-poss", "fs-middle") and rnd.random() < 0.5 and wrong_half(src, tgt):
+            add(msgs, tgt, wrong_half(src, tgt), "fs-wrong-half")
         elif rnd.random() < 0.75:
             kept = re.sub(r"^(?:Um|Uh|So),\s+", "", src)
             kept = re.sub(r",? (?:uh|um),", ",", kept)
