@@ -740,14 +740,19 @@ FS_SENT = [
 ]
 FS_ABANDON = ["I was thinking we could", "What I wanted to", "So the thing with the", "If we can get the",
               "My idea was to", "Do you think we", "I was going to ask if", "The reason I", "We were going to",
-              "Before we", "Is there any way", "She wanted to", "He was about to", "They said the",
+              "Before we", "Is there any way to", "She wanted to", "He was about to", "They said the",
               "Okay so the", "It might be", "I don't know if", "We have to", "The last time we",
               "Could we maybe", "Have you", "Was it", "When we", "The guy at the", "So basically the",
               "I'll just", "What if the", "There's a", "You should", "My plan for the", "And then the",
               "I told him", "Can I", "So we", "The other", "Did they"]
 FS_SEPS = [(", ", 5), (" ", 2), (", uh, ", 2), (", um, ", 2), ("... ", 2), (", okay, ", 1), (", I mean, ", 1),
            (", wait, ", 1), (" - ", 1), (", so ", 1)]
-FS_PARTIAL = ["the", "a", "my", "this", "that", "we", "I", "to", "some", "our", "his", "her", "their", "it's"]
+FS_DETS = ["the", "a", "my", "this", "that", "some", "our", "his", "her", "their"]
+FS_PREPS = ["to", "at", "on", "in", "for", "with", "from"]
+FS_KIND = {**{w: "det" for w in FS_DETS + ["an", "your", "its"]}, **{w: "prep" for w in FS_PREPS + ["of", "about", "by"]}}
+FS_DANGLE = {"the", "a", "my", "to", "of", "for", "in", "on", "at", "we", "i", "is", "are", "was", "can", "could",
+             "should", "would", "will", "do", "did", "have", "if", "and", "that", "this", "our", "their"}
+FS_QOPEN = {"do", "did", "can", "could", "should", "is", "are", "was", "how", "what", "where", "who", "when", "why"}
 FS_INTROS = ["When you get a chance,", "If it rains,", "After lunch,", "Before you leave,", "Honestly,",
              "The thing is,", "To be fair,", "Just so you know,", "As far as I know,", "In the meantime,",
              "On second thought,", "By the way,", "Either way,", "For what it's worth,"]
@@ -773,6 +778,8 @@ def falsestart_example(rnd):
     if k < 0.30:   # a phrase dropped at the start, then the real sentence
         ab = rnd.choice(FS_ABANDON)
         sep = rnd.choices([s for s, _ in FS_SEPS], [w for _, w in FS_SEPS])[0]
+        if sep == " " and ab.split()[0].split("'")[0].lower() != sent.split()[0].split("'")[0].lower():
+            sep = ", "   # with no pause, only "I was gonna I'll ..." (the same subject again) reads as a restart
         if rnd.random() < 0.15:   # two in a row
             ab = ab + ", " + _low(rnd.choice(FS_ABANDON))
         src = lead + (ab if not lead else _low(ab)) + sep + _low(sent)
@@ -782,15 +789,16 @@ def falsestart_example(rnd):
             return falsestart_example(rnd)
         i = rnd.randrange(2, len(ws) - 1)
         repeat = False
-        if rnd.random() < 0.5:
-            said = ws[i:i + rnd.choice([1, 2])]          # "to the, to their billing address"
+        kind = FS_KIND.get(ws[i].lower())
+        if rnd.random() < 0.5 or not kind:
+            said = ws[i:i + rnd.choice([1, 2])]          # "to the, to the store": said again
             said[-1] = said[-1].rstrip(".?!,")
-            if rnd.random() < 0.5:
-                said = said[:-1] + [rnd.choice([w for w in FS_PARTIAL if w != said[-1].lower()])]
-            else:
-                repeat = True
-        else:
-            said = [rnd.choice([w for w in FS_PARTIAL if w != ws[i].lower()])]
+            repeat = True
+            if kind == "prep" and len(said) == 2 and FS_KIND.get(said[1].lower()) == "det" and rnd.random() < 0.5:
+                said[1] = rnd.choice([w for w in FS_DETS if w != said[1].lower()])   # "to the, to their"
+                repeat = False
+        else:   # "a, the ladder": another word of the same kind, then the right one
+            said = [rnd.choice([w for w in (FS_DETS if kind == "det" else FS_PREPS) if w != ws[i].lower()])]
         # a dropped word that isn't said again always has a pause mark after it, so the
         # model never learns to cut a word out of a plain sentence
         sep = rnd.choice([",", ",", ",", "", ", uh,", "..."] if repeat else [",", ",", ",", ", uh,", ", um,", "..."])
@@ -814,7 +822,10 @@ def falsestart_example(rnd):
         else:
             first = rnd.choice(st).rstrip(".").split()
             real = rnd.choice(q)
-        part = " ".join(first[:rnd.randint(2, 3)])
+        cut = [m for m in (2, 3) if first[m - 1].lower() in FS_DANGLE] or ([2, 3] if first[0].lower() in FS_QOPEN else [])
+        if not cut:
+            return falsestart_example(rnd)
+        part = " ".join(first[:rnd.choice(cut)])
         return lead + (part if not lead else _low(part)) + ", " + _low(real), real, "fs-switch"
     # look-alikes: every word stays
     k2 = rnd.random()
