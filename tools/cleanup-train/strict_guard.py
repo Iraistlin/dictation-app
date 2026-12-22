@@ -90,13 +90,13 @@ STARTERS = {"the", "a", "an", "my", "your", "his", "her", "our", "their", "this"
             # a request started over: "Could you, please sign ...", "Can we, let's ask ..."
             "please", "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
             "make", "get", "go", "give", "text", "email"}
+STARTER_STEMS = STARTERS | {w.split("'")[0] for w in STARTERS}
 # "The thing is, ..." opens a real sentence: never a false start
 OPENERS = {"thing", "problem", "point", "truth", "issue", "question", "idea", "reason", "fact", "catch",
            "plan", "deal", "news", "trick", "goal", "worry", "hope", "answer", "difference", "good", "bad"}
 KIND = {**{w: "det" for w in ("the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this",
                                "that", "these", "those", "some")},
-        **{w: "prep" for w in ("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")},
-        **{w: "pron" for w in ("i", "we", "you", "he", "she", "they", "it")}}
+        **{w: "prep" for w in ("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")}}
 PAUSE = {"uh", "um", "umm", "uhm", "er", "okay", "ok", "wait", "so"}
 HESITATE = {"uh", "um", "umm", "uhm", "er"}
 SUBJECTS = {"i", "we", "he", "she", "they", "you"}
@@ -140,7 +140,7 @@ def false_start(src, a, b, ws):
         # no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
         return (start and n <= 4 and stem(ws[0]) in SUBJECTS and stem(ws[0]) == stem(nxt) and ws[-1] in DANGLE
                 and nxt != ws[-1])
-    new_phrase = stem(nxt) in STARTERS | {stem(w) for w in STARTERS} or src[j]["cap"] and nxt != "i"
+    new_phrase = stem(nxt) in STARTER_STEMS or src[j]["cap"] and nxt != "i"
     if start and n <= 3 and ws[0] in QOPEN and new_phrase:
         return True   # a question dropped part-way: "Can you water, we finally got ..."
     if ws[-1] not in DANGLE and not (ws[-1].endswith("'s") and KIND.get(nxt) == "det"):
@@ -151,7 +151,7 @@ def false_start(src, a, b, ws):
         # "Do you know if, is the garage open"; a name can start the new phrase too ("..., Jenna is covering")
         return n <= 8 and new_phrase
     # mid-sentence: the restart begins with the same word or one of its kind ("to the, to their", "the, my")
-    return n <= 3 and (ws[0] == nxt or KIND.get(ws[-1]) in ("det", "prep") and KIND.get(ws[-1]) == KIND.get(nxt))
+    return n <= 3 and (ws[0] == nxt or KIND.get(ws[-1]) is not None and KIND.get(ws[-1]) == KIND.get(nxt))
 
 
 def stem(w):
