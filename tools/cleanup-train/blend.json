@@ -1,33 +1,25 @@
 {
- "note": "runs names each trained round's run id. Each blend gives every round's share of the change to the weights (shares add up to 1). imatrix: quantize with an importance matrix measured on training examples. rewrites: which rewrite sets to write and judge (dictations, fresh2); app_rewrites the same for the model in the apps; skip_app: don't score the model in the apps again. runner: macos-15 (scores rewrites too) or ubuntu-latest (cleanup only). Goal (Dec 16): keep the r8+r10 blend's cleanup and raise summaries. Dec 16 12:10 UTC: the four-way blend with the importance-matrix shrink (cleanup 158/158), summaries with and without the second ask.",
- "runs": {
-  "r8": 49121024949,
-  "r10": 49582384513,
-  "r11": 49631460355,
-  "rs": 49708869296,
-  "rn": 49744791484
- },
- "sets": [
-  "fresh2"
- ],
- "app_rewrites": [],
- "blends": [
-  {
-   "name": "r8r10r11rs-imatrix",
-   "mix": {
-    "r8": 0.25,
-    "r10": 0.25,
-    "r11": 0.25,
-    "rs": 0.25
-   },
-   "imatrix": true,
-   "rewrites": [
-    "dictations",
-    "fresh2"
-   ],
-   "retry": true
-  }
- ],
- "runner": "macos-15",
- "skip_app": true
+  "note": "Dec 22: rescore Nook's model (round 8) and build 143's model (r8r10dpo) on all six cleanup sets with the word check that now lets dropped false starts go.",
+  "runs": {},
+  "sets": [
+    "cases",
+    "hard",
+    "fresh",
+    "fresh2",
+    "fresh3",
+    "falsestart"
+  ],
+  "app_rewrites": [],
+  "blends": [
+    {
+      "name": "r8",
+      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf"
+    },
+    {
+      "name": "b143",
+      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpo/dictation-text-q4_k_m.gguf"
+    }
+  ],
+  "runner": "ubuntu-latest",
+  "skip_app": true
 }

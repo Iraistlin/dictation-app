@@ -31,7 +31,7 @@ def sh(*cmd, check=True):
     return subprocess.run(cmd, check=check)
 
 
-def score(label, model, rewrites, retry=False):
+def score(label, model, rewrites, retry=False, variants=()):
     for s in SETS:
         sh("tools/cleanup-train/eval_gguf.sh", f"{label} {s}", model, "trained", f"testdata/cleanup-eval/{s}.txt",
            check=False)
@@ -43,15 +43,27 @@ def score(label, model, rewrites, retry=False):
                 sh("tools/cleanup-train/rewrite_gguf.sh", f"{label} rewrites {r} retry", model, REWRITE_FILES[r],
                    check=False)
                 del os.environ["RETRY"]
+        # sampling variants: {"name", "args": rewrite_eval.py run options, "retry": bool}
+        for v in variants:
+            for r in v.get("sets", rewrites):
+                os.environ["RW_ARGS"] = " ".join(v["args"])
+                if v.get("retry", True):
+                    os.environ["RETRY"] = "1"
+                sh("tools/cleanup-train/rewrite_gguf.sh", f"{label} rewrites {r} {v['name']}", model, REWRITE_FILES[r],
+                   check=False)
+                os.environ.pop("RETRY", None)
+                del os.environ["RW_ARGS"]
 
 
-def calibration():
-    """Text for the importance matrix: training examples in the model's own chat format."""
-    if not os.path.exists("calib.txt"):
+def calibration(shuffle=False):
+    """Text for the importance matrix: training examples in the model's own chat format.
+    shuffle: a random spread of each file rather than its first rows."""
+    name = "calib-shuffled.txt" if shuffle else "calib.txt"
+    if not os.path.exists(name):
         first = next(iter(P["runs"]))
-        sh(os.environ["CONV_PY"], "-I", "tools/cleanup-train/calib.py", f"runs/{first}/rewrites.jsonl",
-           "calib-cleanup/train.jsonl", "calib.txt")
-    return "calib.txt"
+        sh(os.environ["CONV_PY"], "-I", "tools/cleanup-train/calib.py", *(["--shuffle"] if shuffle else []),
+           f"runs/{first}/rewrites.jsonl", "calib-cleanup/train.jsonl", name)
+    return name
 
 
 def make(b):
@@ -65,7 +77,7 @@ def make(b):
     out = f"blend-{b['name']}-{quant}.gguf"
     q = ["llama-quantize"]
     if b.get("imatrix"):
-        sh("llama-imatrix", "-m", "f16.gguf", "-f", calibration(), "-o", "imatrix.gguf", "-c", "512",
+        sh("llama-imatrix", "-m", "f16.gguf", "-f", calibration(b.get("imatrix") == "shuffled"), "-o", "imatrix.gguf", "-c", "512",
            "--chunks", "200", "-ngl", "99")
         q += ["--imatrix", "imatrix.gguf"]
     sh(*q, "f16.gguf", out, quant)
@@ -79,13 +91,17 @@ def main():
         os.remove("app-model.gguf")
     for b in P["blends"]:
         try:  # one blend failing shouldn't lose the others' scores
-            out = make(b)
+            if b.get("url"):  # a published model: no need to blend it again
+                out = f"blend-{b['name']}.gguf"
+                sh("curl", "-sfL", "-o", out, b["url"])
+            else:
+                out = make(b)
         except (subprocess.CalledProcessError, OSError, AssertionError) as e:
             print("blend", b["name"], "failed:", e, flush=True)
             continue
         finally:
             sh("rm", "-rf", *(os.path.abspath(p) for p in ("merged", "f16.gguf", "imatrix.gguf")))
-        score(f"Blend {b['name']}", out, b.get("rewrites", []), b.get("retry", False))
+        score(f"Blend {b['name']}", out, b.get("rewrites", []), b.get("retry", False), b.get("variants", ()))
     sh("ls", "-la", *[f for f in os.listdir(".") if f.endswith(".gguf")])
 
 
