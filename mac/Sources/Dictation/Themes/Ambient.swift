@@ -206,8 +206,11 @@ final class AmbientLayerView: NSView {
     }
 
     /// A unit area (from the top left) in this view's layer, which counts from the bottom left.
-    private func place(_ a: CGRect) -> CGRect {
-        let b = bounds
+    private func place(_ a: CGRect) -> CGRect { Self.placed(a, in: bounds.size, picture: picture) }
+
+    /// A unit area of a picture filled into `size` (from the top left), counted from the bottom left.
+    static func placed(_ a: CGRect, in size: CGSize, picture: CGSize?) -> CGRect {
+        let b = CGRect(origin: .zero, size: size)
         var x0: CGFloat = 0, y0: CGFloat = 0, pw = b.width, ph = b.height
         if let p = picture, p.width > 0, p.height > 0 {
             let s = max(b.width / p.width, b.height / p.height)
@@ -287,19 +290,49 @@ final class AmbientWallpaper {
         guard let theme, theme != .standard else { return }
         let spots = AmbientSlot.wallpaper(theme)
         guard !spots.isEmpty else { return }
+        let env = ProcessInfo.processInfo.environment
+        let split = env["NOOK_WALLPAPER_SPLIT"] == "1", opaque = env["NOOK_WALLPAPER_OPAQUE"] == "1"
         for screen in NSScreen.screens {
-            let w = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            w.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
-            w.isOpaque = false
-            w.backgroundColor = .clear
-            w.hasShadow = false
-            w.ignoresMouseEvents = true
-            w.isReleasedWhenClosed = false
-            w.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
-            w.contentView = AmbientLayerView(spots: spots, picture: AmbientSlot.pictureSize)
-            w.setFrame(screen.frame, display: false)
-            w.orderFront(nil)
+            if split {
+                // One small window per touch, so macOS redraws only those corners of the screen.
+                let size = screen.frame.size
+                for spot in spots {
+                    let r = AmbientLayerView.placed(spot.area, in: size, picture: AmbientSlot.pictureSize)
+                        .intersection(CGRect(origin: .zero, size: size))
+                    guard r.width > 1, r.height > 1 else { continue }
+                    let one = AmbientSpot(spot.effect, corner: spot.corner, clips: spot.clips)
+                    windows.append(window(frame: r.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY),
+                                          view: AmbientLayerView(spots: [one], picture: nil)))
+                }
+                continue
+            }
+            let view = AmbientLayerView(spots: spots, picture: AmbientSlot.pictureSize)
+            if opaque, let file = theme.wallpaper, let url = ThemeStore.folder?.appendingPathComponent(file),
+               let image = NSImage(contentsOf: url) {
+                // The picture itself under the touches, so the window hides the desktop beneath it.
+                view.wantsLayer = true
+                view.layer?.contents = image
+                view.layer?.contentsGravity = .resizeAspectFill
+                view.layer?.isOpaque = true
+            }
+            let w = window(frame: screen.frame, view: view)
+            if opaque { w.isOpaque = true; w.backgroundColor = .black }
             windows.append(w)
         }
+    }
+
+    private func window(frame: CGRect, view: NSView) -> NSWindow {
+        let w = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        w.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
+        w.isOpaque = false
+        w.backgroundColor = .clear
+        w.hasShadow = false
+        w.ignoresMouseEvents = true
+        w.isReleasedWhenClosed = false
+        w.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
+        w.contentView = view
+        w.setFrame(frame, display: false)
+        w.orderFront(nil)
+        return w
     }
 }

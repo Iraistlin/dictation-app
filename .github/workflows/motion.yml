@@ -18,15 +18,16 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: pixel fantasy cyberpunk scriptorium christmas japan
+  THEMES: standard pixel fantasy cyberpunk scriptorium christmas japan
   MODES: ""
   # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
-  REST_MODES: widgets
+  # w15: wallpaper at 15 a second; wsplit: a small window per touch; wopaque: the picture inside the window.
+  REST_MODES: 0 widgets 1 w15 wsplit wopaque
 
 jobs:
   motion:
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
 
@@ -91,7 +92,7 @@ jobs:
 
       - name: Measure the real app at rest (notch closed, dock shown), motion off and on
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: |
           set -x
           BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
@@ -102,6 +103,12 @@ jobs:
           sed "s/__BUILD__/${GITHUB_RUN_NUMBER}/" mac/Support/Info.plist > "$APP/Contents/Info.plist"
           codesign --force -s - "$APP" || true
           defaults write app.dictation.mac dock.enabled -bool true
+          # Nook's own dock on screen the whole time, with the widgets that move.
+          NOOK_DIR="$HOME/Library/Application Support/Nook"
+          mkdir -p "$NOOK_DIR"
+          echo '["worldClock","battery","weather","timer","note","music"]' > "$NOOK_DIR/board-dock.json"
+          defaults write app.dictation.mac dock.hideSystemDock -bool true
+          defaults write app.dictation.mac dock.show -string always
           secs() { ps -o time= -p "$1" | awk -F: '{s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s}'; }
           WS=$(pgrep -x WindowServer | head -1)
           : > motion/rest/numbers.txt
@@ -111,8 +118,16 @@ jobs:
               osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$pic\"" || true
             fi
             for alive in $REST_MODES; do
-              on=$alive; live=1
-              if [ "$alive" = widgets ]; then on=1; live=0; fi
+              if [ "$t" = standard ] && [ "$alive" != 0 ] && [ "$alive" != widgets ]; then continue; fi
+              on=1; live=1; fps=30; split=0; opaque=0
+              case "$alive" in
+                0) on=0 ;;
+                widgets) live=0 ;;
+                w15) fps=15 ;;
+                wsplit) split=1 ;;
+                wopaque) opaque=1 ;;
+              esac
+              NOOK_AMBIENT_FPS=$fps NOOK_WALLPAPER_SPLIT=$split NOOK_WALLPAPER_OPAQUE=$opaque \
               NOOK_DEMO=1 NOOK_DOCK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
                 NOOK_AMBIENT_LOG=1 "$APP/Contents/MacOS/Dictation" > "motion/rest/app-$t-$alive.log" 2>&1 &
               PID=$!
@@ -135,6 +150,9 @@ jobs:
             done
           done
           defaults delete app.dictation.mac dock.enabled || true
+          defaults delete app.dictation.mac dock.hideSystemDock || true
+          defaults delete app.dictation.mac dock.show || true
+          killall Dock || true
 
       - name: Put the films and numbers on a draft release
         if: always()
