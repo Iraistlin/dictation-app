@@ -294,6 +294,14 @@ object RealWordCheck {
         return bad
     }
 
+    /** True when every cut [reply] makes from [source] is one this check allows. */
+    fun accepts(source: String, reply: String): Boolean {
+        val src = toks(source)
+        val out = toks(reply)
+        val kept = listOf(true, false).map { align(src, out, it) ?: return false }
+        return kept.any { badSpans(src, it).isEmpty() }
+    }
+
     /** [reply] with any wrongly taken-out words put back; unchanged when every cut is allowed. */
     fun apply(source: String, reply: String): String {
         val src = toks(source)

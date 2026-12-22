@@ -27,7 +27,7 @@ object CleanupGuard {
         val src = words(source)
         val out = words(reply)
         if (!onlyDeletions(source, src, out)) return Rejection.CHANGED_WORDS
-        val floor = if (hasCorrectionCue(source)) 0.3 else 0.5
+        val floor = if (hasCorrectionCue(source) || RealWordCheck.accepts(source, reply.trim())) 0.3 else 0.5
         if (out.size < floor * src.size) return Rejection.CUT_TOO_MUCH
         if (reply.count { it == '\n' } < source.count { it == '\n' }) return Rejection.DROPPED_LINE_BREAK
         if (keptSymbols.any { g -> reply.count { it in g } < source.count { it in g } }) return Rejection.DROPPED_SYMBOL

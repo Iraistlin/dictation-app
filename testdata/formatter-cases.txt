@@ -199,3 +199,23 @@ out: It was a well-known spot by the water.
 name: a list of little words stays
 in: We talked about this, that, and the other.
 out: We talked about this, that, and the other.
+
+name: a request verb swapped for another
+in: Tell, uh, ask Priya if she still has the projector.
+out: Ask Priya if she still has the projector.
+
+name: a list of verbs stays
+in: Wash, dry, and fold the towels.
+out: Wash, dry, and fold the towels.
+
+name: an owner swapped for another
+in: My dad's, my uncle's truck is in the driveway.
+out: My uncle's truck is in the driveway.
+
+name: a question word swapped for another
+in: Where did, when did you last see the remote?
+out: When did you last see the remote?
+
+name: two questions stay
+in: How was it, why did you go?
+out: How was it, why did you go?

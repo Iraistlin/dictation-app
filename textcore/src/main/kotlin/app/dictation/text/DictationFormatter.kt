@@ -398,6 +398,21 @@ class DictationFormatter(private val config: Config = Config()) {
         "behind", "near", "inside", "outside", "beside", "above", "below", "between", "through", "around",
     )
     private val cutOff = Regex("^[A-Za-z]{2,8}-$")
+    private val restartPoss = setOf("my", "your", "his", "her", "our", "their")
+
+    /**
+     * Verbs that start a request ("Tell, uh, ask Priya"). Leaves out words that are also calls to
+     * attention ("stop", "wait", "look", "come", "go", "see", "listen").
+     */
+    private val restartVerbs = setOf(
+        "tell", "ask", "send", "forward", "call", "text", "email", "bring", "take", "get", "grab", "put",
+        "move", "set", "check", "buy", "pick", "give", "show", "add", "book", "cancel", "find", "make",
+        "remind", "write", "read", "open", "close", "turn", "pay", "order", "invite", "schedule", "drop",
+    )
+    private val restartWh = setOf("what", "where", "when", "who", "why", "how", "which")
+    private val restartAux = setOf(
+        "did", "do", "does", "is", "are", "was", "were", "can", "could", "will", "would", "should", "has", "have",
+    )
 
     /**
      * Drops the plainest false starts before anything else runs: a cut-off word said again in full
@@ -443,9 +458,55 @@ class DictationFormatter(private val config: Config = Config()) {
                 i += 2
                 continue
             }
+            val skip = swapped(tokens, i, ::okAfter)
+            if (skip > 0) {
+                i += skip
+                continue
+            }
             out.add(t)
             i++
         }
         return out
+    }
+
+    /**
+     * How many words to drop at [i] for a request verb, an owner or a question word swapped for
+     * another ("Tell, uh, ask Priya", "my brother's, my cousin", "Where did, when did you"), or 0.
+     */
+    private fun swapped(tokens: List<Token>, i: Int, okAfter: (Int) -> Boolean): Int {
+        val t = tokens[i]
+        val starts = i == 0 || tokens[i - 1].suffix.any { it in ".?!" }
+        var nxt = i + 1
+        while (nxt < tokens.size && tokens[nxt].key in fillers) nxt++
+        if (starts &&
+            t.suffix == "," &&
+            t.key in restartVerbs &&
+            nxt < tokens.size &&
+            tokens[nxt].key in restartVerbs &&
+            tokens[nxt].key != t.key &&
+            okAfter(nxt)
+        ) {
+            return 1
+        }
+        if (i + 3 < tokens.size &&
+            ',' !in t.suffix &&
+            (t.key in restartPoss || t.key in restartFirst) &&
+            tokens[i + 1].suffix == "," &&
+            (tokens[i + 1].key.endsWith("'s") || tokens[i + 1].key.endsWith("’s")) &&
+            tokens[i + 2].key in restartPoss &&
+            okAfter(i + 3)
+        ) {
+            return 2
+        }
+        if (!starts || t.key !in restartWh || ',' in t.suffix) return 0
+        val end = minOf(tokens.size, i + 3)
+        var j = i + 1
+        while (j < end && ',' !in tokens[j].suffix) j++
+        val ok = j < end &&
+            j + 1 < tokens.size &&
+            (i + 1..j).all { tokens[it].key in restartAux } &&
+            tokens[j + 1].key in restartWh &&
+            tokens[j + 1].key != t.key
+        return if (ok) j + 1 - i else 0
     }
 }

@@ -23,7 +23,9 @@ public enum CleanupGuard {
         if reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .empty }
         let src = words(source), out = words(reply)
         if !onlyDeletions(source, src, out) { return .changedWords }
-        let floor = hasCorrectionCue(source) ? 0.3 : 0.5
+        // a cut the word check reads as false starts ("So I was, the thing we, we need ...") may go as low too
+        let trimmed = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+        let floor = hasCorrectionCue(source) || RealWordCheck.accepts(source: source, reply: trimmed) ? 0.3 : 0.5
         if Double(out.count) < floor * Double(src.count) { return .cutTooMuch }
         if count("\n", in: reply) < count("\n", in: source) { return .droppedLineBreak }
         if keptSymbols.contains(where: { g in reply.filter { g.contains($0) }.count < source.filter { g.contains($0) }.count }) {

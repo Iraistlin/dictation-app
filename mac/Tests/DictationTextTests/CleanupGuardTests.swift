@@ -24,6 +24,11 @@ final class CleanupGuardTests: XCTestCase {
         XCTAssertEqual(check("We should get pizza for the whole team tonight.", "Pizza."), "cut too much")
     }
 
+    func testFalseStartsMayCutMoreThanHalf() {
+        XCTAssertNil(check("So I was, the thing we, we need more folding chairs.", "We need more folding chairs."))
+        XCTAssertEqual(check("The thing is, you know, nobody read the email.", "Nobody read the email."), "cut too much")
+    }
+
     func testCorrectedWordsMayMoveUp() {
         XCTAssertNil(check("We need two dozen eggs, wait, make that three dozen.", "We need 3 dozen eggs."))
         XCTAssertEqual(check("Send it to Ann.", "Ann to send it."), "changed words")

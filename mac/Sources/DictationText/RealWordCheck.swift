@@ -271,6 +271,17 @@ public enum RealWordCheck {
     static let loneI = try? NSRegularExpression(pattern: #"\bi\b"#)
     static let endPunct = try? NSRegularExpression(pattern: #"[.!?]*\s*$"#)
 
+    /// True when every cut `reply` makes from `source` is one this check allows.
+    public static func accepts(source: String, reply: String) -> Bool {
+        let src = toks(source), out = toks(reply)
+        var kept: [[Int]] = []
+        for fromEnd in [true, false] {
+            guard let k = align(src, out, fromEnd: fromEnd) else { return false }
+            kept.append(k)
+        }
+        return kept.contains { badSpans(src, $0).isEmpty }
+    }
+
     /// `reply` with any wrongly taken-out words put back; unchanged when every cut is allowed.
     public static func apply(source: String, reply: String) -> String {
         let src = toks(source), out = toks(reply)
