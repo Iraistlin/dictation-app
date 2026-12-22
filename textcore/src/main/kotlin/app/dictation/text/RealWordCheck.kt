@@ -4,8 +4,9 @@ package app.dictation.text
  * The stricter word check, run after [CleanupGuard.check] passes: every run of
  * words the text model took out must be filler ("um", "you know"), a repeat
  * ("the the"), a restart after a pause ("can you, can we"), an opening that
- * trails off ("My plan was..."), or a spoken correction ("Saturday, no wait,
- * Sunday"). Any other run of words goes back in, so the model can tidy a
+ * trails off ("My plan was..."), a phrase dropped part-way and started over
+ * ("I was thinking we could, let's ...", "res-, reschedule"), or a spoken
+ * correction ("Saturday, no wait, Sunday"). Any other run of words goes back in, so the model can tidy a
  * sentence but can't drop real words like "We could" or "like the old one".
  *
  * A port of tools/cleanup-train/strict_guard.py, the reference; the Mac app's
@@ -32,10 +33,67 @@ object RealWordCheck {
     // Small words come back in any sentence, so they don't show a restart.
     private val small = setOf("to", "the", "a", "an", "of", "and", "or", "in", "on", "at", "for", "with")
 
+    // Words a finished phrase can't end on: a phrase that stops on one of them and is
+    // followed by a pause was dropped part-way ("I was thinking we could, let's ...").
+    private val dangle = setOf(
+        "the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this", "that", "some",
+        "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "and", "or", "but",
+        "if", "whether", "because", "so", "when", "where", "what", "how", "why", "who", "which",
+        "i", "we", "he", "she", "they", "is", "are", "was", "were", "be", "am",
+        "can", "could", "should", "would", "will", "might", "must", "do", "does", "did",
+        "have", "has", "had", "gonna", "wanna", "gotta", "there's", "it's", "i'm", "we're", "you're",
+        "let's", "need", "want", "wanted", "going", "trying", "just", "maybe", "other",
+    )
+
+    // Words a new phrase starts with: the restart after a dropped opening begins with one.
+    private val starters = setOf(
+        "the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those",
+        "i", "we", "he", "she", "they", "is", "are", "was", "were", "can", "could", "should",
+        "would", "will", "do", "does", "did", "have", "has", "let's", "lets", "what", "why", "how", "when",
+        "where", "who", "which", "there", "there's", "it's", "i'm", "we're", "you're", "they're", "i'll",
+        "we'll", "i've", "we've", "i'd", "maybe", "so", "and", "but", "then",
+        // a request started over: "Could you, please sign ...", "Can we, let's ask ..."
+        "please", "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
+        "make", "get", "go", "give", "text", "email",
+    )
+    private val starterStems = starters + starters.map { it.substringBefore('\'') }
+
+    // "The thing is, ..." opens a real sentence: never a false start.
+    private val openers = setOf(
+        "thing", "problem", "point", "truth", "issue", "question", "idea", "reason", "fact", "catch",
+        "plan", "deal", "news", "trick", "goal", "worry", "hope", "answer", "difference", "good", "bad",
+    )
+    private val dets = setOf(
+        "the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this", "that", "these", "those", "some",
+    )
+    private val preps = setOf("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")
+    private fun kind(w: String) = if (w in dets) "det" else if (w in preps) "prep" else null
+    private val pause = setOf("uh", "um", "umm", "uhm", "er", "okay", "ok", "wait", "so")
+    private val hesitate = setOf("uh", "um", "umm", "uhm", "er")
+    private val subjects = setOf("i", "we", "he", "she", "they", "you")
+    private val questionOpeners = setOf(
+        "do", "does", "did", "have", "has", "can", "could", "would", "should", "will", "is", "are", "was",
+        "were", "what", "how", "why", "where", "when", "who", "which",
+    )
+
     /** "i'll" -> "i", "we're" -> "we", so a restart matches its own subject. */
     private fun stem(w: String) = w.substringBefore('\'').substringBefore('\u2019')
 
-    private class Tok(val w: String, val s: Int, val e: Int, val comma: Boolean, val trail: Boolean, val start: Boolean)
+    /**
+     * commaAfter: a comma, trail-off or dash right after the word; cut: it ends in "-" (a cut-off word);
+     * cap: it has a capital.
+     */
+    private class Tok(
+        val w: String,
+        val s: Int,
+        val e: Int,
+        val comma: Boolean,
+        val trail: Boolean,
+        val start: Boolean,
+        val commaAfter: Boolean,
+        val cut: Boolean,
+        val cap: Boolean,
+    )
 
     private val tokRe = Regex("""[A-Za-z0-9']+""")
 
@@ -54,6 +112,10 @@ object RealWordCheck {
             comma = ',' in after || ',' in before || s.substring(en, minOf(s.length, en + 4)).contains("..."),
             trail = s.startsWith("...", en) || s.startsWith("…", en),
             start = lead.isEmpty() || lead.last() in ".!?\n",
+            commaAfter = ',' in after || s.substring(en, minOf(s.length, en + 4)).contains("...") ||
+                listOf(" - ", " \u2013 ", " \u2014 ").any { s.startsWith(it, en) },
+            cut = s.startsWith("-", en) && !(en + 1 < s.length && s[en + 1].isLetterOrDigit()),
+            cap = m.value.first().isUpperCase(),
         )
     }.toList()
 
@@ -116,9 +178,62 @@ object RealWordCheck {
             if (stem(ws.first()) in ahead || stem(ws.last()) in ahead) return true
         }
         if (src[a].start && src[b - 1].trail && n <= 5) return true
+        if (falseStart(src, a, b, ws)) return true
         val hasCue = ws.any { it in cues1 } || ws.zipWithNext().any { it in cues2 }
         if (hasCue) return !(src[a].start && ws.all { it in cues1 })
         return false
+    }
+
+    /** A pause after src[b - 1]: a comma, a trail-off, or a filler word next. */
+    private fun paused(src: List<Tok>, b: Int): Boolean {
+        if (src[b - 1].commaAfter || src[b - 1].trail) return true
+        return b < src.size && (src[b].w in hesitate || (src[b].w in pause && src[b].commaAfter))
+    }
+
+    /** A phrase dropped part-way and started over. */
+    private fun falseStart(src: List<Tok>, a: Int, b0: Int, ws0: List<String>): Boolean {
+        var b = b0
+        var ws = ws0
+        if (b >= src.size) return false
+        val start = src[a].start
+        var lead = 0
+        while (lead < ws.size - 1 && (ws[lead] in pause || ws[lead] in setOf("and", "but", "then"))) lead++
+        // "was, okay, the budget": the pause words go with the dropped phrase
+        while (ws.size > lead + 1 && (ws.last() in pause || ws.last() in setOf("mean", "know"))) {
+            val two = ws.last() in setOf("mean", "know") && ws.size > lead + 2 && ws[ws.size - 2] in setOf("i", "you")
+            val k = if (two) 2 else 1
+            if (!src[b - 1 - k].commaAfter) break
+            ws = ws.dropLast(k)
+            b -= k
+        }
+        ws = ws.drop(lead)
+        val n = ws.size
+        var j = b // past the pause words to where the new phrase starts
+        while (j < src.size - 1) {
+            j += when {
+                src[j].w in pause -> 1
+                j + 2 < src.size && (src[j].w to src[j + 1].w) in setOf("you" to "know", "i" to "mean") -> 2
+                else -> break
+            }
+        }
+        val nxt = src[j].w
+        if (src.subList(j, minOf(src.size, j + n)).map { it.w } == ws) return true // "The deadline, uh, so the deadline"
+        // a cut-off word: "res-, reschedule", "the stap- the stapler"
+        if (n <= 2 && src[b - 1].cut && src.subList(b, minOf(src.size, b + 3)).any { it.w.startsWith(ws.last()) }) {
+            return true
+        }
+        if (!paused(src, b)) {
+            // no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
+            return start && n <= 4 && stem(ws[0]) in subjects && stem(ws[0]) == stem(nxt) &&
+                ws.last() in dangle && nxt != ws.last()
+        }
+        val newPhrase = stem(nxt) in starterStems || (src[j].cap && nxt != "i")
+        if (start && n <= 3 && ws[0] in questionOpeners && newPhrase) return true // "Can you water, we ..."
+        if (ws.last() !in dangle && !(ws.last().endsWith("'s") && kind(nxt) == "det")) return false
+        if (n >= 2 && ws.last() in setOf("is", "was") && ws[n - 2] in openers) return false
+        if (start) return n <= 8 && newPhrase // "Do you know if, is the garage open"
+        // mid-sentence: the restart begins with the same word or one of its kind ("to the, to their", "the, my")
+        return n <= 3 && (ws[0] == nxt || (kind(ws.last()) != null && kind(ws.last()) == kind(nxt)))
     }
 
     private fun badSpans(src: List<Tok>, kept: List<Int>): List<Pair<Int, Int>> {

@@ -452,7 +452,7 @@ want: It's, you know, not ready yet.\n\nGood: unchanged apart from\nWe're hoping
 
 source: Let's meet at three, no wait, four, you know, PM at the cafe on Main Street.\n\nTime from letting go of, like, the key to the text appearing\nWe should, let's meet at 4 PM at the cafe on Main Street.
 reply: Let's meet at three, no wait, four PM at the cafe on Main Street.\n\nTime from letting go of the key to the text appearing\nLet's meet at 4 PM at the cafe on Main Street.
-want: Let's meet at three, no wait, four PM at the cafe on Main Street.\n\nTime from letting go of the key to the text appearing\nWe should, let's meet at 4 PM at the cafe on Main Street.
+want: Let's meet at three, no wait, four PM at the cafe on Main Street.\n\nTime from letting go of the key to the text appearing\nLet's meet at 4 PM at the cafe on Main Street.
 
 source: We're hoping to visit you, you know, in June once school is out, maybe the second week.\n\nI was going to, I mean, the tests still fail.\n\nIf that's too early we can do do 7:30.
 reply: We're hoping to visit you in June once school is out, maybe the second week.\n\nI mean, the tests still fail.\n\nIf that's too early we can do 7:30.
@@ -513,3 +513,113 @@ want: Bob, the cat is sick again.
 source: To be honest, I want to go home.
 reply: I want to go home.
 want: To be honest, I want to go home.
+
+# False starts (Dec 22): a phrase dropped part-way and started over may go; real openings stay.
+
+source: I was thinking we could, let's just get takeout tonight.
+reply: Let's just get takeout tonight.
+want: Let's just get takeout tonight.
+
+source: I was gonna I'll just call her after lunch.
+reply: I'll just call her after lunch.
+want: I'll just call her after lunch.
+
+source: The deadline, uh, so the deadline moved to Thursday.
+reply: So the deadline moved to Thursday.
+want: So the deadline moved to Thursday.
+
+source: What I wanted to say was, okay, the budget is fine as it is.
+reply: The budget is fine as it is.
+want: The budget is fine as it is.
+
+source: We should res-, reschedule the dentist.
+reply: We should reschedule the dentist.
+want: We should reschedule the dentist.
+
+source: Can you grab the stap- the stapler from my desk?
+reply: Can you grab the stapler from my desk?
+want: Can you grab the stapler from my desk?
+
+source: Send the invoice to the, to their billing address in Denver.
+reply: Send the invoice to their billing address in Denver.
+want: Send the invoice to their billing address in Denver.
+
+source: Do you know if, is the garage open on Sundays?
+reply: Is the garage open on Sundays?
+want: Is the garage open on Sundays?
+
+source: I need you to, could you look over my cover letter?
+reply: Could you look over my cover letter?
+want: Could you look over my cover letter?
+
+source: So the, what we, the plan is to paint the hallway first.
+reply: The plan is to paint the hallway first.
+want: The plan is to paint the hallway first.
+
+source: Um, my brother's, my cousin is flying in on Friday.
+reply: My cousin is flying in on Friday.
+want: My cousin is flying in on Friday.
+
+source: For the trip I packed sunscreen, a hat, and the, my good hiking boots.
+reply: For the trip I packed sunscreen, a hat, and my good hiking boots.
+want: For the trip I packed sunscreen, a hat, and my good hiking boots.
+
+source: Honestly the movie was, it wasn't as good as the first one.
+reply: It wasn't as good as the first one.
+want: It wasn't as good as the first one.
+
+source: Uh, do you think we, okay, Jenna is covering my shift on Saturday.
+reply: Jenna is covering my shift on Saturday.
+want: Jenna is covering my shift on Saturday.
+
+source: Could you, please sign the permission slip tonight.
+reply: Please sign the permission slip tonight.
+want: Please sign the permission slip tonight.
+
+source: What if the - the water bill was higher than last month.
+reply: The water bill was higher than last month.
+want: The water bill was higher than last month.
+
+source: Can you water, we finally got the deposit back.
+reply: We finally got the deposit back.
+want: We finally got the deposit back.
+
+source: The thing is, we don't have enough chairs.
+reply: We don't have enough chairs.
+want: The thing is, we don't have enough chairs.
+
+source: When you get home, text me the address.
+reply: Text me the address.
+want: When you get home, text me the address.
+
+source: My boss was like, take the afternoon off.
+reply: Take the afternoon off.
+want: My boss was like, take the afternoon off.
+
+source: She said, we should leave before the traffic.
+reply: We should leave before the traffic.
+want: She said, we should leave before the traffic.
+
+source: I talked to, um, the manager about it.
+reply: I talked the manager about it.
+want: I talked to the manager about it.
+
+source: Thank you, I mean it.
+reply: I mean it.
+want: Thank you, I mean it.
+
+source: The printer on the second floor is out of toner again.
+reply: The second floor is out of toner again.
+want: The printer on the second floor is out of toner again.
+
+source: The problem is that the server is slow.
+reply: The server is slow.
+want: The problem is that the server is slow.
+
+source: There were so many people at the park.
+reply: So many people at the park.
+want: There were so many people at the park.
+
+source: Honestly, I think the first draft was better.
+reply: I think the first draft was better.
+want: Honestly, I think the first draft was better.
