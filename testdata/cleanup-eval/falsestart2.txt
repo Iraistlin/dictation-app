@@ -1,0 +1,252 @@
+# Seventh held-out set, written Dec 22 2026: a second set of false starts, so a
+# change of two or three cases on falsestart.txt can be told from chance. Same
+# kinds as falsestart.txt with new words: phrases dropped at the start or in the
+# middle, a dropped verb or name, cut-off words, restarts with no comma, long
+# dropped clauses, and look-alikes that must stay. Never used in training;
+# gen_data.py drops any example that matches a line here.
+
+name: dropped plan before a suggestion
+area: false-start
+kind: drop
+in: I was hoping we could, why don't we just meet at the library?
+want: Why don't we just meet at the library?
+
+name: dropped verb in a request
+area: false-start
+kind: drop
+in: Send, uh, forward me the email from the school.
+want: Forward me the email from the school.
+
+name: dropped name
+area: false-start
+kind: drop
+in: Ask Jordan, no, ask Maria if she can cover Friday.
+want: Ask Maria if she can cover Friday.
+
+name: possessive started over
+area: false-start
+kind: drop
+in: My dad's, my uncle's truck is in the driveway.
+want: My uncle's truck is in the driveway.
+
+name: article swapped mid-sentence
+area: false-start
+kind: drop
+in: Can you pick up a, the cake from the bakery?
+want: Can you pick up the cake from the bakery?
+
+name: preposition swapped mid-sentence
+area: false-start
+kind: drop
+in: Leave the keys on the, under the mat.
+want: Leave the keys under the mat.
+
+name: cut-off word mid-sentence
+area: false-start
+kind: drop
+in: The appoint-, the appointment got moved to Tuesday.
+want: The appointment got moved to Tuesday.
+
+name: cut-off word at the start
+area: false-start
+kind: drop
+in: Tom- tomorrow works better for me.
+want: Tomorrow works better for me.
+
+name: restart with no comma, same subject
+area: false-start
+kind: drop
+in: We were gonna we'll just order in tonight.
+want: We'll just order in tonight.
+
+name: restart with no comma, subject comes back
+area: false-start
+kind: drop
+in: The printer is my laptop won't connect to the printer.
+want: My laptop won't connect to the printer.
+
+name: long dropped clause before actually
+area: false-start
+kind: drop
+in: When we get to the hotel we should probably, actually, let's eat first.
+want: Let's eat first.
+want: Actually, let's eat first.
+
+name: dropped question for a statement
+area: false-start
+kind: drop
+in: Did you ever, I finally finished the puzzle.
+want: I finally finished the puzzle.
+
+name: dropped statement for a question
+area: false-start
+kind: drop
+in: I think the, is the pharmacy open late tonight?
+want: Is the pharmacy open late tonight?
+
+name: two dropped starts
+area: false-start
+kind: drop
+in: So I was, the thing we, we need more folding chairs.
+want: We need more folding chairs.
+want: So we need more folding chairs.
+
+name: dropped start after um
+area: false-start
+kind: drop
+in: Um, the guy from the, the electrician is coming at two.
+want: The electrician is coming at two.
+
+name: restart after okay
+area: false-start
+kind: drop
+in: My worry is that, okay, we just don't have the budget.
+want: We just don't have the budget.
+
+name: restart after so
+area: false-start
+kind: drop
+in: The rent is, so the rent went up fifty dollars.
+want: So the rent went up fifty dollars.
+want: The rent went up fifty dollars.
+
+name: dropped start with a trail-off
+area: false-start
+kind: drop
+in: I just feel like... can we talk about this later?
+want: Can we talk about this later?
+
+name: restart in a second sentence
+area: false-start
+kind: drop
+in: Dinner was great. The dessert was, we loved the dessert.
+want: Dinner was great. We loved the dessert.
+
+name: restart inside a list
+area: false-start
+kind: drop
+in: We need plates, cups, and some, a few more napkins.
+want: We need plates, cups, and a few more napkins.
+
+name: restart of a time
+area: false-start
+kind: drop
+in: The game starts at, it starts at seven thirty.
+want: It starts at seven thirty.
+want: It starts at 7:30.
+
+name: restart of a question word
+area: false-start
+kind: drop
+in: Where did, when did you last see the remote?
+want: When did you last see the remote?
+
+name: restart after I mean
+area: false-start
+kind: drop
+in: Could you, I mean, would you mind closing the window?
+want: Would you mind closing the window?
+
+name: restart with a new subject after a filler
+area: false-start
+kind: drop
+in: Uh, we, my brother and I are driving up Saturday.
+want: My brother and I are driving up Saturday.
+
+name: restart of an object
+area: false-start
+kind: drop
+in: I forgot to bring the, my charger.
+want: I forgot to bring my charger.
+
+name: restart in a work note
+area: false-start
+kind: drop
+in: The client wants, they asked for a second draft by Monday.
+want: They asked for a second draft by Monday.
+
+name: restart that changes the verb
+area: false-start
+kind: drop
+in: She's gonna, she already booked the flights.
+want: She already booked the flights.
+
+name: restart with wait in a question
+area: false-start
+kind: drop
+in: Is the, wait, are the kids still at practice?
+want: Are the kids still at practice?
+
+name: aside stays
+area: keep
+kind: keep
+in: The new place, which is closer to work, has a small yard.
+want: The new place, which is closer to work, has a small yard.
+
+name: opening clause stays
+area: keep
+kind: keep
+in: If you see Sam, tell him the meeting moved.
+want: If you see Sam, tell him the meeting moved.
+
+name: the problem is stays
+area: keep
+kind: keep
+in: The problem is, nobody has the password.
+want: The problem is, nobody has the password.
+
+name: quoted question stays
+area: keep
+kind: keep
+in: He asked, are we still on for Friday?
+want: He asked, are we still on for Friday?
+want: He asked are we still on for Friday?
+
+name: tag question stays
+area: keep
+kind: keep
+in: That was the last bus, wasn't it?
+want: That was the last bus, wasn't it?
+
+name: list of verbs stays
+area: keep
+kind: keep
+in: Wash, dry, and fold the towels before you leave.
+want: Wash, dry, and fold the towels before you leave.
+
+name: two sentences stay
+area: keep
+kind: keep
+in: We tried. We really did.
+want: We tried. We really did.
+
+name: by the way stays
+area: keep
+kind: keep
+in: By the way, the landlord called.
+want: By the way, the landlord called.
+
+name: honestly stays
+area: keep
+kind: keep
+in: Honestly, the second one was better.
+want: Honestly, the second one was better.
+
+name: please inside a request stays
+area: keep
+kind: keep
+in: Could you, please, turn the music down?
+want: Could you, please, turn the music down?
+want: Could you please turn the music down?
+
+name: emphasis repeat stays
+area: keep
+kind: keep
+in: It was cold, really cold, all weekend.
+want: It was cold, really cold, all weekend.
+
+name: name in an address stays
+area: keep
+kind: keep
+in: Maria, can you grab the mail on your way in?
+want: Maria, can you grab the mail on your way in?

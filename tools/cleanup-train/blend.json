@@ -1,13 +1,19 @@
 {
-  "note": "Dec 22: rescore Nook's model (round 8) and build 143's model (r8r10dpo) on all six cleanup sets with the word check that now lets dropped false starts go.",
-  "runs": {},
+  "note": "Dec 22: Nook's model (round 8), build 143's model and the current false-start blend (r8/r10/dpo/fsd quarters) on all seven cleanup sets, with the second false-start set and the newest word check.",
+  "runs": {
+    "r8": 49121024949,
+    "r10": 49582384513,
+    "dpo": 49984422826,
+    "fsd": 50976596563
+  },
   "sets": [
     "cases",
     "hard",
     "fresh",
     "fresh2",
     "fresh3",
-    "falsestart"
+    "falsestart",
+    "falsestart2"
   ],
   "app_rewrites": [],
   "blends": [
@@ -18,6 +24,17 @@
     {
       "name": "b143",
       "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpo/dictation-text-q4_k_m.gguf"
+    },
+    {
+      "name": "r8r10dpofsd",
+      "mix": {
+        "r8": 0.25,
+        "r10": 0.25,
+        "dpo": 0.25,
+        "fsd": 0.25
+      },
+      "imatrix": "shuffled",
+      "rewrites": []
     }
   ],
   "runner": "ubuntu-latest",

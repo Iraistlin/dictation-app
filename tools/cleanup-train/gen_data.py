@@ -744,7 +744,7 @@ FS_ABANDON = ["I was thinking we could", "What I wanted to", "So the thing with 
               "Okay so the", "It might be", "I don't know if", "We have to", "The last time we",
               "Could we maybe", "Have you", "Was it", "When we", "The guy at the", "So basically the",
               "I'll just", "What if the", "There's a", "You should", "My plan for the", "And then the",
-              "I told him", "Can I", "So we", "The other", "Did they"]
+              "I told him that", "Can I", "So we", "The other", "Did they"]
 FS_SEPS = [(", ", 5), (" ", 2), (", uh, ", 2), (", um, ", 2), ("... ", 2), (", okay, ", 1), (", I mean, ", 1),
            (", wait, ", 1), (" - ", 1), (", so ", 1)]
 FS_DETS = ["the", "a", "my", "this", "that", "some", "our", "his", "her", "their"]
@@ -769,13 +769,65 @@ def _low(s):
                                                                                      "Sam", "Mom") else s[0].lower() + s[1:]
 
 
+FS_IMP = ["Ask the neighbors to grab our mail.", "Send the photos to Grandma tonight.", "Call the plumber before noon.",
+          "Text me when the movers get there.", "Book a table for six on Friday.", "Order more ink for the printer.",
+          "Bring the folding chairs to the garage.", "Take the recycling out tonight.", "Check whether the gate is locked.",
+          "Forward the invoice to accounting.", "Remind Dev about the dentist.", "Grab two bags of ice.",
+          "Set an alarm for six.", "Pay the electric bill today.", "Move the meeting to three.",
+          "Put the leftovers in the freezer.", "Email the landlord about the heater.", "Get the kids from soccer at five."]
+FS_VERBS = ["tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "check", "get", "text", "email",
+            "forward", "order", "book", "move", "set", "pay"]
+FS_NAMES = ["Jordan", "Priya", "Marcus", "Elena", "Sam", "Devon", "Rosa", "Theo", "Nina", "Owen"]
+FS_KIN = ["sister's", "brother's", "mom's", "dad's", "cousin's", "neighbor's", "boss's", "roommate's", "aunt's", "friend's"]
+FS_POSS = ["car is in the shop again.", "dog keeps barking at night.", "party is on Saturday.", "flight lands at noon.",
+           "house has a big backyard.", "laptop needs a new battery.", "birthday is next week."]
+FS_LONG = ["If we can get the landlord to", "When we get to the airport we should probably",
+           "Once the kids are in bed I was going to", "Before the meeting starts I wanted to",
+           "So after work I was thinking we could", "If the weather holds up we might", "When you call the bank can you"]
+FS_NOUNS = ["ladder", "printer", "deposit", "contract", "projector", "dryer", "playlist", "cabin", "invoice", "curtains",
+            "tires", "filter", "charger", "slides", "tomatoes", "pancakes", "hinges", "towels", "passport", "logo"]
+
+
 def falsestart_example(rnd):
     """(spoken, cleaned, kind) for a false start, or a look-alike that keeps every word."""
     sent = rnd.choice(FS_SENT)
     ws = sent.split()
     lead = rnd.choice(["", "", "", "Um, ", "Uh, ", "So, "])
     k = rnd.random()
-    if k < 0.30:   # a phrase dropped at the start, then the real sentence
+    if k < 0.29:   # round 15 kinds: a request's verb or name swapped, a possessive, a long clause, no comma
+        k2 = rnd.random()
+        if k2 < 0.3:   # "Tell, uh, ask Priya ..."
+            imp = rnd.choice(FS_IMP)
+            v = imp.split()[0].lower()
+            other = rnd.choice([w for w in FS_VERBS if w != v])
+            sep = rnd.choice([", uh, ", ", ", ", no, ", ", wait, ", ", I mean, ", ", um, "])
+            return lead + (other.capitalize() if not lead else other) + sep + _low(imp), imp, "fs-verb"
+        if k2 < 0.45:  # "Ask Jordan, no, ask Maria ..."
+            a, b = rnd.sample(FS_NAMES, 2)
+            v = rnd.choice(["Ask", "Tell", "Remind", "Text", "Call"])
+            rest = rnd.choice(["if she can cover Friday.", "about the deposit.", "to bring the chairs.",
+                               "when the movers come.", "if he still has the projector."])
+            sep = rnd.choice([", no, ", ", sorry, ", ", wait, ", ", I mean, ", ", actually, "])
+            return f"{v} {a}{sep}{v.lower()} {b} {rest}", f"{v} {b} {rest}", "fs-name"
+        if k2 < 0.6:   # "My sister's, my cousin's car is in the shop."
+            a, b = rnd.sample(FS_KIN, 2)
+            det = rnd.choice(["My", "Our", "His", "Her"])
+            tail = rnd.choice(FS_POSS)
+            sep = rnd.choice([", ", ", uh, ", ", I mean, "])
+            src = f"{det} {a}{sep}{det.lower()} {b} {tail}"
+            return lead + (src if not lead else _low(src)), f"{det} {b} {tail}", "fs-poss"
+        if k2 < 0.8:   # a long clause dropped: "If we can get the landlord to, actually, let's ..."
+            ab = rnd.choice(FS_LONG)
+            sep = rnd.choice([", actually, ", ", okay, ", "... ", ", wait, ", ", um, "])
+            tgt = rnd.choice([s for s in FS_SENT + FS_IMP if not s.endswith("?")])
+            return lead + (ab if not lead else _low(ab)) + sep + _low(tgt), tgt, "fs-long"
+        # no comma, and the dropped subject comes back: "The ladder is our neighbors are borrowing the ladder"
+        cands = [(s_, n_) for s_ in FS_SENT for n_ in FS_NOUNS
+                 if re.search(rf"\b{n_}\b", s_) and s_.split()[0].lower() != "the"]
+        s_, n_ = rnd.choice(cands)
+        verb = "are" if n_.endswith("s") and n_ not in ("slides",) else "is"
+        return f"The {n_} {verb} {_low(s_)}", s_, "fs-nocomma"
+    if k < 0.50:   # a phrase dropped at the start, then the real sentence
         ab = rnd.choice(FS_ABANDON)
         sep = rnd.choices([s for s, _ in FS_SEPS], [w for _, w in FS_SEPS])[0]
         if sep == " " and ab.split()[0].split("'")[0].lower() != sent.split()[0].split("'")[0].lower():
@@ -784,7 +836,7 @@ def falsestart_example(rnd):
             ab = ab + ", " + _low(rnd.choice(FS_ABANDON))
         src = lead + (ab if not lead else _low(ab)) + sep + _low(sent)
         return src, sent, "fs-start"
-    if k < 0.52:   # restart in the middle: a few words, then back to where the phrase began
+    if k < 0.66:   # restart in the middle: a few words, then back to where the phrase began
         if len(ws) < 5:
             return falsestart_example(rnd)
         i = rnd.randrange(2, len(ws) - 1)
@@ -804,7 +856,7 @@ def falsestart_example(rnd):
         sep = rnd.choice([",", ",", ",", "", ", uh,", "..."] if repeat else [",", ",", ",", ", uh,", ", um,", "..."])
         src = " ".join(ws[:i] + said[:-1] + [said[-1] + sep] + ws[i:])
         return lead + (src if not lead else _low(src)), sent, "fs-middle"
-    if k < 0.62:   # a cut-off word
+    if k < 0.73:   # a cut-off word
         idx = [j for j, w in enumerate(ws) if len(w.strip(".,?!")) >= 6 and j > 0]
         if not idx:
             return falsestart_example(rnd)
@@ -813,7 +865,7 @@ def falsestart_example(rnd):
         cut = w[:rnd.choice([2, 3, 4])] + "-" + rnd.choice([",", "", ""])
         src = " ".join(ws[:j] + [cut] + ws[j:])
         return lead + (src if not lead else _low(src)), sent, "fs-cutoff"
-    if k < 0.70:   # a question dropped for a statement, or the other way round
+    if k < 0.78:   # a question dropped for a statement, or the other way round
         q = [s for s in FS_SENT if s.endswith("?")]
         st = [s for s in FS_SENT if s.endswith(".")]
         if rnd.random() < 0.5:
@@ -939,7 +991,7 @@ def main():
     rnd.shuffle(pool)
     held = set()
     eval_dir = os.path.join(os.path.dirname(__file__), "..", "..", "testdata", "cleanup-eval")
-    for name in ("cases.txt", "hard.txt", "fresh.txt", "fresh2.txt", "fresh3.txt", "falsestart.txt"):
+    for name in ("cases.txt", "hard.txt", "fresh.txt", "fresh2.txt", "fresh3.txt", "falsestart.txt", "falsestart2.txt"):
         path = os.path.join(eval_dir, name)
         if os.path.exists(path):
             held |= {l.split(": ", 1)[1].strip().lower() for l in open(path) if l.startswith(("in: ", "want: "))}
