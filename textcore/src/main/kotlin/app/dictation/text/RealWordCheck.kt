@@ -67,7 +67,11 @@ object RealWordCheck {
         "the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this", "that", "these", "those", "some",
     )
     private val preps = setOf("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")
-    private fun kind(w: String) = if (w in dets) "det" else if (w in preps) "prep" else null
+    private fun kind(w: String) = when (w) {
+        in dets -> "det"
+        in preps -> "prep"
+        else -> null
+    }
     private val pause = setOf("uh", "um", "umm", "uhm", "er", "okay", "ok", "wait", "so")
     private val hesitate = setOf("uh", "um", "umm", "uhm", "er")
     private val subjects = setOf("i", "we", "he", "she", "they", "you")
@@ -112,7 +116,8 @@ object RealWordCheck {
             comma = ',' in after || ',' in before || s.substring(en, minOf(s.length, en + 4)).contains("..."),
             trail = s.startsWith("...", en) || s.startsWith("…", en),
             start = lead.isEmpty() || lead.last() in ".!?\n",
-            commaAfter = ',' in after || s.substring(en, minOf(s.length, en + 4)).contains("...") ||
+            commaAfter = ',' in after ||
+                s.substring(en, minOf(s.length, en + 4)).contains("...") ||
                 listOf(" - ", " \u2013 ", " \u2014 ").any { s.startsWith(it, en) },
             cut = s.startsWith("-", en) && !(en + 1 < s.length && s[en + 1].isLetterOrDigit()),
             cap = m.value.first().isUpperCase(),
@@ -224,8 +229,12 @@ object RealWordCheck {
         }
         if (!paused(src, b)) {
             // no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
-            return start && n <= 4 && stem(ws[0]) in subjects && stem(ws[0]) == stem(nxt) &&
-                ws.last() in dangle && nxt != ws.last()
+            return start &&
+                n <= 4 &&
+                stem(ws[0]) in subjects &&
+                stem(ws[0]) == stem(nxt) &&
+                ws.last() in dangle &&
+                nxt != ws.last()
         }
         val newPhrase = stem(nxt) in starterStems || (src[j].cap && nxt != "i")
         if (start && n <= 3 && ws[0] in questionOpeners && newPhrase) return true // "Can you water, we ..."
