@@ -702,9 +702,141 @@ def todo_summary_example(rnd):
     return note, summary
 
 
+# Round 14 (Dec 22): false starts. A speaker begins a phrase, drops it and
+# starts over: at the start of a sentence, in the middle, with or without a
+# comma, after a filler or "okay", with a cut-off word, or twice. The look-alikes
+# (an opening clause, quoted speech, an aside, a tag question) keep every word.
+FS_SENT = [
+    "We need to order more printer paper before Monday.", "The vet said the dog just needs more exercise.",
+    "My flight lands at a quarter to nine.", "Let's move the team lunch to Thursday.",
+    "I left the charger in the conference room.", "The landlord is sending someone to look at the dryer.",
+    "Can you text me the gate code?", "Our neighbors are borrowing the ladder this weekend.",
+    "I'm going to start the laundry after dinner.", "The bakery on Fifth closes at four on Sundays.",
+    "Could you forward me the slides from yesterday?", "We're taking the train instead of driving.",
+    "The new hire starts on the fifteenth.", "I still haven't heard back from the bank.",
+    "She wants the blue curtains for the guest room.", "He fixed the leak under the bathroom sink.",
+    "The concert got pushed to next spring.", "I'll pick up the dry cleaning on my way home.",
+    "Did the package from the pharmacy come?", "Mom is making lasagna for Sunday dinner.",
+    "Remind me to call the insurance company tomorrow.", "The printer on the third floor is jammed again.",
+    "We should get the tires rotated before the road trip.", "Is the soccer game still on in this rain?",
+    "Tell Marcus the report needs one more chart.", "The quote for the fence came in way too high.",
+    "I booked the cabin for the second week of June.", "Our internet keeps cutting out in the evenings.",
+    "Can we push the call back half an hour?", "The tomatoes in the garden finally turned red.",
+    "Jenna is covering my shift on Saturday.", "Grab a bag of ice on the way over.",
+    "The museum is free on the first Friday of the month.", "I think the heater needs a new filter.",
+    "Where did you put the extension cord?", "The school sent home a form about the field trip.",
+    "We ran out of coffee filters again.", "Let's ask Devon to review the contract.",
+    "The car makes a weird noise when I brake.", "I'm meeting Sam for coffee at ten.",
+    "How much did the new couch end up costing?", "Please sign the permission slip tonight.",
+    "The water bill was higher than last month.", "My sister is visiting over the holidays.",
+    "Should I bring a salad or dessert?", "The paint for the bedroom should arrive Wednesday.",
+    "We finally got the deposit back from the old apartment.", "The bus was twenty minutes late this morning.",
+    "Ask the front desk for extra towels.", "I need to renew my passport before August.",
+    "The kids want pancakes for breakfast.", "Who's in charge of the playlist for the party?",
+    "The client wants the logo a little bigger.", "I'll send the invoice once the job is done.",
+    "We're out of dish soap and paper towels.", "The meeting room on two has a broken projector.",
+    "Can you water the plants while I'm gone?", "The hardware store has the hinges we need.",
+    "I lost my reading glasses somewhere in the car.", "Our flight home got moved to Tuesday morning.",
+]
+FS_ABANDON = ["I was thinking we could", "What I wanted to", "So the thing with the", "If we can get the",
+              "My idea was to", "Do you think we", "I was going to ask if", "The reason I", "We were going to",
+              "Before we", "Is there any way", "She wanted to", "He was about to", "They said the",
+              "Okay so the", "It might be", "I don't know if", "We have to", "The last time we",
+              "Could we maybe", "Have you", "Was it", "When we", "The guy at the", "So basically the",
+              "I'll just", "What if the", "There's a", "You should", "My plan for the", "And then the",
+              "I told him", "Can I", "So we", "The other", "Did they"]
+FS_SEPS = [(", ", 5), (" ", 2), (", uh, ", 2), (", um, ", 2), ("... ", 2), (", okay, ", 1), (", I mean, ", 1),
+           (", wait, ", 1), (" - ", 1), (", so ", 1)]
+FS_PARTIAL = ["the", "a", "my", "this", "that", "we", "I", "to", "some", "our", "his", "her", "their", "it's"]
+FS_INTROS = ["When you get a chance,", "If it rains,", "After lunch,", "Before you leave,", "Honestly,",
+             "The thing is,", "To be fair,", "Just so you know,", "As far as I know,", "In the meantime,",
+             "On second thought,", "By the way,", "Either way,", "For what it's worth,"]
+FS_SAYS = ["She said,", "He told me,", "My boss said,", "The doctor said,", "Dad always says,", "They asked,"]
+FS_TAGS = [", right?", ", right?", ", okay?"]
+
+
+def _cap(s):
+    return s[0].upper() + s[1:] if s else s
+
+
+def _low(s):
+    return s if s.startswith(("I ", "I'm ", "I'll ", "I've ", "I'd ")) or s.split()[0] in ("Jenna", "Marcus", "Devon",
+                                                                                     "Sam", "Mom") else s[0].lower() + s[1:]
+
+
+def falsestart_example(rnd):
+    """(spoken, cleaned, kind) for a false start, or a look-alike that keeps every word."""
+    sent = rnd.choice(FS_SENT)
+    ws = sent.split()
+    lead = rnd.choice(["", "", "", "Um, ", "Uh, ", "So, "])
+    k = rnd.random()
+    if k < 0.30:   # a phrase dropped at the start, then the real sentence
+        ab = rnd.choice(FS_ABANDON)
+        sep = rnd.choices([s for s, _ in FS_SEPS], [w for _, w in FS_SEPS])[0]
+        if rnd.random() < 0.15:   # two in a row
+            ab = ab + ", " + _low(rnd.choice(FS_ABANDON))
+        src = lead + (ab if not lead else _low(ab)) + sep + _low(sent)
+        return src, sent, "fs-start"
+    if k < 0.52:   # restart in the middle: a few words, then back to where the phrase began
+        if len(ws) < 5:
+            return falsestart_example(rnd)
+        i = rnd.randrange(2, len(ws) - 1)
+        repeat = False
+        if rnd.random() < 0.5:
+            said = ws[i:i + rnd.choice([1, 2])]          # "to the, to their billing address"
+            said[-1] = said[-1].rstrip(".?!,")
+            if rnd.random() < 0.5:
+                said = said[:-1] + [rnd.choice([w for w in FS_PARTIAL if w != said[-1].lower()])]
+            else:
+                repeat = True
+        else:
+            said = [rnd.choice([w for w in FS_PARTIAL if w != ws[i].lower()])]
+        # a dropped word that isn't said again always has a pause mark after it, so the
+        # model never learns to cut a word out of a plain sentence
+        sep = rnd.choice([",", ",", ",", "", ", uh,", "..."] if repeat else [",", ",", ",", ", uh,", ", um,", "..."])
+        src = " ".join(ws[:i] + said[:-1] + [said[-1] + sep] + ws[i:])
+        return lead + (src if not lead else _low(src)), sent, "fs-middle"
+    if k < 0.62:   # a cut-off word
+        idx = [j for j, w in enumerate(ws) if len(w.strip(".,?!")) >= 6 and j > 0]
+        if not idx:
+            return falsestart_example(rnd)
+        j = rnd.choice(idx)
+        w = ws[j].strip(".,?!")
+        cut = w[:rnd.choice([2, 3, 4])] + "-" + rnd.choice([",", "", ""])
+        src = " ".join(ws[:j] + [cut] + ws[j:])
+        return lead + (src if not lead else _low(src)), sent, "fs-cutoff"
+    if k < 0.70:   # a question dropped for a statement, or the other way round
+        q = [s for s in FS_SENT if s.endswith("?")]
+        st = [s for s in FS_SENT if s.endswith(".")]
+        if rnd.random() < 0.5:
+            first = rnd.choice(q).rstrip("?").split()
+            real = rnd.choice(st)
+        else:
+            first = rnd.choice(st).rstrip(".").split()
+            real = rnd.choice(q)
+        part = " ".join(first[:rnd.randint(2, 3)])
+        return lead + (part if not lead else _low(part)) + ", " + _low(real), real, "fs-switch"
+    # look-alikes: every word stays
+    k2 = rnd.random()
+    if k2 < 0.3:
+        t = rnd.choice(FS_INTROS) + " " + _low(sent)
+    elif k2 < 0.45:
+        t = rnd.choice(FS_SAYS) + " " + _low(sent)
+    elif k2 < 0.6 and sent.endswith("."):
+        t = sent[:-1] + rnd.choice(FS_TAGS)
+    elif k2 < 0.8:
+        t = sent + " " + rnd.choice([s for s in FS_SENT if s != sent])
+    else:
+        a, b = rnd.sample([s for s in FS_SENT if s.endswith(".")], 2)
+        t = a[:-1] + ", and " + _low(b)
+    src = t if rnd.random() < 0.8 else re.sub(r"[.?!]$", "", t)
+    return src, t, "fs-keep"
+
+
 HARD_SHARE = 0.0
 KEEP_OPENING_SHARE = 0.0
 TARGETED_SHARE = 0.0
+FALSESTART_SHARE = 0.0
 
 
 def build(utts, n, rnd):
@@ -723,6 +855,9 @@ def build(utts, n, rnd):
         out.append((src, tgt)); kinds[kind] = kinds.get(kind, 0) + 1
     for _ in range(int(n * TARGETED_SHARE)):
         src, tgt, kind = targeted_example(rnd)
+        out.append((src, tgt)); kinds[kind] = kinds.get(kind, 0) + 1
+    for _ in range(int(n * FALSESTART_SHARE)):
+        src, tgt, kind = falsestart_example(rnd)
         out.append((src, tgt)); kinds[kind] = kinds.get(kind, 0) + 1
     for u in utts:
         if len(out) >= n:
@@ -771,12 +906,15 @@ def main():
                     help="share of the targeted examples that keep a sentence's opening words (round 11 used 0.5)")
     ap.add_argument("--targeted", type=float, default=0.0,
                     help="share of round 13's targeted examples (like before amounts, list corrections, false starts)")
+    ap.add_argument("--falsestart", type=float, default=0.0,
+                    help="share of round 14's false-start examples and look-alikes")
     ap.add_argument("--todo-summaries", type=int, default=0,
                     help="also write this many short to-do list summaries to ./rewrites-todo.jsonl")
     a = ap.parse_args()
     ap_keep = a.keep_opening
-    global HARD_SHARE, KEEP_OPENING_SHARE, TARGETED_SHARE
+    global HARD_SHARE, KEEP_OPENING_SHARE, TARGETED_SHARE, FALSESTART_SHARE
     HARD_SHARE, KEEP_OPENING_SHARE, TARGETED_SHARE = a.hard, ap_keep, a.targeted
+    FALSESTART_SHARE = a.falsestart
     rnd = random.Random(a.seed)
     utts = fetch_soda(os.path.expanduser("~/.cache/soda"))
     rnd.shuffle(utts)

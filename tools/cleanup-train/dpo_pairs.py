@@ -7,6 +7,8 @@ Cleanup mistakes (the right answer is always the cleanup target):
   over-cut      a list correction that also loses an item it should keep
   amount        a spoken amount turned into the wrong number
   untouched     fillers left in (so preferring short answers can't win by deleting less)
+  false-start   the dropped phrase left in (fillers taken out)
+  fs-over-cut   a look-alike (opening clause, quoted speech, tag question) cut as if it were a false start
 Summary mistakes (the right answer is a short summary):
   long          the same summary with a sentence of the note added on
   reasons       a to-do summary that keeps every "because ..."
@@ -123,6 +125,7 @@ def main():
     ap.add_argument("--cleanup", type=int, default=1500)
     ap.add_argument("--summaries", type=int, default=500)
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--falsestart", type=int, default=0, help="extra false-start pairs (round 14)")
     a = ap.parse_args()
     rnd = random.Random(a.seed)
     rows = [json.loads(l) for l in open(os.path.join(a.data, "train.jsonl")) if l.strip()]
@@ -163,6 +166,27 @@ def main():
             add(msgs, tgt, src, "untouched")
         else:
             add(msgs, tgt, drop_one(tgt, rnd), "drop-word")
+
+    # False starts: the restart kept whole is right; leaving the dropped phrase in is wrong,
+    # and so is cutting a look-alike's opening words.
+    n_fs = 0
+    while n_fs < a.falsestart:
+        src, tgt, kind = g.falsestart_example(rnd)
+        msgs = [{"role": "system", "content": g.SYSTEM}, {"role": "user", "content": src}]
+        if kind == "fs-keep":
+            if ", " in tgt and rnd.random() < 0.8:
+                cut = tgt.split(", ", 1)[1]
+            else:
+                sents = re.split(r"(?<=[.?!])\s+", tgt)
+                cut = " ".join(sents[1:]) if len(sents) > 1 else drop_one(tgt, rnd)
+            add(msgs, tgt, cut[0].upper() + cut[1:] if cut else None, "fs-over-cut")
+        elif rnd.random() < 0.75:
+            kept = re.sub(r"^(?:Um|Uh|So),\s+", "", src)
+            kept = re.sub(r",? (?:uh|um),", ",", kept)
+            add(msgs, tgt, kept[0].upper() + kept[1:], "false-start")
+        else:
+            add(msgs, tgt, drop_one(tgt, rnd), "drop-word")
+        n_fs += 1
 
     # Summaries: half from the teacher's tight summaries (made long), half to-do lists.
     rnd.shuffle(summ)

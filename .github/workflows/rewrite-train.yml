@@ -63,6 +63,10 @@ on:
         description: "Learning rate (lower when resuming, so earlier gains aren't trained away)"
         required: false
         default: "2e-4"
+      dpo_args:
+        description: "With --dpo in train_args: options for dpo_pairs.py, e.g. --falsestart 600"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -255,9 +259,11 @@ jobs:
 
       - name: Make preference pairs
         if: github.event_name == 'workflow_dispatch' && contains(inputs.train_args, '--dpo')
+        env:
+          DPO_ARGS: ${{ inputs.dpo_args }}
         run: |
           mkdir -p dpo
-          python3 -I tools/cleanup-train/dpo_pairs.py data dpo/pairs.jsonl --cleanup 900 --summaries 300
+          python3 -I tools/cleanup-train/dpo_pairs.py data dpo/pairs.jsonl --cleanup 900 --summaries 300 $DPO_ARGS
 
       - name: Train
         env:
@@ -290,6 +296,7 @@ jobs:
           tools/cleanup-train/eval_gguf.sh "Fresh cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh.txt
           tools/cleanup-train/eval_gguf.sh "Fresh2 cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh2.txt
           tools/cleanup-train/eval_gguf.sh "Fresh3 cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/fresh3.txt
+          tools/cleanup-train/eval_gguf.sh "Falsestart cases: this round Q4_K_M" all-Q4_K_M.gguf trained testdata/cleanup-eval/falsestart.txt
           if curl -sfL -o app-model.gguf "$APP_MODEL"; then
             tools/cleanup-train/eval_gguf.sh "Hard cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/hard.txt
             tools/cleanup-train/eval_gguf.sh "Fresh cases: model in the apps" app-model.gguf trained testdata/cleanup-eval/fresh.txt
