@@ -26,6 +26,9 @@ def toks(s):
         out.append({"w": w, "s": m.start(), "e": m.end(),
                     "comma": "," in after or "," in before or "..." in s[m.end():m.end() + 4],
                     "trail": s[m.end():m.end() + 3] == "..." or s[m.end():m.end() + 1] == "\u2026",
+                    "cap": m.group()[:1].isupper(),
+                    "ca": "," in after or "..." in s[m.end():m.end() + 4] or s[m.end():m.end() + 3] in (" - ", " \u2013 ", " \u2014 "),
+                    "cut": s[m.end():m.end() + 1] == "-" and not s[m.end() + 1:m.end() + 2].isalnum(),
                     "start": not lead or lead[-1] in ".!?\n"})
     return out
 
@@ -69,6 +72,91 @@ def all_filler(ws, src_span, at_start):
 
 
 SMALL = {"to", "the", "a", "an", "of", "and", "or", "in", "on", "at", "for", "with"}
+# Words a finished phrase can't end on: a phrase that stops on one of them and is
+# followed by a pause was dropped mid-way ("I was thinking we could, let's ...").
+DANGLE = {"the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this", "that", "some",
+          "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "and", "or", "but",
+          "if", "whether", "because", "so", "when", "where", "what", "how", "why", "who", "which",
+          "i", "we", "he", "she", "they", "is", "are", "was", "were", "be", "am",
+          "can", "could", "should", "would", "will", "might", "must", "do", "does", "did",
+          "have", "has", "had", "gonna", "wanna", "gotta", "there's", "it's", "i'm", "we're", "you're",
+          "let's", "need", "want", "wanted", "going", "trying", "just", "maybe", "other"}
+# Words a new phrase starts with: the restart after a dropped opening begins with one
+STARTERS = {"the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those",
+            "i", "we", "he", "she", "they", "is", "are", "was", "were", "can", "could", "should",
+            "would", "will", "do", "does", "did", "have", "has", "let's", "lets", "what", "why", "how", "when",
+            "where", "who", "which", "there", "there's", "it's", "i'm", "we're", "you're", "they're", "i'll",
+            "we'll", "i've", "we've", "i'd", "maybe", "so", "and", "but", "then",
+            # a request started over: "Could you, please sign ...", "Can we, let's ask ..."
+            "please", "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
+            "make", "get", "go", "give", "text", "email"}
+STARTER_STEMS = STARTERS | {w.split("'")[0] for w in STARTERS}
+# "The thing is, ..." opens a real sentence: never a false start
+OPENERS = {"thing", "problem", "point", "truth", "issue", "question", "idea", "reason", "fact", "catch",
+           "plan", "deal", "news", "trick", "goal", "worry", "hope", "answer", "difference", "good", "bad"}
+KIND = {**{w: "det" for w in ("the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this",
+                               "that", "these", "those", "some")},
+        **{w: "prep" for w in ("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")}}
+PAUSE = {"uh", "um", "umm", "uhm", "er", "okay", "ok", "wait", "so"}
+HESITATE = {"uh", "um", "umm", "uhm", "er"}
+SUBJECTS = {"i", "we", "he", "she", "they", "you"}
+QOPEN = {"do", "does", "did", "have", "has", "can", "could", "would", "should", "will", "is", "are", "was",
+         "were", "what", "how", "why", "where", "when", "who", "which"}
+
+
+def paused(src, b):
+    """A pause after src[b - 1]: a comma, a trail-off, or a filler word next."""
+    if src[b - 1]["ca"] or src[b - 1]["trail"]:
+        return True
+    return b < len(src) and (src[b]["w"] in HESITATE or src[b]["w"] in PAUSE and src[b]["ca"])
+
+
+def false_start(src, a, b, ws):
+    """A phrase dropped part-way and started over."""
+    if b >= len(src):
+        return False
+    start = src[a]["start"]
+    lead = 0
+    while lead < len(ws) - 1 and ws[lead] in PAUSE | {"and", "but", "then"}:   # "Um, my brother's, ..."
+        lead += 1
+    while len(ws) > lead + 1 and ws[-1] in PAUSE | {"mean", "know"}:
+        two = ws[-1] in ("mean", "know") and len(ws) > lead + 2 and ws[-2] in ("i", "you")
+        k = 2 if two else 1
+        if not src[b - 1 - k]["ca"]:
+            break
+        ws, b = ws[:-k], b - k   # "was, okay, the budget": the pause words go with the dropped phrase
+    ws = ws[lead:]
+    n = len(ws)
+    j = b
+    while j < len(src) - 1:   # past the pause words to where the new phrase starts
+        if src[j]["w"] in PAUSE:
+            j += 1
+        elif j + 2 < len(src) and (src[j]["w"], src[j + 1]["w"]) in (("you", "know"), ("i", "mean")):
+            j += 2
+        else:
+            break
+    nxt = src[j]["w"]
+    if [t["w"] for t in src[j:j + n]] == ws:
+        return True   # said again after a pause: "The deadline, uh, so the deadline moved"
+    # a cut-off word: "res-, reschedule", "the stap- the stapler"
+    if n <= 2 and src[b - 1].get("cut") and any(t["w"].startswith(ws[-1]) for t in src[b:b + 3]):
+        return True
+    if not paused(src, b):
+        # no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
+        return (start and n <= 4 and stem(ws[0]) in SUBJECTS and stem(ws[0]) == stem(nxt) and ws[-1] in DANGLE
+                and nxt != ws[-1])
+    new_phrase = stem(nxt) in STARTER_STEMS or src[j]["cap"] and nxt != "i"
+    if start and n <= 3 and ws[0] in QOPEN and new_phrase:
+        return True   # a question dropped part-way: "Can you water, we finally got ..."
+    if ws[-1] not in DANGLE and not (ws[-1].endswith("'s") and KIND.get(nxt) == "det"):
+        return False
+    if n >= 2 and ws[-1] in ("is", "was") and ws[-2] in OPENERS:
+        return False
+    if start:
+        # "Do you know if, is the garage open"; a name can start the new phrase too ("..., Jenna is covering")
+        return n <= 8 and new_phrase
+    # mid-sentence: the restart begins with the same word or one of its kind ("to the, to their", "the, my")
+    return n <= 3 and (ws[0] == nxt or KIND.get(ws[-1]) is not None and KIND.get(ws[-1]) == KIND.get(nxt))
 
 
 def stem(w):
@@ -98,6 +186,8 @@ def span_ok(src, a, b):
             return True
     if src[a]["start"] and src[b - 1]["trail"] and n <= 5:
         return True  # a sentence opening that trails off: "My plan was... "
+    if false_start(src, a, b, ws):
+        return True
     pairs = list(zip(ws, ws[1:]))
     has_cue = any(w in CUES1 for w in ws) or any(p in CUES2 for p in pairs)
     if has_cue:

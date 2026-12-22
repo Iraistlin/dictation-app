@@ -25,6 +25,11 @@ ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--resume", default="", help="adapter folder from an earlier run to keep training from")
 ap.add_argument("--minutes", type=float, default=0,
                 help="if set, stop early and save after this long, so a slow machine still leaves an adapter")
+ap.add_argument("--dpo", default="", help="preference pairs (jsonl: messages, chosen, rejected): train on them "
+                "with DPO plus a share of the plain answer loss on the chosen answer")
+ap.add_argument("--beta", type=float, default=0.1, help="DPO strength")
+ap.add_argument("--sft-weight", type=float, default=0.5, help="with --dpo: weight of the chosen answer's own loss")
+ap.add_argument("--pairs", type=int, default=4, help="with --dpo: pairs per step")
 ap.add_argument("--time-schedule", action="store_true",
                 help="with --minutes: the learning rate cools down by whichever runs out first, steps or time, "
                      "so a run cut short by the time budget still finishes its cool-down")
@@ -158,6 +163,84 @@ def loss_fn(m, arr, offs, lens):
     return ce.sum() / n, n
 
 
+def seq_logprobs(m, arr, offs, lens):
+    """Sum of the answer tokens' log-probabilities, one per sequence, and the answer token counts."""
+    import numpy as np
+    x, y = arr[:, :-1], arr[:, 1:]
+    B, L = x.shape
+    idx = answer_index(arr, offs, lens)
+    PICK[:] = [idx]
+    try:
+        logits = m(x)[0]
+    finally:
+        PICK.clear()
+    lp = -nn.losses.cross_entropy(logits, y.reshape(-1)[idx])
+    owner = mx.array((np.array(idx) // L).astype(np.int32))
+    onehot = (owner[None, :] == mx.arange(B)[:, None]).astype(lp.dtype)
+    return onehot @ lp, onehot.sum(axis=1)
+
+
+def pair_batch(chunk):
+    """Chosen answers first, then rejected ones, padded into one batch."""
+    seqs = [c[0] for c in chunk] + [c[1] for c in chunk]
+    L = max(len(s[0]) for s in seqs)
+    return (mx.array([s[0] + [0] * (L - len(s[0])) for s in seqs]), mx.array([s[1] for s in seqs]),
+            mx.array([len(s[0]) for s in seqs]))
+
+
+PAIRS, REF, PVALID, PVREF = [], None, [], None
+if a.dpo:
+    assert body is not None, "DPO needs the answer-only scoring"
+    for r in (json.loads(l) for l in open(a.dpo) if l.strip()):
+        c = encode({"messages": r["messages"] + [{"role": "assistant", "content": r["chosen"]}]})
+        j = encode({"messages": r["messages"] + [{"role": "assistant", "content": r["rejected"]}]})
+        if max(len(c[0]), len(j[0])) <= a.max_len:
+            PAIRS.append((c, j, r.get("kind", "pair")))
+    random.shuffle(PAIRS)
+    PVALID, PAIRS = PAIRS[:120], PAIRS[120:]
+    PAIRS = PAIRS[:a.iters * a.pairs]  # score only the pairs the run will use: the reference pass is slow on CPU
+
+    def ref_scores(pairs):
+        # the model as it starts is the reference: how much more it already favors each chosen answer
+        out = []
+        for i in range(0, len(pairs), a.pairs):
+            lp, _ = seq_logprobs(model, *pair_batch(pairs[i:i + a.pairs]))
+            mx.eval(lp)
+            n = len(pairs[i:i + a.pairs])
+            out += list(zip(lp[:n].tolist(), lp[n:].tolist()))
+        return out
+    t_ref = time.time()
+    REF, PVREF = ref_scores(PAIRS), ref_scores(PVALID)
+    print(f"dpo: {len(PAIRS)} pairs, {len(PVALID)} held out; reference scores in {time.time() - t_ref:.0f}s")
+
+
+def dpo_loss(m, arr, offs, lens, ref):
+    lp, n = seq_logprobs(m, arr, offs, lens)
+    k = ref.shape[0]
+    margin = (lp[:k] - ref[:, 0]) - (lp[k:] - ref[:, 1])
+    pref = -nn.log_sigmoid(a.beta * margin).mean()
+    sft = -(lp[:k].sum() / n[:k].sum())
+    return pref + a.sft_weight * sft, (margin > 0).mean()
+
+
+def dpo_valid():
+    wins, tot = 0.0, 0
+    for i in range(0, len(PVALID), a.pairs):
+        chunk = PVALID[i:i + a.pairs]
+        _, acc = dpo_loss(model, *pair_batch(chunk), mx.array(PVREF[i:i + a.pairs]))
+        wins += acc.item() * len(chunk); tot += len(chunk)
+    return wins / max(tot, 1)
+
+
+def dpo_batches():
+    order = list(range(len(PAIRS)))
+    while True:
+        random.shuffle(order)
+        for i in range(0, len(order) - a.pairs + 1, a.pairs):
+            ids = order[i:i + a.pairs]
+            yield (*pair_batch([PAIRS[j] for j in ids]), mx.array([REF[j] for j in ids]))
+
+
 warm = 30
 sched = optim.join_schedules([optim.linear_schedule(1e-6, a.lr, warm),
                               optim.cosine_decay(a.lr, a.iters - warm, a.lr * 0.05)], [warm])
@@ -179,7 +262,7 @@ def timed_lr(i, elapsed, t_warm):
         p = max(p, (elapsed - t_warm) / max(1.0, budget))
     p = min(p, 1.0)
     return LR_MIN + 0.5 * (a.lr - LR_MIN) * (1 + math.cos(math.pi * p)), p
-step = nn.value_and_grad(model, loss_fn)
+step = nn.value_and_grad(model, dpo_loss if a.dpo else loss_fn)
 
 
 TASKS = sorted({x[2] for x in valid})
@@ -197,7 +280,9 @@ def val_loss():
 
 
 print(f"start val loss {val_loss()}")
-it = batches(train, a.batch)
+if a.dpo:
+    print(f"dpo: held-out pairs where the chosen answer gains more than the rejected one: {dpo_valid():.2f} (0 at the start)")
+it = dpo_batches() if a.dpo else batches(train, a.batch)
 t0 = time.time(); run = []; t_warm = None
 for i in range(1, a.iters + 1):
     if a.minutes and time.time() - t0 > a.minutes * 60:
@@ -215,8 +300,7 @@ for i in range(1, a.iters + 1):
                 print(f"stopping at iter {i - 1} of {a.iters}: cool-down finished")
                 break
             opt.learning_rate = mx.array(lr_now)
-    arr, offs, lens = next(it)
-    (l, n), g = step(model, arr, offs, lens)
+    (l, n), g = step(model, *next(it))
     opt.update(model, g)
     mx.eval(model.parameters(), opt.state, l)
     run.append(l.item())
@@ -225,8 +309,12 @@ for i in range(1, a.iters + 1):
         run = []
     if i % 200 == 0 or i == a.iters:
         print(f"iter {i} val loss {val_loss()}", flush=True)
+        if a.dpo:
+            print(f"iter {i} dpo held-out win rate {dpo_valid():.2f}", flush=True)
 
 print(f"final val loss {val_loss()}")
+if a.dpo:
+    print(f"final dpo held-out win rate {dpo_valid():.2f}")
 os.makedirs(a.out, exist_ok=True)
 mx.save_safetensors(os.path.join(a.out, "adapters.safetensors"), dict(tree_flatten(model.trainable_parameters())))
 json.dump({"fine_tune_type": "lora", "num_layers": n_layers, "lora_parameters": lora},

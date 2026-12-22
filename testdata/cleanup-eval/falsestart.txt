@@ -1,0 +1,256 @@
+# Sixth held-out set, written Dec 22 2026: false starts only, the way people
+# really abandon a phrase and start over: with or without a comma, with a
+# filler or "okay" between, mid-sentence, cut-off words, long abandoned
+# clauses, and look-alikes that must stay. Never used in training;
+# gen_data.py drops any example that matches a line here. Same format as
+# cases.txt.
+
+name: abandoned plan, new plan
+area: false-start
+kind: drop
+in: I was thinking we could, let's just get takeout tonight.
+want: Let's just get takeout tonight.
+
+name: restart with no comma
+area: false-start
+kind: drop
+in: I was gonna I'll just call her after lunch.
+want: I'll just call her after lunch.
+
+name: restart after uh
+area: false-start
+kind: drop
+in: The deadline, uh, so the deadline moved to Thursday.
+want: So the deadline moved to Thursday.
+want: The deadline moved to Thursday.
+
+name: restart after okay
+area: false-start
+kind: drop
+in: What I wanted to say was, okay, the budget is fine as it is.
+want: The budget is fine as it is.
+
+name: cut-off word
+area: false-start
+kind: drop
+in: We should res-, reschedule the dentist.
+want: We should reschedule the dentist.
+
+name: cut-off word with no comma
+area: false-start
+kind: drop
+in: Can you grab the stap- the stapler from my desk?
+want: Can you grab the stapler from my desk?
+
+name: mid-sentence restart of the object
+area: false-start
+kind: drop
+in: Send the invoice to the, to their billing address in Denver.
+want: Send the invoice to their billing address in Denver.
+
+name: mid-sentence restart of the verb
+area: false-start
+kind: drop
+in: Last week we went to, we ended up at a tiny diner by the lake.
+want: Last week we ended up at a tiny diner by the lake.
+
+name: abandoned question, new question
+area: false-start
+kind: drop
+in: Do you know if, is the garage open on Sundays?
+want: Is the garage open on Sundays?
+
+name: statement restarted as a question
+area: false-start
+kind: drop
+in: I need you to, could you look over my cover letter?
+want: Could you look over my cover letter?
+
+name: question restarted as a statement
+area: false-start
+kind: drop
+in: Should we, I think we should leave by six.
+want: I think we should leave by six.
+
+name: two false starts in a row
+area: false-start
+kind: drop
+in: So the, what we, the plan is to paint the hallway first.
+want: The plan is to paint the hallway first.
+want: So the plan is to paint the hallway first.
+
+name: false start after um
+area: false-start
+kind: drop
+in: Um, my brother's, my cousin is flying in on Friday.
+want: My cousin is flying in on Friday.
+
+name: long abandoned clause
+area: false-start
+kind: drop
+in: If we can get the landlord to agree to, actually, let's ask him about the parking first.
+want: Let's ask him about the parking first.
+want: Actually, let's ask him about the parking first.
+
+name: restart with a different subject and no comma
+area: false-start
+kind: drop
+in: The kids are my sister is picking up the kids today.
+want: My sister is picking up the kids today.
+
+name: restart inside a second sentence
+area: false-start
+kind: drop
+in: The car is fine. The mechanic said, he told me the brakes are good for another year.
+want: The car is fine. He told me the brakes are good for another year.
+
+name: false start then a name
+area: false-start
+kind: drop
+in: Tell, uh, ask Priya if she still has the projector.
+want: Ask Priya if she still has the projector.
+
+name: restart that keeps a number
+area: false-start
+kind: drop
+in: It's about, it should be around forty minutes to the airport.
+want: It should be around forty minutes to the airport.
+want: It should be around 40 minutes to the airport.
+
+name: restart with you know between
+area: false-start
+kind: drop
+in: We could, you know, we might just skip the party this year.
+want: We might just skip the party this year.
+
+name: restart of a plan with I mean
+area: false-start
+kind: drop
+in: I'll bring the, I mean I'll bring dessert and you bring the drinks.
+want: I'll bring dessert and you bring the drinks.
+
+name: false start at the end of a list
+area: false-start
+kind: drop
+in: For the trip I packed sunscreen, a hat, and the, my good hiking boots.
+want: For the trip I packed sunscreen, a hat, and my good hiking boots.
+
+name: restarted greeting in a message
+area: false-start
+kind: drop
+in: Hey, so I, I just wanted to say thanks for dinner last night.
+want: Hey, I just wanted to say thanks for dinner last night.
+want: Hey, so I just wanted to say thanks for dinner last night.
+
+name: restart in a work update
+area: false-start
+kind: drop
+in: The release is, we're shipping the release on Monday instead.
+want: We're shipping the release on Monday instead.
+
+name: restart with wait
+area: false-start
+kind: drop
+in: Put the boxes in the, wait, put them in the hall closet.
+want: Put them in the hall closet.
+
+name: restart that narrows a time
+area: false-start
+kind: drop
+in: Let's meet in the, let's meet at noon by the fountain.
+want: Let's meet at noon by the fountain.
+
+name: three-word abandoned start
+area: false-start
+kind: drop
+in: And then she, so then she called the front desk.
+want: So then she called the front desk.
+want: And then she called the front desk.
+want: Then she called the front desk.
+
+name: restart of a question word
+area: false-start
+kind: drop
+in: Why did, how come the lights are still on?
+want: How come the lights are still on?
+
+name: restart of a whole opinion
+area: false-start
+kind: drop
+in: Honestly the movie was, it wasn't as good as the first one.
+want: Honestly, it wasn't as good as the first one.
+want: It wasn't as good as the first one.
+
+name: comma between clauses stays
+area: keep
+kind: keep
+in: I called the plumber, and he can come tomorrow.
+want: I called the plumber, and he can come tomorrow.
+
+name: the thing is as a real lead
+area: keep
+kind: keep
+in: The thing is, we don't have enough chairs.
+want: The thing is, we don't have enough chairs.
+
+name: quoted speech stays
+area: keep
+kind: keep
+in: She said, we should leave before the traffic.
+want: She said, we should leave before the traffic.
+want: She said we should leave before the traffic.
+
+name: two short sentences stay
+area: keep
+kind: keep
+in: I tried. It didn't work.
+want: I tried. It didn't work.
+
+name: list with commas stays
+area: keep
+kind: keep
+in: We need eggs, butter, flour, and a lemon.
+want: We need eggs, butter, flour, and a lemon.
+
+name: please in the middle stays
+area: keep
+kind: keep
+in: Can you, please, close the back door?
+want: Can you, please, close the back door?
+want: Can you please close the back door?
+
+name: appositive stays
+area: keep
+kind: keep
+in: My neighbor, the one with the boat, offered to help.
+want: My neighbor, the one with the boat, offered to help.
+
+name: introductory clause stays
+area: keep
+kind: keep
+in: When you get home, text me the address.
+want: When you get home, text me the address.
+
+name: honestly as a real word stays
+area: keep
+kind: keep
+in: Honestly, I think the first draft was better.
+want: Honestly, I think the first draft was better.
+
+name: repeated subject for emphasis stays
+area: keep
+kind: keep
+in: We worked hard, we really did, and it paid off.
+want: We worked hard, we really did, and it paid off.
+
+name: question tag stays
+area: keep
+kind: keep
+in: You locked the door, didn't you?
+want: You locked the door, didn't you?
+
+name: so as a real start stays
+area: keep
+kind: keep
+in: So the plan is to leave at seven.
+want: So the plan is to leave at seven.
