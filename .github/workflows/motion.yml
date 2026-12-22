@@ -5,7 +5,7 @@ name: Nook theme motion
 
 on:
   push:
-    branches: [themes-motion]
+    branches: [themes-motion, motion-clearer]
     paths: ["mac/**", ".github/workflows/motion.yml"]
   workflow_dispatch:
 
@@ -18,14 +18,16 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: standard pixel fantasy cyberpunk scriptorium christmas japan
-  MODES: ""
+  THEMES: japan cyberpunk scriptorium
+  # Close-ups of the widgets and notch, alive.
+  MODES: "1"
   # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
-  REST_MODES: 0 widgets 1
+  REST_MODES: 0 1
 
 jobs:
   motion:
-    runs-on: macos-15
+    # macOS 26, like Zach's Mac.
+    runs-on: macos-26
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4

@@ -74,6 +74,13 @@ enum AmbientEffects {
         return e
     }
 
+    /// Starts a falling emitter as if it had been running for `seconds`, so snow, rain and petals
+    /// already fill the space when a moment begins instead of first trickling down from the top.
+    private static func prewarmed(_ e: CAEmitterLayer, _ seconds: Float) -> CAEmitterLayer {
+        e.beginTime = CACurrentMediaTime() - CFTimeInterval(seconds)
+        return e
+    }
+
     private static func cell(_ image: CGImage?, _ color: NSColor) -> CAEmitterCell {
         let c = CAEmitterCell()
         c.contents = image
@@ -119,7 +126,7 @@ enum AmbientEffects {
         c.alphaRange = 0.3
         c.xAcceleration = 2
         e.emitterCells = [c]
-        return e
+        return prewarmed(e, c.lifetime)
     }
 
     private static func rain(_ color: NSColor, _ s: CGSize) -> CALayer {
@@ -127,17 +134,18 @@ enum AmbientEffects {
         e.emitterShape = .line
         e.emitterPosition = CGPoint(x: s.width * 0.55, y: s.height + 6)
         e.emitterSize = CGSize(width: s.width * 1.2, height: 1)
-        let c = cell(Texture.streak, color.withAlphaComponent(0.45))
-        let v = max(60, s.height * 1.3)
+        let c = cell(Texture.streak, color.withAlphaComponent(0.75))
+        let v = max(60, s.height * 1.1)
         c.velocity = v
         c.velocityRange = c.velocity * 0.2
         c.lifetime = Float(s.height / v * 1.1 + 0.1)
         c.birthRate = Float(max(4, s.width / 22))
         c.emissionLongitude = -.pi / 2 - 0.12
-        c.scale = max(0.35, min(1, s.height / 300))
-        c.alphaRange = 0.25
+        // Long drops on the wallpaper, short ones on a widget.
+        c.scale = max(0.35, min(1.6, s.height / 300))
+        c.alphaRange = 0.3
         e.emitterCells = [c]
-        return e
+        return prewarmed(e, c.lifetime)
     }
 
     private static func petals(_ s: CGSize) -> CALayer {
@@ -145,21 +153,22 @@ enum AmbientEffects {
         e.emitterShape = .line
         e.emitterPosition = CGPoint(x: s.width * 0.6, y: s.height + 8)
         e.emitterSize = CGSize(width: s.width * 1.3, height: 1)
-        let c = cell(Texture.petal, NSColor(red: 1, green: 0.8, blue: 0.86, alpha: 0.9))
+        let c = cell(Texture.petal, NSColor(red: 1, green: 0.74, blue: 0.84, alpha: 0.95))
         let v = max(10, s.height / 7)
         c.velocity = v
         c.velocityRange = c.velocity * 0.3
         c.lifetime = Float(s.height / v * 1.3 + 0.5)
-        c.birthRate = Float(max(0.8, s.width / 260))
+        c.birthRate = Float(max(1.2, s.width / 200))
         c.emissionLongitude = -.pi / 2 - 0.45
         c.emissionRange = 0.3
         c.spin = 1.2
         c.spinRange = 2.4
-        c.scale = max(4, min(12, s.height / 70)) / 20
-        c.scaleRange = c.scale * 0.35
-        c.alphaRange = 0.2
+        // About 8 points across in a widget, up to 16 on the wallpaper.
+        c.scale = max(8, min(16, s.height / 55)) / 20
+        c.scaleRange = c.scale * 0.3
+        c.alphaRange = 0.15
         e.emitterCells = [c]
-        return e
+        return prewarmed(e, c.lifetime)
     }
 
     private static func embers(_ color: NSColor, _ s: CGSize) -> CALayer {
@@ -200,7 +209,7 @@ enum AmbientEffects {
         c.scaleRange = 0.04
         c.alphaSpeed = -0.08
         e.emitterCells = [c]
-        return e
+        return prewarmed(e, 4)
     }
 
     private static func smoke(_ color: NSColor, _ s: CGSize) -> CALayer {
@@ -273,10 +282,15 @@ extension AmbientEffects {
         g.startPoint = CGPoint(x: 0.5, y: 0.5)
         g.endPoint = CGPoint(x: 1, y: 1)
         if flicker {
-            let o = keyframes("opacity", [0.8, 1, 0.7, 0.95, 0.85, 1, 0.72, 0.9, 0.8], 1.9)
-            let k = keyframes("transform.scale", [1, 1.05, 0.97, 1.04, 0.99, 1], 2.6)
+            // A flame's flicker: quick, uneven, and easy to see across the room.
+            g.colors = [color.withAlphaComponent(0.8).cgColor, color.withAlphaComponent(0.3).cgColor,
+                        color.withAlphaComponent(0).cgColor]
+            let o = keyframes("opacity", [0.6, 1, 0.45, 0.95, 0.55, 1, 0.4, 0.85, 0.6], 1.3)
+            let k = keyframes("transform.scale", [0.92, 1.14, 0.9, 1.1, 0.95, 1.16, 0.92], 1.7)
+            let x = keyframes("position.x", [0, 1.5, -1, 2, -1.5, 0.5, 0].map { s.width / 2 + s.width * 0.02 * $0 }, 2.3)
             g.add(forever(o, begin: Double.random(in: 0...1)), forKey: "o")
             g.add(forever(k), forKey: "k")
+            g.add(forever(x), forKey: "x")
         } else {
             let o = keyframes("opacity", [0.55, 1, 0.55], 6)
             let k = keyframes("transform.scale", [0.94, 1.06, 0.94], 6)
