@@ -1,5 +1,5 @@
 {
-  "note": "Dec 22: build 143's model and the current false-start blend on all seven cleanup sets with the new rule layer (drops the plainest false starts) and the newest word check.",
+  "note": "Dec 22: build 143's model and the current false-start blend on all seven cleanup sets with the second rule pass (swapped verbs, owners, question words) and the guard that lets word-check false starts cut to 30%.",
   "runs": {
     "r8": 49121024949,
     "r10": 49582384513,
