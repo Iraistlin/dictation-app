@@ -1,63 +1,24 @@
 {
-  "note": "Dec 17: round 13 (targeted, run 49984443803) alone scored cleanup 157/158 and fresh3 45/48 but summaries 7/12; the preference round (run 49984422826) scored fresh3 44/48 and summaries 11/12. This run blends them with rounds 8 and 10 on a Mac (cleanup on all five sets, summaries and rewrites on dictations and fresh2).",
-  "runs": {
-    "r8": 49121024949,
-    "r10": 49582384513,
-    "r13": 49984443803,
-    "dpo": 49984422826
-  },
+  "note": "Dec 22: Zach asked for false-start training. Baseline on the new held-out false-start set: build 143's model (r8r10dpo), build 125's (r8r10r11s) and round 8.",
+  "runs": {},
   "sets": [
-    "cases",
-    "hard",
-    "fresh",
-    "fresh2",
-    "fresh3"
+    "falsestart"
   ],
   "app_rewrites": [],
   "blends": [
     {
-      "name": "r13dpo",
-      "mix": {
-        "r13": 0.5,
-        "dpo": 0.5
-      },
-      "imatrix": "shuffled",
-      "rewrites": [
-        "dictations",
-        "fresh2"
-      ],
-      "retry": false
+      "name": "b143",
+      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpo/dictation-text-q4_k_m.gguf"
     },
     {
-      "name": "r8r10r13dpo",
-      "mix": {
-        "r8": 0.25,
-        "r10": 0.25,
-        "r13": 0.25,
-        "dpo": 0.25
-      },
-      "imatrix": "shuffled",
-      "rewrites": [
-        "dictations",
-        "fresh2"
-      ],
-      "retry": false
+      "name": "b125",
+      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf"
     },
     {
-      "name": "r10r13dpo",
-      "mix": {
-        "r10": 0.34,
-        "r13": 0.33,
-        "dpo": 0.33
-      },
-      "imatrix": "shuffled",
-      "rewrites": [
-        "dictations",
-        "fresh2"
-      ],
-      "retry": false
+      "name": "r8",
+      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf"
     }
   ],
-  "runner": "macos-15",
+  "runner": "ubuntu-latest",
   "skip_app": true
 }
