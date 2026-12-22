@@ -6,4 +6,4 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Brightness · swift]]: imports
+- [[NookDriver · swift]]: imports

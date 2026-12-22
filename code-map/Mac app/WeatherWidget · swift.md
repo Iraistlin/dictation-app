@@ -9,9 +9,10 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockMiniWidgets · swift]]: called by ×2, used by
+- [[ThemeShots · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
+- [[ModelStore · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[Screens · swift]]: imports
-- [[ThemeShots · swift]]: called by
-- [[WindowCheck · swift]]: imports
+- [[NotchPanel · swift]]: imports
+- [[NookDriver · swift]]: called by

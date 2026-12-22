@@ -11,6 +11,7 @@ Back to [[Start here]].
 - [[drop-shots · yml]]
 - [[graph · yml]]
 - [[mac · yml]]
+- [[motion · yml]]
 - [[publish-text-model · yml]]
 - [[rewrite-retry-eval · yml]]
 - [[rewrite-train · yml]]

@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×6
 - [[SettingsTab · swift]]: called by ×6
 - [[SelfCheck · swift]]: called by ×5
-- [[AppDelegate · swift]]: called by ×3
+- [[AppDelegate · swift]]: called by ×3, imports
 - [[Volume · swift]]: imports ×2
-- [[FakePlayer · swift]]: imports
-- [[WindowCheck · swift]]: imports
+- [[ModelStore · swift]]: imports

@@ -13,8 +13,7 @@ Part of [[Mac app]].
 - [[DockWidgets · swift]]: used by ×3
 - [[DockAccess · swift]]: calls ×2
 - [[DockMiniWidgets · swift]]: used by ×2
-- [[Brightness · swift]]: imports
+- [[NotchPanel · swift]]: imports ×2
 - [[Log · swift]]: uses
-- [[Screens · swift]]: imports
 - [[ThemeShots · swift]]: used by
-- [[WidgetSettings · swift]]: imports
+- [[NookDriver · swift]]: imports

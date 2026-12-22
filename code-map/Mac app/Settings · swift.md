@@ -12,12 +12,12 @@ Part of [[Mac app]].
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
-- [[Brightness · swift]]: imports
 - [[Features · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: used by
 - [[SettingsTab · swift]]: used by
 - [[SetupCard · swift]]: used by
 - [[SnippetsTab · swift]]: used by
-- [[WidgetSettings · swift]]: imports
 - [[WordsTab · swift]]: used by
 - [[YourWordsTests · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -8,26 +8,27 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Theme · swift]]: calls, uses ×5
-- [[DockController · swift]]: uses ×2
+- [[Theme · swift]]: calls ×2, uses ×6
+- [[DockController · swift]]: uses ×3
+- [[Dictator · swift]]: calls ×2
 - [[DockWidgets · swift]]: calls ×2
 - [[Battery · swift]]: calls ×2
 - [[NotchModel · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
-- [[Dictator · swift]]: calls
+- [[WeatherWidget · swift]]: calls ×2
+- [[WidgetBoard · swift]]: calls ×2
 - [[DockModel · swift]]: uses
 - [[DockView · swift]]: calls
-- [[Brightness · swift]]: imports
 - [[Focus · swift]]: calls
 - [[MenuReader · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[Pill · swift]]: calls
-- [[Screens · swift]]: imports
+- [[Ambient · swift]]: calls
+- [[AmbientSlots · swift]]: calls
 - [[MessagesWidget · swift]]: calls
-- [[WeatherWidget · swift]]: calls
-- [[WidgetBoard · swift]]: calls
-- [[WidgetKind · swift]]: uses
+- [[NookDriver · swift]]: imports

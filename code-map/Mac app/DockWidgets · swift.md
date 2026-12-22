@@ -13,6 +13,7 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: calls ×6, uses
 - [[DockController · swift]]: called by ×3, calls
 - [[DockModel · swift]]: uses ×3
+- [[NotchPanel · swift]]: calls, imports ×2
 - [[ThemeViews · swift]]: calls ×3
 - [[DockAccess · swift]]: calls ×2
 - [[DockMiniWidgets · swift]]: calls ×2
@@ -21,11 +22,8 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[DockHider · swift]]: called by
 - [[DockOptions · swift]]: called by
-- [[Brightness · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NotchGlass · swift]]: calls
-- [[NotchPanel · swift]]: calls
 - [[Prompt · swift]]: called by
-- [[Screens · swift]]: imports
-- [[WidgetSettings · swift]]: imports
 - [[WidgetView · swift]]: calls
+- [[NookDriver · swift]]: imports

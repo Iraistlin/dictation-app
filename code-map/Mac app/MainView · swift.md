@@ -8,13 +8,14 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Screens · swift]]: called by, imports
+- [[AppDelegate · swift]]: called by, imports
 - [[Settings · swift]]: uses ×2
-- [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
 - [[HistoryTab · swift]]: calls
 - [[ModelStore · swift]]: uses
+- [[NotchPanel · swift]]: imports
+- [[Screens · swift]]: called by
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
@@ -22,4 +23,3 @@ Part of [[Mac app]].
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by
 - [[YourWordsTests · swift]]: imports
-- [[FakePlayer · swift]]: imports

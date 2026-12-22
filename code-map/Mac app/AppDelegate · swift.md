@@ -9,27 +9,32 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[Audio · swift]]: calls ×3
-- [[NotchPanel · swift]]: calls, uses ×2
-- [[SetupCard · swift]]: called by ×3
+- [[NotchPanel · swift]]: calls, imports ×2, uses ×2
+- [[Audio · swift]]: calls ×3, imported by
+- [[SetupCard · swift]]: called by ×3, imported by
 - [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
+- [[MainView · swift]]: calls, imported by
+- [[DropSend · swift]]: calls ×2
+- [[SettingsTab · swift]]: called by, imported by
+- [[DictateTab · swift]]: imported by
 - [[DockOptions · swift]]: called by
-- [[Brightness · swift]]: imports
 - [[Volume · swift]]: calls
-- [[MainView · swift]]: calls
+- [[HistoryTab · swift]]: imported by
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
 - [[Demo · swift]]: calls
-- [[DropSend · swift]]: calls
 - [[MenusTab · swift]]: called by
 - [[NotchTabs · swift]]: called by
+- [[ToolsTab · swift]]: imported by
 - [[OtherCopies · swift]]: calls
-- [[Screens · swift]]: imports
-- [[SettingsTab · swift]]: called by
+- [[SelfCheck · swift]]: imported by
+- [[SnippetsTab · swift]]: imported by
+- [[Ambient · swift]]: calls
 - [[Theme · swift]]: calls
 - [[Updater · swift]]: calls
 - [[DiscordWidget · swift]]: calls
-- [[WidgetSettings · swift]]: imports
-- [[FakePlayer · swift]]: imports
+- [[WordsTab · swift]]: imported by
+- [[FakePlayer · swift]]: imported by
+- [[NookDriver · swift]]: imports

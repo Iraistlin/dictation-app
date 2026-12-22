@@ -8,9 +8,10 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[Brightness · swift]]: calls, imports
 - [[Updater · swift]]: called by ×2
+- [[Brightness · swift]]: calls
 - [[Volume · swift]]: calls
 - [[Log · swift]]: uses
 - [[Mover · swift]]: called by
 - [[Prompt · swift]]: calls
+- [[NookDriver · swift]]: imports

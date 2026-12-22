@@ -12,18 +12,19 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: called by, uses ×2
 - [[WidgetView · swift]]: called by ×2, calls
 - [[Dictator · swift]]: calls, uses
-- [[Brightness · swift]]: imports, used by
 - [[DownloadWatcher · swift]]: used by ×2
 - [[Volume · swift]]: used by ×2
 - [[DropSend · swift]]: calls, used by
 - [[Prompt · swift]]: used by ×2
 - [[Updater · swift]]: used by ×2
 - [[AirPods · swift]]: used by
+- [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by
 - [[Focus · swift]]: used by
 - [[FolderWatch · swift]]: used by
 - [[HomeTab · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[TrayStore · swift]]: calls
 - [[TrayTab · swift]]: calls
-- [[Screens · swift]]: imports
+- [[NookDriver · swift]]: imports

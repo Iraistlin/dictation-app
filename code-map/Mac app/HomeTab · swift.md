@@ -19,11 +19,10 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: called by, calls
 - [[DockMiniParts · swift]]: called by
 - [[DockWidgets · swift]]: called by
-- [[Brightness · swift]]: imports
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
 - [[DropSend · swift]]: called by
-- [[Screens · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[ThemeViews · swift]]: calls
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by
@@ -32,3 +31,4 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
 - [[WorldClockWidget · swift]]: called by
+- [[NookDriver · swift]]: imports

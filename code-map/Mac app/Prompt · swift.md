@@ -11,7 +11,6 @@ Part of [[Mac app]].
 - [[Leftovers · swift]]: called by ×3
 - [[TabWidgets · swift]]: uses ×2
 - [[DockWidgets · swift]]: calls
-- [[Brightness · swift]]: imports
 - [[Focus · swift]]: called by
 - [[Mover · swift]]: called by
 - [[DropSend · swift]]: called by
@@ -20,3 +19,4 @@ Part of [[Mac app]].
 - [[Relaunch · swift]]: called by
 - [[Updater · swift]]: called by
 - [[CaptureWidget · swift]]: called by
+- [[NookDriver · swift]]: imports

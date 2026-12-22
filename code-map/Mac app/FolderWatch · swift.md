@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[DownloadWatcher · swift]]: called by, used by
 - [[Features · swift]]: called by ×2
+- [[ModelStore · swift]]: imports
 - [[TrayStore · swift]]: calls
 - [[TabWidgets · swift]]: uses
-- [[WindowCheck · swift]]: imports

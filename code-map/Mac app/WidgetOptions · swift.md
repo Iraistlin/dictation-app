@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[CaptureWidget · swift]]: calls ×2
 - [[WidgetSettings · swift]]: uses ×2
 - [[ExtrasOptions · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: uses
 - [[ToolsStore · swift]]: calls
-- [[Screens · swift]]: imports

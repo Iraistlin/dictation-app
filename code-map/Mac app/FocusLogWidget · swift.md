@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[Focus · swift]]: calls ×2, uses
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: uses
-- [[Screens · swift]]: imports

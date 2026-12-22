@@ -14,19 +14,18 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: used by ×4
 - [[TrayTab · swift]]: used by ×4
 - [[TabWidgets · swift]]: calls, used by ×2, uses
-- [[Screens · swift]]: called by ×2, imports
+- [[NotchPanel · swift]]: imports ×2, used by
 - [[DockSettings · swift]]: called by, used by
 - [[ControlsPanel · swift]]: used by ×2
 - [[DropSend · swift]]: used by ×2
 - [[Haptics · swift]]: calls, used by
 - [[HomeTab · swift]]: used by ×2
 - [[StatusItems · swift]]: used by ×2
+- [[Screens · swift]]: called by ×2
 - [[Theme · swift]]: used by, uses
-- [[Brightness · swift]]: imports
 - [[FocusLogWidget · swift]]: used by
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: used by
 - [[CalendarWidget · swift]]: used by
 - [[WidgetOptions · swift]]: used by
-- [[WidgetSettings · swift]]: imports
 - [[WidgetView · swift]]: used by
+- [[NookDriver · swift]]: imports

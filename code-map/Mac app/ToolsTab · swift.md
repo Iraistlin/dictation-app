@@ -13,8 +13,8 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by ×5
 - [[NotchSettings · swift]]: uses ×4
 - [[Dictator · swift]]: calls, uses
-- [[Brightness · swift]]: imports
+- [[AppDelegate · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
-- [[Screens · swift]]: imports
 - [[ThemeViews · swift]]: calls
-- [[FakePlayer · swift]]: imports
+- [[NookDriver · swift]]: imports

@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[WordsTab · swift]]: called by ×3
 - [[ui-checklist · md]]: used by
 - [[HistoryTab · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[Pill · swift]]: calls
-- [[Screens · swift]]: imports
 - [[SettingsTab · swift]]: called by

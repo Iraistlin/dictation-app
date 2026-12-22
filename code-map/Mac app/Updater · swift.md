@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[Relaunch · swift]]: calls ×2
 - [[TabWidgets · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
-- [[Brightness · swift]]: imports
 - [[Mover · swift]]: calls
 - [[Prompt · swift]]: calls
+- [[NookDriver · swift]]: imports

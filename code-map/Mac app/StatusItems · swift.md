@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: called by ×2, imports
 - [[ControlsPanel · swift]]: called by ×2
 - [[NotchSettings · swift]]: uses ×2
-- [[Brightness · swift]]: imports
 - [[Battery · swift]]: uses
-- [[Screens · swift]]: imports
+- [[NotchPanel · swift]]: imports
+- [[NookDriver · swift]]: imports

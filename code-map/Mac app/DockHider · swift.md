@@ -11,5 +11,5 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by ×7
 - [[Log · swift]]: uses ×2
 - [[DockWidgets · swift]]: calls
-- [[Brightness · swift]]: imports
 - [[Focus · swift]]: calls
+- [[NookDriver · swift]]: imports

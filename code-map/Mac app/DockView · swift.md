@@ -15,13 +15,13 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: calls, used by, uses
 - [[NotchView · swift]]: called by ×2, calls
 - [[DockSettings · swift]]: implements
-- [[Brightness · swift]]: imports
+- [[DropSend · swift]]: imports
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
-- [[Screens · swift]]: imports
+- [[NotchPanel · swift]]: imports
+- [[AmbientSlots · swift]]: calls
 - [[Theme · swift]]: uses
 - [[ThemeShots · swift]]: called by
 - [[WidgetBoard · swift]]: uses
-- [[WidgetBoardView · swift]]: imports
-- [[WidgetKind · swift]]: uses
 - [[CleanupGuard · swift]]: called by
+- [[NookDriver · swift]]: imports

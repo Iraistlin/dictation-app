@@ -11,12 +11,13 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: called by ×7, used by ×3
 - [[NotchView · swift]]: called by ×6, used by ×3
 - [[NotchModel · swift]]: used by ×3
-- [[Screens · swift]]: called by, imports, used by
 - [[DictateTab · swift]]: called by ×2
 - [[Demo · swift]]: called by, used by
 - [[NotchGlass · swift]]: called by, calls
+- [[Screens · swift]]: called by, used by
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[Brightness · swift]]: imports
+- [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: called by
+- [[NookDriver · swift]]: imports

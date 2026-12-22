@@ -10,13 +10,12 @@ Part of [[Mac app]].
 
 - [[Audio · swift]]: calls ×6
 - [[ModelStore · swift]]: calls ×3, uses
+- [[AppDelegate · swift]]: calls, imports
 - [[Design · swift]]: calls ×2
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: calls
 - [[Components · swift]]: calls
 - [[MainView · swift]]: called by
+- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[Screens · swift]]: imports
 - [[Settings · swift]]: uses
 - [[YourWordsTests · swift]]: imports
-- [[FakePlayer · swift]]: imports

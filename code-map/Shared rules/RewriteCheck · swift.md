@@ -11,5 +11,5 @@ Part of [[Shared rules]].
 - [[RewriteCheckTests · swift]]: called by ×5
 - [[LLM · swift]]: called by ×2
 - [[DictateTab · swift]]: called by
+- [[ModelStore · swift]]: imports
 - [[MessagesWidget · swift]]: calls
-- [[WindowCheck · swift]]: imports

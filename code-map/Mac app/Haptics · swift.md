@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchSettings · swift]]: called by, uses
-- [[Brightness · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[NookDriver · swift]]: imports

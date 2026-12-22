@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[NextMeeting · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchSettings · swift]]: uses
-- [[Screens · swift]]: imports
 - [[ThemeArt · swift]]: called by

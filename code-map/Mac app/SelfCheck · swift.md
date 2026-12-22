@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×5
 - [[LLM · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×2
+- [[AppDelegate · swift]]: imports
 - [[Volume · swift]]: imports
 - [[LLMCheck · swift]]: called by
+- [[ModelStore · swift]]: imports
 - [[YourWordsTests · swift]]: imports
-- [[FakePlayer · swift]]: imports
-- [[WindowCheck · swift]]: imports

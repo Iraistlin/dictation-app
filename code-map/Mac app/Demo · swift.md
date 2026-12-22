@@ -12,11 +12,11 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
 - [[AppDelegate · swift]]: called by
-- [[Brightness · swift]]: imports
+- [[ModelStore · swift]]: imports
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
-- [[WindowCheck · swift]]: imports
+- [[NookDriver · swift]]: imports

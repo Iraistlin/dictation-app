@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[ThemeArt · swift]]: called by ×2, uses ×11
 - [[ThemePanels · swift]]: calls ×5, uses
 - [[Design · swift]]: calls
+- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
-- [[Screens · swift]]: imports
