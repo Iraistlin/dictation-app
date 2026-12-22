@@ -1,24 +1,69 @@
 {
-  "note": "Dec 22: Zach asked for false-start training. Baseline on the new held-out false-start set: build 143's model (r8r10dpo), build 125's (r8r10r11s) and round 8.",
-  "runs": {},
+  "note": "Dec 22: build 143's blend (r8 .25, r10 .25, preference .5) with a small share of the false-start rounds (plain 50976599582, preference 50976596563). Mac, six cleanup sets with the new word check, summaries and rewrites.",
+  "runs": {
+    "r8": 49121024949,
+    "r10": 49582384513,
+    "dpo": 49984422826,
+    "fsd": 50976596563,
+    "fss": 50976599582
+  },
   "sets": [
+    "cases",
+    "hard",
+    "fresh",
+    "fresh2",
+    "fresh3",
     "falsestart"
   ],
   "app_rewrites": [],
   "blends": [
     {
-      "name": "b143",
-      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpo/dictation-text-q4_k_m.gguf"
+      "name": "b143fss10",
+      "mix": {
+        "r8": 0.25,
+        "r10": 0.25,
+        "dpo": 0.4,
+        "fss": 0.1
+      },
+      "imatrix": "shuffled",
+      "rewrites": [
+        "dictations",
+        "fresh2"
+      ],
+      "retry": false
     },
     {
-      "name": "b125",
-      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10r11s/dictation-text-q4_k_m.gguf"
+      "name": "b143fsd20fss10",
+      "mix": {
+        "r8": 0.2,
+        "r10": 0.2,
+        "dpo": 0.3,
+        "fsd": 0.2,
+        "fss": 0.1
+      },
+      "imatrix": "shuffled",
+      "rewrites": [
+        "dictations",
+        "fresh2"
+      ],
+      "retry": false
     },
     {
-      "name": "r8",
-      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf"
+      "name": "b143fss20",
+      "mix": {
+        "r8": 0.25,
+        "r10": 0.25,
+        "dpo": 0.3,
+        "fss": 0.2
+      },
+      "imatrix": "shuffled",
+      "rewrites": [
+        "dictations",
+        "fresh2"
+      ],
+      "retry": false
     }
   ],
-  "runner": "ubuntu-latest",
+  "runner": "macos-15",
   "skip_app": true
 }
