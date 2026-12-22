@@ -37,7 +37,7 @@ class DictationFormatter(private val config: Config = Config()) {
     fun format(words: List<Word>): String {
         val tokens = words.map { Token.parse(it) }
         val withWords = applyReplacements(tokens)
-        val pieces = buildPieces(withWords)
+        val pieces = buildPieces(if (config.removeStutters) dropRestarts(withWords) else withWords)
         return render(pieces)
     }
 
@@ -192,67 +192,7 @@ class DictationFormatter(private val config: Config = Config()) {
     /** Doubled words people say on purpose ("had had", "very very"); never collapsed. */
     private val keepDoubled = setOf("that", "had", "very", "really", "so", "no", "bye", "ha", "is", "do", "knock", "well")
 
-    private val restartFirst = setOf("the", "a", "an", "my", "your", "our", "their", "some")
-    private val restartDets = setOf(
-        "the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those", "some",
-    )
-    private val restartPreps = setOf(
-        "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "under", "over",
-        "behind", "near", "inside", "outside", "beside", "above", "below", "between", "through", "around",
-    )
-    private val cutOff = Regex("^[A-Za-z]{2,8}-$")
-
-    /**
-     * Drops the plainest false starts before anything else runs: a cut-off word said again in full
-     * ("res-, reschedule", "the stap- the stapler") and a little word swapped for another of its kind
-     * ("a, the cake", "the, my charger", "on the, under the mat"). The same as `restarts` in
-     * tools/cleanup-train/cleanup_eval.py and DictationFormatter.swift.
-     */
-    private fun dropRestarts(tokens: List<Token>): List<Token> {
-        val out = ArrayList<Token>()
-        // the swapped-in word isn't the start of a list ("this, that, and the other")
-        fun okAfter(j: Int) = j + 1 >= tokens.size || (',' !in tokens[j].suffix && tokens[j + 1].key !in setOf("and", "or"))
-        var i = 0
-        while (i < tokens.size) {
-            val t = tokens[i]
-            if (t.prefix.isEmpty() && cutOff.matches(t.core)) {
-                val frag = t.key.dropLast(1)
-                val ahead = tokens.subList(i + 1, minOf(tokens.size, i + 3)).map { it.key }
-                if (ahead.any { it.startsWith(frag) && it.length > frag.length }) {
-                    i++
-                    continue
-                }
-            }
-            if (t.suffix == "," &&
-                t.key in restartFirst &&
-                i + 1 < tokens.size &&
-                tokens[i + 1].key in restartDets &&
-                tokens[i + 1].key != t.key &&
-                okAfter(i + 1)
-            ) {
-                i++
-                continue
-            }
-            if (i + 3 < tokens.size &&
-                t.suffix.isEmpty() &&
-                t.key in restartPreps &&
-                tokens[i + 1].suffix == "," &&
-                tokens[i + 1].key in restartDets &&
-                tokens[i + 2].key in restartPreps &&
-                tokens[i + 3].key in restartDets &&
-                okAfter(i + 3)
-            ) {
-                i += 2
-                continue
-            }
-            out.add(t)
-            i++
-        }
-        return out
-    }
-
-    private fun buildPieces(tokens0: List<Token>): MutableList<Piece> {
-        val tokens = if (config.removeStutters) dropRestarts(tokens0) else tokens0
+    private fun buildPieces(tokens: List<Token>): MutableList<Piece> {
         val out = ArrayList<Piece>()
         var i = 0
         while (i < tokens.size) {
@@ -447,5 +387,65 @@ class DictationFormatter(private val config: Config = Config()) {
             }
         }
         return sb.toString().trimEnd(' ')
+    }
+
+    private val restartFirst = setOf("the", "a", "an", "my", "your", "our", "their", "some")
+    private val restartDets = setOf(
+        "the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those", "some",
+    )
+    private val restartPreps = setOf(
+        "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "under", "over",
+        "behind", "near", "inside", "outside", "beside", "above", "below", "between", "through", "around",
+    )
+    private val cutOff = Regex("^[A-Za-z]{2,8}-$")
+
+    /**
+     * Drops the plainest false starts before anything else runs: a cut-off word said again in full
+     * ("res-, reschedule", "the stap- the stapler") and a little word swapped for another of its kind
+     * ("a, the cake", "the, my charger", "on the, under the mat"). The same as `restarts` in
+     * tools/cleanup-train/cleanup_eval.py and DictationFormatter.swift.
+     */
+    private fun dropRestarts(tokens: List<Token>): List<Token> {
+        val out = ArrayList<Token>()
+
+        // the swapped-in word isn't the start of a list ("this, that, and the other")
+        fun okAfter(j: Int) = j + 1 >= tokens.size || (',' !in tokens[j].suffix && tokens[j + 1].key !in setOf("and", "or"))
+        var i = 0
+        while (i < tokens.size) {
+            val t = tokens[i]
+            if (t.prefix.isEmpty() && cutOff.matches(t.core)) {
+                val frag = t.key.dropLast(1)
+                val ahead = tokens.subList(i + 1, minOf(tokens.size, i + 3)).map { it.key }
+                if (ahead.any { it.startsWith(frag) && it.length > frag.length }) {
+                    i++
+                    continue
+                }
+            }
+            if (t.suffix == "," &&
+                t.key in restartFirst &&
+                i + 1 < tokens.size &&
+                tokens[i + 1].key in restartDets &&
+                tokens[i + 1].key != t.key &&
+                okAfter(i + 1)
+            ) {
+                i++
+                continue
+            }
+            if (i + 3 < tokens.size &&
+                t.suffix.isEmpty() &&
+                t.key in restartPreps &&
+                tokens[i + 1].suffix == "," &&
+                tokens[i + 1].key in restartDets &&
+                tokens[i + 2].key in restartPreps &&
+                tokens[i + 3].key in restartDets &&
+                okAfter(i + 3)
+            ) {
+                i += 2
+                continue
+            }
+            out.add(t)
+            i++
+        }
+        return out
     }
 }
