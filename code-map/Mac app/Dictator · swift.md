@@ -28,10 +28,10 @@ Part of [[Mac app]].
 - [[VoiceEdit · swift]]: calls ×2
 - [[copilot-instructions · md]]: used by
 - [[DockWidgets · swift]]: used by
+- [[Brightness · swift]]: imports
 - [[MainView · swift]]: used by
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
 - [[ThemeShots · swift]]: called by
 - [[LiveText · swift]]: calls
 - [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports

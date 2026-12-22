@@ -14,11 +14,11 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[DockController · swift]]: called by
 - [[DockWidgets · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[Demo · swift]]: calls
 - [[DropSend · swift]]: calls
 - [[NotchSettings · swift]]: uses
 - [[NotchView · swift]]: calls
+- [[Screens · swift]]: imports
 - [[WidgetBoard · swift]]: uses
 - [[WidgetSettings · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

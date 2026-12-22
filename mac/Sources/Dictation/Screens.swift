@@ -183,8 +183,6 @@ enum Screens {
             ("notch-27-focus-log", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-28-extras", make { m, _ in m.settingsPage = .extras; m.previewOpen(.settings) }, open),
             ("notch-29-brightness", make { m, _ in m.previewFlash(.level(icon: "sun.max.fill", value: 0.62, text: "62%")) }, closed),
-            ("notch-38-volume", make { m, _ in m.previewFlash(.level(icon: "speaker.wave.2.fill", value: 0.62, text: "62%")) }, closed),
-            ("notch-39-volume-muted", make { m, _ in m.previewFlash(.level(icon: "speaker.slash.fill", value: -1, text: "Muted")) }, closed),
             ("notch-30-download", make { m, _ in
                 m.previewFlash(.level(icon: "arrow.down.circle.fill", value: 0.42, text: "42%"))
             }, closed),
@@ -193,7 +191,7 @@ enum Screens {
             ("notch-33-settings-widgets", make { m, _ in m.settingsPage = .widgets; m.previewOpen(.settings) }, open),
             ("notch-34-added-from-settings", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-35-widget-sizes", make { m, _ in m.previewOpen(.home) }, open),
-        ]
+        ] + volumeShots(make, closed)
         var ok = true
         SetupCard.hideForPreview = true
         defer { SetupCard.hideForPreview = false }
@@ -232,6 +230,13 @@ enum Screens {
             w.orderOut(nil)
         }
         return ok
+    }
+
+    /// The volume bar beside the closed notch, at a level and muted.
+    private static func volumeShots(_ make: ((NotchModel, PillModel) -> Void) -> NotchModel,
+                                    _ size: CGSize) -> [(String, NotchModel, CGSize)] {
+        [("notch-38-volume", make { m, _ in m.previewFlash(.level(icon: "speaker.wave.2.fill", value: 0.62, text: "62%")) }, size),
+         ("notch-39-volume-muted", make { m, _ in m.previewFlash(.level(icon: "speaker.slash.fill", value: -1, text: "Muted")) }, size)]
     }
 
     /// Shared state that some pictures need, set just before each is taken.

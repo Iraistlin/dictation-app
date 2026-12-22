@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[WidgetKind · swift]]: calls ×3, uses ×4
 - [[HomeTab · swift]]: called by, calls ×3
 - [[DockView · swift]]: imported by
+- [[Brightness · swift]]: imports
 - [[DropSend · swift]]: imported by
 - [[TrayTab · swift]]: imported by
+- [[Screens · swift]]: imports
 - [[WidgetView · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[ThemePanels · swift]]: calls ×5, uses
 - [[Design · swift]]: calls
 - [[NotchView · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[Screens · swift]]: imports

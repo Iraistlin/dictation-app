@@ -17,8 +17,8 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: calls, uses
 - [[ThemeArtSeasons · swift]]: implemented by ×2
 - [[DockView · swift]]: implemented by
+- [[Brightness · swift]]: imports
 - [[HistoryTab · swift]]: calls
 - [[NotchGeometry · swift]]: implemented by
+- [[Screens · swift]]: imports
 - [[WidgetBoard · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

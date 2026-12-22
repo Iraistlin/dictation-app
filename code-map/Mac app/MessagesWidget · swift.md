@@ -11,9 +11,9 @@ Part of [[Mac app]].
 - [[WidgetServices · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[HomeTab · swift]]: calls
+- [[Screens · swift]]: imports
 - [[ThemeShots · swift]]: called by
 - [[WidgetSettings · swift]]: imports
-- [[WordsTab · swift]]: imports
 - [[RewriteCheck · swift]]: called by
-- [[NookDriver · swift]]: imports

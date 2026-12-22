@@ -21,11 +21,11 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: uses
 - [[DockHider · swift]]: called by
 - [[DockOptions · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[HomeTab · swift]]: calls
 - [[NotchGlass · swift]]: calls
 - [[NotchPanel · swift]]: calls
 - [[Prompt · swift]]: called by
+- [[Screens · swift]]: imports
 - [[WidgetSettings · swift]]: imports
 - [[WidgetView · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

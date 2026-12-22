@@ -15,6 +15,7 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by
 - [[DockHider · swift]]: called by
 - [[DockMiniWidgets · swift]]: used by
+- [[Brightness · swift]]: imports
 - [[Features · swift]]: called by
 - [[Prompt · swift]]: calls
 - [[Screens · swift]]: called by
@@ -22,5 +23,4 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: uses
 - [[WidgetSettings · swift]]: imports
 - [[YourWordsTests · swift]]: calls
-- [[NookDriver · swift]]: imports
 - [[WindowCheck · swift]]: imports

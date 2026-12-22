@@ -9,7 +9,7 @@ Part of [[Mac app]].
 - [[Audio · swift]]: imported by
 - [[Engine · swift]]: imported by
 - [[AirPods · swift]]: imported by
-- [[Brightness · swift]]: imported by
+- [[Brightness · swift]]: imports
 - [[DownloadWatcher · swift]]: imported by
 - [[Features · swift]]: imported by
 - [[Focus · swift]]: imported by
@@ -25,7 +25,6 @@ Part of [[Mac app]].
 - [[UpdateCheck · swift]]: imported by
 - [[WeatherWidget · swift]]: imported by
 - [[WidgetBoard · swift]]: imported by
-- [[WidgetKind · swift]]: imported by
 - [[WidgetServices · swift]]: imported by
 - [[WidgetSettings · swift]]: imported by
 - [[CleanupGuard · swift]]: imported by

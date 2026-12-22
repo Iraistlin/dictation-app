@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[ThemeArtSeasons · swift]]: called by ×4
 - [[DockSettings · swift]]: implements ×3
 - [[DockMiniWidgets · swift]]: called by
-- [[WordsTab · swift]]: imports
+- [[Screens · swift]]: imports

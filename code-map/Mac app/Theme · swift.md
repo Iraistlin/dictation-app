@@ -14,8 +14,8 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[Design · swift]]: used by
 - [[DockView · swift]]: used by
+- [[Brightness · swift]]: imports
 - [[MemoryRelief · swift]]: calls
 - [[NotchGlass · swift]]: used by
 - [[NotchTabs · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[Screens · swift]]: imports

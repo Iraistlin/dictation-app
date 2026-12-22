@@ -17,11 +17,11 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[TrayStore · swift]]: calls ×2
 - [[ThemeShots · swift]]: called by ×2
+- [[Brightness · swift]]: imports
 - [[Log · swift]]: uses
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
 - [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports
 - [[WindowCheck · swift]]: imports

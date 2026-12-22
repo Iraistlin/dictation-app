@@ -9,5 +9,5 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[AppDelegate · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[Prompt · swift]]: calls
-- [[NookDriver · swift]]: imports

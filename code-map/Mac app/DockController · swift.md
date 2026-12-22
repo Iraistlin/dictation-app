@@ -19,14 +19,14 @@ Part of [[Mac app]].
 - [[ToolsStore · swift]]: calls ×2
 - [[ThemeShots · swift]]: used by ×2
 - [[WidgetServices · swift]]: calls ×2
+- [[Brightness · swift]]: imports
 - [[Focus · swift]]: calls
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[TrayStore · swift]]: calls
+- [[Screens · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses
 - [[WidgetSettings · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

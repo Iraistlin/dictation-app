@@ -11,6 +11,6 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: calls, uses
 - [[AppDelegate · swift]]: calls
 - [[DockWidgets · swift]]: calls
+- [[Brightness · swift]]: imports
 - [[NotchTabs · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[Screens · swift]]: imports

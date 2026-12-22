@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[NotchSettings · swift]]: uses
-- [[WordsTab · swift]]: imports
+- [[Screens · swift]]: imports

@@ -16,6 +16,7 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
 - [[DockOptions · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[Volume · swift]]: calls
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
@@ -25,11 +26,10 @@ Part of [[Mac app]].
 - [[MenusTab · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[OtherCopies · swift]]: calls
+- [[Screens · swift]]: imports
 - [[SettingsTab · swift]]: called by
 - [[Theme · swift]]: calls
 - [[Updater · swift]]: calls
 - [[DiscordWidget · swift]]: calls
 - [[WidgetSettings · swift]]: imports
-- [[WordsTab · swift]]: imports
 - [[FakePlayer · swift]]: imports
-- [[NookDriver · swift]]: imports

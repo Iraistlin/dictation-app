@@ -16,6 +16,6 @@ Part of [[Mac app]].
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
-- [[WordsTab · swift]]: imports
+- [[Screens · swift]]: imports
 - [[YourWordsTests · swift]]: imports
 - [[FakePlayer · swift]]: imports

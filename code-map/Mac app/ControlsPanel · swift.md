@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[StatusItems · swift]]: calls ×2
 - [[NotchModel · swift]]: uses
 - [[NotchView · swift]]: called by
+- [[Screens · swift]]: imports
 - [[ThemeViews · swift]]: calls
-- [[WordsTab · swift]]: imports

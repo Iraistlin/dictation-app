@@ -15,18 +15,19 @@ Part of [[Mac app]].
 - [[ExtrasOptions · swift]]: called by, calls
 - [[NotchGeometry · swift]]: calls ×2
 - [[WidgetOptions · swift]]: called by, calls
-- [[WordsTab · swift]]: calls, imports
 - [[AppDelegate · swift]]: calls
 - [[DictateTab · swift]]: calls
 - [[DockOptions · swift]]: calls
+- [[Brightness · swift]]: imports
 - [[HistoryTab · swift]]: calls
 - [[Battery · swift]]: calls
 - [[Haptics · swift]]: calls
 - [[TrayStore · swift]]: calls
+- [[Screens · swift]]: imports
 - [[Settings · swift]]: uses
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
 - [[Theme · swift]]: calls
 - [[TabWidgets · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[WordsTab · swift]]: calls

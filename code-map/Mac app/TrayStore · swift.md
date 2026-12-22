@@ -18,9 +18,9 @@ Part of [[Mac app]].
 - [[ThemeShots · swift]]: called by ×2
 - [[WidgetBoard · swift]]: called by ×2
 - [[DockController · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[FolderWatch · swift]]: called by
 - [[Log · swift]]: uses
 - [[DropSend · swift]]: calls
 - [[NotchTabs · swift]]: called by
 - [[TabWidgets · swift]]: called by
-- [[NookDriver · swift]]: imports

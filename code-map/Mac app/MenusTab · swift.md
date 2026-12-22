@@ -12,5 +12,5 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls ×3, uses
 - [[NotchView · swift]]: called by, calls
 - [[AppDelegate · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[Brightness · swift]]: imports
+- [[Screens · swift]]: imports

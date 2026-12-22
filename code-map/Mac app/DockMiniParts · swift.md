@@ -13,6 +13,6 @@ Part of [[Mac app]].
 - [[ThemeArtNight · swift]]: called by ×2, calls ×12
 - [[ThemeArt · swift]]: called by, calls ×12
 - [[DockSettings · swift]]: implements ×2
+- [[Brightness · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports
+- [[Screens · swift]]: imports

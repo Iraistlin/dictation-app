@@ -14,7 +14,7 @@ Part of [[Mac app]].
 - [[Pill · swift]]: called by, calls
 - [[DockView · swift]]: called by
 - [[DockWidgets · swift]]: called by
+- [[Brightness · swift]]: imports
 - [[NotchGeometry · swift]]: calls
+- [[Screens · swift]]: imports
 - [[Theme · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

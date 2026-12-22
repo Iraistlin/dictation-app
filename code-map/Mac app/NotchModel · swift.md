@@ -24,10 +24,11 @@ Part of [[Mac app]].
 - [[NotchGeometry · swift]]: uses ×2
 - [[ToolsStore · swift]]: uses ×2
 - [[ThemeShots · swift]]: called by, used by
+- [[Brightness · swift]]: imports
 - [[Features · swift]]: calls
 - [[ControlsPanel · swift]]: used by
 - [[SystemControls · swift]]: calls
+- [[Screens · swift]]: used by
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls
 - [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports

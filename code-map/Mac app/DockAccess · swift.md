@@ -12,4 +12,5 @@ Part of [[Mac app]].
 - [[DockModel · swift]]: called by ×2
 - [[DockWidgets · swift]]: called by ×2
 - [[DiscordWidget · swift]]: calls ×2
-- [[NookDriver · swift]]: imports ×2
+- [[Brightness · swift]]: imports
+- [[NookDriver · swift]]: imports

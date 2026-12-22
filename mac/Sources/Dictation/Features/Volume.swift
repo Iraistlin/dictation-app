@@ -210,7 +210,7 @@ enum VolumeTest {
             (11, {
                 if let s = start { VolumeKeys.set(VolumeKeys.defaultOutput(), level: s.level, muted: s.muted) }
                 print("Volume test: put back to \(now())")
-            }),
+            })
         ]
         for (t, step) in steps { DispatchQueue.main.asyncAfter(deadline: .now() + t, execute: step) }
     }

@@ -9,9 +9,9 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: called by ×6
-- [[SelfCheck · swift]]: called by ×5, imports
 - [[SettingsTab · swift]]: called by ×6
+- [[SelfCheck · swift]]: called by ×5
 - [[AppDelegate · swift]]: called by ×3
-- [[SystemControls · swift]]: imports
+- [[Volume · swift]]: imports ×2
 - [[FakePlayer · swift]]: imports
 - [[WindowCheck · swift]]: imports

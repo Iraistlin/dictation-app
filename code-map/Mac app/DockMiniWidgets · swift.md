@@ -16,10 +16,10 @@ Part of [[Mac app]].
 - [[DockModel · swift]]: uses ×2
 - [[DockWidgets · swift]]: called by ×2
 - [[ToolsStore · swift]]: uses ×2
+- [[Brightness · swift]]: imports
 - [[Focus · swift]]: uses
 - [[Battery · swift]]: uses
 - [[NowPlaying · swift]]: calls
+- [[Screens · swift]]: imports
 - [[ThemeArt · swift]]: calls
 - [[ThemePanels · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

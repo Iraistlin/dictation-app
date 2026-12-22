@@ -17,8 +17,8 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: used by ×2
 - [[DockController · swift]]: used by
 - [[DockView · swift]]: used by
+- [[Brightness · swift]]: imports
 - [[NotchModel · swift]]: uses
 - [[ToolsStore · swift]]: called by
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: used by
-- [[WindowCheck · swift]]: imports

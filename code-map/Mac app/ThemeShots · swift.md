@@ -18,6 +18,7 @@ Part of [[Mac app]].
 - [[Dictator · swift]]: calls
 - [[DockModel · swift]]: uses
 - [[DockView · swift]]: calls
+- [[Brightness · swift]]: imports
 - [[Focus · swift]]: calls
 - [[MenuReader · swift]]: calls
 - [[NextMeeting · swift]]: calls
@@ -25,9 +26,8 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[Pill · swift]]: calls
+- [[Screens · swift]]: imports
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetBoard · swift]]: calls
 - [[WidgetKind · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

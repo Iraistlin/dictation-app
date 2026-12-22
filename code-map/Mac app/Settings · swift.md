@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[Hotkey · swift]]: used by ×2
 - [[MainView · swift]]: used by ×2
 - [[YourWords · swift]]: calls, uses
+- [[Brightness · swift]]: imports
 - [[Features · swift]]: called by
 - [[NotchTabs · swift]]: used by
 - [[SettingsTab · swift]]: used by
@@ -20,4 +21,3 @@ Part of [[Mac app]].
 - [[WidgetSettings · swift]]: imports
 - [[WordsTab · swift]]: used by
 - [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports

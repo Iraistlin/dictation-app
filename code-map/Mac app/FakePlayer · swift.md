@@ -9,6 +9,7 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: imported by
 - [[Audio · swift]]: imported by
 - [[DictateTab · swift]]: imported by
+- [[Brightness · swift]]: imports
 - [[HistoryTab · swift]]: imported by
 - [[MainView · swift]]: imported by
 - [[ToolsTab · swift]]: imported by
@@ -17,4 +18,3 @@ Part of [[Mac app]].
 - [[SetupCard · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
 - [[WordsTab · swift]]: imported by
-- [[NookDriver · swift]]: imports
