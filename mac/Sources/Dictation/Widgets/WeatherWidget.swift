@@ -17,7 +17,7 @@ final class WeatherReader: ObservableObject {
 
     @Published private(set) var report: Report?
     /// For pictures of the app.
-    func preview() { report = Report(temperature: 26, high: 29, low: 18, code: 2, at: Date()) }
+    func preview(code: Int = 2) { report = Report(temperature: 26, high: 29, low: 18, code: code, at: Date()) }
     @Published private(set) var failed = false
     @Published private(set) var searching = false
     private var loading = false
@@ -145,6 +145,7 @@ struct WeatherWidget: View {
                         Image(systemName: WeatherReader.symbol(r.code))
                             .symbolRenderingMode(.multicolor)
                             .font(.nook(size: 24))
+                            .ambience(.weather(r.code))
                         Text("\(Int(r.temperature.rounded()))°")
                             .font(.nook(size: 30, weight: .semibold).monospacedDigit()).tracking(-0.8)
                     }

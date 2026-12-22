@@ -140,6 +140,7 @@ private struct GeneralOptions: View {
 private struct NotchLookOptions: View {
     @EnvironmentObject var notch: NotchSettings
     @ObservedObject var themes = ThemeStore.shared
+    @ObservedObject var ambience = Ambience.shared
 
     var body: some View {
         OptionsForm {
@@ -182,6 +183,17 @@ private struct NotchLookOptions: View {
                 Toggle(isOn: $themes.setsWallpaper) {
                     Text("Set the wallpaper too")
                     Text("With any theme but Mac picked. Pick Mac or turn this off and your old wallpaper comes back, or the Mac's own if that one is gone.")
+                }
+                Toggle(isOn: $ambience.alive) {
+                    Text("Bring the theme to life")
+                    Text("Steam, candlelight, snow, rain on the weather. Always moving in the open notch; on the dock, 10 s of every 45.")
+                }
+                if ambience.alive {
+                    Toggle(isOn: $ambience.liveWallpaper) {
+                        Text("Live wallpaper too")
+                        Text("Bats over the castle, falling snow, drifting petals. Only while the theme set the wallpaper.")
+                    }
+                    .disabled(!themes.setsWallpaper || themes.theme == .standard)
                 }
                 if themes.theme == .standard {
                     Picker("Open notch", selection: $notch.style) {

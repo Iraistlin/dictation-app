@@ -1,0 +1,166 @@
+# Films and measures "Bring the theme to life" on the themes-motion branch only.
+# Nothing here publishes: results go on a draft release, which Nook's updater never
+# reads (Updater.swift skips drafts) and which holds no Nook-mac zip.
+name: Nook theme motion
+
+on:
+  push:
+    branches: [themes-motion]
+    paths: ["mac/**", ".github/workflows/motion.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: motion-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The themes to film; the Checks workflow runs the tests.
+  THEMES: standard pixel fantasy cyberpunk scriptorium christmas japan
+  MODES: ""
+  # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
+  REST_MODES: 0 widgets 1
+
+jobs:
+  motion:
+    runs-on: macos-15
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          swift --version
+
+      - name: Build the app
+        run: swift build --package-path mac -c release --arch arm64 --product Dictation
+
+      - name: Measure and film each theme, still and alive
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          set -x
+          BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
+          export NOOK_THEMES_DIR="$PWD/mac/Support/Themes"
+          mkdir -p motion
+          : > motion/numbers.txt
+          # CPU seconds a process has used, from ps's TIME column ([[H:]M]M:SS.ss).
+          secs() { ps -o time= -p "$1" | awk -F: '{s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s}'; }
+          WS=$(pgrep -x WindowServer | head -1)
+          for t in $THEMES; do
+            # off: still; tiny: one pulsing dot; fps15 / widgets: widgets at 15 / 30 a second; 1: with the live wallpaper.
+            for alive in $MODES; do
+              live=1; on=1; tiny=0; fps=30
+              case "$alive" in
+                0) on=0 ;;
+                tiny) tiny=1 ;;
+                fps15) live=0; fps=15 ;;
+                widgets) live=0 ;;
+              esac
+              NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live \
+                NOOK_AMBIENT_TINY=$tiny NOOK_AMBIENT_FPS=$fps \
+                "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
+              PID=$!
+              sleep 12
+              A0=$(secs "$PID"); W0=$(secs "$WS"); T0=$(date +%s)
+              sleep 20
+              A1=$(secs "$PID"); W1=$(secs "$WS"); T1=$(date +%s)
+              footprint "$PID" > "foot-$t-$alive.txt" 2>&1 || true
+              FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "foot-$t-$alive.txt")
+              RSS=$(ps -o rss= -p "$PID" | awk '{printf "%d", $1/1024}')
+              screencapture -x "motion/$t-$alive.png" || true
+              if [ "$alive" = 1 ]; then
+                screencapture -x -v -V 8 "motion/$t-alive.mov" > /dev/null 2>&1 || true
+                if [ ! -s "motion/$t-alive.mov" ]; then
+                  mkdir -p "motion/$t-frames"
+                  for i in $(seq -w 1 24); do screencapture -x -t jpg "motion/$t-frames/$i.jpg"; done
+                fi
+              fi
+              kill "$PID" || true
+              sleep 3
+              awk -v t="$t" -v a="$alive" -v a0="$A0" -v a1="$A1" -v w0="$W0" -v w1="$W1" -v d=$((T1 - T0)) \
+                -v f="${FOOT:-?}" -v r="$RSS" 'BEGIN {
+                  printf "%s alive=%s: Nook %.2f%% CPU, WindowServer %.2f%% CPU, %s memory (%s MB resident)\n",
+                    t, a, 100 * (a1 - a0) / d, 100 * (w1 - w0) / d, f, r }' | tee -a motion/numbers.txt
+            done
+          done
+
+      - name: Measure the real app at rest (notch closed, dock shown), motion off and on
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          set -x
+          BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
+          APP=out/Nook.app
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" motion/rest
+          cp "$BIN" "$APP/Contents/MacOS/Dictation"
+          cp -R mac/Support/Themes "$APP/Contents/Resources/Themes"
+          sed "s/__BUILD__/${GITHUB_RUN_NUMBER}/" mac/Support/Info.plist > "$APP/Contents/Info.plist"
+          codesign --force -s - "$APP" || true
+          defaults write app.dictation.mac dock.enabled -bool true
+          # Nook's own dock on screen the whole time, with the widgets that move.
+          NOOK_DIR="$HOME/Library/Application Support/Nook"
+          mkdir -p "$NOOK_DIR"
+          echo '["worldClock","battery","weather","timer","note","music"]' > "$NOOK_DIR/board-dock.json"
+          defaults write app.dictation.mac dock.hideSystemDock -bool true
+          defaults write app.dictation.mac dock.show -string always
+          secs() { ps -o time= -p "$1" | awk -F: '{s=0; for (i=1;i<=NF;i++) s=s*60+$i; printf "%.2f", s}'; }
+          WS=$(pgrep -x WindowServer | head -1)
+          : > motion/rest/numbers.txt
+          for t in $THEMES; do
+            pic=$(ls "$PWD/mac/Support/Themes/$t".* 2>/dev/null | head -1)
+            if [ -n "$pic" ]; then
+              osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$pic\"" || true
+            fi
+            for alive in $REST_MODES; do
+              if [ "$t" = standard ] && [ "$alive" != 0 ] && [ "$alive" != widgets ]; then continue; fi
+              on=1; live=1
+              case "$alive" in
+                0) on=0 ;;
+                widgets) live=0 ;;
+              esac
+              NOOK_DEMO=1 NOOK_DOCK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
+                NOOK_AMBIENT_LOG=1 "$APP/Contents/MacOS/Dictation" > "motion/rest/app-$t-$alive.log" 2>&1 &
+              PID=$!
+              # The dock and wallpaper move for 10 s every 45 s, starting at launch: film the first moment,
+              # then measure two whole cycles (90 s) so moments and pauses count fairly.
+              sleep 3
+              if [ "$alive" = 1 ]; then
+                screencapture -x -v -V 8 "motion/rest/$t-alive.mov" > /dev/null 2>&1 || true
+              fi
+              sleep 10
+              A0=$(secs "$PID"); W0=$(secs "$WS"); T0=$(date +%s)
+              sleep 90
+              A1=$(secs "$PID"); W1=$(secs "$WS"); T1=$(date +%s)
+              footprint "$PID" > "rfoot-$t-$alive.txt" 2>&1 || true
+              FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "rfoot-$t-$alive.txt")
+              screencapture -x "motion/rest/$t-$alive.png" || true
+              kill "$PID" || true
+              sleep 3
+              awk -v t="$t" -v a="$alive" -v a0="$A0" -v a1="$A1" -v w0="$W0" -v w1="$W1" -v d=$((T1 - T0)) \
+                -v f="${FOOT:-?}" 'BEGIN {
+                  printf "%s motion=%s: Nook %.2f%% CPU, macOS drawing (WindowServer) %.2f%% CPU, %s memory\n",
+                    t, a, 100 * (a1 - a0) / d, 100 * (w1 - w0) / d, f }' | tee -a motion/rest/numbers.txt
+            done
+          done
+          defaults delete app.dictation.mac dock.enabled || true
+          defaults delete app.dictation.mac dock.hideSystemDock || true
+          defaults delete app.dictation.mac dock.show || true
+          killall Dock || true
+
+      - name: Put the films and numbers on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -laR motion | head -80
+          cd motion && zip -qr "../motion-${GITHUB_RUN_NUMBER}.zip" . && cd ..
+          gh release create "motion-test-${GITHUB_RUN_NUMBER}" --draft --target "${GITHUB_SHA}" \
+            --title "Theme motion test ${GITHUB_RUN_NUMBER} (draft, not a Nook release)" \
+            --notes "Theme motion on the themes-motion branch. Draft only; never published." \
+            "motion-${GITHUB_RUN_NUMBER}.zip"
