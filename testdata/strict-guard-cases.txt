@@ -574,7 +574,7 @@ want: Jenna is covering my shift on Saturday.
 
 source: Could you, please sign the permission slip tonight.
 reply: Please sign the permission slip tonight.
-want: Please sign the permission slip tonight.
+want: Could you, please sign the permission slip tonight.
 
 source: What if the - the water bill was higher than last month.
 reply: The water bill was higher than last month.
@@ -623,3 +623,42 @@ want: There were so many people at the park.
 source: Honestly, I think the first draft was better.
 reply: I think the first draft was better.
 want: Honestly, I think the first draft was better.
+
+# False starts, round 2 (Dec 22): a dropped request verb, a subject that comes back, more prepositions;
+# 'Can you, please' and a verb that goes on with the phrase stay.
+
+source: Tell, uh, ask Priya if she still has the projector.
+reply: Ask Priya if she still has the projector.
+want: Ask Priya if she still has the projector.
+
+source: Send, uh, forward me the email from the school.
+reply: Forward me the email from the school.
+want: Forward me the email from the school.
+
+source: The kids are my sister is picking up the kids today.
+reply: My sister is picking up the kids today.
+want: My sister is picking up the kids today.
+
+source: The kids are my favorite part of the day.
+reply: My favorite part of the day.
+want: The kids are my favorite part of the day.
+
+source: Leave the keys on the, under the mat.
+reply: Leave the keys under the mat.
+want: Leave the keys under the mat.
+
+source: Can you, please, close the back door?
+reply: Please, close the back door?
+want: Can you, please, close the back door?
+
+source: The client wants, they asked for a second draft by Monday.
+reply: They asked for a second draft by Monday.
+want: They asked for a second draft by Monday.
+
+source: We should, um, call the landlord tomorrow.
+reply: Call the landlord tomorrow.
+want: We should call the landlord tomorrow.
+
+source: Uh, her dad's, her roommate's birthday is next week.
+reply: Her roommate's birthday is next week.
+want: Her roommate's birthday is next week.

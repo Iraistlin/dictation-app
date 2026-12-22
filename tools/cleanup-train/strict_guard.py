@@ -223,8 +223,11 @@ DANGLE = {
     "we're",
     "you're",
     "let's",
+    "probably",
     "need",
+    "needs",
     "want",
+    "wants",
     "wanted",
     "going",
     "trying",
@@ -293,7 +296,6 @@ STARTERS = {
     "but",
     "then",
     # a request started over: "Could you, please sign ...", "Can we, let's ask ..."
-    "please",
     "tell",
     "ask",
     "remind",
@@ -312,7 +314,6 @@ STARTERS = {
     "text",
     "email",
 }
-STARTER_STEMS = STARTERS | {w.split("'")[0] for w in STARTERS}
 # "The thing is, ..." opens a real sentence: never a false start
 OPENERS = {
     "thing",
@@ -358,9 +359,98 @@ KIND = {
             "some",
         )
     },
-    **{w: "prep" for w in ("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")},
+    **{
+        w: "prep"
+        for w in (
+            "to",
+            "of",
+            "for",
+            "with",
+            "from",
+            "about",
+            "into",
+            "at",
+            "on",
+            "in",
+            "by",
+            "under",
+            "over",
+            "behind",
+            "near",
+            "inside",
+            "outside",
+            "beside",
+            "above",
+            "below",
+            "between",
+            "through",
+            "around",
+            "onto",
+            "toward",
+            "towards",
+        )
+    },
 }
 PAUSE = {"uh", "um", "umm", "uhm", "er", "okay", "ok", "wait", "so"}
+# a request's verb said, dropped, and replaced: "Tell, uh, ask Priya ..."
+VERBS = {
+    "tell",
+    "ask",
+    "remind",
+    "grab",
+    "send",
+    "call",
+    "put",
+    "take",
+    "bring",
+    "pick",
+    "check",
+    "make",
+    "get",
+    "give",
+    "text",
+    "email",
+    "forward",
+    "buy",
+    "order",
+    "book",
+    "move",
+    "set",
+    "pay",
+    "show",
+    "find",
+    "leave",
+}
+STARTERS |= VERBS
+STARTER_STEMS = STARTERS | {w.split("'")[0] for w in STARTERS}
+# a bare verb after one of these goes on with the phrase ("we should, leave" is one phrase)
+LEADS_TO_VERB = {
+    "can",
+    "could",
+    "should",
+    "would",
+    "will",
+    "might",
+    "must",
+    "to",
+    "gonna",
+    "wanna",
+    "gotta",
+    "need",
+    "needs",
+    "want",
+    "wants",
+    "wanted",
+    "going",
+    "trying",
+    "let's",
+    "do",
+    "does",
+    "did",
+    "just",
+    "maybe",
+    "probably",
+}
 HESITATE = {"uh", "um", "umm", "uhm", "er"}
 SUBJECTS = {"i", "we", "he", "she", "they", "you"}
 QOPEN = {
@@ -425,7 +515,21 @@ def false_start(src, a, b, ws):
     # a cut-off word: "res-, reschedule", "the stap- the stapler"
     if n <= 2 and src[b - 1].get("cut") and any(t["w"].startswith(ws[-1]) for t in src[b : b + 3]):
         return True
+    if start and n == 1 and ws[0] in VERBS and nxt in VERBS and nxt != ws[0] and paused(src, b):
+        return True  # "Tell, uh, ask Priya if she still has the projector"
     if not paused(src, b):
+        # no pause, a sentence opening that stops on a linking verb and whose subject comes back later:
+        # "The kids are my sister is picking up the kids today"
+        content = [w for w in ws if w not in DANGLE and len(w) > 2]
+        later = {t["w"] for t in src[b:]}
+        if (
+            start
+            and 2 <= n <= 4
+            and ws[-1] in ("is", "are", "was", "were")
+            and content
+            and all(w in later for w in content)
+        ):
+            return True
         # no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
         return (
             start
@@ -435,6 +539,8 @@ def false_start(src, a, b, ws):
             and ws[-1] in DANGLE
             and nxt != ws[-1]
         )
+    if nxt in VERBS and ws[-1] in LEADS_TO_VERB:
+        return False  # "We should, you know, leave ...": the verb goes on with the phrase, it doesn't start over
     new_phrase = stem(nxt) in STARTER_STEMS or src[j]["cap"] and nxt != "i"
     if start and n <= 3 and ws[0] in QOPEN and new_phrase:
         return True  # a question dropped part-way: "Can you water, we finally got ..."
@@ -444,9 +550,11 @@ def false_start(src, a, b, ws):
         return False
     if start:
         # "Do you know if, is the garage open"; a name can start the new phrase too ("..., Jenna is covering")
-        return n <= 8 and new_phrase
+        return n <= 10 and new_phrase
     # mid-sentence: the restart begins with the same word or one of its kind ("to the, to their", "the, my")
-    return n <= 3 and (ws[0] == nxt or KIND.get(ws[-1]) is not None and KIND.get(ws[-1]) == KIND.get(nxt))
+    return n <= 3 and (
+        ws[0] == nxt or KIND.get(nxt) is not None and KIND.get(nxt) in (KIND.get(ws[0]), KIND.get(ws[-1]))
+    )
 
 
 def stem(w):

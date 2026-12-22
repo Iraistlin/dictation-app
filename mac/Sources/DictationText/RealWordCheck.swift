@@ -40,18 +40,28 @@ public enum RealWordCheck {
         "i", "we", "he", "she", "they", "is", "are", "was", "were", "be", "am",
         "can", "could", "should", "would", "will", "might", "must", "do", "does", "did",
         "have", "has", "had", "gonna", "wanna", "gotta", "there's", "it's", "i'm", "we're", "you're",
-        "let's", "need", "want", "wanted", "going", "trying", "just", "maybe", "other",
+        "let's", "probably", "need", "needs", "want", "wants", "wanted", "going", "trying", "just", "maybe", "other",
     ]
     // Words a new phrase starts with: the restart after a dropped opening begins with one.
-    static let starters: Set<String> = [
+    static let starters: Set<String> = Set([
         "the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those",
         "i", "we", "he", "she", "they", "is", "are", "was", "were", "can", "could", "should",
         "would", "will", "do", "does", "did", "have", "has", "let's", "lets", "what", "why", "how", "when",
         "where", "who", "which", "there", "there's", "it's", "i'm", "we're", "you're", "they're", "i'll",
         "we'll", "i've", "we've", "i'd", "maybe", "so", "and", "but", "then",
-        // a request started over: "Could you, please sign ...", "Can we, let's ask ..."
-        "please", "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
+        // a request started over: "Can we, let's ask ..."
+        "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
         "make", "get", "go", "give", "text", "email",
+    ]).union(verbs)
+    // A request's verb said, dropped and replaced: "Tell, uh, ask Priya ...".
+    static let verbs: Set<String> = [
+        "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check", "make", "get",
+        "give", "text", "email", "forward", "buy", "order", "book", "move", "set", "pay", "show", "find", "leave",
+    ]
+    // A bare verb after one of these goes on with the phrase ("we should, leave" is one phrase).
+    static let leadsToVerb: Set<String> = [
+        "can", "could", "should", "would", "will", "might", "must", "to", "gonna", "wanna", "gotta", "need",
+        "needs", "want", "wants", "wanted", "going", "trying", "let's", "do", "does", "did", "just", "maybe", "probably",
     ]
     static let starterStems: Set<String> = starters.union(starters.map { String($0.prefix { $0 != "'" }) })
     // "The thing is, ..." opens a real sentence: never a false start.
@@ -62,7 +72,10 @@ public enum RealWordCheck {
     static let dets: Set<String> = [
         "the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this", "that", "these", "those", "some",
     ]
-    static let preps: Set<String> = ["to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by"]
+    static let preps: Set<String> = [
+        "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "under", "over", "behind", "near",
+        "inside", "outside", "beside", "above", "below", "between", "through", "around", "onto", "toward", "towards",
+    ]
     static func kind(_ w: String) -> String? { dets.contains(w) ? "det" : preps.contains(w) ? "prep" : nil }
     static let pause: Set<String> = ["uh", "um", "umm", "uhm", "er", "okay", "ok", "wait", "so"]
     static let hesitate: Set<String> = ["uh", "um", "umm", "uhm", "er"]
@@ -215,18 +228,30 @@ public enum RealWordCheck {
         if n <= 2 && src[b - 1].cut && src[b..<min(src.count, b + 3)].contains(where: { $0.w.hasPrefix(ws[n - 1]) }) {
             return true
         }
+        if start && n == 1 && verbs.contains(ws[0]) && verbs.contains(nxt) && nxt != ws[0] && paused(src, b) {
+            return true   // "Tell, uh, ask Priya if she still has the projector"
+        }
         if !paused(src, b) {
+            // no pause: an opening that stops on a linking verb and whose subject comes back later
+            // ("The kids are my sister is picking up the kids today")
+            let content = ws.filter { !dangle.contains($0) && $0.count > 2 }
+            let later = Set(src[b...].map(\.w))
+            if start && n >= 2 && n <= 4 && ["is", "are", "was", "were"].contains(ws[n - 1]) && !content.isEmpty
+                && content.allSatisfy({ later.contains($0) }) {
+                return true
+            }
             // no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
             return start && n <= 4 && subjects.contains(stem(ws[0])) && stem(ws[0]) == stem(nxt)
                 && dangle.contains(ws[n - 1]) && nxt != ws[n - 1]
         }
+        if verbs.contains(nxt) && leadsToVerb.contains(ws[n - 1]) { return false }   // "We should, you know, leave ..."
         let newPhrase = starterStems.contains(stem(nxt)) || (src[j].cap && nxt != "i")
         if start && n <= 3 && questionOpeners.contains(ws[0]) && newPhrase { return true }   // "Can you water, we ..."
         if !dangle.contains(ws[n - 1]) && !(ws[n - 1].hasSuffix("'s") && kind(nxt) == "det") { return false }
         if n >= 2 && ["is", "was"].contains(ws[n - 1]) && openers.contains(ws[n - 2]) { return false }
-        if start { return n <= 8 && newPhrase }   // "Do you know if, is the garage open"
+        if start { return n <= 10 && newPhrase }   // "Do you know if, is the garage open"
         // mid-sentence: the restart begins with the same word or one of its kind ("to the, to their", "the, my")
-        return n <= 3 && (ws[0] == nxt || (kind(ws[n - 1]) != nil && kind(ws[n - 1]) == kind(nxt)))
+        return n <= 3 && (ws[0] == nxt || (kind(nxt) != nil && (kind(nxt) == kind(ws[0]) || kind(nxt) == kind(ws[n - 1]))))
     }
 
     static func badSpans(_ src: [Tok], _ kept: [Int]) -> [(Int, Int)] {

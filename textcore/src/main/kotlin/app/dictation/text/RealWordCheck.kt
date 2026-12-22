@@ -42,7 +42,13 @@ object RealWordCheck {
         "i", "we", "he", "she", "they", "is", "are", "was", "were", "be", "am",
         "can", "could", "should", "would", "will", "might", "must", "do", "does", "did",
         "have", "has", "had", "gonna", "wanna", "gotta", "there's", "it's", "i'm", "we're", "you're",
-        "let's", "need", "want", "wanted", "going", "trying", "just", "maybe", "other",
+        "let's", "probably", "need", "needs", "want", "wants", "wanted", "going", "trying", "just", "maybe", "other",
+    )
+
+    // A request's verb said, dropped and replaced: "Tell, uh, ask Priya ...".
+    private val verbs = setOf(
+        "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check", "make", "get",
+        "give", "text", "email", "forward", "buy", "order", "book", "move", "set", "pay", "show", "find", "leave",
     )
 
     // Words a new phrase starts with: the restart after a dropped opening begins with one.
@@ -52,9 +58,14 @@ object RealWordCheck {
         "would", "will", "do", "does", "did", "have", "has", "let's", "lets", "what", "why", "how", "when",
         "where", "who", "which", "there", "there's", "it's", "i'm", "we're", "you're", "they're", "i'll",
         "we'll", "i've", "we've", "i'd", "maybe", "so", "and", "but", "then",
-        // a request started over: "Could you, please sign ...", "Can we, let's ask ..."
-        "please", "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
+        // a request started over: "Can we, let's ask ..."
+        "tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring", "pick", "check",
         "make", "get", "go", "give", "text", "email",
+    ) + verbs
+    // A bare verb after one of these goes on with the phrase ("we should, leave" is one phrase).
+    private val leadsToVerb = setOf(
+        "can", "could", "should", "would", "will", "might", "must", "to", "gonna", "wanna", "gotta", "need",
+        "needs", "want", "wants", "wanted", "going", "trying", "let's", "do", "does", "did", "just", "maybe", "probably",
     )
     private val starterStems = starters + starters.map { it.substringBefore('\'') }
 
@@ -66,7 +77,10 @@ object RealWordCheck {
     private val dets = setOf(
         "the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "this", "that", "these", "those", "some",
     )
-    private val preps = setOf("to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by")
+    private val preps = setOf(
+        "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "under", "over", "behind", "near",
+        "inside", "outside", "beside", "above", "below", "between", "through", "around", "onto", "toward", "towards",
+    )
     private fun kind(w: String) = when (w) {
         in dets -> "det"
         in preps -> "prep"
@@ -227,7 +241,22 @@ object RealWordCheck {
         if (n <= 2 && src[b - 1].cut && src.subList(b, minOf(src.size, b + 3)).any { it.w.startsWith(ws.last()) }) {
             return true
         }
+        if (start && n == 1 && ws[0] in verbs && nxt in verbs && nxt != ws[0] && paused(src, b)) {
+            return true // "Tell, uh, ask Priya if she still has the projector"
+        }
         if (!paused(src, b)) {
+            // no pause: an opening that stops on a linking verb and whose subject comes back later
+            // ("The kids are my sister is picking up the kids today")
+            val content = ws.filter { it !in dangle && it.length > 2 }
+            val later = src.subList(b, src.size).map { it.w }.toSet()
+            if (start &&
+                n in 2..4 &&
+                ws.last() in setOf("is", "are", "was", "were") &&
+                content.isNotEmpty() &&
+                content.all { it in later }
+            ) {
+                return true
+            }
             // no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
             return start &&
                 n <= 4 &&
@@ -236,13 +265,15 @@ object RealWordCheck {
                 ws.last() in dangle &&
                 nxt != ws.last()
         }
+        if (nxt in verbs && ws.last() in leadsToVerb) return false // "We should, you know, leave ..."
         val newPhrase = stem(nxt) in starterStems || (src[j].cap && nxt != "i")
         if (start && n <= 3 && ws[0] in questionOpeners && newPhrase) return true // "Can you water, we ..."
         if (ws.last() !in dangle && !(ws.last().endsWith("'s") && kind(nxt) == "det")) return false
         if (n >= 2 && ws.last() in setOf("is", "was") && ws[n - 2] in openers) return false
-        if (start) return n <= 8 && newPhrase // "Do you know if, is the garage open"
+        if (start) return n <= 10 && newPhrase // "Do you know if, is the garage open"
         // mid-sentence: the restart begins with the same word or one of its kind ("to the, to their", "the, my")
-        return n <= 3 && (ws[0] == nxt || (kind(ws.last()) != null && kind(ws.last()) == kind(nxt)))
+        val nk = kind(nxt)
+        return n <= 3 && (ws[0] == nxt || (nk != null && (nk == kind(ws[0]) || nk == kind(ws.last()))))
     }
 
     private fun badSpans(src: List<Tok>, kept: List<Int>): List<Pair<Int, Int>> {
