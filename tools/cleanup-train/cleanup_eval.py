@@ -105,12 +105,87 @@ LITERAL_BEFORE = {
 LITERAL_AFTER = {"of", "in", "for", "when", "where", "is", "was", "to", "that", "and", "has", "had"}
 
 
+RESTART_FIRST = {"the", "a", "an", "my", "your", "our", "their", "some"}
+RESTART_DETS = {"the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those", "some"}
+RESTART_PREPS = {
+    "to",
+    "of",
+    "for",
+    "with",
+    "from",
+    "about",
+    "into",
+    "at",
+    "on",
+    "in",
+    "by",
+    "under",
+    "over",
+    "behind",
+    "near",
+    "inside",
+    "outside",
+    "beside",
+    "above",
+    "below",
+    "between",
+    "through",
+    "around",
+}
+
+
+def restarts(ws):
+    """Drops the plainest false starts before anything else runs: a cut-off word said again in full
+    ("res-, reschedule", "the stap- the stapler") and a little word swapped for another of its kind
+    ("a, the cake", "the, my charger", "on the, under the mat")."""
+    out = []
+    i = 0
+    while i < len(ws):
+        w = ws[i]
+        m = re.fullmatch(r"([A-Za-z]{2,8})-,?", w)
+        if m:
+            frag = m.group(1).lower()
+            ahead = [key(x) for x in ws[i + 1 : i + 3]]
+            if any(a.startswith(frag) and len(a) > len(frag) for a in ahead):
+                i += 1
+                continue
+
+        def ok_after(j):  # the swapped-in word isn't the start of a list ("this, that, and the other")
+            return j + 1 >= len(ws) or (not ws[j].endswith(",") and key(ws[j + 1]) not in ("and", "or"))
+
+        if (
+            w.endswith(",")
+            and key(w) in RESTART_FIRST
+            and i + 1 < len(ws)
+            and key(ws[i + 1]) in RESTART_DETS
+            and key(ws[i + 1]) != key(w)
+            and ok_after(i + 1)
+        ):
+            i += 1
+            continue
+        if (
+            i + 3 < len(ws)
+            and key(w) in RESTART_PREPS
+            and ws[i + 1].endswith(",")
+            and key(ws[i + 1]) in RESTART_DETS
+            and key(ws[i + 2]) in RESTART_PREPS
+            and key(ws[i + 3]) in RESTART_DETS
+            and ok_after(i + 3)
+            and not w.endswith(",")
+        ):
+            i += 2
+            continue
+        out.append(w)
+        i += 1
+    return out
+
+
 def rules(text):
-    """A Python copy of DictationFormatter's main parts: um/uh, doubled words and
-    the voice commands. Close enough to score against; the Kotlin and Swift
-    versions are the real ones."""
+    """A Python copy of DictationFormatter's main parts: um/uh, doubled words, plain
+    restarts and the voice commands. Close enough to score against; the Kotlin and
+    Swift versions are the real ones."""
     ws = re.sub(r"\n", " \n ", text).split(" ")
-    ws = [w for w in ws if w.strip() or w == "\n"]
+    ws = restarts([w for w in ws if w.strip() or w == "\n"])
     out = []  # strings; "\n" items are line breaks
 
     def cap_next():
