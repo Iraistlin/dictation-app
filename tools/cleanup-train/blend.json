@@ -1,5 +1,5 @@
 {
-  "note": "Dec 22: Nook's model (round 8), build 143's model and the current false-start blend (r8/r10/dpo/fsd quarters) on all seven cleanup sets, with the second false-start set and the newest word check.",
+  "note": "Dec 22: build 143's model and the current false-start blend on all seven cleanup sets with the new rule layer (drops the plainest false starts) and the newest word check.",
   "runs": {
     "r8": 49121024949,
     "r10": 49582384513,
@@ -17,10 +17,6 @@
   ],
   "app_rewrites": [],
   "blends": [
-    {
-      "name": "r8",
-      "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf"
-    },
     {
       "name": "b143",
       "url": "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpo/dictation-text-q4_k_m.gguf"
