@@ -104,6 +104,10 @@ VERBS = {"tell", "ask", "remind", "grab", "send", "call", "put", "take", "bring"
          "give", "text", "email", "forward", "buy", "order", "book", "move", "set", "pay", "show", "find", "leave"}
 STARTERS |= VERBS
 STARTER_STEMS = STARTERS | {w.split("'")[0] for w in STARTERS}
+# a bare verb after one of these goes on with the phrase ("we should, leave" is one phrase)
+LEADS_TO_VERB = {"can", "could", "should", "would", "will", "might", "must", "to", "gonna", "wanna", "gotta", "need",
+                 "needs", "want", "wants", "wanted", "going", "trying", "let's", "do", "does", "did", "just", "maybe",
+                 "probably"}
 HESITATE = {"uh", "um", "umm", "uhm", "er"}
 SUBJECTS = {"i", "we", "he", "she", "they", "you"}
 QOPEN = {"do", "does", "did", "have", "has", "can", "could", "would", "should", "will", "is", "are", "was",
@@ -160,6 +164,8 @@ def false_start(src, a, b, ws):
         # no pause: only a sentence opening that the next word starts over ("I was gonna I'll ...")
         return (start and n <= 4 and stem(ws[0]) in SUBJECTS and stem(ws[0]) == stem(nxt) and ws[-1] in DANGLE
                 and nxt != ws[-1])
+    if nxt in VERBS and ws[-1] in LEADS_TO_VERB:
+        return False   # "We should, you know, leave ...": the verb goes on with the phrase, it doesn't start over
     new_phrase = stem(nxt) in STARTER_STEMS or src[j]["cap"] and nxt != "i"
     if start and n <= 3 and ws[0] in QOPEN and new_phrase:
         return True   # a question dropped part-way: "Can you water, we finally got ..."
