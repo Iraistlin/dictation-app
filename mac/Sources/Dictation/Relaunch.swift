@@ -35,6 +35,7 @@ enum Relaunch {
         }
         Prompt.clearTheWay()
         BrightnessKeys.shared.stop()
+        VolumeKeys.shared.stop()
         NSApp.windows.forEach { $0.orderOut(nil) }
         DispatchQueue.main.async { NSApp.terminate(nil) }
     }

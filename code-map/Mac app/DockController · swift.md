@@ -17,7 +17,6 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: uses ×2
 - [[Battery · swift]]: calls ×2
 - [[ToolsStore · swift]]: calls ×2
-- [[TrayTab · swift]]: imports ×2
 - [[ThemeShots · swift]]: used by ×2
 - [[WidgetServices · swift]]: calls ×2
 - [[Focus · swift]]: calls
@@ -29,3 +28,5 @@ Part of [[Mac app]].
 - [[WeatherWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses
 - [[WidgetSettings · swift]]: imports
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

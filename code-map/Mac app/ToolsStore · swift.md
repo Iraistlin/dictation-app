@@ -20,8 +20,8 @@ Part of [[Mac app]].
 - [[Log · swift]]: uses
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
-- [[TrayTab · swift]]: imports
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
 - [[WidgetSettings · swift]]: imports
+- [[NookDriver · swift]]: imports
 - [[WindowCheck · swift]]: imports

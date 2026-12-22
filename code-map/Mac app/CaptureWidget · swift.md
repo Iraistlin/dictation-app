@@ -9,9 +9,10 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Dictator · swift]]: calls ×4, uses
-- [[TrayTab · swift]]: imports ×2
 - [[WidgetOptions · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[HomeTab · swift]]: calls
 - [[Prompt · swift]]: calls
 - [[WidgetSettings · swift]]: uses
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

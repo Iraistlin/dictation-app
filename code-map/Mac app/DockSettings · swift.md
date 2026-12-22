@@ -9,13 +9,16 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[ThemeArt · swift]]: implemented by ×3
+- [[ThemePanels · swift]]: implemented by ×3
 - [[DockController · swift]]: used by ×2
 - [[DockMiniParts · swift]]: implemented by ×2
 - [[DockOptions · swift]]: called by, used by
 - [[NotchGlass · swift]]: implemented by ×2
 - [[NotchSettings · swift]]: calls, uses
-- [[TrayTab · swift]]: imports ×2
+- [[ThemeArtSeasons · swift]]: implemented by ×2
 - [[DockView · swift]]: implemented by
 - [[HistoryTab · swift]]: calls
 - [[NotchGeometry · swift]]: implemented by
 - [[WidgetBoard · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

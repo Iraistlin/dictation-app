@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×5, imported by
 - [[LLM · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×2
+- [[Volume · swift]]: imported by
 - [[LLMCheck · swift]]: called by
 - [[StatusItems · swift]]: imported by
 - [[SystemControls · swift]]: imported by

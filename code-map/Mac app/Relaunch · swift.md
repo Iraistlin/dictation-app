@@ -10,7 +10,8 @@ Part of [[Mac app]].
 
 - [[Updater · swift]]: called by ×2
 - [[Brightness · swift]]: calls
+- [[Volume · swift]]: calls
 - [[Log · swift]]: uses
 - [[Mover · swift]]: called by
-- [[TrayTab · swift]]: imports
 - [[Prompt · swift]]: calls
+- [[NookDriver · swift]]: imports

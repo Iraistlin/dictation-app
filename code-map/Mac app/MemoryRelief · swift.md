@@ -9,5 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Engine · swift]]: called by
+- [[Volume · swift]]: called by
 - [[LLM · swift]]: called by
 - [[Theme · swift]]: called by

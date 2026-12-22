@@ -15,8 +15,8 @@ Part of [[Mac app]].
 - [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
-- [[TrayTab · swift]]: imports ×2
 - [[DockOptions · swift]]: called by
+- [[Volume · swift]]: calls
 - [[MainView · swift]]: calls
 - [[ModelStore · swift]]: calls
 - [[Mover · swift]]: calls
@@ -30,4 +30,6 @@ Part of [[Mac app]].
 - [[Updater · swift]]: calls
 - [[DiscordWidget · swift]]: calls
 - [[WidgetSettings · swift]]: imports
+- [[WordsTab · swift]]: imports
 - [[FakePlayer · swift]]: imports
+- [[NookDriver · swift]]: imports

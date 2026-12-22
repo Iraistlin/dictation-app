@@ -11,5 +11,6 @@ Part of [[Mac app]].
 - [[MenuReader · swift]]: calls ×2, uses ×7
 - [[NotchModel · swift]]: calls ×3, uses
 - [[NotchView · swift]]: called by, calls
-- [[TrayTab · swift]]: imports ×2
 - [[AppDelegate · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

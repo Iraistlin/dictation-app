@@ -8,7 +8,7 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[TrayTab · swift]]: called by ×8, imports, used by ×7
+- [[TrayTab · swift]]: called by ×8, used by ×7
 - [[NotchModel · swift]]: called by ×4
 - [[WidgetSettings · swift]]: called by ×2, imports
 - [[Focus · swift]]: called by ×2
@@ -23,3 +23,4 @@ Part of [[Mac app]].
 - [[DropSend · swift]]: calls
 - [[NotchTabs · swift]]: called by
 - [[TabWidgets · swift]]: called by
+- [[NookDriver · swift]]: imports

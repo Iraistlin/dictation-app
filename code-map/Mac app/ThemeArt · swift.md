@@ -9,8 +9,12 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockMiniParts · swift]]: called by ×12, calls
+- [[ThemeArtNight · swift]]: calls ×2, used by ×11
+- [[ThemeArtSeasons · swift]]: calls ×2, used by ×10
+- [[ThemePanels · swift]]: used by ×4
 - [[DockSettings · swift]]: implements ×3
+- [[ThemeViews · swift]]: used by ×3
 - [[DockMiniWidgets · swift]]: called by
 - [[NotchView · swift]]: calls
-- [[TrayTab · swift]]: imports
 - [[CalendarWidget · swift]]: calls
+- [[WordsTab · swift]]: imports

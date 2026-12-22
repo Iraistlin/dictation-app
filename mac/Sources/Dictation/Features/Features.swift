@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 /// Nook's extras: screenshot shelf, live activities, focus rounds and log,
-/// brightness, AirPods and voice commands. Each one starts only while it's
+/// brightness, volume, AirPods and voice commands. Each one starts only while it's
 /// switched on, and each watches for events instead of checking on a timer,
 /// so together they cost about 4 MB and no CPU at rest.
 enum Features {
@@ -26,6 +26,7 @@ enum Features {
         s.screenshotShelf ? ScreenshotShelf.shared.start() : ScreenshotShelf.shared.stop()
         s.liveDownloads || s.liveAirDrop ? DownloadWatcher.shared.start() : DownloadWatcher.shared.stop()
         s.brightness ? BrightnessKeys.shared.start() : BrightnessKeys.shared.stop()
+        s.volume ? VolumeKeys.shared.start() : VolumeKeys.shared.stop()
         s.airPods ? AirPodsWatcher.shared.start() : AirPodsWatcher.shared.stop()
     }
 }
@@ -40,6 +41,7 @@ final class FeatureSettings: ObservableObject {
     @Published var liveAirDrop: Bool { didSet { d.set(liveAirDrop, forKey: "x.liveAirDrop") } }
     @Published var chargingBar: Bool { didSet { d.set(chargingBar, forKey: "x.chargingBar") } }
     @Published var brightness: Bool { didSet { d.set(brightness, forKey: "x.brightness") } }
+    @Published var volume: Bool { didSet { d.set(volume, forKey: "x.volume") } }
     @Published var airPods: Bool { didSet { d.set(airPods, forKey: "x.airPods") } }
     @Published var voiceCommands: Bool { didSet { d.set(voiceCommands, forKey: "x.voiceCommands") } }
     /// Focus rounds in a row: work, break, work, break...
@@ -64,6 +66,7 @@ final class FeatureSettings: ObservableObject {
         liveAirDrop = flag("x.liveAirDrop", true)
         chargingBar = flag("x.chargingBar", true)
         brightness = flag("x.brightness", true)
+        volume = flag("x.volume", true)
         airPods = flag("x.airPods", true)
         voiceCommands = flag("x.voiceCommands", true)
         focusRounds = d.object(forKey: "x.focusRounds") as? Int ?? 4

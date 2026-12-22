@@ -14,9 +14,10 @@ Part of [[Mac app]].
 - [[DictateTab · swift]]: called by ×2
 - [[Demo · swift]]: called by, used by
 - [[NotchGlass · swift]]: called by, calls
-- [[TrayTab · swift]]: imports ×2
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
+- [[WordsTab · swift]]: imports
+- [[NookDriver · swift]]: imports

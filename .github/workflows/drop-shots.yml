@@ -1,12 +1,12 @@
-# Pictures of drop to send (the Tray with AirDrop, Messages and Mail targets),
-# from the nook-drop branch only. Nothing here publishes: the pictures go on a
+# Pictures of feature branches (drop to send, the volume bar), from those
+# branches only. Nothing here publishes: the pictures go on a
 # draft release, which Nook's updater never reads (Updater.swift skips drafts)
 # and which holds no Nook-mac zip.
 name: Nook drop to send pictures
 
 on:
   push:
-    branches: [nook-drop]
+    branches: [nook-drop, nook-volume]
     paths: ["mac/**", ".github/workflows/drop-shots.yml"]
 
 permissions:
@@ -38,7 +38,9 @@ jobs:
           BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
           mkdir -p screens drop
           "$BIN" --screens screens || true
-          cp screens/notch-15-tray.png screens/notch-36-*.png screens/notch-37-*.png drop/ || true
+          for f in notch-15-tray notch-36-drop-to-send notch-37-drop-on-airdrop notch-29-brightness notch-38-volume notch-39-volume-muted; do
+            cp "screens/$f.png" drop/ || true
+          done
           ls -la drop
 
       - name: Put the pictures on a draft release
@@ -48,7 +50,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           cd drop && zip -q "../drop-${GITHUB_RUN_NUMBER}.zip" * && cd ..
-          gh release create "drop-test-${GITHUB_RUN_NUMBER}" --draft --target "${GITHUB_SHA}" \
-            --title "Drop to send test ${GITHUB_RUN_NUMBER} (draft, not a Nook release)" \
-            --notes "Pictures of drop to send on the nook-drop branch. Draft only; never published." \
+          gh release create "${GITHUB_REF_NAME}-test-${GITHUB_RUN_NUMBER}" --draft --target "${GITHUB_SHA}" \
+            --title "${GITHUB_REF_NAME} test ${GITHUB_RUN_NUMBER} (draft, not a Nook release)" \
+            --notes "Pictures of the work on ${GITHUB_REF_NAME}. Draft only; never published." \
             "drop-${GITHUB_RUN_NUMBER}.zip"

@@ -17,6 +17,6 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: called by
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
-- [[TrayTab · swift]]: imports
 - [[ThemeShots · swift]]: called by
 - [[WidgetSettings · swift]]: imports
+- [[NookDriver · swift]]: imports

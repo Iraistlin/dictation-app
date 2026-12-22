@@ -9,8 +9,8 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[DockAccess · swift]]: called by ×2
-- [[TrayTab · swift]]: imports ×2
 - [[WidgetView · swift]]: called by, calls
+- [[NookDriver · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[NookDriver · swift]]: imports
+- [[WordsTab · swift]]: imports

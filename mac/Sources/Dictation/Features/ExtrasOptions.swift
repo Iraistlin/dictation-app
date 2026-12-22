@@ -24,6 +24,12 @@ struct ExtrasOptions: View {
                 Text("Replaces the macOS brightness pop-up on this Mac's screen. Option-Shift with the keys makes smaller steps.")
                     .font(.caption).foregroundColor(.secondary)
             }
+            Section("Volume") {
+                Toggle("Show volume in the notch", isOn: $x.volume)
+                Text("Replaces the macOS volume pop-up, and shows changes made in Control Center or on AirPods too. "
+                     + "Option-Shift with the keys makes smaller steps.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
             Section("AirPods") {
                 Toggle("Show AirPods when they connect", isOn: $x.airPods)
                 Text("With their battery, when macOS shares it.").font(.caption).foregroundColor(.secondary)

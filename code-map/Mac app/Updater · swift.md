@@ -14,5 +14,5 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
-- [[TrayTab · swift]]: imports
 - [[Prompt · swift]]: calls
+- [[NookDriver · swift]]: imports

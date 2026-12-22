@@ -10,6 +10,6 @@ Part of [[Mac app]].
 
 - [[Focus · swift]]: calls ×3, uses
 - [[NotchTabs · swift]]: called by, calls
-- [[TrayTab · swift]]: imports
 - [[WidgetBoard · swift]]: calls
 - [[WidgetOptions · swift]]: called by
+- [[WordsTab · swift]]: imports

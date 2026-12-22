@@ -183,6 +183,8 @@ enum Screens {
             ("notch-27-focus-log", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-28-extras", make { m, _ in m.settingsPage = .extras; m.previewOpen(.settings) }, open),
             ("notch-29-brightness", make { m, _ in m.previewFlash(.level(icon: "sun.max.fill", value: 0.62, text: "62%")) }, closed),
+            ("notch-38-volume", make { m, _ in m.previewFlash(.level(icon: "speaker.wave.2.fill", value: 0.62, text: "62%")) }, closed),
+            ("notch-39-volume-muted", make { m, _ in m.previewFlash(.level(icon: "speaker.slash.fill", value: -1, text: "Muted")) }, closed),
             ("notch-30-download", make { m, _ in
                 m.previewFlash(.level(icon: "arrow.down.circle.fill", value: 0.42, text: "42%"))
             }, closed),

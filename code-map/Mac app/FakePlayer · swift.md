@@ -12,9 +12,9 @@ Part of [[Mac app]].
 - [[HistoryTab · swift]]: imported by
 - [[MainView · swift]]: imported by
 - [[ToolsTab · swift]]: imported by
-- [[TrayTab · swift]]: imports
 - [[SelfCheck · swift]]: imported by
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
 - [[WordsTab · swift]]: imported by
+- [[NookDriver · swift]]: imports

@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NowPlaying · swift]]: called by ×5, calls ×3, uses
-- [[TrayTab · swift]]: imports
+- [[NookDriver · swift]]: imports

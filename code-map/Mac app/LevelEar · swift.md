@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by
-- [[TrayTab · swift]]: imports
+- [[WordsTab · swift]]: imports
