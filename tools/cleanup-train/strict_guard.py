@@ -128,8 +128,13 @@ def false_start(src, a, b, ws):
     ws = ws[lead:]
     n = len(ws)
     j = b
-    while j < len(src) - 1 and src[j]["w"] in PAUSE:
-        j += 1
+    while j < len(src) - 1:   # past the pause words to where the new phrase starts
+        if src[j]["w"] in PAUSE:
+            j += 1
+        elif j + 2 < len(src) and (src[j]["w"], src[j + 1]["w"]) in (("you", "know"), ("i", "mean")):
+            j += 2
+        else:
+            break
     nxt = src[j]["w"]
     if [t["w"] for t in src[j:j + n]] == ws:
         return True   # said again after a pause: "The deadline, uh, so the deadline moved"
