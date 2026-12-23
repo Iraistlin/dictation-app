@@ -321,10 +321,11 @@ extension AmbientEffects {
             l.path = wisp(1, 0)
             l.fillColor = nil
             l.strokeColor = color.cgColor
-            l.lineWidth = max(1, h * 0.12)
+            // As thick as the drawn wisps, which are half this box's height.
+            l.lineWidth = max(1, h * 0.06)
             l.lineCap = .round
             if animate {
-                let shapes = [wisp(1, 0), wisp(-0.7, 0.07), wisp(0.9, -0.06), wisp(-0.4, 0.04), wisp(1, 0)]
+                let shapes = [wisp(1, 0), wisp(-1.2, 0.14), wisp(1.3, -0.12), wisp(-0.6, 0.08), wisp(1, 0)]
                 let sway = keyframes("path", shapes, 2.6 + Double(i) * 0.45)
                 sway.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                 let breathe = keyframes("opacity", [1, 0.55, 0.95, 0.6, 1], 2.1 + Double(i) * 0.35)

@@ -18,11 +18,11 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: japan cyberpunk scriptorium
+  THEMES: cyberpunk christmas
   # Close-ups of the widgets and notch, alive.
   MODES: "1"
   # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
-  REST_MODES: 0 1
+  REST_MODES: ""
 
 jobs:
   motion:
