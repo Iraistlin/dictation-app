@@ -14,7 +14,6 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: used by ×4
 - [[TrayTab · swift]]: used by ×4
 - [[TabWidgets · swift]]: calls, used by ×2, uses
-- [[NotchPanel · swift]]: imports ×2, used by
 - [[DockSettings · swift]]: called by, used by
 - [[ControlsPanel · swift]]: used by ×2
 - [[DropSend · swift]]: used by ×2
@@ -25,7 +24,10 @@ Part of [[Mac app]].
 - [[Theme · swift]]: used by, uses
 - [[FocusLogWidget · swift]]: used by
 - [[Demo · swift]]: called by
+- [[NotchPanel · swift]]: used by
 - [[CalendarWidget · swift]]: used by
 - [[WidgetOptions · swift]]: used by
+- [[WidgetSettings · swift]]: imports
 - [[WidgetView · swift]]: used by
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

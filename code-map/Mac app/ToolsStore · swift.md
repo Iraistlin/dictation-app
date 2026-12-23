@@ -18,10 +18,10 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[ThemeShots · swift]]: called by ×2
 - [[Log · swift]]: uses
-- [[ModelStore · swift]]: imports
 - [[Demo · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: used by
 - [[WidgetKind · swift]]: calls
 - [[WidgetOptions · swift]]: called by
+- [[WidgetSettings · swift]]: imports
 - [[NookDriver · swift]]: imports
+- [[WindowCheck · swift]]: imports

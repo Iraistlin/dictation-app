@@ -23,8 +23,8 @@ Part of [[Mac app]].
 - [[Focus · swift]]: used by
 - [[FolderWatch · swift]]: used by
 - [[HomeTab · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[TrayStore · swift]]: calls
 - [[TrayTab · swift]]: calls
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

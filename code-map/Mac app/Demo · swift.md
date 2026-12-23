@@ -12,7 +12,6 @@ Part of [[Mac app]].
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
 - [[AppDelegate · swift]]: called by
-- [[ModelStore · swift]]: imports
 - [[NextMeeting · swift]]: calls
 - [[NotchPanel · swift]]: called by
 - [[NotchSettings · swift]]: calls
@@ -20,3 +19,4 @@ Part of [[Mac app]].
 - [[SystemControls · swift]]: calls
 - [[ToolsStore · swift]]: calls
 - [[NookDriver · swift]]: imports
+- [[WindowCheck · swift]]: imports

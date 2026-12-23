@@ -11,4 +11,4 @@ Part of [[Shared rules]].
 - [[SnippetsTests · swift]]: called by ×5, used by
 - [[Dictator · swift]]: called by ×2
 - [[MainView · swift]]: calls
-- [[ModelStore · swift]]: imports
+- [[WindowCheck · swift]]: imports

@@ -8,5 +8,5 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[RewriteCheck · swift]]: calls ×5
+- [[RewriteCheck · swift]]: calls ×8
 - [[YourWordsTests · swift]]: imports ×2

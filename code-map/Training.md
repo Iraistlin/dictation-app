@@ -17,6 +17,7 @@ Back to [[Start here]].
 - [[rewrite_eval · py]]
 - [[rewrite_gguf · sh]]
 - [[spoken · py]]
+- [[strict_guard · py]]
 - [[summarize · py]]
 - [[summarize_rewrites · py]]
 - [[train · py]]

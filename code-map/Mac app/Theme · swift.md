@@ -17,7 +17,7 @@ Part of [[Mac app]].
 - [[DockView · swift]]: used by
 - [[MemoryRelief · swift]]: calls
 - [[NotchGlass · swift]]: used by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
 - [[Ambient · swift]]: used by
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

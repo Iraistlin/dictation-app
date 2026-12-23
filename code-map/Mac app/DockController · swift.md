@@ -13,7 +13,6 @@ Part of [[Mac app]].
 - [[DockView · swift]]: called by ×2, calls ×3, used by ×2
 - [[DockAccess · swift]]: calls ×5
 - [[DockWidgets · swift]]: called by, calls ×3
-- [[NotchPanel · swift]]: calls, imports ×2
 - [[ThemeShots · swift]]: used by ×3
 - [[AppDelegate · swift]]: called by, calls
 - [[DockSettings · swift]]: uses ×2
@@ -22,9 +21,12 @@ Part of [[Mac app]].
 - [[WidgetServices · swift]]: calls ×2
 - [[Focus · swift]]: calls
 - [[NextMeeting · swift]]: calls
+- [[NotchPanel · swift]]: calls
 - [[NowPlaying · swift]]: calls
 - [[TrayStore · swift]]: calls
 - [[MessagesWidget · swift]]: calls
 - [[WeatherWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses
+- [[WidgetSettings · swift]]: imports
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

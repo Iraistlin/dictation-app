@@ -8,8 +8,10 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[RewriteCheckTests · swift]]: called by ×5
-- [[LLM · swift]]: called by ×2
+- [[RewriteCheckTests · swift]]: called by ×8
+- [[LLM · swift]]: called by ×4
 - [[DictateTab · swift]]: called by
-- [[ModelStore · swift]]: imports
+- [[LLMCheck · swift]]: called by
+- [[Updater · swift]]: called by
 - [[MessagesWidget · swift]]: calls
+- [[WindowCheck · swift]]: imports

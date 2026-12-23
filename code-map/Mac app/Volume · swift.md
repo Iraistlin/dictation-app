@@ -8,13 +8,12 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[StatusItems · swift]]: calls ×5, imported by ×2
-- [[Audio · swift]]: imported by ×2
+- [[StatusItems · swift]]: calls ×5
 - [[Features · swift]]: called by ×2
-- [[SystemControls · swift]]: imported by ×2
 - [[TabWidgets · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[MemoryRelief · swift]]: calls
+- [[SystemControls · swift]]: imports
 - [[Relaunch · swift]]: called by
-- [[SelfCheck · swift]]: imported by
+- [[SelfCheck · swift]]: imports
 - [[NookDriver · swift]]: imports

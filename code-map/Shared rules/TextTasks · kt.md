@@ -8,6 +8,6 @@ Part of [[Shared rules]].
 
 ## Connects to
 
-- [[TextModel · kt]]: called by ×4, imported by ×2, used by ×2
+- [[TextModel · kt]]: called by ×6, imported by ×2, used by ×2
+- [[TextTasksTest · kt]]: called by ×8
 - [[MainActivity · kt]]: called by, imported by ×2, used by
-- [[TextTasksTest · kt]]: called by ×4

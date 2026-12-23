@@ -14,7 +14,8 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: used by ×2
 - [[ThemeShots · swift]]: called by ×2
 - [[DockMiniWidgets · swift]]: used by
-- [[ModelStore · swift]]: imports
 - [[HomeTab · swift]]: used by
-- [[NotchPanel · swift]]: imports
+- [[NotchTabs · swift]]: called by
 - [[StatusItems · swift]]: used by
+- [[WidgetSettings · swift]]: imports
+- [[WindowCheck · swift]]: imports

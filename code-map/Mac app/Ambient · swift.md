@@ -11,8 +11,11 @@ Part of [[Mac app]].
 - [[AmbientSlots · swift]]: calls ×2, used by ×8, uses
 - [[AmbientEffects · swift]]: calls, imports, uses ×2
 - [[NookDriver · swift]]: called by ×2, imports
-- [[NotchPanel · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
+- [[Dictator · swift]]: called by
+- [[DockView · swift]]: called by
 - [[NotchGlass · swift]]: called by
 - [[Theme · swift]]: uses
 - [[ThemeShots · swift]]: called by
+- [[WidgetSettings · swift]]: imports
+- [[WordsTab · swift]]: imports

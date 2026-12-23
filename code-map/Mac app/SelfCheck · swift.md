@@ -9,11 +9,13 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Engine · swift]]: calls ×5, uses ×2
-- [[Audio · swift]]: calls ×5
+- [[Audio · swift]]: calls ×5, imported by
 - [[LLM · swift]]: calls ×3
 - [[DictationFormatter · swift]]: calls ×2
-- [[AppDelegate · swift]]: imports
-- [[Volume · swift]]: imports
+- [[Volume · swift]]: imported by
 - [[LLMCheck · swift]]: called by
-- [[ModelStore · swift]]: imports
+- [[StatusItems · swift]]: imported by
+- [[SystemControls · swift]]: imported by
 - [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports
+- [[WindowCheck · swift]]: imports

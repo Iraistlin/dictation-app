@@ -18,6 +18,6 @@ Part of [[Mac app]].
 - [[ui-checklist · md]]: used by
 - [[Components · swift]]: called by
 - [[Design · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[ThemeShots · swift]]: called by
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

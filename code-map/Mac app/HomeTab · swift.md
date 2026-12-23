@@ -22,7 +22,6 @@ Part of [[Mac app]].
 - [[FocusLogWidget · swift]]: called by
 - [[Battery · swift]]: uses
 - [[DropSend · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[ThemeViews · swift]]: calls
 - [[CalendarWidget · swift]]: called by
 - [[CaptureWidget · swift]]: called by
@@ -31,4 +30,5 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
 - [[WorldClockWidget · swift]]: called by
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

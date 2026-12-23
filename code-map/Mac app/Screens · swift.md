@@ -15,6 +15,7 @@ Part of [[Mac app]].
 - [[DropSend · swift]]: calls ×2
 - [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
+- [[ToolsTab · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
 - [[Pill · swift]]: calls, uses
 - [[WidgetBoard · swift]]: calls ×2
@@ -24,8 +25,9 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls
 - [[NotchGeometry · swift]]: calls
 - [[NotchModel · swift]]: uses
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[WidgetKind · swift]]: calls
+- [[WordsTab · swift]]: imports
+- [[StrayFiles · swift]]: calls
 - [[NookDriver · swift]]: imports

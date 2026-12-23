@@ -9,4 +9,6 @@ Part of [[Shared rules]].
 ## Connects to
 
 - [[TextModel · kt]]: called by, imported by
+- [[RealWordCheck · kt]]: calls ×2
 - [[CleanupGuardTest · kt]]: called by
+- [[RealWordCheckTest · kt]]: called by

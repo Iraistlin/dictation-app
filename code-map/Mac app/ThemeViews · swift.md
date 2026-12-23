@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[ControlsPanel · swift]]: called by
 - [[DropSend · swift]]: called by
 - [[HomeTab · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[ToolsTab · swift]]: called by
+- [[WordsTab · swift]]: imports

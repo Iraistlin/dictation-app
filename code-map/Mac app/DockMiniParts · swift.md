@@ -14,6 +14,6 @@ Part of [[Mac app]].
 - [[ThemeArt · swift]]: called by, calls ×12
 - [[DockSettings · swift]]: implements ×2
 - [[HomeTab · swift]]: calls
-- [[NotchPanel · swift]]: imports
 - [[AmbientSlots · swift]]: uses
+- [[WordsTab · swift]]: imports
 - [[NookDriver · swift]]: imports

@@ -16,11 +16,11 @@ Part of [[Mac app]].
 - [[DockHider · swift]]: called by
 - [[DockMiniWidgets · swift]]: used by
 - [[Features · swift]]: called by
-- [[ModelStore · swift]]: imports
-- [[NotchPanel · swift]]: imports
 - [[Prompt · swift]]: calls
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
 - [[TabWidgets · swift]]: uses
+- [[WidgetSettings · swift]]: imports
 - [[YourWordsTests · swift]]: calls
 - [[NookDriver · swift]]: imports
+- [[WindowCheck · swift]]: imports

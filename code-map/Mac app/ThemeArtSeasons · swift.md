@@ -12,4 +12,4 @@ Part of [[Mac app]].
 - [[ThemeArt · swift]]: called by ×2, uses ×10
 - [[ThemePanels · swift]]: calls ×4
 - [[DockSettings · swift]]: implements ×2
-- [[NotchPanel · swift]]: imports
+- [[WordsTab · swift]]: imports

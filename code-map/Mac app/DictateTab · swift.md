@@ -16,10 +16,10 @@ Part of [[Mac app]].
 - [[Pill · swift]]: calls ×2
 - [[YourWords · swift]]: calls, uses
 - [[ARCHITECTURE · md]]: used by
-- [[AppDelegate · swift]]: imports
 - [[Inserter · swift]]: calls
 - [[MainView · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchTabs · swift]]: called by
+- [[WordsTab · swift]]: imports
 - [[RewriteCheck · swift]]: calls
 - [[YourWordsTests · swift]]: imports
+- [[FakePlayer · swift]]: imports

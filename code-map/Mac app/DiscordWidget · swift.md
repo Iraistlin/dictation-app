@@ -13,4 +13,4 @@ Part of [[Mac app]].
 - [[NookDriver · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[NotchPanel · swift]]: imports
+- [[WordsTab · swift]]: imports

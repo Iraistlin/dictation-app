@@ -15,6 +15,6 @@ Part of [[Mac app]].
 - [[DockSettings · swift]]: implements ×3
 - [[ThemeViews · swift]]: used by ×3
 - [[DockMiniWidgets · swift]]: called by
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: calls
 - [[CalendarWidget · swift]]: calls
+- [[WordsTab · swift]]: imports

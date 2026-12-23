@@ -8,5 +8,5 @@ Part of [[Mac app]].
 
 ## Connects to
 
-- [[NotchPanel · swift]]: imports
 - [[NotchView · swift]]: called by
+- [[WordsTab · swift]]: imports

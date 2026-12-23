@@ -9,7 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchSettings · swift]]: calls ×2, used by ×9, uses ×3
-- [[NotchPanel · swift]]: called by ×10, imports, used by ×2
+- [[NotchPanel · swift]]: called by ×10, used by ×2
 - [[NotchView · swift]]: called by ×6, used by ×4
 - [[MenuReader · swift]]: calls ×4, uses ×3
 - [[MenusTab · swift]]: called by ×3, used by
@@ -30,4 +30,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: used by
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls
+- [[WidgetSettings · swift]]: imports
 - [[NookDriver · swift]]: imports

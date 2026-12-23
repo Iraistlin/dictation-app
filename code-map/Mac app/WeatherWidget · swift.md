@@ -12,7 +12,6 @@ Part of [[Mac app]].
 - [[ThemeShots · swift]]: called by ×2
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
-- [[ModelStore · swift]]: imports
 - [[HomeTab · swift]]: calls
-- [[NotchPanel · swift]]: imports
-- [[NookDriver · swift]]: called by
+- [[WordsTab · swift]]: imports
+- [[WindowCheck · swift]]: imports

@@ -15,6 +15,7 @@ Part of [[Shared rules]].
 - [[HistoryToolsTests · swift]]: imported by ×2
 - [[LiveTextTests · swift]]: imported by ×2
 - [[ModelHostTests · swift]]: imported by ×2
+- [[RealWordCheckTests · swift]]: imported by ×2
 - [[RewriteCheckTests · swift]]: imported by ×2
 - [[SnippetsTests · swift]]: imported by ×2
 - [[StrayFilesTests · swift]]: imported by ×2
