@@ -1,5 +1,5 @@
 {
-  "note": "Dec 22: two new false-start preference rounds (fs2 from fsd, run 51140333380; fs3 from the Dec 17 preference round, run 51140337720) blended in place of fsd, against the current blend. Scored on a Mac on all seven cleanup sets with the second rule pass and newest word check, plus summaries and rewrites.",
+  "note": "Dec 23: rewrites judged for the best false-start blend (fs2 in place of fsd) and a mix of both new rounds; the four-blend run of Dec 22 ran out of time before judging. All seven cleanup sets again.",
   "runs": {
     "r8": 49121024949,
     "r10": 49582384513,
@@ -20,21 +20,6 @@
   "app_rewrites": [],
   "blends": [
     {
-      "name": "r8r10dpofsd",
-      "mix": {
-        "r8": 0.25,
-        "r10": 0.25,
-        "dpo": 0.25,
-        "fsd": 0.25
-      },
-      "imatrix": "shuffled",
-      "rewrites": [
-        "dictations",
-        "fresh2"
-      ],
-      "retry": false
-    },
-    {
       "name": "r8r10dpofs2",
       "mix": {
         "r8": 0.25,
@@ -50,27 +35,13 @@
       "retry": false
     },
     {
-      "name": "r8r10dpofs3",
+      "name": "r8r10dpofs2fs3",
       "mix": {
         "r8": 0.25,
         "r10": 0.25,
-        "dpo": 0.25,
-        "fs3": 0.25
-      },
-      "imatrix": "shuffled",
-      "rewrites": [
-        "dictations",
-        "fresh2"
-      ],
-      "retry": false
-    },
-    {
-      "name": "r8r10fs2fs3",
-      "mix": {
-        "r8": 0.25,
-        "r10": 0.25,
-        "fs2": 0.25,
-        "fs3": 0.25
+        "dpo": 0.2,
+        "fs2": 0.15,
+        "fs3": 0.15
       },
       "imatrix": "shuffled",
       "rewrites": [
