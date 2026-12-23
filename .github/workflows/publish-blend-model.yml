@@ -1,0 +1,44 @@
+# Puts a blend that "Blend trained rounds and score them" already made and scored on a
+# release the apps download, as it is, on a Linux runner (no Mac needed: nothing is
+# built or rescored here; the blend run scored this exact file).
+name: Publish a scored blend (Linux)
+
+on:
+  push:
+    branches: [model-publish-fs2]
+    paths: [".github/workflows/publish-blend-model.yml"]
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  BLEND_RUN: "51234613410"
+  BLEND_FILE: blend-r8r10dpofs2-Q4_K_M.gguf
+  TAG: text-model-r8r10dpofs2
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: blend-eval
+          path: blend
+          run-id: ${{ env.BLEND_RUN }}
+          github-token: ${{ github.token }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eux
+          cp "blend/$BLEND_FILE" dictation-text-q4_k_m.gguf
+          SHA=$(sha256sum dictation-text-q4_k_m.gguf | cut -d' ' -f1)
+          SIZE=$(stat -c%s dictation-text-q4_k_m.gguf)
+          printf 'Trained text model for the apps (MiniCPM5 1B, Q4_K_M), from %s, made and scored in blend run %s.\n\nsha256 %s\nsize %s bytes\n' \
+            "$BLEND_FILE" "$BLEND_RUN" "$SHA" "$SIZE" > notes.md
+          gh release create "$TAG" dictation-text-q4_k_m.gguf --prerelease \
+            --title "Text model $TAG" --notes-file notes.md --target "$GITHUB_SHA"
+          echo "sha256 $SHA size $SIZE" >> "$GITHUB_STEP_SUMMARY"
