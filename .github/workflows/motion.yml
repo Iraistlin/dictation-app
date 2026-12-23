@@ -5,7 +5,7 @@ name: Nook theme motion
 
 on:
   push:
-    branches: [themes-motion, motion-clearer]
+    branches: [themes-motion, motion-clearer, motion-base]
     paths: ["mac/**", ".github/workflows/motion.yml"]
   workflow_dispatch:
 
@@ -18,11 +18,12 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: cyberpunk christmas
+  THEMES: standard cyberpunk
   # Close-ups of the widgets and notch, alive.
-  MODES: "1"
+  MODES: ""
   # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
-  REST_MODES: ""
+  # Idle check, motion off: 0 dock with demo widgets ticking; quiet dock with no demo; nodock notch only.
+  REST_MODES: 0 quiet nodock
 
 jobs:
   motion:
@@ -119,13 +120,17 @@ jobs:
               osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$pic\"" || true
             fi
             for alive in $REST_MODES; do
-              if [ "$t" = standard ] && [ "$alive" != 0 ] && [ "$alive" != widgets ]; then continue; fi
-              on=1; live=1
+              if [ "$t" = standard ] && { [ "$alive" = 1 ] || [ "$alive" = widgets ]; }; then continue; fi
+              on=1; live=1; dockdemo=1
+              defaults write app.dictation.mac dock.enabled -bool true
               case "$alive" in
                 0) on=0 ;;
                 widgets) live=0 ;;
+                quiet) on=0; dockdemo=0 ;;
+                nodock) on=0; dockdemo=0; defaults write app.dictation.mac dock.enabled -bool false ;;
               esac
-              NOOK_DEMO=1 NOOK_DOCK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
+              DD=""; if [ "$dockdemo" = 1 ]; then DD="NOOK_DOCK_DEMO=1"; fi
+              env $DD NOOK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
                 NOOK_AMBIENT_LOG=1 "$APP/Contents/MacOS/Dictation" > "motion/rest/app-$t-$alive.log" 2>&1 &
               PID=$!
               # The dock and wallpaper move for 10 s every 45 s, starting at launch: film the first moment,
