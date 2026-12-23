@@ -33,7 +33,7 @@ enum AmbientSlot: Equatable {
 
     static func spots(_ slot: AmbientSlot, _ theme: NookTheme) -> [AmbientSpot] {
         switch slot {
-        case .steam(let c): return [AmbientSpot(.steam(c), rect(-0.4, -0.6, 1.8, 1.6))]
+        case .steam(let c): return [AmbientSpot(.steam(c))]
         case .cup: return cup(theme)
         case .battery: return battery(theme)
         case .ring: return ring(theme)

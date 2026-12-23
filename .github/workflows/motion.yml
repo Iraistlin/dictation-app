@@ -139,6 +139,8 @@ jobs:
               sleep 90
               A1=$(secs "$PID"); W1=$(secs "$WS"); T1=$(date +%s)
               footprint "$PID" > "rfoot-$t-$alive.txt" 2>&1 || true
+              cp "rfoot-$t-$alive.txt" "motion/rest/footprint-$t-$alive.txt" || true
+              vmmap --summary "$PID" > "motion/rest/vmmap-$t-$alive.txt" 2>&1 || true
               FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "rfoot-$t-$alive.txt")
               screencapture -x "motion/rest/$t-$alive.png" || true
               kill "$PID" || true

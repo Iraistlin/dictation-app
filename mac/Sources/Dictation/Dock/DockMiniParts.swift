@@ -286,6 +286,8 @@ struct CupShape: Shape {
 /// Three soft wisps rising off the cup.
 struct Steam: View {
     let color: Color
+    /// While the theme is alive, the moving wisps are drawn over this spot in place of these.
+    @ObservedObject private var ambience = Ambience.shared
 
     var body: some View {
         GeometryReader { g in
@@ -301,6 +303,7 @@ struct Steam: View {
             }
             .stroke(LinearGradient(colors: [color, color.opacity(0)], startPoint: .bottom, endPoint: .top),
                     style: StrokeStyle(lineWidth: max(1, h * 0.12), lineCap: .round))
+                .opacity(ambience.alive && ambience.running ? 0 : 1)
         }
         .ambience(AmbientSlot.steam(NSColor(color)))
     }

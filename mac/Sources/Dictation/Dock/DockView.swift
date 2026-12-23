@@ -163,7 +163,10 @@ struct DockView: View {
         .background(alignment: .bottom) {
             GeometryReader { g in background(width: g.size.width) }
         }
-        .onHover { state.pointerInside($0) }
+        .onHover { over in
+            state.pointerInside(over)
+            Ambience.shared.hold(over)
+        }
         .animation(.easeOut(duration: 0.12), value: pointerX)
         .compositingGroup()
     }

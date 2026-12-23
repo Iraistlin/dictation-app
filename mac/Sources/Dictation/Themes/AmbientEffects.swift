@@ -39,11 +39,20 @@ enum AmbientEffect: Equatable {
     case flyingLights(NSColor, seconds: Double)
 }
 
+extension AmbientEffect {
+    /// Drawn in place of the widget's own still art, so it stays up, still, between moments.
+    var keepsStill: Bool {
+        if case .steam = self { return true }
+        return false
+    }
+}
+
 enum AmbientEffects {
-    static func build(_ effect: AmbientEffect, in box: CALayer, scale: CGFloat) {
+    /// `animate` false draws only what stands still between moments (see `keepsStill`).
+    static func build(_ effect: AmbientEffect, in box: CALayer, scale: CGFloat, animate: Bool = true) {
         let s = box.bounds.size
         switch effect {
-        case .steam(let c): box.addSublayer(steam(c, s, scale))
+        case .steam(let c): wisps(c, s, animate: animate, box)
         case .pixelSteam(let c): pixelSteam(c, s, box)
         case .flicker(let c): box.addSublayer(glow(c, s, flicker: true))
         case .glow(let c): box.addSublayer(glow(c, s, flicker: false))
@@ -86,26 +95,6 @@ enum AmbientEffects {
         c.contents = image
         c.color = color.cgColor
         return c
-    }
-
-    private static func steam(_ color: NSColor, _ s: CGSize, _ scale: CGFloat) -> CALayer {
-        let e = emitter(s)
-        e.emitterShape = .line
-        e.emitterPosition = CGPoint(x: s.width / 2, y: s.height * 0.05)
-        e.emitterSize = CGSize(width: s.width * 0.6, height: 1)
-        let c = cell(Texture.puff, color.withAlphaComponent(min(0.5, color.alphaComponent)))
-        c.birthRate = 5
-        c.lifetime = 1.8
-        c.velocity = s.height * 0.45
-        c.velocityRange = c.velocity * 0.25
-        c.emissionLongitude = .pi / 2
-        c.emissionRange = 0.25
-        c.scale = s.width * 0.22 / 64
-        c.scaleSpeed = c.scale * 0.5
-        c.alphaSpeed = -0.5
-        c.xAcceleration = s.width * 0.06
-        e.emitterCells = [c]
-        return e
     }
 
     private static func snow(_ s: CGSize) -> CALayer {
@@ -292,14 +281,59 @@ extension AmbientEffects {
             g.add(forever(k), forKey: "k")
             g.add(forever(x), forKey: "x")
         } else {
-            let o = keyframes("opacity", [0.55, 1, 0.55], 6)
-            let k = keyframes("transform.scale", [0.94, 1.06, 0.94], 6)
+            // The sun: a slow, plain swell, big enough to notice on a small tile.
+            g.colors = [color.withAlphaComponent(0.8).cgColor, color.withAlphaComponent(0.28).cgColor,
+                        color.withAlphaComponent(0).cgColor]
+            let o = keyframes("opacity", [0.35, 1, 0.35], 3.6)
+            let k = keyframes("transform.scale", [0.82, 1.16, 0.82], 3.6)
             o.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             k.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             g.add(forever(o), forKey: "o")
             g.add(forever(k), forKey: "k")
         }
         return g
+    }
+
+    /// The cup's three wisps, drawn as `Steam` draws them, swaying and breathing as they rise.
+    private static func wisps(_ color: NSColor, _ s: CGSize, animate: Bool, _ box: CALayer) {
+        let w = s.width, h = s.height
+        let holder = CALayer()
+        holder.frame = CGRect(origin: .zero, size: s)
+        // Solid at the cup, clear at the top, like the drawn steam.
+        let fade = CAGradientLayer()
+        fade.frame = holder.bounds
+        fade.colors = [NSColor.black.cgColor, NSColor.black.withAlphaComponent(0).cgColor]
+        fade.startPoint = CGPoint(x: 0.5, y: 0)
+        fade.endPoint = CGPoint(x: 0.5, y: 1)
+        holder.mask = fade
+        for i in 0..<3 {
+            let x = w * (0.15 + 0.35 * CGFloat(i))
+            func wisp(_ sway: CGFloat, _ drift: CGFloat) -> CGPath {
+                let p = CGMutablePath()
+                p.move(to: CGPoint(x: x, y: 0))
+                p.addCurve(to: CGPoint(x: x + drift * w, y: h),
+                           control1: CGPoint(x: x - w * 0.12 * sway, y: h * 0.38),
+                           control2: CGPoint(x: x + w * 0.12 * sway, y: h * 0.62))
+                return p
+            }
+            let l = CAShapeLayer()
+            l.frame = holder.bounds
+            l.path = wisp(1, 0)
+            l.fillColor = nil
+            l.strokeColor = color.cgColor
+            l.lineWidth = max(1, h * 0.12)
+            l.lineCap = .round
+            if animate {
+                let shapes = [wisp(1, 0), wisp(-0.7, 0.07), wisp(0.9, -0.06), wisp(-0.4, 0.04), wisp(1, 0)]
+                let sway = keyframes("path", shapes, 2.6 + Double(i) * 0.45)
+                sway.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                let breathe = keyframes("opacity", [1, 0.55, 0.95, 0.6, 1], 2.1 + Double(i) * 0.35)
+                l.add(forever(sway, begin: Double(i) * 0.6), forKey: "w")
+                l.add(forever(breathe, begin: Double(i) * 0.4), forKey: "o")
+            }
+            holder.addSublayer(l)
+        }
+        box.addSublayer(holder)
     }
 
     private static func glint(_ color: NSColor, _ s: CGSize) -> CALayer {
@@ -317,7 +351,7 @@ extension AmbientEffects {
         move.toValue = s.width + bw
         move.duration = 1.2
         move.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        band.add(forever(every(7, [move]), begin: Double.random(in: 0.5...3)), forKey: "g")
+        band.add(forever(every(4.5, [move]), begin: Double.random(in: 0.3...2)), forKey: "g")
         return band
     }
 
@@ -332,7 +366,7 @@ extension AmbientEffects {
         move.fromValue = s.height + lh
         move.toValue = -lh
         move.duration = 1.8
-        line.add(forever(every(5, [move]), begin: Double.random(in: 0...3)), forKey: "s")
+        line.add(forever(every(3.5, [move]), begin: Double.random(in: 0...2)), forKey: "s")
         return line
     }
 

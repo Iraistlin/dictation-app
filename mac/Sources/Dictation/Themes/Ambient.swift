@@ -72,6 +72,7 @@ final class Ambience: ObservableObject {
         burstTimer?.invalidate()
         burstTimer = nil
         moving = false
+        held = false
         if now { startBursts() }
         NotificationCenter.default.post(name: Self.changed, object: nil)
     }
@@ -104,12 +105,25 @@ final class Ambience: ObservableObject {
     }
 
     private func pause(_ m: (burst: TimeInterval, cycle: TimeInterval)) {
+        guard !held else { return }
         setMoving(false)
         burstTimer = Timer.scheduledTimer(withTimeInterval: m.cycle - m.burst, repeats: false) { [weak self] _ in
             guard let self, self.running else { return }
             self.startBursts()
         }
         burstTimer?.tolerance = 2
+    }
+
+    /// The pointer is over the dock: keep it moving while you're there, and a moment after.
+    private var held = false
+    func hold(_ on: Bool) {
+        guard running, let m = Self.moments, on != held else { return }
+        held = on
+        burstTimer?.invalidate()
+        if on { return setMoving(true) }
+        burstTimer = Timer.scheduledTimer(withTimeInterval: m.burst / 2, repeats: false) { [weak self] _ in
+            self?.pause(m)
+        }
     }
 
     private func setMoving(_ on: Bool) {
@@ -166,12 +180,23 @@ final class AmbientLayerView: NSView {
 
     /// The open notch moves the whole time; everything else only in moments.
     private var steady: Bool { window is NotchPanel }
+    private static let keep = "keep"
+
+    private static func still(_ l: CALayer) {
+        l.removeAllAnimations()
+        l.sublayers?.forEach(still)
+    }
 
     private func moment() {
         guard !steady else { return }
         if Ambience.shared.moving { return rebuild(fadeIn: true) }
         // Fade the touches out, then take them away, so nothing is left for macOS to redraw.
-        guard let root = layer, let boxes = root.sublayers, !boxes.isEmpty else { return }
+        guard let root = layer, let all = root.sublayers, !all.isEmpty else { return }
+        // Steam that stands in for the drawn wisps stops where it is and stays.
+        let kept = all.filter { $0.name == Self.keep }
+        kept.forEach(Self.still)
+        let boxes = all.filter { $0.name != Self.keep }
+        guard !boxes.isEmpty else { return }
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.8)
         CATransaction.setCompletionBlock { [weak self] in
@@ -235,10 +260,12 @@ final class AmbientLayerView: NSView {
                 + "occlusion \(window?.occlusionState.rawValue ?? 0)\n"
             FileHandle.standardError.write(Data(line.utf8))
         }
-        guard Ambience.shared.running, steady || Ambience.shared.moving, seen,
-              bounds.width > 4, bounds.height > 4 else { return }
+        guard Ambience.shared.running, seen, bounds.width > 4, bounds.height > 4 else { return }
         let scale = window?.backingScaleFactor ?? 2
+        let animate = steady || Ambience.shared.moving
         for spot in spots {
+            // Between moments only what stands in for the widget's own still art stays up.
+            guard animate || spot.effect.keepsStill else { continue }
             let frame = place(spot.area)
             guard frame.width > 1, frame.height > 1 else { continue }
             let box = CALayer()
@@ -248,8 +275,9 @@ final class AmbientLayerView: NSView {
                 box.masksToBounds = true
                 box.cornerRadius = spot.corner.isInfinite ? min(frame.width, frame.height) / 2 : spot.corner
             }
-            AmbientEffects.build(spot.effect, in: box, scale: scale)
-            if fadeIn {
+            AmbientEffects.build(spot.effect, in: box, scale: scale, animate: animate)
+            if spot.effect.keepsStill { box.name = Self.keep }
+            if fadeIn, !spot.effect.keepsStill {
                 let f = CABasicAnimation(keyPath: "opacity")
                 f.fromValue = 0
                 f.toValue = 1
