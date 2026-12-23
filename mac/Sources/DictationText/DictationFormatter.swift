@@ -70,7 +70,7 @@ public struct DictationFormatter {
     public func format(words: [Word]) -> String {
         let tokens = words.map(Token.parse)
         let withWords = applyReplacements(tokens)
-        let pieces = buildPieces(withWords)
+        let pieces = buildPieces(config.removeStutters ? Self.dropRestarts(withWords) : withWords)
         return render(pieces)
     }
 

@@ -22,8 +22,8 @@ import java.util.concurrent.TimeUnit
 class TextModel(private val context: Context) {
 
     companion object {
-        const val URL = "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8/dictation-text-q4_k_m.gguf"
-        const val FILE_NAME = "dictation-text-r8-q4_k_m.gguf"
+        const val URL = "https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpofs2/dictation-text-q4_k_m.gguf"
+        const val FILE_NAME = "dictation-text-r8r10dpofs2-q4_k_m.gguf"
         const val OLD_PREFIX = "dictation-text-"
         const val APPROX_BYTES = 688_067_200L
         private const val CONTEXT = 2048
@@ -162,12 +162,21 @@ class TextModel(private val context: Context) {
         throw Failed("The text model stopped")
     }
 
-    private fun run(task: TextTask, text: String, request: String? = null): String =
-        generate(TextTask.prompt(task, text, request), task.budget(text))
+    private fun run(task: TextTask, text: String, request: String? = null, extra: String? = null): String =
+        generate(TextTask.prompt(task, text, request, extra), task.budget(text))
 
-    /** A rewrite, with one retry when the result is the wrong length or drops a number (same as the Mac app). */
+    /**
+     * A rewrite, with one retry when the result is the wrong length or drops a number (same as the Mac app).
+     * A summary that leaves out a name or runs long is asked for again with the summary instruction
+     * plus what to fix, and the try with fewer faults is kept.
+     */
     fun rewrite(task: TextTask, text: String, request: String? = null): String {
         val first = run(task, text, request)
+        if (task == TextTask.SUMMARY && request == null) {
+            val hint = RewriteCheck.summaryHint(text, first) ?: return first
+            val second = runCatching { run(task, text, extra = hint) }.getOrNull() ?: return first
+            return if (RewriteCheck.summaryFaults(text, second) < RewriteCheck.summaryFaults(text, first)) second else first
+        }
         if (task == TextTask.INSTRUCT || RewriteCheck.problem(task, text, first) == null) return first
         val ask = RewriteCheck.retryRequest(task, text, first) ?: return first
         val second = runCatching { run(TextTask.INSTRUCT, text, ask) }.getOrNull() ?: return first

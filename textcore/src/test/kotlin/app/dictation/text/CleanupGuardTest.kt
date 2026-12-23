@@ -27,6 +27,23 @@ class CleanupGuardTest {
         assertEquals("cut too much", check("We should get pizza for the whole team tonight.", "Pizza."))
     }
 
+    @Test fun falseStartsMayCutMoreThanHalf() {
+        assertNull(check("So I was, the thing we, we need more folding chairs.", "We need more folding chairs."))
+        assertEquals("cut too much", check("The thing is, you know, nobody read the email.", "Nobody read the email."))
+    }
+
+    @Test fun correctedWordsMayMoveUp() {
+        assertNull(check("We need two dozen eggs, wait, make that three dozen.", "We need 3 dozen eggs."))
+        assertEquals("changed words", check("Send it to Ann.", "Ann to send it."))
+    }
+
+    @Test fun andAfterNumbers() {
+        val plumber = "um so the plumber is coming tomorrow at ten and he said it'll be like two hours"
+        assertNull(check(plumber, "So the plumber is coming tomorrow at 10 and he said it'll be like 2 hours."))
+        assertNull(check("It cost one hundred and five dollars.", "It cost \$105."))
+        assertEquals("changed words", check("The repair was like four hundred dollars.", "The repair was \$4,000."))
+    }
+
     @Test fun rejections() {
         assertEquals("changed words", check("Send it to Mark.", "Send it to Mike."))
         assertEquals("dropped a line break", check("Dear Sam\nThanks for the update.", "Dear Sam, thanks for the update."))

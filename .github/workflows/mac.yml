@@ -33,6 +33,8 @@ env:
   LLM_REPO: openbmb/MiniCPM5-1B-GGUF
   # mediaremote-adapter (BSD 3-Clause) v0.9.1: lets Nook read what's playing.
   MRA_SHA: ca788dc4375c50433e64c7891a8002eda2018a3d
+  # The trained text model the app downloads; the checks run this file.
+  TEXT_MODEL_URL: https://github.com/Iraistlin/dictation-app/releases/download/text-model-r8r10dpofs2/dictation-text-q4_k_m.gguf
 
 jobs:
   build:
@@ -188,13 +190,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: llm-model
-          key: llm-model-minicpm5-1b-q4_k_m
+          key: llm-model-${{ env.TEXT_MODEL_URL }}
 
       - name: Check the text model runs (load, clean up, rewrite, unload, reload)
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           set -eux
           mkdir -p llm-model
+          if [ ! -s llm-model/model.gguf ] && [ -n "$TEXT_MODEL_URL" ]; then
+            curl -fL --retry 3 -o llm-model/model.gguf "$TEXT_MODEL_URL"
+          fi
           if [ ! -s llm-model/model.gguf ]; then
             F=$(curl -sfL "https://huggingface.co/api/models/$LLM_REPO" | python3 -c "
           import json, sys
@@ -302,6 +307,7 @@ jobs:
           printf 'App size: %s (download %s), of which the text model engine is %s. Peak memory while transcribing an 11 s clip: %s. Peak memory with the 1B text model loaded: %s.\n' "$APP" "$ZIP" "$LLMLIB" "$PEAK" "$LLMPEAK" | tee out/stats.txt
           grep '^memory:' check.txt | sed 's/^memory: /Speech model memory: /' | tee -a out/stats.txt || true
           grep -E '^(peak memory|smart cleanup|residue)' whole-dictation.txt | sed 's/^/Whole dictation, text model on the CPU: /' | tee -a out/stats.txt || true
+          grep '^second try:' llm-check.txt | sed 's/^second try: /Summary check: /' | tee -a out/stats.txt || true
           if [ -n "$(ls screens 2>/dev/null)" ]; then (cd screens && zip -q "../out/screens-mac-${GITHUB_RUN_NUMBER}.zip" *.png); fi
 
       - name: "Memory after dictations: macOS's large-block cache on and off, graphics code compiled while running and precompiled"

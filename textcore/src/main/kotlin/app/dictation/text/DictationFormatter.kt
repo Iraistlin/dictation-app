@@ -37,7 +37,7 @@ class DictationFormatter(private val config: Config = Config()) {
     fun format(words: List<Word>): String {
         val tokens = words.map { Token.parse(it) }
         val withWords = applyReplacements(tokens)
-        val pieces = buildPieces(withWords)
+        val pieces = buildPieces(if (config.removeStutters) dropRestarts(withWords) else withWords)
         return render(pieces)
     }
 
@@ -387,5 +387,126 @@ class DictationFormatter(private val config: Config = Config()) {
             }
         }
         return sb.toString().trimEnd(' ')
+    }
+
+    private val restartFirst = setOf("the", "a", "an", "my", "your", "our", "their", "some")
+    private val restartDets = setOf(
+        "the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "that", "these", "those", "some",
+    )
+    private val restartPreps = setOf(
+        "to", "of", "for", "with", "from", "about", "into", "at", "on", "in", "by", "under", "over",
+        "behind", "near", "inside", "outside", "beside", "above", "below", "between", "through", "around",
+    )
+    private val cutOff = Regex("^[A-Za-z]{2,8}-$")
+    private val restartPoss = setOf("my", "your", "his", "her", "our", "their")
+
+    /**
+     * Verbs that start a request ("Tell, uh, ask Priya"). Leaves out words that are also calls to
+     * attention ("stop", "wait", "look", "come", "go", "see", "listen").
+     */
+    private val restartVerbs = setOf(
+        "tell", "ask", "send", "forward", "call", "text", "email", "bring", "take", "get", "grab", "put",
+        "move", "set", "check", "buy", "pick", "give", "show", "add", "book", "cancel", "find", "make",
+        "remind", "write", "read", "open", "close", "turn", "pay", "order", "invite", "schedule", "drop",
+    )
+    private val restartWh = setOf("what", "where", "when", "who", "why", "how", "which")
+    private val restartAux = setOf(
+        "did", "do", "does", "is", "are", "was", "were", "can", "could", "will", "would", "should", "has", "have",
+    )
+
+    /**
+     * Drops the plainest false starts before anything else runs: a cut-off word said again in full
+     * ("res-, reschedule", "the stap- the stapler") and a little word swapped for another of its kind
+     * ("a, the cake", "the, my charger", "on the, under the mat"). The same as `restarts` in
+     * tools/cleanup-train/cleanup_eval.py and DictationFormatter.swift.
+     */
+    private fun dropRestarts(tokens: List<Token>): List<Token> {
+        val out = ArrayList<Token>()
+
+        // the swapped-in word isn't the start of a list ("this, that, and the other")
+        fun okAfter(j: Int) = j + 1 >= tokens.size || (',' !in tokens[j].suffix && tokens[j + 1].key !in setOf("and", "or"))
+        var i = 0
+        while (i < tokens.size) {
+            val t = tokens[i]
+            if (t.prefix.isEmpty() && cutOff.matches(t.core)) {
+                val frag = t.key.dropLast(1)
+                val ahead = tokens.subList(i + 1, minOf(tokens.size, i + 3)).map { it.key }
+                if (ahead.any { it.startsWith(frag) && it.length > frag.length }) {
+                    i++
+                    continue
+                }
+            }
+            if (t.suffix == "," &&
+                t.key in restartFirst &&
+                i + 1 < tokens.size &&
+                tokens[i + 1].key in restartDets &&
+                tokens[i + 1].key != t.key &&
+                okAfter(i + 1)
+            ) {
+                i++
+                continue
+            }
+            if (i + 3 < tokens.size &&
+                t.suffix.isEmpty() &&
+                t.key in restartPreps &&
+                tokens[i + 1].suffix == "," &&
+                tokens[i + 1].key in restartDets &&
+                tokens[i + 2].key in restartPreps &&
+                tokens[i + 3].key in restartDets &&
+                okAfter(i + 3)
+            ) {
+                i += 2
+                continue
+            }
+            val skip = swapped(tokens, i, ::okAfter)
+            if (skip > 0) {
+                i += skip
+                continue
+            }
+            out.add(t)
+            i++
+        }
+        return out
+    }
+
+    /**
+     * How many words to drop at [i] for a request verb, an owner or a question word swapped for
+     * another ("Tell, uh, ask Priya", "my brother's, my cousin", "Where did, when did you"), or 0.
+     */
+    private fun swapped(tokens: List<Token>, i: Int, okAfter: (Int) -> Boolean): Int {
+        val t = tokens[i]
+        val starts = i == 0 || tokens[i - 1].suffix.any { it in ".?!" }
+        var nxt = i + 1
+        while (nxt < tokens.size && tokens[nxt].key in fillers) nxt++
+        if (starts &&
+            t.suffix == "," &&
+            t.key in restartVerbs &&
+            nxt < tokens.size &&
+            tokens[nxt].key in restartVerbs &&
+            tokens[nxt].key != t.key &&
+            okAfter(nxt)
+        ) {
+            return 1
+        }
+        if (i + 3 < tokens.size &&
+            ',' !in t.suffix &&
+            (t.key in restartPoss || t.key in restartFirst) &&
+            tokens[i + 1].suffix == "," &&
+            (tokens[i + 1].key.endsWith("'s") || tokens[i + 1].key.endsWith("’s")) &&
+            tokens[i + 2].key in restartPoss &&
+            okAfter(i + 3)
+        ) {
+            return 2
+        }
+        if (!starts || t.key !in restartWh || ',' in t.suffix) return 0
+        val end = minOf(tokens.size, i + 3)
+        var j = i + 1
+        while (j < end && ',' !in tokens[j].suffix) j++
+        val ok = j < end &&
+            j + 1 < tokens.size &&
+            (i + 1..j).all { tokens[it].key in restartAux } &&
+            tokens[j + 1].key in restartWh &&
+            tokens[j + 1].key != t.key
+        return if (ok) j + 1 - i else 0
     }
 }

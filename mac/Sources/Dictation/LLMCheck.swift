@@ -41,6 +41,7 @@ enum LLMCheck {
                 }
                 print("summary: \(summary)")
                 if summary.isEmpty { failed = true }
+                if round == 1 { secondTry(llm) }
             } catch {
                 FileHandle.standardError.write("llm-check failed: \(error.localizedDescription)\n".data(using: .utf8)!)
                 return 3
@@ -51,5 +52,24 @@ enum LLMCheck {
             print("memory after unloading the text model: \(SelfCheck.footprintMB()) MB")
         }
         return failed ? 4 : 0
+    }
+
+    /// Times a summary alone and with the check that asks again when it
+    /// leaves out a name (a dictation the model tends to shorten too much).
+    static func secondTry(_ llm: LLM) {
+        let text = "Hey are you still up for dinner Friday? I was thinking that Thai place on Elm Street around 7. "
+            + "If that's too early we can do 7:30. Also Ben might come if he gets off work in time."
+        let budget = LLM.Task.summary.budget(for: text)
+        var started = Date()
+        guard let first = try? llm.queue.sync(execute: { try llm.run(.summary, text: text, maxTokens: budget) }) else { return }
+        let alone = Date().timeIntervalSince(started) * 1000
+        started = Date()
+        guard let kept = try? llm.queue.sync(execute: { try llm.rewrite(.summary, text: text) }) else { return }
+        let checked = Date().timeIntervalSince(started) * 1000
+        let asked = RewriteCheck.summaryHint(source: text, output: first) != nil
+        print(String(format: "second try: a summary takes %.0f ms alone, %.0f ms with the check (%@)",
+                     alone, checked, asked ? "asked again" : "no second try needed"))
+        print("  first: \(first)")
+        print("  kept:  \(kept)")
     }
 }

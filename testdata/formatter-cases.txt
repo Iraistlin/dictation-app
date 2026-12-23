@@ -175,3 +175,47 @@ out: Did it last for some period of time?
 name: close paren keeps the model's sentence end
 in: it is cited open paren Rasmussen 2019 close paren.
 out: It is cited (Rasmussen 2019).
+
+name: a cut-off word said again in full
+in: We should res-, reschedule the dentist.
+out: We should reschedule the dentist.
+
+name: a cut-off word before the same words again
+in: Can you grab the stap- the stapler from my desk?
+out: Can you grab the stapler from my desk?
+
+name: a little word swapped for another of its kind
+in: I forgot to bring the, my charger.
+out: I forgot to bring my charger.
+
+name: a preposition and article swapped
+in: Leave the keys on the, under the mat.
+out: Leave the keys under the mat.
+
+name: a hyphenated word stays
+in: It was a well-known spot by the water.
+out: It was a well-known spot by the water.
+
+name: a list of little words stays
+in: We talked about this, that, and the other.
+out: We talked about this, that, and the other.
+
+name: a request verb swapped for another
+in: Tell, uh, ask Priya if she still has the projector.
+out: Ask Priya if she still has the projector.
+
+name: a list of verbs stays
+in: Wash, dry, and fold the towels.
+out: Wash, dry, and fold the towels.
+
+name: an owner swapped for another
+in: My dad's, my uncle's truck is in the driveway.
+out: My uncle's truck is in the driveway.
+
+name: a question word swapped for another
+in: Where did, when did you last see the remote?
+out: When did you last see the remote?
+
+name: two questions stay
+in: How was it, why did you go?
+out: How was it, why did you go?

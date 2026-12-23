@@ -200,12 +200,13 @@ final class LLM {
     }
 
     /// Runs one task. Blocking: call on `queue`.
-    func run(_ task: Task, text: String, request: String? = nil, maxTokens: Int = 400) throws -> String {
+    /// `extra` goes on a new line after the task's instruction (the summary's second try).
+    func run(_ task: Task, text: String, request: String? = nil, extra: String? = nil, maxTokens: Int = 400) throws -> String {
         let (a, h) = try ensureLoaded()
         ModelHost.shared.used(self)
         defer { scheduleUnload() }
         let user = request.map { "Request: \($0)\n\nText:\n\(text)" } ?? text
-        let p = Self.prompt(system: task.instruction, user: user)
+        let p = Self.prompt(system: extra.map { "\(task.instruction)\n\($0)" } ?? task.instruction, user: user)
         guard let out = p.withCString({ a.generate(h, $0, Int32(maxTokens)) }) else { throw LLMError.generateFailed }
         defer { a.freeString(out) }
         return String(cString: out).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -217,8 +218,19 @@ final class LLM {
     /// a number, it asks once more as an edit request that says what to fix,
     /// and keeps the second try only if that one passes the same check. The
     /// model is greedy, so asking the same way twice would give the same text.
+    ///
+    /// A summary that leaves out a name or runs long is asked for again with
+    /// the summary instruction plus what to fix, and the try with fewer faults
+    /// is kept (rewrite_eval.py --retry scores the same thing).
     func rewrite(_ task: Task, text: String, request: String? = nil) throws -> String {
         let first = try run(task, text: text, request: request, maxTokens: task.budget(for: text))
+        if task == .summary, request == nil {
+            guard let hint = RewriteCheck.summaryHint(source: text, output: first),
+                  let second = try? run(task, text: text, extra: hint, maxTokens: task.budget(for: text))
+            else { return first }
+            return RewriteCheck.summaryFaults(source: text, output: second)
+                < RewriteCheck.summaryFaults(source: text, output: first) ? second : first
+        }
         guard task != .instruct,
               RewriteCheck.problem(task: task.rawValue, source: text, output: first) != nil,
               let ask = RewriteCheck.retryRequest(task: task.rawValue, source: text, output: first),

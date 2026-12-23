@@ -6,7 +6,8 @@ import Foundation
 /// numbers are written. If the model changed or added a word, cut too much, or
 /// lost a line break, the rules' text is used instead. This is a port of
 /// `guarded()` in tools/cleanup-train/cleanup_eval.py, the check the model was
-/// scored with; keep the two the same.
+/// scored with; keep the two the same. A passing reply then goes through
+/// `RealWordCheck` (strict_guard.py).
 public enum CleanupGuard {
 
     public enum Rejection: String, Equatable {
@@ -21,8 +22,10 @@ public enum CleanupGuard {
     public static func check(source: String, reply: String) -> Rejection? {
         if reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return .empty }
         let src = words(source), out = words(reply)
-        if !isSubsequence(out, of: src) { return .changedWords }
-        let floor = hasCorrectionCue(source) ? 0.3 : 0.5
+        if !onlyDeletions(source, src, out) { return .changedWords }
+        // a cut the word check reads as false starts ("So I was, the thing we, we need ...") may go as low too
+        let trimmed = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+        let floor = hasCorrectionCue(source) || RealWordCheck.accepts(source: source, reply: trimmed) ? 0.3 : 0.5
         if Double(out.count) < floor * Double(src.count) { return .cutTooMuch }
         if count("\n", in: reply) < count("\n", in: source) { return .droppedLineBreak }
         if keptSymbols.contains(where: { g in reply.filter { g.contains($0) }.count < source.filter { g.contains($0) }.count }) {
@@ -34,10 +37,11 @@ public enum CleanupGuard {
     /// Marks people say out loud ("open paren", "slash"); the model may not take them out or turn them into words.
     static let keptSymbols = ["(", ")", "[", "]", "{", "}", "/", "\"“”"]
 
-    /// The model's reply if it passes, otherwise the source.
+    /// The model's reply if it passes, otherwise the source. A passing reply then
+    /// goes through `RealWordCheck`, which puts back any real words it dropped.
     public static func choose(source: String, reply: String) -> (text: String, rejection: Rejection?) {
         if let why = check(source: source, reply: reply) { return (source, why) }
-        return (reply.trimmingCharacters(in: .whitespacesAndNewlines), nil)
+        return (RealWordCheck.apply(source: source, reply: reply.trimmingCharacters(in: .whitespacesAndNewlines)), nil)
     }
 
     // MARK: Words for comparing
@@ -105,7 +109,7 @@ public enum CleanupGuard {
             if have { out.append(String(cur)) }
             cur = 0; have = false; lastSmall = nil
         }
-        for w in ws {
+        for (i, w) in ws.enumerated() {
             if let v = numberWords[w] {
                 if have, let last = lastSmall, v >= 10 || last < 10 || last % 10 != 0 { flush() }
                 cur += v; have = true; lastSmall = v
@@ -114,14 +118,37 @@ public enum CleanupGuard {
                 lastSmall = nil
             } else if let v = ordinals[w] {
                 flush(); out.append(String(v))
-            } else if w == "and" && have {
-                continue
+            } else if w == "and" && have && i + 1 < ws.count && numberWords[ws[i + 1]] != nil {
+                continue  // "one hundred and five", but not "at ten and he"
             } else {
                 flush(); out.append(w)
             }
         }
         flush()
         return out
+    }
+
+    /// Words that start a spoken correction, after `words` has run.
+    static let cueWords: Set<String> = ["wait", "no", "sorry", "actually", "mean", "scratch", "rather", "make", "meant"]
+
+    /// The reply only takes words out. After a correction cue, the corrected words may also
+    /// move up to where the mistake was ("two dozen eggs, wait, make that three dozen" to
+    /// "three dozen eggs").
+    static func onlyDeletions(_ source: String, _ src: [String], _ out: [String]) -> Bool {
+        if isSubsequence(out, of: src) { return true }
+        guard let cue = src.firstIndex(where: { cueWords.contains($0) }), src.count <= 40, hasCorrectionCue(source) else {
+            return false
+        }
+        for a in (cue + 1)..<max(cue + 1, src.count) {
+            for b in (a + 1)...src.count {
+                let block = Array(src[a..<b])
+                let rest = Array(src[..<a]) + Array(src[b...])
+                for p in 0..<a where isSubsequence(out, of: Array(rest[..<p]) + block + Array(rest[p...])) {
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     static func isSubsequence(_ small: [String], of big: [String]) -> Bool {

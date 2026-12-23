@@ -76,10 +76,14 @@ enum class TextTask(val key: String, val label: String, val instruction: String)
         /** The rewrites offered on the main screen, in menu order. */
         val rewrites = listOf(SUMMARY, KEYPOINTS, FORMAL, SHORT, LONG, REPHRASE, FRIENDLY, CASUAL)
 
-        /** The prompt in MiniCPM5's chat format with thinking turned off, as the model was trained. */
-        fun prompt(task: TextTask, text: String, request: String? = null): String {
+        /**
+         * The prompt in MiniCPM5's chat format with thinking turned off, as the model was trained.
+         * [extra] goes on a new line after the task's instruction (the summary's second try).
+         */
+        fun prompt(task: TextTask, text: String, request: String? = null, extra: String? = null): String {
             val user = if (request != null) "Request: $request\n\nText:\n$text" else text
-            return "<s><|im_start|>system\n${task.instruction}<|im_end|>\n<|im_start|>user\n$user<|im_end|>\n" +
+            val system = if (extra != null) "${task.instruction}\n$extra" else task.instruction
+            return "<s><|im_start|>system\n$system<|im_end|>\n<|im_start|>user\n$user<|im_end|>\n" +
                 "<|im_start|>assistant\n<think>\n\n</think>\n\n"
         }
     }
@@ -131,6 +135,91 @@ object RewriteCheck {
         }
         if (task != TextTask.SUMMARY && missingNumbers(source, output).isNotEmpty()) return "lost numbers"
         return null
+    }
+
+    // Words that are capitalized for reasons other than being a name, as in
+    // tools/cleanup-train/facts.py.
+    private val commonCaps = setOf(
+        "i", "i'm", "i'll", "i'd", "i've", "the", "a", "an", "we", "you", "he", "she", "they", "it",
+        "this", "that", "please", "thanks", "thank", "hi", "hello", "hey", "dear", "also", "and", "but",
+        "so", "if", "my", "our", "your", "next", "in", "on", "at", "for", "to", "with", "as", "after",
+        "before", "once", "when", "otherwise", "best", "regards", "sincerely", "key", "points", "summary",
+        "could", "can", "would", "will", "let", "let's", "there", "here", "what", "how", "is", "are",
+        "do", "did", "please,", "kind", "warm", "unfortunately", "additionally", "however", "first",
+        "second", "third", "finally", "then", "note", "action", "items", "decision", "decisions",
+        "am", "pm", "a.m", "p.m", "ok", "okay", "dr", "mr", "ms", "mrs", "aunt", "uncle",
+    )
+    private val token = Regex("""[A-Za-z][A-Za-z'-]*|[.!?:]|\d+(?:\.\d+)?""")
+    private val titles = setOf("dr", "mr", "ms", "mrs", "st", "jr")
+    private val possessive = Regex("'s$")
+
+    /** Names in [text], lowercased: capitalized words that don't just start a sentence or line (facts.names). */
+    fun names(text: String): Set<String> {
+        val out = mutableSetOf<String>()
+        for (line in text.split("\n")) {
+            var start = true
+            var prev = ""
+            for (m in token.findAll(line)) {
+                val t = m.value
+                if (t in setOf(".", "!", "?", ":")) {
+                    if (!(t == "." && prev.lowercase() in titles)) start = true
+                    prev = t
+                    continue
+                }
+                prev = t
+                if (t[0].isDigit()) {
+                    start = false
+                    continue
+                }
+                if (t[0].isUpperCase() && !start && t.length > 1 && t.lowercase() !in commonCaps) {
+                    out.add(possessive.replace(t.lowercase(), ""))
+                }
+                start = false
+            }
+        }
+        return out
+    }
+
+    private fun mentions(name: String, text: String) = Regex("\\b" + Regex.escape(name) + "\\b").containsMatchIn(text.lowercase())
+
+    private val capitalRun = Regex("""[A-Z][\w'-]*(?: [A-Z][\w'-]*)*""")
+
+    /**
+     * What to add to the summary instruction for a second try, or null: the names and
+     * dates the summary left out, and a reminder to keep it short when it ran long.
+     * The same as hint() in tools/cleanup-train/rewrite_eval.py.
+     */
+    fun summaryHint(source: String, output: String): String? {
+        val asks = mutableListOf<String>()
+        val lost = names(source).filter { !mentions(it, output) }.toSet()
+        if (lost.isNotEmpty()) {
+            val shown = mutableListOf<String>()
+            for (m in capitalRun.findAll(source)) {
+                val words = m.value.split(" ").map { possessive.replace(it, "") }.toMutableList()
+                while (words.isNotEmpty() && words.first().lowercase() !in lost) words.removeAt(0)
+                while (words.isNotEmpty() && words.last().lowercase() !in lost) words.removeAt(words.size - 1)
+                val name = words.joinToString(" ")
+                if (name.isNotEmpty() && name !in shown) shown.add(name)
+            }
+            asks.add("Be sure to mention ${shown.joinToString(", ")}.")
+        }
+        if (problem(TextTask.SUMMARY, source, output) != null) asks.add("Use one or two short sentences.")
+        return asks.joinToString(" ").ifEmpty { null }
+    }
+
+    /**
+     * How many things are wrong with a summary, to pick the better of two tries:
+     * a new number or name, most of the names gone, or too long (facts.check and facts.shape).
+     */
+    fun summaryFaults(source: String, output: String): Int {
+        val sn = numbers(source).map(::key).toSet()
+        val sa = names(source)
+        var n = 0
+        if (numbers(output).any { key(it) !in sn }) n++
+        if (names(output).any { it !in sa && !mentions(it, source) }) n++
+        if (sa.size >= 2 && sa.count { !mentions(it, output) } > sa.size / 2.0) n++
+        if (problem(TextTask.SUMMARY, source, output) != null) n++
+        return n
     }
 
     /** The edit request for the one retry, from tools/cleanup-train/retry.json. */

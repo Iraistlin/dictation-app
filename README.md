@@ -51,4 +51,4 @@ Models load when needed and unload when idle (both after 30 seconds; they load w
 ## Measured
 
 - Speech, Galaxy S26 Ultra: an 11 s clip in 0.82 s (13.5x real time).
-- Text model, round 8 (Q4_K_M, 688 MB): cleanup 89 of 95 held-out cases; rewrites 89 of 120, ahead of Qwen3 4B at 62.
+- Text model, rounds 8 and 10, the preference round and a false-start preference round, a quarter each (Q4_K_M, 688 MB): false starts 68 of 80 on two held-out sets (round 8: 40), cleanup 158 of 158, summaries 8 of 12 on the first try, rewrites 91 of 120. Rules drop the plainest false starts before the model runs, and the word check lets dropped false starts go.
