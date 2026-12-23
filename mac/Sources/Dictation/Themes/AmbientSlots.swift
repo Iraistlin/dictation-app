@@ -33,8 +33,8 @@ enum AmbientSlot: Equatable {
 
     static func spots(_ slot: AmbientSlot, _ theme: NookTheme) -> [AmbientSpot] {
         switch slot {
-        // The moving wisps rise twice as high as the drawn ones.
-        case .steam(let c): return [AmbientSpot(.steam(c), rect(0, -1, 1, 2))]
+        // The moving wisps rise a little higher than the drawn ones.
+        case .steam(let c): return [AmbientSpot(.steam(c), rect(0, -0.4, 1, 1.4))]
         case .cup: return cup(theme)
         case .battery: return battery(theme)
         case .ring: return ring(theme)

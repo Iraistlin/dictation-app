@@ -63,7 +63,7 @@ jobs:
                 fps15) live=0; fps=15 ;;
                 widgets) live=0 ;;
               esac
-              NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live \
+              NOOK_MOMENTS=0 NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live \
                 NOOK_AMBIENT_TINY=$tiny NOOK_AMBIENT_FPS=$fps \
                 "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
               PID=$!

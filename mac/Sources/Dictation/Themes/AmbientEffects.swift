@@ -311,9 +311,11 @@ extension AmbientEffects {
             func wisp(_ sway: CGFloat, _ drift: CGFloat) -> CGPath {
                 let p = CGMutablePath()
                 p.move(to: CGPoint(x: x, y: 0))
-                p.addCurve(to: CGPoint(x: x + drift * w, y: h),
-                           control1: CGPoint(x: x - w * 0.12 * sway, y: h * 0.38),
-                           control2: CGPoint(x: x + w * 0.12 * sway, y: h * 0.62))
+                // Sway by the wisp's height, not the cup's width, so a small tile still shows it.
+                let a = max(w * 0.12, h * 0.3)
+                p.addCurve(to: CGPoint(x: x + drift * a * 4, y: h),
+                           control1: CGPoint(x: x - a * sway, y: h * 0.38),
+                           control2: CGPoint(x: x + a * sway, y: h * 0.62))
                 return p
             }
             let l = CAShapeLayer()
@@ -321,8 +323,8 @@ extension AmbientEffects {
             l.path = wisp(1, 0)
             l.fillColor = nil
             l.strokeColor = color.cgColor
-            // As thick as the drawn wisps, which are half this box's height.
-            l.lineWidth = max(1, h * 0.06)
+            // About as thick as the drawn wisps.
+            l.lineWidth = max(1, h * 0.085)
             l.lineCap = .round
             if animate {
                 let shapes = [wisp(1, 0), wisp(-1.2, 0.14), wisp(1.3, -0.12), wisp(-0.6, 0.08), wisp(1, 0)]
