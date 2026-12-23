@@ -5,7 +5,7 @@ name: Nook theme motion
 
 on:
   push:
-    branches: [themes-motion]
+    branches: [themes-motion, motion-clearer, motion-base]
     paths: ["mac/**", ".github/workflows/motion.yml"]
   workflow_dispatch:
 
@@ -18,14 +18,17 @@ concurrency:
 
 env:
   # The themes to film; the Checks workflow runs the tests.
-  THEMES: standard pixel fantasy cyberpunk scriptorium christmas japan
+  THEMES: standard cyberpunk
+  # Close-ups of the widgets and notch, alive.
   MODES: ""
   # At rest: 0 still, widgets = motion without the live wallpaper, 1 = motion with it.
-  REST_MODES: 0 widgets 1
+  # Idle check, motion off: 0 dock with demo widgets ticking; quiet dock with no demo; nodock notch only.
+  REST_MODES: 0 quiet nodock
 
 jobs:
   motion:
-    runs-on: macos-15
+    # macOS 26, like Zach's Mac.
+    runs-on: macos-26
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +64,7 @@ jobs:
                 fps15) live=0; fps=15 ;;
                 widgets) live=0 ;;
               esac
-              NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live \
+              NOOK_MOMENTS=0 NOOK_AMBIENT_LOG=1 NOOK_IGNORE_REDUCE_MOTION=1 NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live \
                 NOOK_AMBIENT_TINY=$tiny NOOK_AMBIENT_FPS=$fps \
                 "$BIN" --motion-demo "$t" 45 > "motion/app-$t-$alive.log" 2>&1 &
               PID=$!
@@ -117,13 +120,17 @@ jobs:
               osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$pic\"" || true
             fi
             for alive in $REST_MODES; do
-              if [ "$t" = standard ] && [ "$alive" != 0 ] && [ "$alive" != widgets ]; then continue; fi
-              on=1; live=1
+              if [ "$t" = standard ] && { [ "$alive" = 1 ] || [ "$alive" = widgets ]; }; then continue; fi
+              on=1; live=1; dockdemo=1
+              defaults write app.dictation.mac dock.enabled -bool true
               case "$alive" in
                 0) on=0 ;;
                 widgets) live=0 ;;
+                quiet) on=0; dockdemo=0 ;;
+                nodock) on=0; dockdemo=0; defaults write app.dictation.mac dock.enabled -bool false ;;
               esac
-              NOOK_DEMO=1 NOOK_DOCK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
+              DD=""; if [ "$dockdemo" = 1 ]; then DD="NOOK_DOCK_DEMO=1"; fi
+              env $DD NOOK_DEMO=1 NOOK_THEME=$t NOOK_ALIVE=$on NOOK_LIVE_WALLPAPER=$live NOOK_IGNORE_REDUCE_MOTION=1 \
                 NOOK_AMBIENT_LOG=1 "$APP/Contents/MacOS/Dictation" > "motion/rest/app-$t-$alive.log" 2>&1 &
               PID=$!
               # The dock and wallpaper move for 10 s every 45 s, starting at launch: film the first moment,
@@ -137,6 +144,8 @@ jobs:
               sleep 90
               A1=$(secs "$PID"); W1=$(secs "$WS"); T1=$(date +%s)
               footprint "$PID" > "rfoot-$t-$alive.txt" 2>&1 || true
+              cp "rfoot-$t-$alive.txt" "motion/rest/footprint-$t-$alive.txt" || true
+              vmmap --summary "$PID" > "motion/rest/vmmap-$t-$alive.txt" 2>&1 || true
               FOOT=$(awk '/[Ff]ootprint:/ {for (i = 1; i < NF; i++) if ($i ~ /[Ff]ootprint:$/) {print $(i+1), $(i+2); exit}}' "rfoot-$t-$alive.txt")
               screencapture -x "motion/rest/$t-$alive.png" || true
               kill "$PID" || true
