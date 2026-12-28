@@ -28,7 +28,7 @@ Part of [[Mac app]].
 - [[Features · swift]]: calls
 - [[ControlsPanel · swift]]: used by
 - [[SystemControls · swift]]: calls
+- [[SongWidget · swift]]: imports
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls
 - [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -13,8 +13,7 @@ Part of [[Mac app]].
 - [[DropSend · swift]]: called by, calls ×2
 - [[HomeTab · swift]]: calls ×3
 - [[ThemeViews · swift]]: calls ×2
+- [[SongWidget · swift]]: imports ×2
 - [[NotchView · swift]]: called by
 - [[TabWidgets · swift]]: called by
 - [[WidgetBoardView · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

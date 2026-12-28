@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[AmbientSlots · swift]]: used by ×7
 - [[ThemeViews · swift]]: used by ×4
 - [[NotchSettings · swift]]: used by, uses
+- [[SongWidget · swift]]: imports ×2
 - [[AppDelegate · swift]]: called by
 - [[Design · swift]]: used by
 - [[DockView · swift]]: used by
@@ -19,5 +20,3 @@ Part of [[Mac app]].
 - [[NotchGlass · swift]]: used by
 - [[NotchTabs · swift]]: called by
 - [[Ambient · swift]]: used by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -16,6 +16,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls, uses
 - [[ToolsStore · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
+- [[SongWidget · swift]]: imports ×2
 - [[WeatherWidget · swift]]: calls ×2
 - [[WidgetBoard · swift]]: calls ×2
 - [[DockModel · swift]]: uses
@@ -31,5 +32,3 @@ Part of [[Mac app]].
 - [[AmbientSlots · swift]]: calls
 - [[MessagesWidget · swift]]: calls
 - [[WidgetKind · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

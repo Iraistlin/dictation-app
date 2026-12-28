@@ -18,5 +18,5 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NotchView · swift]]: used by
 - [[ThemeShots · swift]]: called by
+- [[SongWidget · swift]]: imports
 - [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports

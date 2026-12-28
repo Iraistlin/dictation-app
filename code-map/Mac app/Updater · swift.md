@@ -11,9 +11,8 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by ×3, used by
 - [[UpdateCheck · swift]]: called by ×3
 - [[Relaunch · swift]]: calls ×2
+- [[SongWidget · swift]]: calls, imports
 - [[TabWidgets · swift]]: uses ×2
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
 - [[Prompt · swift]]: calls
-- [[SongWidget · swift]]: calls
-- [[NookDriver · swift]]: imports

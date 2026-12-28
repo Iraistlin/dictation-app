@@ -12,6 +12,7 @@ Part of [[Mac app]].
 - [[Audio · swift]]: calls ×3
 - [[NotchPanel · swift]]: calls, uses ×2
 - [[SetupCard · swift]]: called by ×3
+- [[SongWidget · swift]]: calls, imports ×2
 - [[DockController · swift]]: called by, calls
 - [[Inserter · swift]]: calls ×2
 - [[Leftovers · swift]]: calls ×2
@@ -30,8 +31,5 @@ Part of [[Mac app]].
 - [[Theme · swift]]: calls
 - [[Updater · swift]]: calls
 - [[DiscordWidget · swift]]: calls
-- [[SongWidget · swift]]: calls
 - [[WidgetSettings · swift]]: imports
-- [[WordsTab · swift]]: imports
 - [[FakePlayer · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -9,4 +9,4 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[NotchView · swift]]: called by
-- [[WordsTab · swift]]: imports
+- [[SongWidget · swift]]: imports

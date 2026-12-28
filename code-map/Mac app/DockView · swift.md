@@ -14,6 +14,7 @@ Part of [[Mac app]].
 - [[ThemeViews · swift]]: calls ×4
 - [[DockMiniWidgets · swift]]: calls, used by, uses
 - [[NotchView · swift]]: called by ×2, calls
+- [[SongWidget · swift]]: imports ×2
 - [[DockSettings · swift]]: implements
 - [[NotchGeometry · swift]]: calls
 - [[NotchGlass · swift]]: calls
@@ -24,6 +25,4 @@ Part of [[Mac app]].
 - [[WidgetBoard · swift]]: uses
 - [[WidgetBoardView · swift]]: imports
 - [[WidgetKind · swift]]: uses
-- [[WordsTab · swift]]: imports
 - [[CleanupGuard · swift]]: called by
-- [[NookDriver · swift]]: imports

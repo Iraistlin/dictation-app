@@ -17,6 +17,6 @@ Part of [[Mac app]].
 - [[MainView · swift]]: called by
 - [[NotchTabs · swift]]: called by
 - [[Settings · swift]]: uses
-- [[WordsTab · swift]]: imports
+- [[SongWidget · swift]]: imports
 - [[YourWordsTests · swift]]: imports
 - [[FakePlayer · swift]]: imports

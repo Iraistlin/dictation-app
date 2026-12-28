@@ -9,7 +9,6 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Settings · swift]]: uses ×2
-- [[WordsTab · swift]]: calls, imports
 - [[AppDelegate · swift]]: called by
 - [[DictateTab · swift]]: calls
 - [[Dictator · swift]]: uses
@@ -19,6 +18,8 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: calls
 - [[SetupCard · swift]]: calls
 - [[SnippetsTab · swift]]: calls
+- [[SongWidget · swift]]: imports
+- [[WordsTab · swift]]: calls
 - [[Snippets · swift]]: called by
 - [[DictationFormatterTests · swift]]: called by
 - [[RealWordCheckTests · swift]]: called by

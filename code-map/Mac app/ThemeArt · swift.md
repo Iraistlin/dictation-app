@@ -17,4 +17,4 @@ Part of [[Mac app]].
 - [[DockMiniWidgets · swift]]: called by
 - [[NotchView · swift]]: calls
 - [[CalendarWidget · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[SongWidget · swift]]: imports

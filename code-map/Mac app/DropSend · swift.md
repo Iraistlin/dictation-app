@@ -11,6 +11,7 @@ Part of [[Mac app]].
 - [[TrayTab · swift]]: called by ×2, calls
 - [[NotchSettings · swift]]: uses ×2
 - [[Screens · swift]]: called by ×2
+- [[SongWidget · swift]]: imports ×2
 - [[TabWidgets · swift]]: called by, uses
 - [[AppDelegate · swift]]: called by
 - [[HomeTab · swift]]: calls
@@ -19,5 +20,3 @@ Part of [[Mac app]].
 - [[Prompt · swift]]: calls
 - [[ThemeViews · swift]]: calls
 - [[WidgetBoardView · swift]]: imports
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

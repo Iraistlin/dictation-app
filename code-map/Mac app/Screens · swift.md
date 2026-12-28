@@ -9,6 +9,7 @@ Part of [[Mac app]].
 ## Connects to
 
 - [[Battery · swift]]: calls ×4
+- [[SongWidget · swift]]: calls, imports ×2, uses
 - [[ToolsStore · swift]]: calls ×3
 - [[ToolsTab · swift]]: calls ×3
 - [[Pill · swift]]: calls, uses ×2
@@ -20,7 +21,6 @@ Part of [[Mac app]].
 - [[NotchSettings · swift]]: calls ×2
 - [[NowPlaying · swift]]: calls ×2
 - [[TrayStore · swift]]: calls ×2
-- [[SongWidget · swift]]: calls, uses
 - [[Design · swift]]: calls
 - [[Focus · swift]]: calls
 - [[MainView · swift]]: calls
@@ -29,6 +29,4 @@ Part of [[Mac app]].
 - [[NotchView · swift]]: calls
 - [[SystemControls · swift]]: calls
 - [[WidgetKind · swift]]: calls
-- [[WordsTab · swift]]: imports
 - [[StrayFiles · swift]]: calls
-- [[NookDriver · swift]]: imports

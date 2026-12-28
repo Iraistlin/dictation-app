@@ -317,6 +317,9 @@ struct SongWidget: View {
                     Button("Open in Music") { NSWorkspace.shared.open(link) }
                         .buttonStyle(.borderedProminent).controlSize(.small)
                 }
+                Button { finder.listen() } label: { Image(systemName: "waveform") }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .help("Name another song")
                 Button("Copy") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(s.artist.isEmpty ? s.title : "\(s.title) by \(s.artist)", forType: .string)
@@ -371,10 +374,10 @@ struct SongWidget: View {
             Text("Make one shortcut, once").font(.nook(size: 13, weight: .semibold))
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 4) {
-                    step(1, "In Shortcuts, start a new shortcut.")
-                    step(2, "Add the action Recognize Music.")
-                    step(3, "Add Text, and put in Title, then Artist on the next line, both from Shazam Media.")
-                    step(4, "Name it \u{201C}\(SongFinder.shortcutName)\u{201D}.")
+                    step(1, "Start a new shortcut")
+                    step(2, "Add Recognize Music")
+                    step(3, "Add Text: Title, new line, Artist")
+                    step(4, "Name it \u{201C}\(SongFinder.shortcutName)\u{201D}")
                 }
             }
             HStack(spacing: 8) {
@@ -403,7 +406,7 @@ private struct Pulse: View {
         ZStack {
             ForEach(0..<2) { i in
                 Circle().stroke(color.opacity(0.5), lineWidth: 2)
-                    .scaleEffect(on ? 1.6 : 1)
+                    .scaleEffect(on ? 1.3 : 1)
                     .opacity(on ? 0 : 0.8)
                     .animation(.easeOut(duration: 1.4).repeatForever(autoreverses: false).delay(Double(i) * 0.7), value: on)
             }

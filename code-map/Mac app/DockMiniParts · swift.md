@@ -13,7 +13,6 @@ Part of [[Mac app]].
 - [[ThemeArtNight · swift]]: called by ×2, calls ×12
 - [[ThemeArt · swift]]: called by, calls ×12
 - [[DockSettings · swift]]: implements ×2
+- [[SongWidget · swift]]: imports ×2
 - [[HomeTab · swift]]: calls
 - [[AmbientSlots · swift]]: uses
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

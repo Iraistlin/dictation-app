@@ -33,6 +33,6 @@ Part of [[Mac app]].
 - [[ModelStore · swift]]: uses
 - [[NotchPanel · swift]]: used by
 - [[Ambient · swift]]: calls
+- [[SongWidget · swift]]: imports
 - [[LiveText · swift]]: calls
 - [[YourWordsTests · swift]]: imports
-- [[NookDriver · swift]]: imports

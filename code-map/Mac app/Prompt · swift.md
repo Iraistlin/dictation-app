@@ -19,4 +19,4 @@ Part of [[Mac app]].
 - [[Relaunch · swift]]: called by
 - [[Updater · swift]]: called by
 - [[CaptureWidget · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[SongWidget · swift]]: imports

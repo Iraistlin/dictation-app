@@ -13,5 +13,5 @@ Part of [[Mac app]].
 - [[WidgetView · swift]]: called by, calls
 - [[DockController · swift]]: called by
 - [[HomeTab · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[SongWidget · swift]]: imports
 - [[WindowCheck · swift]]: imports

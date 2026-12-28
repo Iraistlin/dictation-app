@@ -11,11 +11,10 @@ Part of [[Mac app]].
 - [[NotchPanel · swift]]: called by ×4
 - [[NotchModel · swift]]: used by ×2
 - [[NotchTabs · swift]]: called by ×2
+- [[SongWidget · swift]]: imports ×2
 - [[DockSettings · swift]]: implements
 - [[DockView · swift]]: called by
 - [[NotchGlass · swift]]: called by
 - [[Prompt · swift]]: called by
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -10,18 +10,16 @@ Part of [[Mac app]].
 
 - [[HomeTab · swift]]: calls ×8
 - [[ToolsTab · swift]]: calls ×5
+- [[SongWidget · swift]]: called by, calls, imports ×2
 - [[TabWidgets · swift]]: called by, calls ×2
 - [[FocusLogWidget · swift]]: called by, calls
 - [[CalendarWidget · swift]]: called by, calls
 - [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls
 - [[MessagesWidget · swift]]: called by, calls
-- [[SongWidget · swift]]: called by, calls
 - [[WeatherWidget · swift]]: called by, calls
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls
 - [[DockWidgets · swift]]: called by
 - [[NotchSettings · swift]]: uses
 - [[WidgetBoardView · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

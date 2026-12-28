@@ -22,5 +22,5 @@ Part of [[Mac app]].
 - [[Log · swift]]: uses
 - [[DropSend · swift]]: calls
 - [[NotchTabs · swift]]: called by
+- [[SongWidget · swift]]: imports
 - [[TabWidgets · swift]]: called by
-- [[NookDriver · swift]]: imports

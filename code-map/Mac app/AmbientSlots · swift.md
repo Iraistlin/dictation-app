@@ -15,4 +15,4 @@ Part of [[Mac app]].
 - [[DockView · swift]]: called by
 - [[NotchGlass · swift]]: called by
 - [[ThemeShots · swift]]: called by
-- [[NookDriver · swift]]: imports
+- [[SongWidget · swift]]: imports

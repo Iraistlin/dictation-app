@@ -14,4 +14,4 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: uses
 - [[NotchView · swift]]: called by
 - [[ThemeViews · swift]]: calls
-- [[WordsTab · swift]]: imports
+- [[SongWidget · swift]]: imports

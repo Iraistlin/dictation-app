@@ -11,13 +11,13 @@ Part of [[Mac app]].
 - [[ToolsTab · swift]]: called by ×9
 - [[WidgetView · swift]]: called by ×8
 - [[NowPlaying · swift]]: calls ×3, uses ×4
+- [[SongWidget · swift]]: called by ×2, imports ×2
 - [[WidgetBoardView · swift]]: called by ×3, calls
 - [[TrayTab · swift]]: called by ×3
 - [[NextMeeting · swift]]: calls, uses
 - [[NotchModel · swift]]: calls, uses
 - [[NotchSettings · swift]]: uses ×2
 - [[NotchView · swift]]: called by, calls
-- [[SongWidget · swift]]: called by ×2
 - [[DockMiniParts · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[FocusLogWidget · swift]]: called by
@@ -31,5 +31,3 @@ Part of [[Mac app]].
 - [[TabWidgets · swift]]: called by
 - [[WeatherWidget · swift]]: called by
 - [[WorldClockWidget · swift]]: called by
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports

@@ -17,5 +17,5 @@ Part of [[Mac app]].
 - [[Screens · swift]]: called by
 - [[ThemeShots · swift]]: called by
 - [[CalendarWidget · swift]]: called by
+- [[SongWidget · swift]]: imports
 - [[WidgetSettings · swift]]: imports
-- [[NookDriver · swift]]: imports

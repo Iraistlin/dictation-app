@@ -16,5 +16,5 @@ Part of [[Mac app]].
 - [[SettingsTab · swift]]: imported by
 - [[SetupCard · swift]]: imported by
 - [[SnippetsTab · swift]]: imported by
+- [[SongWidget · swift]]: imports
 - [[WordsTab · swift]]: imported by
-- [[NookDriver · swift]]: imports

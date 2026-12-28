@@ -17,6 +17,7 @@ Part of [[Mac app]].
 - [[DropSend · swift]]: calls, used by
 - [[Prompt · swift]]: used by ×2
 - [[Updater · swift]]: used by ×2
+- [[SongWidget · swift]]: imports ×2
 - [[AirPods · swift]]: used by
 - [[Brightness · swift]]: used by
 - [[Commands · swift]]: used by
@@ -26,5 +27,3 @@ Part of [[Mac app]].
 - [[NotchTabs · swift]]: called by
 - [[TrayStore · swift]]: calls
 - [[TrayTab · swift]]: calls
-- [[WordsTab · swift]]: imports
-- [[NookDriver · swift]]: imports
