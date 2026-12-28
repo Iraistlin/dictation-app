@@ -191,7 +191,7 @@ enum Screens {
             ("notch-33-settings-widgets", make { m, _ in m.settingsPage = .widgets; m.previewOpen(.settings) }, open),
             ("notch-34-added-from-settings", make { m, _ in m.previewOpen(.home) }, open),
             ("notch-35-widget-sizes", make { m, _ in m.previewOpen(.home) }, open),
-        ] + volumeShots(make, closed)
+        ] + volumeShots(make, closed) + songShots(make, open)
         var ok = true
         SetupCard.hideForPreview = true
         defer { SetupCard.hideForPreview = false }
@@ -239,6 +239,26 @@ enum Screens {
          ("notch-39-volume-muted", make { m, _ in m.previewFlash(.level(icon: "speaker.slash.fill", value: -1, text: "Muted")) }, size)]
     }
 
+    /// Name that song on Home beside Music: ready with a last song, listening, a song found,
+    /// and the one-time setup.
+    private static func songShots(_ make: ((NotchModel, PillModel) -> Void) -> NotchModel,
+                                  _ size: CGSize) -> [(String, NotchModel, CGSize)] {
+        ["notch-40-song-ready", "notch-41-song-listening", "notch-42-song-found", "notch-43-song-setup"]
+            .map { ($0, make { m, _ in m.previewOpen(.home) }, size) }
+    }
+
+    private static func prepareSong(_ name: String) {
+        let sample = SongFinder.Song(title: "Clair de Lune", artist: "Claude Debussy")
+        switch name {
+        case "notch-40-song-ready": SongFinder.shared.preview(.found(sample)); SongFinder.shared.preview(.idle)
+        case "notch-41-song-listening": SongFinder.shared.preview(.listening)
+        case "notch-42-song-found": SongFinder.shared.preview(.found(sample))
+        case "notch-43-song-setup": SongFinder.shared.preview(.needsShortcut)
+        default: return
+        }
+        WidgetBoard.home.preview([.song, .music])
+    }
+
     /// Shared state that some pictures need, set just before each is taken.
     /// Sample music, meeting and battery, so Home has something to show.
     private static func fillWithSamples() {
@@ -270,6 +290,7 @@ enum Screens {
         DropSend.shared.previewEnd()
         before[name]?()
         setUpBoard(name)
+        prepareSong(name)
     }
 
     /// What Home's widget board holds for each picture. This runs just before

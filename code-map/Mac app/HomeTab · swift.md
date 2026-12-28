@@ -17,6 +17,7 @@ Part of [[Mac app]].
 - [[NotchModel · swift]]: calls, uses
 - [[NotchSettings · swift]]: uses ×2
 - [[NotchView · swift]]: called by, calls
+- [[SongWidget · swift]]: called by ×2
 - [[DockMiniParts · swift]]: called by
 - [[DockWidgets · swift]]: called by
 - [[FocusLogWidget · swift]]: called by

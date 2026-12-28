@@ -6,7 +6,7 @@ name: Nook drop to send pictures
 
 on:
   push:
-    branches: [nook-drop, nook-volume]
+    branches: [nook-drop, nook-volume, nook-songid]
     paths: ["mac/**", ".github/workflows/drop-shots.yml"]
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
           BIN=$(swift build --package-path mac -c release --arch arm64 --show-bin-path)/Dictation
           mkdir -p screens drop
           "$BIN" --screens screens || true
-          for f in notch-15-tray notch-36-drop-to-send notch-37-drop-on-airdrop notch-29-brightness notch-38-volume notch-39-volume-muted; do
+          for f in notch-15-tray notch-36-drop-to-send notch-37-drop-on-airdrop notch-29-brightness notch-38-volume notch-39-volume-muted notch-40-song-ready notch-41-song-listening notch-42-song-found notch-43-song-setup; do
             cp "screens/$f.png" drop/ || true
           done
           ls -la drop

@@ -30,6 +30,7 @@ Part of [[Mac app]].
 - [[Theme · swift]]: calls
 - [[Updater · swift]]: calls
 - [[DiscordWidget · swift]]: calls
+- [[SongWidget · swift]]: calls
 - [[WidgetSettings · swift]]: imports
 - [[WordsTab · swift]]: imports
 - [[FakePlayer · swift]]: imports

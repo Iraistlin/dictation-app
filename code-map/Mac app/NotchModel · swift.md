@@ -23,11 +23,11 @@ Part of [[Mac app]].
 - [[NextMeeting · swift]]: calls ×2
 - [[NotchGeometry · swift]]: uses ×2
 - [[ToolsStore · swift]]: uses ×2
+- [[Screens · swift]]: used by ×2
 - [[ThemeShots · swift]]: called by, used by
 - [[Features · swift]]: calls
 - [[ControlsPanel · swift]]: used by
 - [[SystemControls · swift]]: calls
-- [[Screens · swift]]: used by
 - [[WidgetKind · swift]]: used by
 - [[WidgetServices · swift]]: calls
 - [[WidgetSettings · swift]]: imports

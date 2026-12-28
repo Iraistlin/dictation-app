@@ -57,6 +57,7 @@ Part of [[Mac app]].
 - [[CaptureWidget · swift]]: imported by
 - [[DiscordWidget · swift]]: imported by
 - [[MessagesWidget · swift]]: imported by
+- [[SongWidget · swift]]: imported by
 - [[TabWidgets · swift]]: imported by
 - [[WeatherWidget · swift]]: imported by
 - [[WidgetBoardView · swift]]: imported by

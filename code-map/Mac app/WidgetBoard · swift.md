@@ -12,8 +12,8 @@ Part of [[Mac app]].
 - [[WidgetBoardView · swift]]: called by ×4, used by ×4
 - [[DockWidgets · swift]]: called by ×6, used by
 - [[WidgetOptions · swift]]: called by ×3, used by
+- [[Screens · swift]]: called by ×3
 - [[TrayStore · swift]]: calls ×2
-- [[Screens · swift]]: called by ×2
 - [[ThemeShots · swift]]: called by ×2
 - [[DockSettings · swift]]: called by
 - [[DockView · swift]]: used by

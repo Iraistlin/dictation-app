@@ -9,7 +9,7 @@ extension WidgetKind {
         case .music: return 4
         case .meeting, .calendar, .todos, .note, .messages: return 3
         case .battery, .timer, .worldClock, .weather, .discord, .focusLog: return 2
-        case .mirror, .capture, .tray, .dictation: return 1
+        case .mirror, .capture, .tray, .dictation, .song: return 1
         }
     }
 }

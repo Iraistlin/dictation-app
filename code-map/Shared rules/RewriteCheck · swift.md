@@ -12,6 +12,5 @@ Part of [[Shared rules]].
 - [[LLM · swift]]: called by ×4
 - [[DictateTab · swift]]: called by
 - [[LLMCheck · swift]]: called by
-- [[Updater · swift]]: called by
 - [[MessagesWidget · swift]]: calls
 - [[WindowCheck · swift]]: imports

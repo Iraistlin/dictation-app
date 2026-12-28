@@ -26,6 +26,7 @@ Part of [[Mac app]].
 - [[Demo · swift]]: called by
 - [[NotchPanel · swift]]: used by
 - [[CalendarWidget · swift]]: used by
+- [[SongWidget · swift]]: used by
 - [[WidgetOptions · swift]]: used by
 - [[WidgetSettings · swift]]: imports
 - [[WidgetView · swift]]: used by

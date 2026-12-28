@@ -66,6 +66,7 @@ Part of [[Mac app]].
 - [[Updater · swift]]: imported by
 - [[CaptureWidget · swift]]: imported by
 - [[MessagesWidget · swift]]: imported by
+- [[SongWidget · swift]]: imported by
 - [[TabWidgets · swift]]: imported by
 - [[WidgetBoardView · swift]]: imported by
 - [[WidgetView · swift]]: imported by

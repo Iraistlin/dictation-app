@@ -16,6 +16,7 @@ Part of [[Mac app]].
 - [[CaptureWidget · swift]]: called by, calls
 - [[DiscordWidget · swift]]: called by, calls
 - [[MessagesWidget · swift]]: called by, calls
+- [[SongWidget · swift]]: called by, calls
 - [[WeatherWidget · swift]]: called by, calls
 - [[WidgetKind · swift]]: uses ×2
 - [[WorldClockWidget · swift]]: called by, calls

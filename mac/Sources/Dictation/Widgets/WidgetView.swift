@@ -31,6 +31,7 @@ struct WidgetView: View {
         case .tray: TrayWidget()
         case .dictation: DictationWidget(close: close)
         case .focusLog: FocusLogWidget()
+        case .song: SongWidget()
         }
     }
 }

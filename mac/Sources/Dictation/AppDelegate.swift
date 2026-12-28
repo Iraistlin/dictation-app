@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         WallpaperTest.startIfAsked()
         DropTest.startIfAsked()
         VolumeTest.startIfAsked()
+        SongTest.startIfAsked()
         if NotchSettings.shared.useNotch {
             // The notch replaces the menu bar icon and the Dictation window.
             notch = NotchPanel(dictator: dictator)

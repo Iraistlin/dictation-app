@@ -15,5 +15,5 @@ Part of [[Mac app]].
 - [[AppDelegate · swift]]: called by
 - [[Mover · swift]]: calls
 - [[Prompt · swift]]: calls
-- [[RewriteCheck · swift]]: calls
+- [[SongWidget · swift]]: calls
 - [[NookDriver · swift]]: imports
